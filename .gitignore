@@ -14,10 +14,12 @@
 
 # Visual Studio / Rider / IDE
 .vs/
+.vsconfig
 .idea/
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.tmp
 *.user

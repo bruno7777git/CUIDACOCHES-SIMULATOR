@@ -1,0 +1,316 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Cuidacoches.Core.Events;
+using Cuidacoches.Core.Types;
+using Cuidacoches.Data.Parking;
+using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Vehicles;
+
+namespace Cuidacoches.Gameplay.Parking
+{
+    public class ParkingGuideController : MonoBehaviour
+    {
+        [SerializeField] private StreetZone streetZone;
+        [SerializeField] private TrafficSpawner trafficSpawner;
+        [SerializeField] private ParkingGhostPreview ghostPreview;
+        [SerializeField] private Camera playerCamera;
+        [SerializeField] private FirstPersonController firstPersonController;
+        [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private float aimMaxDistance = 24f;
+        [SerializeField] private LayerMask curbRaycastMask = ~0;
+        [SerializeField] private bool vestEquipped;
+
+        private WalletSystem _wallet;
+        private InputActionMap _onFootMap;
+        private InputActionMap _guideMap;
+        private InputAction _interactAction;
+        private InputAction _primaryAction;
+        private InputAction _beckonHoldAction;
+        private InputAction _stopSignalAction;
+
+        private CarAIController _activeCar;
+        private CarAIController _pendingAlignCar;
+        private ParkingGuideSession _session;
+        private bool _hasValidAimSpot;
+        private CurbSpotQueryResult _lastAimSpot;
+        private bool _showingGuidePrompt;
+
+        public bool IsGuiding => _session != null && _activeCar != null;
+        public bool IsBusy => IsGuiding || (_pendingAlignCar != null && _pendingAlignCar.State == CarState.Aligning);
+        public CarAIController ActiveCar => _activeCar;
+
+        private void Awake()
+        {
+            BindInput();
+        }
+
+        private void OnDisable()
+        {
+            AbortGuiding();
+            _guideMap?.Disable();
+        }
+
+        public void ConfigureRuntime(
+            StreetZone zone,
+            WalletSystem wallet,
+            TrafficSpawner spawner,
+            ParkingGhostPreview preview,
+            Camera cam,
+            InputActionAsset actions = null,
+            FirstPersonController fpsController = null)
+        {
+            streetZone = zone;
+            _wallet = wallet;
+            trafficSpawner = spawner;
+            ghostPreview = preview;
+            playerCamera = cam;
+            if (actions != null) inputActions = actions;
+            if (fpsController != null) firstPersonController = fpsController;
+            BindInput();
+        }
+
+        public void SetWallet(WalletSystem wallet) => _wallet = wallet;
+
+        public void BeginGuiding(CarAIController car)
+        {
+            if (IsGuiding) return;
+            if (car == null || car.State != CarState.GuidedReversing || car.Archetype == null || car.Driver == null || streetZone == null) return;
+
+            if (_pendingAlignCar == car)
+            {
+                _pendingAlignCar.OnReadyForGuidedReverse -= BeginGuiding;
+                _pendingAlignCar = null;
+            }
+
+            _activeCar = car;
+            float halfLen = car.Archetype.LengthMeters * 0.5f;
+            float startRearMeters = car.CurbPositionMeters - halfLen;
+            float obstacleRearMeters = car.AssignedSpot.RearLimitMeters;
+
+            _session = new ParkingGuideSession(
+                startPosMeters: startRearMeters,
+                obstacleLimitMeters: obstacleRearMeters,
+                reverseSpeed: car.Driver.ReverseSpeed,
+                brakeDelaySeconds: car.Driver.BrakeDelaySeconds,
+                spontaneousPauseEnabled: car.Driver.SpontaneousPauseEnabled,
+                pauseIntervalSeconds: car.Driver.PauseIntervalSeconds,
+                hasPhysicalObstacleBehind: car.AssignedSpot.HasObstacleBehind,
+                speedSurgeVariance: car.Driver.SpeedSurgeVariance);
+
+            // Keep ghost preview visible as rear target guide on empty curb; hide when real car is behind
+            if (car.AssignedSpot.HasObstacleBehind)
+            {
+                ghostPreview?.Hide();
+            }
+            else
+            {
+                ghostPreview?.Show(streetZone, car.AssignedSpot, car.Archetype.WidthMeters);
+            }
+
+            firstPersonController?.SetJumpSuppressed(true);
+            _guideMap?.Enable();
+            PublishGuidePrompt("prompt_beckon_hint", "LMB");
+        }
+
+        public void AbortGuiding()
+        {
+            if (_session != null)
+            {
+                _session.Abort();
+                _session = null;
+            }
+            if (_activeCar != null)
+            {
+                _activeCar.OnReadyForGuidedReverse -= BeginGuiding;
+                _activeCar = null;
+            }
+            if (_pendingAlignCar != null)
+            {
+                _pendingAlignCar.OnReadyForGuidedReverse -= BeginGuiding;
+                _pendingAlignCar = null;
+            }
+            firstPersonController?.SetJumpSuppressed(false);
+            ghostPreview?.Hide();
+            _guideMap?.Disable();
+            ClearGuidePrompt();
+        }
+
+        public void TickGuide(float deltaTime)
+        {
+            if (_session == null) return;
+
+            if (_activeCar == null || _activeCar.State != CarState.GuidedReversing)
+            {
+                AbortGuiding();
+                return;
+            }
+
+            if (_guideMap != null && _guideMap.enabled)
+            {
+                bool held = _beckonHoldAction != null && _beckonHoldAction.IsPressed();
+                _session.SetBeckonHeld(held);
+
+                if (_stopSignalAction != null && _stopSignalAction.WasPressedThisFrame())
+                {
+                    _session.TriggerStopSignal();
+                }
+
+                if (_session.State == ParkingGuideState.Reversing)
+                {
+                    PublishGuidePrompt("prompt_stop_hint", "Space");
+                }
+                else if (_session.State == ParkingGuideState.WaitingBeckon || _session.State == ParkingGuideState.PausedByDriver)
+                {
+                    PublishGuidePrompt("prompt_beckon_hint", "LMB");
+                }
+            }
+
+            _session.Tick(deltaTime);
+            _activeCar.SetGuidedRearPositionMeters(_session.CurrentPositionMeters);
+
+            if (_session.State == ParkingGuideState.Completed)
+            {
+                FinishGuiding();
+            }
+        }
+
+        private void Update()
+        {
+            if (_pendingAlignCar != null && _pendingAlignCar.State != CarState.Aligning)
+            {
+                _pendingAlignCar.OnReadyForGuidedReverse -= BeginGuiding;
+                _pendingAlignCar = null;
+            }
+
+            if (_session != null)
+            {
+                TickGuide(Time.deltaTime);
+                return;
+            }
+
+            if (IsBusy) return;
+
+            UpdateSpotAiming();
+        }
+
+        private void UpdateSpotAiming()
+        {
+            if (streetZone == null || trafficSpawner == null || playerCamera == null) return;
+
+            CarAIController waitingCar = trafficSpawner.GetFirstWaitingCar();
+            if (waitingCar == null || waitingCar.Archetype == null)
+            {
+                ghostPreview?.Hide();
+                _hasValidAimSpot = false;
+                ClearGuidePrompt();
+                return;
+            }
+
+            Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask))
+            {
+                float aimMeters = streetZone.WorldToCurbMeters(hit.point);
+                _lastAimSpot = streetZone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
+                _hasValidAimSpot = _lastAimSpot.Fits;
+                ghostPreview?.Show(streetZone, _lastAimSpot, waitingCar.Archetype.WidthMeters);
+
+                if (_hasValidAimSpot)
+                {
+                    PublishGuidePrompt("prompt_call_car", "E");
+                    bool callPressed = (_interactAction != null && _interactAction.WasPressedThisFrame()) ||
+                                       (_primaryAction != null && _primaryAction.WasPressedThisFrame());
+                    if (callPressed && waitingCar.AssignParkingSpot(_lastAimSpot))
+                    {
+                        _pendingAlignCar = waitingCar;
+                        waitingCar.OnReadyForGuidedReverse += BeginGuiding;
+                        if (_lastAimSpot.HasObstacleBehind) ghostPreview?.Hide();
+                        ClearGuidePrompt();
+                    }
+                }
+                else
+                {
+                    ClearGuidePrompt();
+                }
+            }
+            else
+            {
+                ghostPreview?.Hide();
+                _hasValidAimSpot = false;
+                ClearGuidePrompt();
+            }
+        }
+
+        private void FinishGuiding()
+        {
+            var car = _activeCar;
+            var session = _session;
+            _activeCar = null;
+            _session = null;
+            firstPersonController?.SetJumpSuppressed(false);
+            ghostPreview?.Hide();
+            _guideMap?.Disable();
+            ClearGuidePrompt();
+
+            if (car == null || car.State != CarState.GuidedReversing || session == null || streetZone == null) return;
+            car.OnReadyForGuidedReverse -= BeginGuiding;
+
+            float rawGap = streetZone.CurbSolver.ComputeRearGapMeters(
+                car.CarId,
+                session.CurrentPositionMeters,
+                car.AssignedSpot.RearLimitMeters);
+            float gap = car.AssignedSpot.HasObstacleBehind ? rawGap : Mathf.Abs(rawGap);
+
+            ParkingEvaluationResult eval = ParkingEvaluator.Evaluate(
+                gapMeters: gap,
+                collided: session.Collided,
+                isIllegalZone: car.AssignedSpot.IsIllegalZone,
+                baseTip: car.Archetype.BaseTipAmount,
+                vehicleTipMult: car.Archetype.BaseTipMultiplier,
+                driverTipMult: car.Driver.TipMultiplier,
+                refusePayChance: car.Driver.RefusePayChance,
+                insultChance: car.Driver.InsultChance,
+                vestEquipped: vestEquipped,
+                rngRoll01Pay: Random.value,
+                rngRoll01Insult: Random.value);
+
+            car.CompleteParking(eval);
+
+            if (eval.TipAmount > 0 && _wallet != null)
+            {
+                _wallet.AddMoney(eval.TipAmount, TransactionSource.ParkingTip);
+            }
+
+            EventBus.Publish(new ParkingCompletedEvent(
+                streetZone.ZoneId,
+                eval.Grade,
+                eval.TipAmount,
+                eval.XpAwarded,
+                eval.IsIllegalZone));
+        }
+
+        private void BindInput()
+        {
+            if (inputActions == null) return;
+            _onFootMap = inputActions.FindActionMap("OnFoot", false) ?? inputActions.FindActionMap("Player", false);
+            _guideMap = inputActions.FindActionMap("ParkingGuide", false);
+            _interactAction = _onFootMap?.FindAction("Interact", false);
+            _primaryAction = _onFootMap?.FindAction("PrimaryAction", false);
+            _beckonHoldAction = _guideMap?.FindAction("BeckonHold", false);
+            _stopSignalAction = _guideMap?.FindAction("StopSignal", false);
+        }
+
+        private void PublishGuidePrompt(string entryKey, string keyHint)
+        {
+            _showingGuidePrompt = true;
+            EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", entryKey, keyHint));
+        }
+
+        private void ClearGuidePrompt()
+        {
+            if (!_showingGuidePrompt) return;
+            _showingGuidePrompt = false;
+            EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+        }
+    }
+}

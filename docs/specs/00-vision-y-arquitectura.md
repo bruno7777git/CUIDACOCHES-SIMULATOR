@@ -63,7 +63,7 @@ Antes de redactar esta suite de especificaciones se evaluaron tres enfoques:
 ### Decisiones fijas del autor
 - Primera persona en 3D, interfaz muy limpia, tono de sátira caótica con humor negro y algo de crudeza (referente: *Schedule I*).
 - Plataforma objetivo: PC / Steam con **localización Español + Inglés** preparada desde el Hito 1 (`Unity Localization` en textos, diálogos y comandos de voz); arte 3D estilizado, sencillo y "medio boludo" (no AAA).
-- Estacionamiento en 3 capas: Tetris de cuadra + guía física *"dale… ¡PARÁ!"* a ojo entre paragolpes (con personalidades de conductores y modo voz opcional) + Valet ocasional con llaves.
+- Estacionamiento enfocado en **ritmo rápido + conducción jugable (decisión post-Hito 1)**: los autos comunes se acomodan en un **trámite rápido y táctico de ~3 s** (elegir el hueco del Tetris de cuadra, decidir riesgos de garaje/cordón amarillo/doble fila y cobrar/encarar al que no paga), mientras que el **Valet jugable en primera persona pasa a ser la mecánica protagonista de autos** (clientes que te tiran las llaves con mucha frecuencia para meterlos vos, con riesgo de choque y robo de cenicero). El verdadero corazón minuto a minuto se reparte entre Valet, semáforo contrarreloj, peleas, policía, vicios y defensa de la carpa.
 - Limpieza interactiva de vidrios con el mouse (tanto en autos de tus cuadras como en un **semáforo real** antes de que corte el rojo; pueden no pagar y putearte) y rayado de autos con riesgo de ser atrapado.
 - Supervivencia completa: hambre, sed (almacén de mala fama), **mear y hacer caca en la calle** (escondido por ser delito o en medio de la vereda si te pinta), **adicción permanente desde el Día 1 que escala cuanto más consumís** (colillas/botellas/alcohol/drogas con abstinencia como debuff), y vicios con buffs + debuffs temporales (ej. resaca).
 - Conflicto y **libertad de violencia sandbox**: podés pelear o atropellar a cualquier NPC (peatones, conductores, almacenero y policías) con escalada policial real; policía que te odia, putea, a veces quiere pegarte (sin abusar) y te arresta por delitos; otros cuidacoches rivales (controlan inicialmente Cuadras 2 y 3, quieren tu cuadra, tu carpa o robarte plata/drogas al dejarte KO) y amigos (para drogarse/tomar juntos).
@@ -83,7 +83,7 @@ Todos los specs viven en `docs/specs/` y están diseñados para que cada documen
 | Doc | Archivo | Qué especifica | Módulos Unity |
 |-----|---------|----------------|---------------|
 | **00** | `00-vision-y-arquitectura.md` | Visión, tono, objetivos, enfoque elegido e índice maestro | General |
-| **01** | `01-core-loop-estacionamiento-y-vehiculos.md` | Tetris de cuadra, guía *"dale… ¡PARÁ!"*, voz opcional, Valet, limpieza de vidrios, rayado y vehículos de pobre | `Parking`, `Vehicles` |
+| **01** | `01-core-loop-estacionamiento-y-vehiculos.md` | Tetris de cuadra, estacionamiento rápido (~3 s), **Valet protagonista con llaves**, limpieza de vidrios en cuadra y semáforo, rayado y vehículos de pobre | `Parking`, `Vehicles` |
 | **02** | `02-supervivencia-vicios-y-economia.md` | Hambre, sed, mear/cagar en la calle, adicción/abstinencia, buffs/resaca, carpa, almacén y economía | `Survival`, `Economy`, `Camp` |
 | **03** | `03-ia-calle-policia-y-combate.md` | IA de conductores, peatones, policía, cuidacoches rivales y amigos, delitos, combate melee y KO | `AI`, `Combat`, `Crime` |
 | **04** | `04-mundo-ciclo-clima-y-eventos.md` | Layout del barrio V1, `StreetZone`, ciclo Mañana/Tarde/Noche, climas y eventos dinámicos | `World`, `Weather`, `Events` |

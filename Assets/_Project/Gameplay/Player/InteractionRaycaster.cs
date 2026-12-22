@@ -1,0 +1,118 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Cuidacoches.Core.Events;
+using Cuidacoches.Core.Interfaces;
+
+namespace Cuidacoches.Gameplay.Player
+{
+    public class InteractionRaycaster : MonoBehaviour
+    {
+        [SerializeField] private Camera targetCamera;
+        [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private float maxDistance = 4.5f;
+        [SerializeField] private LayerMask interactMask = ~0;
+
+        private InputAction _interactAction;
+        private bool _promptVisible;
+        private string _lastTable;
+        private string _lastKey;
+        private string _lastHint;
+
+        public IInteractable CurrentTarget { get; private set; }
+
+        private void Awake()
+        {
+            BindInput();
+        }
+
+        private void OnEnable()
+        {
+            _interactAction?.Enable();
+        }
+
+        private void OnDisable()
+        {
+            _interactAction?.Disable();
+            EvaluateTarget(null);
+        }
+
+        public void ConfigureForSetup(Camera cam, InputActionAsset actions)
+        {
+            targetCamera = cam;
+            inputActions = actions;
+            BindInput();
+        }
+
+        private void BindInput()
+        {
+            if (inputActions == null) return;
+            var map = inputActions.FindActionMap("OnFoot", false) ?? inputActions.FindActionMap("Player", false);
+            _interactAction = map?.FindAction("Interact", false);
+        }
+
+        private void Update()
+        {
+            if (targetCamera != null)
+            {
+                Ray ray = targetCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                IInteractable hitInteractable = null;
+                if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, interactMask, QueryTriggerInteraction.Collide))
+                {
+                    hitInteractable = hit.collider.GetComponentInParent<IInteractable>();
+                }
+                EvaluateTarget(hitInteractable);
+            }
+
+            if (CurrentTarget != null && _interactAction != null && _interactAction.WasPressedThisFrame())
+            {
+                TryInteractCurrent();
+            }
+        }
+
+        public void EvaluateTarget(IInteractable hitTarget)
+        {
+            bool valid = hitTarget != null &&
+                         !(hitTarget is UnityEngine.Object unityObj && unityObj == null) &&
+                         hitTarget.CanInteract;
+
+            if (!valid)
+            {
+                CurrentTarget = null;
+                if (_promptVisible)
+                {
+                    _promptVisible = false;
+                    _lastTable = null;
+                    _lastKey = null;
+                    _lastHint = null;
+                    EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+                }
+                return;
+            }
+
+            CurrentTarget = hitTarget;
+            if (!_promptVisible ||
+                _lastTable != hitTarget.PromptTable ||
+                _lastKey != hitTarget.PromptKey ||
+                _lastHint != hitTarget.KeyHint)
+            {
+                _promptVisible = true;
+                _lastTable = hitTarget.PromptTable;
+                _lastKey = hitTarget.PromptKey;
+                _lastHint = hitTarget.KeyHint;
+                EventBus.Publish(new InteractionPromptEvent(true, _lastTable, _lastKey, _lastHint));
+            }
+        }
+
+        public bool TryInteractCurrent()
+        {
+            if (CurrentTarget == null || (CurrentTarget is UnityEngine.Object uo && uo == null) || !CurrentTarget.CanInteract)
+            {
+                EvaluateTarget(null);
+                return false;
+            }
+
+            CurrentTarget.Interact(gameObject);
+            return true;
+        }
+    }
+}

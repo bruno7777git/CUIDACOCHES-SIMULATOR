@@ -1,0 +1,30 @@
+{
+    "name": "Cuidacoches.Tests.EditMode",
+    "rootNamespace": "Cuidacoches.Tests.EditMode",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Cuidacoches.Core",
+        "Cuidacoches.Data",
+        "Cuidacoches.Gameplay",
+        "Cuidacoches.UI",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
