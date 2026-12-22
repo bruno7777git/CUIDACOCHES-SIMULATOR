@@ -1,0 +1,87 @@
+using UnityEngine;
+using Cuidacoches.Core.Types;
+
+namespace Cuidacoches.Core.Events
+{
+    public readonly struct ParkingCompletedEvent
+    {
+        public readonly string ZoneId;
+        public readonly ParkingGrade Grade;
+        public readonly int TipAmount;
+        public readonly int XpAwarded;
+        public readonly bool IsIllegalZone;
+
+        public ParkingCompletedEvent(string zoneId, ParkingGrade grade, int tipAmount, int xpAwarded, bool isIllegalZone)
+        {
+            ZoneId = zoneId;
+            Grade = grade;
+            TipAmount = tipAmount;
+            XpAwarded = xpAwarded;
+            IsIllegalZone = isIllegalZone;
+        }
+    }
+
+    public readonly struct MoneyChangedEvent
+    {
+        public readonly int NewBalance;
+        public readonly int Delta;
+        public readonly TransactionSource Source;
+
+        public MoneyChangedEvent(int newBalance, int delta, TransactionSource source)
+        {
+            NewBalance = newBalance;
+            Delta = delta;
+            Source = source;
+        }
+    }
+
+    public readonly struct CrimeCommittedEvent
+    {
+        public readonly CrimeType CrimeType;
+        public readonly Vector3 Position;
+        public readonly string CulpritId;
+        public readonly float VisibilityRadius;
+        public readonly bool CulpritMasked;
+
+        public CrimeCommittedEvent(CrimeType crimeType, Vector3 position, string culpritId, float visibilityRadius, bool culpritMasked = false)
+        {
+            CrimeType = crimeType;
+            Position = position;
+            CulpritId = culpritId;
+            VisibilityRadius = visibilityRadius;
+            CulpritMasked = culpritMasked;
+        }
+    }
+
+    public readonly struct InteractionPromptEvent
+    {
+        public readonly bool Visible;
+        public readonly string TableName;
+        public readonly string EntryKey;
+        public readonly string KeyHint;
+
+        public InteractionPromptEvent(bool visible, string tableName, string entryKey, string keyHint)
+        {
+            Visible = visible;
+            TableName = tableName;
+            EntryKey = entryKey;
+            KeyHint = keyHint;
+        }
+    }
+
+    public readonly struct DriverBarkEvent
+    {
+        public readonly Vector3 WorldPosition;
+        public readonly string TableName;
+        public readonly string EntryKey;
+        public readonly float DurationSeconds;
+
+        public DriverBarkEvent(Vector3 worldPosition, string tableName, string entryKey, float durationSeconds = 2.5f)
+        {
+            WorldPosition = worldPosition;
+            TableName = tableName;
+            EntryKey = entryKey;
+            DurationSeconds = durationSeconds;
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "name": "Cuidacoches.Gameplay",
+    "rootNamespace": "Cuidacoches.Gameplay",
+    "references": [
+        "Cuidacoches.Core",
+        "Cuidacoches.Data",
+        "Unity.InputSystem",
+        "Unity.Localization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
