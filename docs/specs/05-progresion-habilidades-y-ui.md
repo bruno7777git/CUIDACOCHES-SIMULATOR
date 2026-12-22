@@ -29,7 +29,7 @@ El jugador sube de nivel realizando actividades reales del oficio callejero, des
 El árbol se divide en **3 ramas diferenciadas** (5–6 nodos por rama en V1, con prerrequisitos claros) para que puedas armar **builds distintas en cada partida nueva** y volver a jugarlo con otro estilo:
 
 ### Rama A — Laburo y Chamuyo *(Oficio, Carisma y Plata)*
-1. **Ojo Clínico:** muestra con mayor claridad la zona óptima en *"dale… ¡PARÁ!"* y aumenta margen de estacionamiento milimétrico `+20%`.
+1. **Ojo Clínico:** mejor precisión en el auto-park rápido y mayor margen de estacionamiento **Milimétrico** `+20%` al estacionar en modo **Valet**.
 2. **Trapo Rápido:** limpiás los vidrios un `40%` más rápido y con radio más ancho.
 3. **Labia Callejera:** reduce un `30%` la probabilidad de que los conductores se nieguen a pagar o te puteen.
 4. **Propinero Nato:** `+25%` a todas las propinas en efectivo (incluye Valet).

@@ -15,17 +15,17 @@ El oficio del cuidacoches ocurre en tiempo real en primera persona sobre las cua
 [Buscando lugar] (luz de giro prendida, avanza despacio, toca bocina si espera mucho)
       ↓
   ┌───┴─────────────────────────────────────────┐
-  │ A) Estacionamiento normal (75-85% autos)    │ B) Valet con llaves (15-25%, más en boliche/VIP)
-  │ 1. Jugador apunta hueco y lo llama          │ 1. Conductor baja y te tira las llaves
-  │ 2. Auto se alinea y empieza marcha atrás    │ 2. Jugador sube y lo maneja en 1ra persona
-  │ 3. Jugador se para atrás: "Dale... ¡PARÁ!"  │ 3. Lo estaciona donde quiera (Tetris/doble fila)
-  │ 4. Evaluación de distancia + personalidad   │ 4. Opcional: robar monedas del cenicero
+  │ A) Estacionamiento rápido / Tetris (~40-50%)│ B) Valet con llaves (~50-60%, 75%+ en VIP/Boliche)
+  │ 1. Jugador apunta hueco y lo llama [E]      │ 1. Conductor baja y te tira las llaves [E]
+  │ 2. Auto entra y estaciona solo en ~3 s      │ 2. Jugador sube y lo maneja en 1ra persona
+  │ 3. Propina según hueco, riesgo y perfil     │ 3. Lo clava en un hueco apretado o doble fila
+  │    (libre para ir al semáforo / caos ya!)   │ 4. Opcional: robar monedas del cenicero [F]
   └───┬─────────────────────────────────────────┘
       ↓
 [Auto estacionado] → Conductor baja (paga propina / se hace el boludo / te putea)
       ↓
 [Acciones opcionales sobre el auto]
-  • Limpiar vidrios (interactivo con mouse → chance de propina extra o puteada)
+  • Limpiar vidrios (interactivo con mouse → cuadra o SEMÁFORO en rojo contrarreloj)
   • Rayar el auto (venganza si no pagó/puteó → riesgo de testigo/policía)
       ↓
 [Salida del auto] (tras X minutos in-game; libera el espacio del Tetris)
@@ -51,15 +51,16 @@ En lugar de cajones fijos gigantes donde siempre entra cualquier auto, cada cord
 
 ---
 
-## 3. Capa 2: Guía Física "Dale… ¡PARÁ!"
+## 3. Capa 2: Estacionamiento Rápido y Táctico (~3 s) *(Actualizado post-Hito 1)*
 
-Diseñada para durar **5 a 12 segundos por auto**, 100% en primera persona, sin menús y con comedia física real.
+> **Decisión de iteración post-Hito 1:** Tras probar la guía manual *"dale… ¡PARÁ!"*, se decidió **combinar gestión rápida + más Valet jugable** para que acomodar autos comunes no se vuelva lento ni repetitivo, liberando al jugador para enfocarse en el **Valet**, el **semáforo** y el **caos de la calle**.
 
-### Flujo paso a paso
-1. **Llamar al auto:** mirando un hueco válido cerca de un auto que busca lugar, el jugador presiona `E` (o clic izquierdo). El personaje hace un gesto con la mano/trapo y el auto gira y se posiciona automáticamente en la entrada del hueco.
-2. **Posicionarse:** el jugador se mueve libremente en primera persona para pararse cerca del paragolpes trasero (o donde tenga buena línea de visión entre los autos).
-3. **Dar marcha atrás ("Dale, dale"):** mientras el jugador mantiene **Clic Izquierdo** (o dice *"dale"* / *"atrás"* en modo voz), su mano hace la seña de venir y el auto retrocede por su curva precalculada hacia el tope trasero. Si un conductor cauteloso (ej. *Abuela*) frena solo a mitad de camino, el jugador puede volver a hacerle seña sin cerrar la maniobra.
-4. **Frenar y confirmar ("¡PARÁ!"):** el frenado es de **un solo intento (one-shot)** `[Propuesta del desarrollador]` para preservar la tensión del timing (evitando micro-toques que anulen el retraso de frenado por borrachera o nieve): al **soltar Clic Izquierdo** (tras haber iniciado marcha atrás), pulsar **`Espacio`** (palmada en el baúl) o decir **"¡PARÁ!"** por micrófono, el conductor frena definitivamente y se evalúa la maniobra.
+### Flujo por defecto (Auto-Park táctico en ~3 segundos)
+1. **Elegís el hueco (el Tetris):** mirando un espacio válido en tu cuadra (legal, garaje arriesgado o cordón amarillo), presionás `E` (o clic izquierdo). El personaje hace la seña y el auto **se acomoda solo** con buena animación y sonido de motor en ~2.5–3.5 segundos — **no te deja atado ni bloquea tu movimiento**.
+2. **Seguís jugando en caliente:** mientras ese auto se guarda, ya podés atender otro coche, correr al semáforo en rojo, fajarte con un rival o esconderte a mear.
+3. **Resolución y pago:** al frenar, el conductor baja y evalúa según el tipo de hueco (si lo apretaste bien en el Tetris deja espacio extra), el equipo (chaleco reflectivo) y su personalidad (**Rata** se hace el boludo y te putea, **Borracho** paga de más, **Apurado** deja propina rápida).
+
+*(Nota técnica: `ParkingGuideSession` construido en Hito 1 queda preservado como módulo opcional por si se reintroduce un modo manual o desafío puntual de guía por voz más adelante, pero deja de ser el cuello de botella del flujo principal).*
 
 ### Evaluación de resultado `[Propuesta del desarrollador]`
 Se mide la distancia `d` entre el paragolpes trasero del auto y el obstáculo/auto detrás —o, si el cordón está vacío, el borde trasero de la silueta proyectada que apuntó el jugador (ajustada automáticamente al fin del cordón o garaje):
@@ -96,14 +97,15 @@ Cada auto instancia un `DriverProfileSO` que vuelve cada maniobra distinta:
 
 ---
 
-## 4. Capa 3: Valet de Alto Riesgo
+## 4. Capa 3: Valet Jugable (Mecánica Estrella de Autos)
 
-- **Flujo en 1 fase `[Propuesta del desarrollador]`:** un porcentaje de conductores VIP, apurados o borrachos (especialmente en **Noche de Boliche** o **Recital**) bajan en la vereda y te tiran las llaves (`[E] Aceptar llaves` / `[Q] Rechazar`) mientras esperan ahí unos segundos a que lo metas en un hueco. Al bajarte y devolverle las llaves se evalúa y cobrás al instante (evita malabarear 6 juegos de llaves a la vez en V1).
-- **Conducción y límites:** el jugador entra al asiento del conductor en primera persona con física arcade liviana (`WheelCollider` simple o controlador cinemático-físico estable) `[Propuesta del desarrollador]`. Si intentás alejarte fuera de la cuadra/zona con el auto ajeno (robo/paseo), el dueño grita, se cancela el Valet y se dispara un `CrimeEvent(CrimeType.CarTheft)` con alerta policial inmediata y el vehículo queda marcado como robado.
-- **Modificador por estado:** si el jugador está borracho o drogado, la dirección tiene deriva o sensibilidad exagerada (comedia pura).
+- **Proporción ampliada `[Decisión post-Hito 1]`:** pasa a ser la acción física estrella del trabajo con autos: **~50–60% de los autos** en días normales (y **75%+** en **Noche de Boliche**, **Recitales** o conductores VIP/borrachos) bajan en la vereda y te tiran las llaves (`[E] Aceptar llaves` / `[Q] Rechazar` para despacharlo en modo rápido si estás ocupado).
+- **Flujo en 1 fase `[Propuesta del desarrollador]`:** el dueño espera en la vereda mientras vos manejás el auto en primera persona y lo metés en el hueco que elijas (o en doble fila arriesgada); al bajarte y devolverle las llaves se evalúa (precisión + daño al auto) y cobrás al instante.
+- **Conducción táctil y cómica:** física arcade ágil y responsiva (aceleración viva, freno de mano `Espacio` para meterlo de costado, sonido de motor/goma) con límites claros: si intentás alejarte fuera de la cuadra/zona con el auto ajeno, el dueño grita, se cancela el Valet y se dispara `CrimeEvent(CrimeType.CarTheft)` con alerta policial inmediata.
+- **Modificador por estado:** si el jugador está borracho o drogado, la dirección tiene deriva o sensibilidad exagerada; en lluvia/nieve el auto patina más.
 - **Tentación del Cenicero (`AshtrayLoot`):** mientras estás adentro del auto, mirando la consola central podés apretar `F` para manotear monedas/billetes sueltos o un cigarrillo.
   - Riesgo: si el dueño tiene línea de visión directa hacia el habitáculo o si falla un chequeo de sospecha al devolver las llaves, se da cuenta, te putea, no te paga el Valet y puede llamar a la policía o pegarte.
-- **Entrega:** al bajar y devolver las llaves al dueño que espera en la vereda, se evalúa si el auto quedó sano y bien metido (gran propina) o rayado/chocado (quilombo).
+- **Entrega:** propinas mucho más altas que en auto-park (recompensando meterlo vos sin rayarlo y aprovechando bien el Tetris de la cuadra).
 
 ---
 

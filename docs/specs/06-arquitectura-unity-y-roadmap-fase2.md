@@ -117,8 +117,8 @@ Para programar de forma incremental y tener algo jugable en cada paso:
 
 1. **Hito 1 — Base Jugable, Localización ES/EN y Cuadra 1 (Vertical Slice de Estacionamiento):**
    - `Core` (EventBus), `Localization` (`es`/`en`), `Player` (FPS limpio), `StreetZone` + `CurbSpace` (Cuadra 1 en greybox), autos spawneando, mecánica **"Dale… ¡PARÁ!"** (one-shot), evaluación de propinas y HUD mínimo.
-2. **Hito 2 — Oficio Completo (Valet, Semáforo, Limpieza, Venganza y Voz ES/EN):**
-   - Valet en 1 fase + robo de cenicero, intersección con **semáforo real (`TrafficLightIntersection`)**, limpieza interactiva de vidrios con mouse, rayado de autos y modo voz opcional localizado (`IVoiceCommandProvider`).
+2. **Hito 2 — Oficio Completo (Pivot 1+3: Auto-Park Rápido, Valet Protagonista, Semáforo, Limpieza y Venganza):**
+   - Estacionamiento común convertido a **auto-park táctico de ~3 s** (sin atar al jugador), **Valet jugable en 1ra persona como estrella** (~50–60% autos, conducción arcade + freno de mano + robo de cenicero), intersección con **semáforo real (`TrafficLightIntersection`)**, limpieza interactiva de vidrios con mouse y rayado de autos. *(El modo voz / guía manual queda opcional y diferido).*
 3. **Hito 3 — Supervivencia, Mear/Cagar, Adicción Permanente, Carpa y Almacén:**
    - Estadísticas vitales, excreción con chequeo de testigos, colillas/botellas en vereda, adicción permanente y escalable desde Día 1 + buffs/resaca, carpa (dormir + stash + recuperación + dormir sin carpa + guardado JSON) y Almacén de Mala Fama.
 4. **Hito 4 — IA Callejera, Violencia Sandbox, Conquista de Cuadras y Policía:**
