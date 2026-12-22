@@ -139,21 +139,28 @@ namespace Cuidacoches.Gameplay.World
             }
         }
 
-        private void SpawnPassingCar()
+        public GameObject SpawnPassingCarForTest() => SpawnPassingCar();
+
+        private GameObject SpawnPassingCar()
         {
-            if (trafficCarPrefabs == null || trafficCarPrefabs.Length == 0 || spawnPoint == null) return;
+            if (trafficCarPrefabs == null || trafficCarPrefabs.Length == 0 || spawnPoint == null) return null;
             GameObject prefab = trafficCarPrefabs[Random.Range(0, trafficCarPrefabs.Length)];
-            if (prefab == null) return;
+            if (prefab == null) return null;
 
             GameObject go = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
-            go.name = $"TrafficCar_{prefab.name}";
+            string uid = System.Guid.NewGuid().ToString("N").Substring(0, 8);
+            go.name = $"TrafficCar_{prefab.name}_{uid}";
             var ai = go.GetComponent<Cuidacoches.Gameplay.Vehicles.CarAIController>();
-            if (ai != null)
+            if (ai != null) DestroyImmediate(ai);
+
+            var ws = go.GetComponentInChildren<Cuidacoches.Gameplay.Parking.WindshieldZone>();
+            if (ws != null)
             {
-                ai.AtTrafficLight = true;
-                Destroy(ai);
+                ws.Configure($"traffic_{uid}", isAtTrafficLight: true, tipAmount: 18, dirtRenderer: ws.GetComponent<Renderer>());
             }
+
             _queuedCars.Add(go.transform);
+            return go;
         }
 
         private void PruneQueue()

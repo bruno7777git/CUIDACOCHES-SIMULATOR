@@ -53,11 +53,12 @@ namespace Cuidacoches.Tests.EditMode.Parking
 
                 cleaner.BeginCleaning(zone);
                 Assert.IsTrue(cleaner.IsCleaning);
-                Assert.IsTrue(fps.IsMovementLocked);
+                Assert.IsFalse(fps.enabled);
 
                 // Traffic light turns Green -> must abort cleanly and unlock FPS (Review Focus #2)
                 EventBus.Publish(new TrafficLightChangedEvent("corner_main", TrafficLightPhase.Green, 10f));
                 Assert.IsFalse(cleaner.IsCleaning);
+                Assert.IsTrue(fps.enabled);
                 Assert.IsFalse(fps.IsMovementLocked);
             }
             finally

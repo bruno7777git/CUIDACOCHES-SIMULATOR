@@ -12,14 +12,16 @@ namespace Cuidacoches.Gameplay.Parking
         [SerializeField] private float requiredHoldSeconds = 2.5f;
 
         private CarKeyingProgress _progress;
+        private bool _scratchedLocal;
 
-        public bool IsScratched => targetCar != null && targetCar.IsScratched;
+        public bool IsScratched => _scratchedLocal || (targetCar != null && targetCar.IsScratched);
         public float Progress01 => _progress != null ? _progress.Progress01 : 0f;
 
         private void Awake()
         {
             if (targetCar == null) targetCar = GetComponent<CarAIController>();
             _progress = new CarKeyingProgress(requiredHoldSeconds);
+            _scratchedLocal = false;
             if (scratchDecalObject != null) scratchDecalObject.SetActive(false);
         }
 
@@ -28,6 +30,7 @@ namespace Cuidacoches.Gameplay.Parking
             targetCar = car;
             scratchDecalObject = decal;
             _progress = new CarKeyingProgress(requiredHoldSeconds);
+            _scratchedLocal = false;
             if (scratchDecalObject != null) scratchDecalObject.SetActive(false);
         }
 
@@ -44,6 +47,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void ApplyScratch()
         {
+            _scratchedLocal = true;
             if (targetCar != null)
             {
                 targetCar.MarkScratched();

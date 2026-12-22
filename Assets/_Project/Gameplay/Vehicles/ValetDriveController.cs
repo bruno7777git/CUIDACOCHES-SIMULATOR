@@ -39,6 +39,9 @@ namespace Cuidacoches.Gameplay.Vehicles
         private float _currentSpeed;
         private float _damageRatio;
         private float _cabinYaw;
+        private CharacterController _playerCC;
+        private InteractionRaycaster _playerRaycaster;
+        private CarKeyingController _playerKeying;
         private Transform _savedCameraParent;
         private Vector3 _savedCameraLocalPos;
         private Quaternion _savedCameraLocalRot;
@@ -109,8 +112,14 @@ namespace Cuidacoches.Gameplay.Vehicles
 
             if (playerController != null)
             {
+                _playerCC = playerController.GetComponent<CharacterController>();
+                _playerRaycaster = playerController.GetComponent<InteractionRaycaster>();
+                _playerKeying = playerController.GetComponent<CarKeyingController>();
                 playerController.SetMovementLocked(true);
-                playerController.gameObject.SetActive(false);
+                playerController.enabled = false;
+                if (_playerCC != null) _playerCC.enabled = false;
+                if (_playerRaycaster != null) _playerRaycaster.enabled = false;
+                if (_playerKeying != null) _playerKeying.enabled = false;
             }
 
             if (playerCamera != null)
@@ -173,7 +182,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             Vector3 deltaMove = _activeCar.transform.forward * (_currentSpeed * Time.deltaTime);
             // Simple collision probe ahead to simulate minor bumper bumps
             if (deltaMove.sqrMagnitude > 0.0001f &&
-                Physics.SphereCast(_activeCar.transform.position + Vector3.up * 0.6f, 0.7f, deltaMove.normalized, out RaycastHit hit, deltaMove.magnitude + 0.9f))
+                Physics.SphereCast(_activeCar.transform.position + Vector3.up * 1.1f, 0.55f, deltaMove.normalized, out RaycastHit hit, deltaMove.magnitude + 0.9f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (!hit.transform.IsChildOf(_activeCar.transform) && hit.collider.gameObject != _activeCar.gameObject)
                 {
@@ -206,6 +215,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 EventBus.Publish(new CrimeCommittedEvent(CrimeType.CarTheft, _activeCar.transform.position, "Player", 22f, false));
                 EventBus.Publish(new DriverBarkEvent(_activeCar.transform.position + Vector3.up * 2.1f, "Barks_Strings", "bark_car_stolen", 3.5f));
+                EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "valet_theft_alert", string.Empty));
                 ExitValet(deliver: false);
                 return;
             }
@@ -257,32 +267,42 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 if (car != null)
                 {
-                    playerController.transform.position = car.transform.position - car.transform.right * (car.Archetype != null ? car.Archetype.WidthMeters * 0.85f + 0.6f : 1.8f) + Vector3.up * 0.95f;
+                    playerController.transform.position = car.transform.position - car.transform.right * (car.Archetype != null ? car.Archetype.WidthMeters * 0.85f + 0.6f : 1.8f) + Vector3.up * 0.1f;
                 }
-                playerController.gameObject.SetActive(true);
+                if (_playerCC != null) _playerCC.enabled = true;
+                playerController.enabled = true;
+                if (_playerRaycaster != null) _playerRaycaster.enabled = true;
+                if (_playerKeying != null) _playerKeying.enabled = true;
                 playerController.SetMovementLocked(false);
             }
 
             if (deliver && car != null && session != null && car.Zone != null && car.Archetype != null)
             {
+                Vector3 localPos = car.Zone.CurbOrigin.InverseTransformPoint(car.transform.position);
+                bool nearCurb = Mathf.Abs(localPos.x) <= 2.4f && localPos.z >= -1f && localPos.z <= car.Zone.CurbLengthMeters + 1f;
                 float curbPos = car.Zone.WorldToCurbMeters(car.transform.position);
-                var query = car.Zone.CurbSolver.EvaluateSpot(curbPos, car.Archetype.LengthMeters);
+                var query = nearCurb
+                    ? car.Zone.CurbSolver.EvaluateSpot(curbPos, car.Archetype.LengthMeters)
+                    : new CurbSpotQueryResult(false, false, 0f, 0f, 0f, CurbZoneType.LegalCurb, 0f);
+
                 ParkingGrade grade = _damageRatio >= 0.75f
                     ? ParkingGrade.Crashed
-                    : (query.Fits && query.ClearanceMeters < 0.75f ? ParkingGrade.Millimetric : ParkingGrade.Good);
+                    : (!nearCurb || !query.Fits
+                        ? ParkingGrade.Poor
+                        : (query.ClearanceMeters < 0.75f ? ParkingGrade.Millimetric : ParkingGrade.Good));
 
                 int tip = session.ComputeDeliveryTip(grade, _damageRatio);
-                int xp = grade == ParkingGrade.Millimetric ? 40 : (grade == ParkingGrade.Good ? 25 : 0);
+                int xp = grade == ParkingGrade.Millimetric ? 40 : (grade == ParkingGrade.Good ? 25 : 5);
 
                 var eval = new ParkingEvaluationResult(grade, 0.25f, query.IsIllegalZone, tip, xp, tip == 0, session.CaughtStealing || grade == ParkingGrade.Crashed);
-                car.CompleteValetDelivery(eval, query.Fits ? query : (CurbSpotQueryResult?)null);
+                car.CompleteValetDelivery(eval, query.Fits ? query : (CurbSpotQueryResult?)null, session.CaughtStealing);
 
                 if (tip > 0 && _wallet != null)
                 {
                     _wallet.AddMoney(tip, TransactionSource.ValetTip);
                 }
+                // Publish only ValetCompletedEvent so valet_complete_toast is not overwritten on the same frame
                 EventBus.Publish(new ValetCompletedEvent(car.CarId, grade, tip, xp, session.CaughtStealing));
-                EventBus.Publish(new ParkingCompletedEvent(car.Zone.ZoneId, grade, tip, xp, query.IsIllegalZone));
             }
             else if (car != null)
             {

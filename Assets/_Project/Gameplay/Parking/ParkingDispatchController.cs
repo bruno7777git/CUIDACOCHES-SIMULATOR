@@ -22,12 +22,19 @@ namespace Cuidacoches.Gameplay.Parking
         private InputAction _interactAction;
         private InputAction _rejectAction;
         private bool _showingPrompt;
+        private string _lastPromptKey;
         private bool _isValetDriving;
+        private WindshieldCleaner _cleaner;
+        private Player.InteractionRaycaster _raycaster;
+        private Player.FirstPersonController _fps;
 
         public event Action<CarAIController> OnValetAccepted;
 
         private void Awake()
         {
+            _cleaner = GetComponent<WindshieldCleaner>();
+            _raycaster = GetComponent<Player.InteractionRaycaster>();
+            _fps = GetComponent<Player.FirstPersonController>();
             BindInput();
         }
 
@@ -73,7 +80,12 @@ namespace Cuidacoches.Gameplay.Parking
 
         public bool RejectValetOffer(CarAIController car, CurbSpotQueryResult fallbackSpot)
         {
-            if (car == null || !fallbackSpot.Fits) return false;
+            if (car == null) return false;
+            if (!fallbackSpot.Fits)
+            {
+                car.CancelAndDepart();
+                return false;
+            }
             return car.StartAutoPark(fallbackSpot, _wallet);
         }
 
@@ -81,17 +93,24 @@ namespace Cuidacoches.Gameplay.Parking
         {
             if (_isValetDriving || car == null || !car.IsValetOffered) return false;
             if (car.State != CarState.Approaching && car.State != CarState.WaitingForSpot) return false;
+            if (OnValetAccepted == null) return false;
 
             car.EnterValetMode();
             ghostPreview?.Hide();
             ClearPrompt();
-            OnValetAccepted?.Invoke(car);
+            OnValetAccepted.Invoke(car);
             return true;
         }
 
         private void Update()
         {
             if (_isValetDriving || streetZone == null || trafficSpawner == null || playerCamera == null) return;
+            if ((_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning) || (_raycaster != null && _raycaster.CurrentTarget != null))
+            {
+                ghostPreview?.Hide();
+                ClearPrompt();
+                return;
+            }
 
             CarAIController waitingCar = trafficSpawner.GetFirstWaitingCar();
             if (waitingCar == null || waitingCar.Archetype == null)
@@ -101,32 +120,31 @@ namespace Cuidacoches.Gameplay.Parking
                 return;
             }
 
-            if (waitingCar.IsValetOffered)
+            if (waitingCar.IsValetOffered && waitingCar.State == CarState.WaitingForSpot)
             {
-                // Offer Valet keys directly when car is waiting or close enough
-                if (waitingCar.State == CarState.WaitingForSpot)
+                Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                CurbSpotQueryResult spot = default;
+                if (Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask))
                 {
-                    Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-                    bool aimingSpot = Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask);
-                    CurbSpotQueryResult spot = default;
-                    if (aimingSpot)
-                    {
-                        float aimMeters = streetZone.WorldToCurbMeters(hit.point);
-                        spot = streetZone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
-                        ghostPreview?.Show(streetZone, spot, waitingCar.Archetype.WidthMeters);
-                    }
-
-                    PublishPrompt("prompt_accept_valet", "E");
-                    if (_interactAction != null && _interactAction.WasPressedThisFrame())
-                    {
-                        AcceptValetOffer(waitingCar);
-                    }
-                    else if (_rejectAction != null && _rejectAction.WasPressedThisFrame() && spot.Fits)
-                    {
-                        RejectValetOffer(waitingCar, spot);
-                    }
-                    return;
+                    float aimMeters = streetZone.WorldToCurbMeters(hit.point);
+                    spot = streetZone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
+                    ghostPreview?.Show(streetZone, spot, waitingCar.Archetype.WidthMeters);
                 }
+                else
+                {
+                    ghostPreview?.Hide();
+                }
+
+                PublishPrompt("prompt_accept_valet", "E");
+                if (_interactAction != null && _interactAction.WasPressedThisFrame())
+                {
+                    AcceptValetOffer(waitingCar);
+                }
+                else if (_rejectAction != null && _rejectAction.WasPressedThisFrame())
+                {
+                    RejectValetOffer(waitingCar, spot);
+                }
+                return;
             }
 
             Ray r = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
@@ -170,7 +188,9 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void PublishPrompt(string key, string hint)
         {
+            if (_showingPrompt && _lastPromptKey == key) return;
             _showingPrompt = true;
+            _lastPromptKey = key;
             EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", key, hint));
         }
 
@@ -178,6 +198,7 @@ namespace Cuidacoches.Gameplay.Parking
         {
             if (!_showingPrompt) return;
             _showingPrompt = false;
+            _lastPromptKey = null;
             EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
         }
     }

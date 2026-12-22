@@ -16,6 +16,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         private WalletSystem _wallet;
         private InputActionMap _cleanMap;
+        private InputActionMap _onFootMap;
         private InputAction _scrubMoveAction;
         private InputAction _exitCleanAction;
 
@@ -61,7 +62,10 @@ namespace Cuidacoches.Gameplay.Parking
             _activeZone = zone;
             _cursorU = 0.5f;
             _cursorV = 0.5f;
-            playerController?.SetMovementLocked(true);
+            _onFootMap?.Disable();
+            if (playerController != null) playerController.enabled = false;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
             _cleanMap?.Enable();
             EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "prompt_clean_windshield", "Mouse / RMB"));
         }
@@ -69,18 +73,21 @@ namespace Cuidacoches.Gameplay.Parking
         public void ForceCancel(bool honk)
         {
             var zone = _activeZone;
-            if (zone == null && _cleanMap == null) return;
+            if (zone == null) return;
+
             _activeZone = null;
             _cleanMap?.Disable();
-            playerController?.SetMovementLocked(false);
-
-            if (zone != null)
+            _onFootMap?.Enable();
+            if (playerController != null)
             {
-                EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
-                if (honk)
-                {
-                    EventBus.Publish(new DriverBarkEvent(zone.transform.position + Vector3.up * 2f, "Barks_Strings", "bark_green_light_honk", 2.4f));
-                }
+                playerController.enabled = true;
+                playerController.SetMovementLocked(false);
+            }
+
+            EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+            if (honk)
+            {
+                EventBus.Publish(new DriverBarkEvent(zone.transform.position + Vector3.up * 2f, "Barks_Strings", "bark_green_light_honk", 2.4f));
             }
         }
 
@@ -121,7 +128,12 @@ namespace Cuidacoches.Gameplay.Parking
             var zone = _activeZone;
             _activeZone = null;
             _cleanMap?.Disable();
-            playerController?.SetMovementLocked(false);
+            _onFootMap?.Enable();
+            if (playerController != null)
+            {
+                playerController.enabled = true;
+                playerController.SetMovementLocked(false);
+            }
             EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
 
             if (zone == null) return;
@@ -168,6 +180,7 @@ namespace Cuidacoches.Gameplay.Parking
         private void BindInput()
         {
             if (inputActions == null) return;
+            _onFootMap = inputActions.FindActionMap("OnFoot", false);
             _cleanMap = inputActions.FindActionMap("WindshieldClean", false);
             _scrubMoveAction = _cleanMap?.FindAction("ScrubMove", false);
             _exitCleanAction = _cleanMap?.FindAction("ExitClean", false);

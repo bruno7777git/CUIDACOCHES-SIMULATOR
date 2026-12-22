@@ -12,10 +12,23 @@ namespace Cuidacoches.Gameplay.Parking
 
         private InputAction _crimeHoldAction;
         private CarKeyingInteractable _currentTarget;
+        private Player.FirstPersonController _fps;
+        private WindshieldCleaner _cleaner;
 
         private void Awake()
         {
+            _fps = GetComponent<Player.FirstPersonController>();
+            _cleaner = GetComponent<WindshieldCleaner>();
             BindInput();
+        }
+
+        private void OnDisable()
+        {
+            if (_currentTarget != null)
+            {
+                _currentTarget.TickHold(false, 0f);
+                _currentTarget = null;
+            }
         }
 
         public void ConfigureRuntime(Camera cam, InputActionAsset actions)
@@ -27,15 +40,23 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Update()
         {
-            if (playerCamera == null) return;
+            if (playerCamera == null || (_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning))
+            {
+                if (_currentTarget != null)
+                {
+                    _currentTarget.TickHold(false, 0f);
+                    _currentTarget = null;
+                }
+                return;
+            }
 
             Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             CarKeyingInteractable hitKeyable = null;
-            if (Physics.Raycast(ray, out RaycastHit hit, maxDistance))
+            if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, ~0, QueryTriggerInteraction.Ignore))
             {
                 var candidate = hit.collider.GetComponentInParent<CarKeyingInteractable>();
                 var car = candidate != null ? candidate.GetComponent<CarAIController>() : null;
-                if (candidate != null && !candidate.IsScratched && (car == null || car.State == CarState.Parked))
+                if (candidate != null && !candidate.IsScratched && car != null && car.State == CarState.Parked)
                 {
                     hitKeyable = candidate;
                 }
