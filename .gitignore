@@ -1,0 +1,56 @@
+# Este .gitignore está pensado para proyectos de Unity.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+# MemoryCaptures y grabaciones
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Asset meta data solo debe ignorarse cuando se ignora el asset
+!/[Aa]ssets/**/*.meta
+
+# Herramientas de IDE y archivos generados
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.vsconfig
+
+# Unity3D archivos de crash y reportes
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Caché de paquetes y archivos de sistema
+.DS_Store
+Thumbs.db
