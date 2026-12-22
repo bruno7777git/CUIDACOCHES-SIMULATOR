@@ -20,6 +20,7 @@ namespace Cuidacoches.Gameplay.Parking
         [SerializeField] private float aimMaxDistance = 24f;
         [SerializeField] private LayerMask curbRaycastMask = ~0;
         [SerializeField] private bool vestEquipped;
+        [SerializeField] private bool externallyDispatched = true;
 
         private WalletSystem _wallet;
         private InputActionMap _onFootMap;
@@ -71,6 +72,17 @@ namespace Cuidacoches.Gameplay.Parking
         }
 
         public void SetWallet(WalletSystem wallet) => _wallet = wallet;
+
+        public bool StartManualGuideForCar(CarAIController car, CurbSpotQueryResult spot)
+        {
+            if (IsBusy || car == null || !spot.Fits) return false;
+            if (!car.AssignParkingSpot(spot)) return false;
+            _pendingAlignCar = car;
+            car.OnReadyForGuidedReverse += BeginGuiding;
+            if (spot.HasObstacleBehind) ghostPreview?.Hide();
+            ClearGuidePrompt();
+            return true;
+        }
 
         public void BeginGuiding(CarAIController car)
         {
@@ -190,6 +202,7 @@ namespace Cuidacoches.Gameplay.Parking
             }
 
             if (IsBusy) return;
+            if (externallyDispatched) return;
 
             UpdateSpotAiming();
         }

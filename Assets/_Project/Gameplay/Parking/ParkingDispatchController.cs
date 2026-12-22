@@ -16,6 +16,8 @@ namespace Cuidacoches.Gameplay.Parking
         [SerializeField] private InputActionAsset inputActions;
         [SerializeField] private float aimMaxDistance = 24f;
         [SerializeField] private LayerMask curbRaycastMask = ~0;
+        [SerializeField] private bool autoParkUnlocked = false;
+        [SerializeField] private ParkingGuideController manualGuideController;
 
         private WalletSystem _wallet;
         private InputActionMap _onFootMap;
@@ -28,6 +30,7 @@ namespace Cuidacoches.Gameplay.Parking
         private Player.InteractionRaycaster _raycaster;
         private Player.FirstPersonController _fps;
 
+        public bool AutoParkUnlocked => autoParkUnlocked;
         public event Action<CarAIController> OnValetAccepted;
 
         private void Awake()
@@ -62,6 +65,9 @@ namespace Cuidacoches.Gameplay.Parking
         }
 
         public void SetWallet(WalletSystem wallet) => _wallet = wallet;
+        public void SetAutoParkUnlocked(bool unlocked) => autoParkUnlocked = unlocked;
+        public void SetManualGuideController(ParkingGuideController guide) => manualGuideController = guide;
+
         public void SetValetDrivingActive(bool active)
         {
             _isValetDriving = active;
@@ -78,6 +84,20 @@ namespace Cuidacoches.Gameplay.Parking
             return car.StartAutoPark(spot, _wallet);
         }
 
+        public bool DispatchNonValetCar(CarAIController car, CurbSpotQueryResult spot)
+        {
+            if (car == null || !spot.Fits) return false;
+            if (autoParkUnlocked)
+            {
+                return DispatchAutoPark(car, spot);
+            }
+            if (manualGuideController != null)
+            {
+                return manualGuideController.StartManualGuideForCar(car, spot);
+            }
+            return false;
+        }
+
         public bool RejectValetOffer(CarAIController car, CurbSpotQueryResult fallbackSpot)
         {
             if (car == null) return false;
@@ -86,7 +106,7 @@ namespace Cuidacoches.Gameplay.Parking
                 car.CancelAndDepart();
                 return false;
             }
-            return car.StartAutoPark(fallbackSpot, _wallet);
+            return DispatchNonValetCar(car, fallbackSpot);
         }
 
         public bool AcceptValetOffer(CarAIController car)
@@ -105,6 +125,7 @@ namespace Cuidacoches.Gameplay.Parking
         private void Update()
         {
             if (_isValetDriving || streetZone == null || trafficSpawner == null || playerCamera == null) return;
+            if (manualGuideController != null && manualGuideController.IsBusy) return;
             if ((_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning) || (_raycaster != null && _raycaster.CurrentTarget != null))
             {
                 ghostPreview?.Hide();
@@ -135,7 +156,7 @@ namespace Cuidacoches.Gameplay.Parking
                     ghostPreview?.Hide();
                 }
 
-                PublishPrompt("prompt_accept_valet", "E");
+                PublishPrompt(autoParkUnlocked ? "prompt_accept_valet" : "prompt_accept_valet_manual", "E");
                 if (_interactAction != null && _interactAction.WasPressedThisFrame())
                 {
                     AcceptValetOffer(waitingCar);
@@ -156,10 +177,10 @@ namespace Cuidacoches.Gameplay.Parking
 
                 if (query.Fits)
                 {
-                    PublishPrompt("prompt_autopark_car", "E");
+                    PublishPrompt(autoParkUnlocked ? "prompt_autopark_car" : "prompt_call_car", "E");
                     if (_interactAction != null && _interactAction.WasPressedThisFrame())
                     {
-                        if (DispatchAutoPark(waitingCar, query))
+                        if (DispatchNonValetCar(waitingCar, query))
                         {
                             ghostPreview?.Hide();
                             ClearPrompt();

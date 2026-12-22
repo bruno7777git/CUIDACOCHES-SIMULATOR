@@ -99,6 +99,10 @@ MonoBehaviour:
     m_Key: car_scratched_toast
     m_Metadata:
       m_Items: []
+  - m_Id: 27881873571840
+    m_Key: prompt_accept_valet_manual
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

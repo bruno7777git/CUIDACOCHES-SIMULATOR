@@ -102,6 +102,10 @@ MonoBehaviour:
     m_Localized: KEYED!
     m_Metadata:
       m_Items: []
+  - m_Id: 27881873571840
+    m_Localized: Valet (drive) | [Q] Guide (Back/Stop)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

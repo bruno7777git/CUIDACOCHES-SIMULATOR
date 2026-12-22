@@ -494,7 +494,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 211628869}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 818dc9e1ff8a99349ac9ba836b7c879d, type: 3}
   m_Name: 
@@ -510,6 +510,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   vestEquipped: 0
+  externallyDispatched: 1
 --- !u!114 &211628872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -633,6 +634,8 @@ MonoBehaviour:
   curbRaycastMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  autoParkUnlocked: 0
+  manualGuideController: {fileID: 211628871}
 --- !u!114 &211628878
 MonoBehaviour:
   m_ObjectHideFlags: 0

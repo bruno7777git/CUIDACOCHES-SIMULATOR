@@ -86,6 +86,7 @@ namespace Cuidacoches.Tests.EditMode.Parking
 
                 var dispatch = dispatchGo.AddComponent<ParkingDispatchController>();
                 dispatch.ConfigureRuntime(zone, wallet, null, null, null, null);
+                dispatch.SetAutoParkUnlocked(true);
 
                 var spot1 = zone.CurbSolver.EvaluateSpot(8f, veh.LengthMeters);
                 var spot2 = zone.CurbSolver.EvaluateSpot(20f, veh.LengthMeters);
