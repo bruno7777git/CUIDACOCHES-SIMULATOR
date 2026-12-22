@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Parking_Strings Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Parking_Strings
+  m_TableCollectionNameGuidString: cc89d1f427de36e418b671a74fa22e14
+  m_Entries:
+  - m_Id: 271286272
+    m_Key: zone_cuadra_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674880
+    m_Key: vehicle_compact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674881
+    m_Key: vehicle_sedan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674882
+    m_Key: vehicle_suv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674883
+    m_Key: driver_normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674884
+    m_Key: driver_rushed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674885
+    m_Key: driver_drunk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674886
+    m_Key: driver_grandma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674887
+    m_Key: driver_nervous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279674888
+    m_Key: driver_stingy
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5267195557663998056
+  references:
+    version: 2
+    RefIds:
+    - rid: 5267195557663998056
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797900206799

@@ -9,6 +9,7 @@
         "Cuidacoches.Gameplay",
         "Cuidacoches.UI",
         "Unity.Localization",
+        "Unity.Localization.Editor",
         "Unity.InputSystem"
     ],
     "includePlatforms": [
