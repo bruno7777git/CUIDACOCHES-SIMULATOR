@@ -24,7 +24,7 @@ MonoBehaviour:
     m_LocalVariables: []
   LengthMeters: 5.3
   WidthMeters: 2.05
-  Prefab: {fileID: 0}
+  Prefab: {fileID: 5822238137629707070, guid: 37ebed44f31b61a4da8ba34e65959b66, type: 3}
   BaseTipAmount: 45
   BaseTipMultiplier: 1.35
   IsVipCandidate: 1
