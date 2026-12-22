@@ -28,6 +28,7 @@ namespace Cuidacoches.Gameplay.Parking
         public readonly float RearLimitMeters;
         public readonly CurbZoneType ZoneType;
         public readonly float ClearanceMeters;
+        public readonly bool HasObstacleBehind;
 
         public CurbSpotQueryResult(
             bool fits,
@@ -36,7 +37,8 @@ namespace Cuidacoches.Gameplay.Parking
             float endMeters,
             float rearLimitMeters,
             CurbZoneType zoneType,
-            float clearanceMeters)
+            float clearanceMeters,
+            bool hasObstacleBehind = false)
         {
             Fits = fits;
             IsIllegalZone = isIllegalZone;
@@ -45,6 +47,7 @@ namespace Cuidacoches.Gameplay.Parking
             RearLimitMeters = rearLimitMeters;
             ZoneType = zoneType;
             ClearanceMeters = clearanceMeters;
+            HasObstacleBehind = hasObstacleBehind;
         }
     }
 
@@ -118,7 +121,7 @@ namespace Cuidacoches.Gameplay.Parking
             CurbZoneType zoneType = ResolveZoneType(start, end);
             bool isIllegal = zoneType == CurbZoneType.Driveway || zoneType == CurbZoneType.NoParking;
 
-            return new CurbSpotQueryResult(true, isIllegal, start, end, rearLimit, zoneType, clearance);
+            return new CurbSpotQueryResult(true, isIllegal, start, end, rearLimit, zoneType, clearance, hasCarBehind);
         }
 
         public bool TryReserveSpot(string carId, float startMeters, float endMeters)
@@ -142,10 +145,35 @@ namespace Cuidacoches.Gameplay.Parking
         public void ConfirmParked(string carId, float actualStartMeters, float actualEndMeters)
         {
             if (string.IsNullOrEmpty(carId) || actualEndMeters <= actualStartMeters) return;
+
+            float clampedStart = Math.Max(0f, actualStartMeters);
+            float clampedEnd = Math.Min(TotalLengthMeters, actualEndMeters);
+            float originalLen = clampedEnd - clampedStart;
+
+            foreach (var kv in _occupied)
+            {
+                if (kv.Key == carId) continue;
+                var other = kv.Value;
+                if (!IntervalsOverlap(clampedStart, clampedEnd, other.Start, other.End)) continue;
+
+                if (clampedStart < other.Start)
+                {
+                    clampedEnd = other.Start;
+                    clampedStart = Math.Max(0f, clampedEnd - originalLen);
+                }
+                else
+                {
+                    clampedStart = other.End;
+                    clampedEnd = Math.Min(TotalLengthMeters, clampedStart + originalLen);
+                }
+            }
+
+            if (clampedEnd <= clampedStart) return;
+
             _occupied[carId] = new CarInterval
             {
-                Start = Math.Max(0f, actualStartMeters),
-                End = Math.Min(TotalLengthMeters, actualEndMeters),
+                Start = clampedStart,
+                End = clampedEnd,
                 IsParked = true
             };
         }

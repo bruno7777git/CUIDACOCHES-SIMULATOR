@@ -84,4 +84,14 @@ namespace Cuidacoches.Core.Events
             DurationSeconds = durationSeconds;
         }
     }
+
+    public readonly struct PauseToggledEvent
+    {
+        public readonly bool IsPaused;
+
+        public PauseToggledEvent(bool isPaused)
+        {
+            IsPaused = isPaused;
+        }
+    }
 }

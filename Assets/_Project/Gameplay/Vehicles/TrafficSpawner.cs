@@ -71,7 +71,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                 : CreateFallbackCarObject(chosenVehicle);
 
             var controller = instance.GetComponent<CarAIController>() ?? instance.AddComponent<CarAIController>();
-            controller.Initialize(streetZone, chosenVehicle, chosenDriver);
+            controller.Initialize(streetZone, chosenVehicle, chosenDriver, CountWaitingCars());
             controller.OnDespawned += HandleCarDespawned;
             _activeCars.Add(controller);
             return controller;

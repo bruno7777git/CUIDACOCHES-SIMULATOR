@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Cuidacoches.Core.Events;
 
 namespace Cuidacoches.Gameplay.Player
 {
@@ -27,13 +28,16 @@ namespace Cuidacoches.Gameplay.Player
         private InputAction _lookAction;
         private InputAction _sprintAction;
         private InputAction _jumpAction;
+        private InputAction _pauseAction;
 
         private float _pitch;
         private float _verticalVelocity;
         private bool _movementLocked;
+        private bool _jumpSuppressed;
 
         public Transform CameraRoot => cameraRoot;
         public bool IsMovementLocked => _movementLocked;
+        public bool IsJumpSuppressed => _jumpSuppressed;
 
         private void Awake()
         {
@@ -75,6 +79,11 @@ namespace Cuidacoches.Gameplay.Player
             }
         }
 
+        public void SetJumpSuppressed(bool suppressed)
+        {
+            _jumpSuppressed = suppressed;
+        }
+
         private void BindInput()
         {
             if (inputActions == null) return;
@@ -85,10 +94,18 @@ namespace Cuidacoches.Gameplay.Player
             _lookAction = _onFootMap.FindAction("Look", false);
             _sprintAction = _onFootMap.FindAction("Sprint", false);
             _jumpAction = _onFootMap.FindAction("Jump", false);
+            _pauseAction = _onFootMap.FindAction("Pause", false);
         }
 
         private void Update()
         {
+            if (_pauseAction != null && _pauseAction.WasPressedThisFrame())
+            {
+                bool nextPaused = !_movementLocked;
+                SetMovementLocked(nextPaused);
+                EventBus.Publish(new PauseToggledEvent(nextPaused));
+            }
+
             if (_movementLocked) return;
 
             HandleLook();
@@ -121,7 +138,7 @@ namespace Cuidacoches.Gameplay.Player
             if (_controller.isGrounded)
             {
                 if (_verticalVelocity < 0f) _verticalVelocity = -2f;
-                if (_jumpAction != null && _jumpAction.WasPressedThisFrame())
+                if (!_jumpSuppressed && _jumpAction != null && _jumpAction.WasPressedThisFrame())
                 {
                     _verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
                 }

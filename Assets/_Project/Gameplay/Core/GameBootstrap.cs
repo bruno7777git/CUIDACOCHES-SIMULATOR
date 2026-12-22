@@ -21,6 +21,7 @@ namespace Cuidacoches.Gameplay.Core
             _unityLookup = new UnityLocalizationLookup();
             LocaleService = new LocaleService(_unityLookup);
             LocaleService.OnLocaleChanged += _unityLookup.SyncUnitySelectedLocale;
+            _unityLookup.SyncUnitySelectedLocale(LocaleService.CurrentLocaleCode);
             CoreServices.SetLocaleService(LocaleService);
 
             Wallet = new WalletSystem(startingCash);

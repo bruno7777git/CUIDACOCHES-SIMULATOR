@@ -20,9 +20,12 @@ namespace Cuidacoches.Gameplay.Parking
         private readonly float _deceleration;
         private readonly bool _spontaneousPauseEnabled;
         private readonly float _pauseIntervalSeconds;
+        private readonly bool _hasPhysicalObstacleBehind;
+        private readonly float _speedSurgeVariance;
 
         private float _pauseTimer;
         private float _brakeDelayRemaining;
+        private float _reversingElapsed;
 
         public ParkingGuideState State { get; private set; } = ParkingGuideState.WaitingBeckon;
         public float CurrentPositionMeters { get; private set; }
@@ -37,7 +40,9 @@ namespace Cuidacoches.Gameplay.Parking
             bool spontaneousPauseEnabled,
             float pauseIntervalSeconds,
             float weatherBrakeMult = 1f,
-            bool isNightWithoutFlashlight = false)
+            bool isNightWithoutFlashlight = false,
+            bool hasPhysicalObstacleBehind = true,
+            float speedSurgeVariance = 0f)
         {
             CurrentPositionMeters = startPosMeters;
             _obstacleLimitMeters = obstacleLimitMeters;
@@ -48,6 +53,8 @@ namespace Cuidacoches.Gameplay.Parking
             _deceleration = _reverseSpeed / (0.20f * safeWeatherMult);
             _spontaneousPauseEnabled = spontaneousPauseEnabled;
             _pauseIntervalSeconds = Math.Max(0.5f, pauseIntervalSeconds);
+            _hasPhysicalObstacleBehind = hasPhysicalObstacleBehind;
+            _speedSurgeVariance = Math.Max(0f, speedSurgeVariance);
         }
 
         public void SetBeckonHeld(bool held)
@@ -100,7 +107,11 @@ namespace Cuidacoches.Gameplay.Parking
 
             if (State == ParkingGuideState.Reversing)
             {
-                CurrentSpeedMps = _reverseSpeed;
+                _reversingElapsed += deltaTime;
+                float surgeMult = _speedSurgeVariance > 0f
+                    ? 1f + (float)Math.Sin(_reversingElapsed * 6.5f) * (_speedSurgeVariance * 0.5f)
+                    : 1f;
+                CurrentSpeedMps = Math.Max(0.2f, _reverseSpeed * surgeMult);
                 AdvanceAndCheckCollision(CurrentSpeedMps * deltaTime);
                 if (State == ParkingGuideState.Completed) return;
 
@@ -152,11 +163,20 @@ namespace Cuidacoches.Gameplay.Parking
         private void AdvanceAndCheckCollision(float distance)
         {
             CurrentPositionMeters -= distance;
-            if (CurrentPositionMeters <= _obstacleLimitMeters)
+            if (_hasPhysicalObstacleBehind)
             {
-                CurrentPositionMeters = _obstacleLimitMeters;
+                if (CurrentPositionMeters <= _obstacleLimitMeters)
+                {
+                    CurrentPositionMeters = _obstacleLimitMeters;
+                    CurrentSpeedMps = 0f;
+                    Collided = true;
+                    State = ParkingGuideState.Completed;
+                }
+            }
+            else if (CurrentPositionMeters <= 0f)
+            {
+                CurrentPositionMeters = 0f;
                 CurrentSpeedMps = 0f;
-                Collided = true;
                 State = ParkingGuideState.Completed;
             }
         }

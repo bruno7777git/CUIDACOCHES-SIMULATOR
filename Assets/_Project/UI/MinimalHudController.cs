@@ -13,6 +13,7 @@ namespace Cuidacoches.UI
         [SerializeField] private Text promptText;
         [SerializeField] private Text dayBlockText;
         [SerializeField] private Text gradeToastText;
+        [SerializeField] private GameObject pausePanel;
         [SerializeField] private float toastDurationSeconds = 2.4f;
 
         private LocaleService _locale;
@@ -26,10 +27,12 @@ namespace Cuidacoches.UI
 
         private float _toastTimer;
         private bool _subscribed;
+        private bool _localeSubscribed;
 
         private void OnEnable()
         {
             SubscribeEvents();
+            SubscribeLocale();
         }
 
         private void Start()
@@ -42,15 +45,13 @@ namespace Cuidacoches.UI
             if (moneyText != null && string.IsNullOrEmpty(moneyText.text)) moneyText.text = "$0";
             if (promptText != null && !_promptVisible) promptText.gameObject.SetActive(false);
             if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
+            if (pausePanel != null) pausePanel.SetActive(false);
         }
 
         private void OnDisable()
         {
             UnsubscribeEvents();
-            if (_locale != null)
-            {
-                _locale.OnLocaleChanged -= HandleLocaleChanged;
-            }
+            UnsubscribeLocale();
         }
 
         private void Update()
@@ -65,18 +66,20 @@ namespace Cuidacoches.UI
             }
         }
 
-        public void BindUi(LocaleService locale, Text money, Text prompt, Text dayBlock, Text toast)
+        public void BindUi(LocaleService locale, Text money, Text prompt, Text dayBlock, Text toast, GameObject pause = null)
         {
             moneyText = money;
             promptText = prompt;
             dayBlockText = dayBlock;
             gradeToastText = toast;
+            if (pause != null) pausePanel = pause;
             SubscribeEvents();
             AttachLocaleService(locale);
 
             if (moneyText != null) moneyText.text = "$0";
             if (promptText != null) promptText.gameObject.SetActive(false);
             if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
+            if (pausePanel != null) pausePanel.SetActive(false);
             RefreshDayText();
         }
 
@@ -89,9 +92,23 @@ namespace Cuidacoches.UI
 
         private void AttachLocaleService(LocaleService locale)
         {
-            if (_locale != null) _locale.OnLocaleChanged -= HandleLocaleChanged;
+            UnsubscribeLocale();
             _locale = locale;
-            if (_locale != null) _locale.OnLocaleChanged += HandleLocaleChanged;
+            SubscribeLocale();
+        }
+
+        private void SubscribeLocale()
+        {
+            if (_locale == null || _localeSubscribed) return;
+            _localeSubscribed = true;
+            _locale.OnLocaleChanged += HandleLocaleChanged;
+        }
+
+        private void UnsubscribeLocale()
+        {
+            if (_locale == null || !_localeSubscribed) return;
+            _localeSubscribed = false;
+            _locale.OnLocaleChanged -= HandleLocaleChanged;
         }
 
         private void SubscribeEvents()
@@ -101,6 +118,7 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<MoneyChangedEvent>(HandleMoneyChanged);
             EventBus.Subscribe<InteractionPromptEvent>(HandlePromptChanged);
             EventBus.Subscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+            EventBus.Subscribe<PauseToggledEvent>(HandlePauseToggled);
         }
 
         private void UnsubscribeEvents()
@@ -110,6 +128,15 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<MoneyChangedEvent>(HandleMoneyChanged);
             EventBus.Unsubscribe<InteractionPromptEvent>(HandlePromptChanged);
             EventBus.Unsubscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+            EventBus.Unsubscribe<PauseToggledEvent>(HandlePauseToggled);
+        }
+
+        private void HandlePauseToggled(PauseToggledEvent evt)
+        {
+            if (pausePanel != null)
+            {
+                pausePanel.SetActive(evt.IsPaused);
+            }
         }
 
         private void HandleMoneyChanged(MoneyChangedEvent evt)

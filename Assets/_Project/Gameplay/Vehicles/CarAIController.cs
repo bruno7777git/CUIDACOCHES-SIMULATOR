@@ -30,6 +30,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         private float _waitTimer;
         private float _stayTimer;
         private Vector3 _alignTargetPos;
+        private Vector3 _waitTargetPos;
         private float _curbPositionMeters;
 
         public string CarId { get; private set; }
@@ -38,12 +39,14 @@ namespace Cuidacoches.Gameplay.Vehicles
         public DriverProfileSO Driver { get; private set; }
         public CurbSpotQueryResult AssignedSpot => _assignedSpot;
         public float CurbPositionMeters => _curbPositionMeters;
+        public Vector3 WaitTargetPosition => _waitTargetPos;
 
         public event Action<CarAIController> OnReadyForGuidedReverse;
         public event Action<CarAIController> OnDespawned;
 
-        public void Initialize(StreetZone zone, VehicleArchetypeSO archetype, DriverProfileSO driver)
+        public void Initialize(StreetZone zone, VehicleArchetypeSO archetype, DriverProfileSO driver, int waitQueueIndex = 0)
         {
+            ReleaseReservation();
             _zone = zone;
             Archetype = archetype;
             Driver = driver;
@@ -55,7 +58,9 @@ namespace Cuidacoches.Gameplay.Vehicles
 
             if (_zone != null)
             {
-                transform.position = _zone.CurbMetersToWorld(-8f, _zone.LaneOffsetX);
+                float waitZ = 6f - Mathf.Max(0, waitQueueIndex) * 6.5f;
+                _waitTargetPos = _zone.CurbMetersToWorld(waitZ, _zone.LaneOffsetX);
+                transform.position = _zone.CurbMetersToWorld(waitZ - 12f, _zone.LaneOffsetX);
                 transform.rotation = _zone.CurbOrigin.rotation;
             }
         }
@@ -74,8 +79,8 @@ namespace Cuidacoches.Gameplay.Vehicles
             _hasReservation = true;
             State = CarState.Aligning;
 
-            // Align slightly forward of the target spot so the car reverses into it
-            float startReverseFrontOffset = Mathf.Min(_zone.CurbLengthMeters - Archetype.LengthMeters * 0.5f, spot.EndMeters + 1.8f);
+            // Align 1.8m forward of target spot so even end-of-curb spots have positive reverse runway
+            float startReverseFrontOffset = spot.EndMeters + 1.8f;
             _curbPositionMeters = startReverseFrontOffset;
             _alignTargetPos = _zone.CurbMetersToWorld(_curbPositionMeters, 0f);
             return true;
@@ -100,6 +105,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         public void CompleteParking(ParkingEvaluationResult result)
         {
+            if (State != CarState.GuidedReversing) return;
             if (_zone == null || Archetype == null) return;
 
             float halfLen = Archetype.LengthMeters * 0.5f;
@@ -134,9 +140,8 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 case CarState.Approaching:
                 {
-                    Vector3 waitPos = _zone.CurbMetersToWorld(6f, _zone.LaneOffsetX);
-                    transform.position = Vector3.MoveTowards(transform.position, waitPos, approachSpeed * Time.deltaTime);
-                    if (Vector3.Distance(transform.position, waitPos) <= 0.15f)
+                    transform.position = Vector3.MoveTowards(transform.position, _waitTargetPos, approachSpeed * Time.deltaTime);
+                    if (Vector3.Distance(transform.position, _waitTargetPos) <= 0.15f)
                     {
                         State = CarState.WaitingForSpot;
                         _waitTimer = 0f;
@@ -202,13 +207,21 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
         }
 
-        private static string ResolveBarkKey(ParkingEvaluationResult result)
+        private string ResolveBarkKey(ParkingEvaluationResult result)
         {
-            if (result.Grade == ParkingGrade.Crashed) return "bark_crash_insult";
-            if (result.RefusedPayment) return "bark_stingy_refuse";
-            if (result.Grade == ParkingGrade.Millimetric) return "bark_thanks_big";
-            if (result.Grade == ParkingGrade.Good) return "bark_thanks_ok";
-            return "bark_poor_park";
+            int idx;
+            string fallback;
+            if (result.Grade == ParkingGrade.Crashed) { idx = 3; fallback = "bark_crash_insult"; }
+            else if (result.RefusedPayment) { idx = 4; fallback = "bark_stingy_refuse"; }
+            else if (result.Grade == ParkingGrade.Millimetric) { idx = 0; fallback = "bark_thanks_big"; }
+            else if (result.Grade == ParkingGrade.Good) { idx = 1; fallback = "bark_thanks_ok"; }
+            else { idx = 2; fallback = "bark_poor_park"; }
+
+            if (Driver != null && Driver.BarkKeys != null && idx < Driver.BarkKeys.Length && !string.IsNullOrEmpty(Driver.BarkKeys[idx]))
+            {
+                return Driver.BarkKeys[idx];
+            }
+            return fallback;
         }
     }
 }

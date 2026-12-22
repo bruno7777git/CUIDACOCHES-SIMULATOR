@@ -15,10 +15,11 @@ namespace Cuidacoches.UI
         private Vector3 _worldAnchor;
         private float _remainingSeconds;
         private LocaleService _locale;
+        private bool _subscribed;
 
         private void OnEnable()
         {
-            EventBus.Subscribe<DriverBarkEvent>(HandleDriverBark);
+            SubscribeEvents();
         }
 
         private void Start()
@@ -30,7 +31,7 @@ namespace Cuidacoches.UI
 
         private void OnDisable()
         {
-            EventBus.Unsubscribe<DriverBarkEvent>(HandleDriverBark);
+            UnsubscribeEvents();
         }
 
         public void ConfigureForSetup(RectTransform rect, Text text, Camera cam)
@@ -38,7 +39,22 @@ namespace Cuidacoches.UI
             bubbleRect = rect;
             barkText = text;
             worldCamera = cam;
+            SubscribeEvents();
             if (bubbleRect != null) bubbleRect.gameObject.SetActive(false);
+        }
+
+        private void SubscribeEvents()
+        {
+            if (_subscribed) return;
+            _subscribed = true;
+            EventBus.Subscribe<DriverBarkEvent>(HandleDriverBark);
+        }
+
+        private void UnsubscribeEvents()
+        {
+            if (!_subscribed) return;
+            _subscribed = false;
+            EventBus.Unsubscribe<DriverBarkEvent>(HandleDriverBark);
         }
 
         private void HandleDriverBark(DriverBarkEvent evt)
@@ -55,11 +71,17 @@ namespace Cuidacoches.UI
 
         private void LateUpdate()
         {
-            if (_remainingSeconds <= 0f || bubbleRect == null || !bubbleRect.gameObject.activeSelf) return;
+            TickBark(Time.deltaTime);
+        }
 
-            _remainingSeconds -= Time.deltaTime;
+        public void TickBark(float deltaTime)
+        {
+            if (_remainingSeconds <= 0f || bubbleRect == null) return;
+
+            _remainingSeconds -= deltaTime;
             if (_remainingSeconds <= 0f)
             {
+                _remainingSeconds = 0f;
                 bubbleRect.gameObject.SetActive(false);
                 return;
             }
