@@ -35,6 +35,34 @@ MonoBehaviour:
     m_Key: bark_stingy_refuse
     m_Metadata:
       m_Items: []
+  - m_Id: 21237932457984
+    m_Key: bark_valet_offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235200
+    m_Key: bark_valet_caught_stealing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235201
+    m_Key: bark_valet_great
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235202
+    m_Key: bark_windshield_tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235203
+    m_Key: bark_windshield_insult
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235204
+    m_Key: bark_green_light_honk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235205
+    m_Key: bark_car_stolen
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

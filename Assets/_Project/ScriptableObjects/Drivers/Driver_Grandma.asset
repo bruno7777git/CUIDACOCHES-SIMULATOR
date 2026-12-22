@@ -28,7 +28,7 @@ MonoBehaviour:
   TipMultiplier: 1.1
   RefusePayChance: 0
   InsultChance: 0.05
-  ValetOfferChance: 0
+  ValetOfferChance: 0.35
   SpontaneousPauseEnabled: 1
   PauseIntervalSeconds: 2
   SpeedSurgeVariance: 0

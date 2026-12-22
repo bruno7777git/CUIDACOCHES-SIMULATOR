@@ -38,6 +38,34 @@ MonoBehaviour:
     m_Localized: Got no change, get lost
     m_Metadata:
       m_Items: []
+  - m_Id: 21237932457984
+    m_Localized: Take the keys, boss, park it for me
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235200
+    m_Localized: Hey! You robbed my ashtray, thief!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235201
+    m_Localized: Total pro! Keep the change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235202
+    m_Localized: Spotless, here you go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235203
+    m_Localized: I didn't ask you to touch my glass!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235204
+    m_Localized: Move! Light's green!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235205
+    m_Localized: POLICE! He's stealing my car!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

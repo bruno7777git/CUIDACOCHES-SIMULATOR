@@ -55,6 +55,50 @@ MonoBehaviour:
     m_Key: grade_crashed
     m_Metadata:
       m_Items: []
+  - m_Id: 21239178166272
+    m_Key: prompt_autopark_car
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497920
+    m_Key: prompt_accept_valet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497921
+    m_Key: prompt_reject_valet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497922
+    m_Key: prompt_valet_controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497923
+    m_Key: prompt_clean_windshield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497924
+    m_Key: prompt_scratch_car
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497925
+    m_Key: prompt_return_keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497926
+    m_Key: valet_complete_toast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497927
+    m_Key: valet_theft_alert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497928
+    m_Key: windshield_done_toast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497929
+    m_Key: car_scratched_toast
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

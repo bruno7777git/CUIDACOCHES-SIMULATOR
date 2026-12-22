@@ -46,4 +46,11 @@ namespace Cuidacoches.Core.Types
         Afternoon,
         Night
     }
+
+    public enum TrafficLightPhase
+    {
+        Red,
+        Yellow,
+        Green
+    }
 }

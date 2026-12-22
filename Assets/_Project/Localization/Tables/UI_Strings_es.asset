@@ -58,6 +58,50 @@ MonoBehaviour:
     m_Localized: "\xA1CHOCADO!"
     m_Metadata:
       m_Items: []
+  - m_Id: 21239178166272
+    m_Localized: "Estacionar r\xE1pido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497920
+    m_Localized: "Valet (agarrar llaves) | [Q] R\xE1pido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497921
+    m_Localized: "Despachar r\xE1pido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497922
+    m_Localized: "[WASD] Manejar \xB7 [Space] Freno mano \xB7 [F] Cenicero \xB7 [E] Bajar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497923
+    m_Localized: Limpiar vidrio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497924
+    m_Localized: 'Mantener [F]: Rayar auto'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497925
+    m_Localized: Devolver llaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497926
+    m_Localized: VALET COMPLETADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497927
+    m_Localized: "\xA1ROBO DE AUTO! Te busca la yuta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497928
+    m_Localized: VIDRIO IMPECABLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497929
+    m_Localized: "\xA1RAYADO!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

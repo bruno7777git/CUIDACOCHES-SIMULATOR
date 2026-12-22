@@ -94,4 +94,76 @@ namespace Cuidacoches.Core.Events
             IsPaused = isPaused;
         }
     }
+
+    public readonly struct TrafficLightChangedEvent
+    {
+        public readonly string IntersectionId;
+        public readonly TrafficLightPhase Phase;
+        public readonly float DurationSeconds;
+
+        public TrafficLightChangedEvent(string intersectionId, TrafficLightPhase phase, float durationSeconds)
+        {
+            IntersectionId = intersectionId;
+            Phase = phase;
+            DurationSeconds = durationSeconds;
+        }
+    }
+
+    public readonly struct ValetStartedEvent
+    {
+        public readonly string CarId;
+        public readonly int BaseTip;
+
+        public ValetStartedEvent(string carId, int baseTip)
+        {
+            CarId = carId;
+            BaseTip = baseTip;
+        }
+    }
+
+    public readonly struct ValetCompletedEvent
+    {
+        public readonly string CarId;
+        public readonly ParkingGrade Grade;
+        public readonly int TipAmount;
+        public readonly int XpAwarded;
+        public readonly bool CaughtStealing;
+
+        public ValetCompletedEvent(string carId, ParkingGrade grade, int tipAmount, int xpAwarded, bool caughtStealing)
+        {
+            CarId = carId;
+            Grade = grade;
+            TipAmount = tipAmount;
+            XpAwarded = xpAwarded;
+            CaughtStealing = caughtStealing;
+        }
+    }
+
+    public readonly struct WindshieldCleanedEvent
+    {
+        public readonly string CarId;
+        public readonly int TipAmount;
+        public readonly bool WasInsulted;
+        public readonly bool AtTrafficLight;
+
+        public WindshieldCleanedEvent(string carId, int tipAmount, bool wasInsulted, bool atTrafficLight)
+        {
+            CarId = carId;
+            TipAmount = tipAmount;
+            WasInsulted = wasInsulted;
+            AtTrafficLight = atTrafficLight;
+        }
+    }
+
+    public readonly struct CarScratchedEvent
+    {
+        public readonly string CarId;
+        public readonly Vector3 Position;
+
+        public CarScratchedEvent(string carId, Vector3 position)
+        {
+            CarId = carId;
+            Position = position;
+        }
+    }
 }
