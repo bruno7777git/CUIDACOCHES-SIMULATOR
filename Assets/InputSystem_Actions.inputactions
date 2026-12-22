@@ -1002,7 +1002,9 @@
                 { "name": "Interact", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000014", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "PrimaryAction", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000015", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "SecondaryAction", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000016", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Pause", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000017", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "Pause", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000017", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "RejectOffer", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000018", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "ContextCrime", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000019", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "a1b2c3d4-1111-4111-8111-000000000100", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -1016,7 +1018,9 @@
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000108", "path": "<Keyboard>/e", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Interact", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000109", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "PrimaryAction", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000110", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "SecondaryAction", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000111", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Pause", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000111", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Pause", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000112", "path": "<Keyboard>/q", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "RejectOffer", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000113", "path": "<Keyboard>/f", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ContextCrime", "isComposite": false, "isPartOfComposite": false }
             ]
         },
         {
@@ -1029,6 +1033,45 @@
             "bindings": [
                 { "name": "", "id": "a1b2c3d4-2222-4222-8222-000000000100", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "BeckonHold", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-2222-4222-8222-000000000101", "path": "<Keyboard>/space", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "StopSignal", "isComposite": false, "isPartOfComposite": false }
+            ]
+        },
+        {
+            "name": "Driving",
+            "id": "a1b2c3d4-3333-4333-8333-000000000003",
+            "actions": [
+                { "name": "ThrottleBrake", "type": "Value", "id": "a1b2c3d4-3333-4333-8333-000000000010", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Steer", "type": "Value", "id": "a1b2c3d4-3333-4333-8333-000000000011", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Handbrake", "type": "Button", "id": "a1b2c3d4-3333-4333-8333-000000000012", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Horn", "type": "Button", "id": "a1b2c3d4-3333-4333-8333-000000000013", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "StealAshtray", "type": "Button", "id": "a1b2c3d4-3333-4333-8333-000000000014", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "ExitVehicle", "type": "Button", "id": "a1b2c3d4-3333-4333-8333-000000000015", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Look", "type": "Value", "id": "a1b2c3d4-3333-4333-8333-000000000016", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true }
+            ],
+            "bindings": [
+                { "name": "WS", "id": "a1b2c3d4-3333-4333-8333-000000000100", "path": "1DAxis", "interactions": "", "processors": "", "groups": "", "action": "ThrottleBrake", "isComposite": true, "isPartOfComposite": false },
+                { "name": "positive", "id": "a1b2c3d4-3333-4333-8333-000000000101", "path": "<Keyboard>/w", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ThrottleBrake", "isComposite": false, "isPartOfComposite": true },
+                { "name": "negative", "id": "a1b2c3d4-3333-4333-8333-000000000102", "path": "<Keyboard>/s", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ThrottleBrake", "isComposite": false, "isPartOfComposite": true },
+                { "name": "AD", "id": "a1b2c3d4-3333-4333-8333-000000000103", "path": "1DAxis", "interactions": "", "processors": "", "groups": "", "action": "Steer", "isComposite": true, "isPartOfComposite": false },
+                { "name": "negative", "id": "a1b2c3d4-3333-4333-8333-000000000104", "path": "<Keyboard>/a", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Steer", "isComposite": false, "isPartOfComposite": true },
+                { "name": "positive", "id": "a1b2c3d4-3333-4333-8333-000000000105", "path": "<Keyboard>/d", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Steer", "isComposite": false, "isPartOfComposite": true },
+                { "name": "", "id": "a1b2c3d4-3333-4333-8333-000000000106", "path": "<Keyboard>/space", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Handbrake", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-3333-4333-8333-000000000107", "path": "<Keyboard>/h", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Horn", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-3333-4333-8333-000000000108", "path": "<Keyboard>/f", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "StealAshtray", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-3333-4333-8333-000000000109", "path": "<Keyboard>/e", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ExitVehicle", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-3333-4333-8333-000000000110", "path": "<Mouse>/delta", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Look", "isComposite": false, "isPartOfComposite": false }
+            ]
+        },
+        {
+            "name": "WindshieldClean",
+            "id": "a1b2c3d4-4444-4444-8444-000000000004",
+            "actions": [
+                { "name": "ScrubMove", "type": "Value", "id": "a1b2c3d4-4444-4444-8444-000000000010", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "ExitClean", "type": "Button", "id": "a1b2c3d4-4444-4444-8444-000000000011", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+            ],
+            "bindings": [
+                { "name": "", "id": "a1b2c3d4-4444-4444-8444-000000000100", "path": "<Mouse>/delta", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ScrubMove", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-4444-4444-8444-000000000101", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ExitClean", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-4444-4444-8444-000000000102", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ExitClean", "isComposite": false, "isPartOfComposite": false }
             ]
         }
     ],

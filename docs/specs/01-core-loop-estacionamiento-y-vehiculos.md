@@ -15,11 +15,11 @@ El oficio del cuidacoches ocurre en tiempo real en primera persona sobre las cua
 [Buscando lugar] (luz de giro prendida, avanza despacio, toca bocina si espera mucho)
       ↓
   ┌───┴─────────────────────────────────────────┐
-  │ A) Estacionamiento rápido / Tetris (~40-50%)│ B) Valet con llaves (~50-60%, 75%+ en VIP/Boliche)
-  │ 1. Jugador apunta hueco y lo llama [E]      │ 1. Conductor baja y te tira las llaves [E]
-  │ 2. Auto entra y estaciona solo en ~3 s      │ 2. Jugador sube y lo maneja en 1ra persona
-  │ 3. Propina según hueco, riesgo y perfil     │ 3. Lo clava en un hueco apretado o doble fila
-  │    (libre para ir al semáforo / caos ya!)   │ 4. Opcional: robar monedas del cenicero [F]
+  │ A) Guía manual "Dale… ¡PARÁ!" (o Auto-Park  │ B) Valet con llaves (~50-60%, 75%+ en VIP/Boliche)
+  │    al desbloquearlo por nivel/XP!)          │ 1. Conductor te tira las llaves [E]
+  │ • Inicio: elegís hueco [E/Q], mantenés LMB  │ 2. Jugador sube y lo maneja en 1ra persona
+  │   y frenás a ojo con soltar / [Espacio]     │ 3. Lo clava en un hueco apretado o doble fila
+  │ • Nivel alto (Rama A): Auto-Park en ~3 s    │ 4. Opcional: robar monedas del cenicero [F]
   └───┬─────────────────────────────────────────┘
       ↓
 [Auto estacionado] → Conductor baja (paga propina / se hace el boludo / te putea)
@@ -51,16 +51,16 @@ En lugar de cajones fijos gigantes donde siempre entra cualquier auto, cada cord
 
 ---
 
-## 3. Capa 2: Estacionamiento Rápido y Táctico (~3 s) *(Actualizado post-Hito 1)*
+## 3. Capa 2: Guía Manual "Dale… ¡PARÁ!" → Desbloqueo de Auto-Park por Nivel
 
-> **Decisión de iteración post-Hito 1:** Tras probar la guía manual *"dale… ¡PARÁ!"*, se decidió **combinar gestión rápida + más Valet jugable** para que acomodar autos comunes no se vuelva lento ni repetitivo, liberando al jugador para enfocarse en el **Valet**, el **semáforo** y el **caos de la calle**.
+> **Decisión de diseño final:** Al inicio de la partida tenés **dos modos manuales**: **Valet en primera persona** (`[E]` agarrar llaves) o la **guía física *"dale… ¡PARÁ!"*** (`LMB` mantener / soltar o `Espacio` para frenar, también elegible con `[Q]` cuando un auto ofrece Valet). A medida que ganás **XP / subís de nivel** (nodo **Seña Automática** en Rama A `[Propuesta del desarrollador]`), desbloqueás el **Auto-Park rápido (~3 s)** para que no te ate en horas pico y puedas enfocarte en el Valet, el semáforo y el caos de la calle.
 
-### Flujo por defecto (Auto-Park táctico en ~3 segundos)
-1. **Elegís el hueco (el Tetris):** mirando un espacio válido en tu cuadra (legal, garaje arriesgado o cordón amarillo), presionás `E` (o clic izquierdo). El personaje hace la seña y el auto **se acomoda solo** con buena animación y sonido de motor en ~2.5–3.5 segundos — **no te deja atado ni bloquea tu movimiento**.
-2. **Seguís jugando en caliente:** mientras ese auto se guarda, ya podés atender otro coche, correr al semáforo en rojo, fajarte con un rival o esconderte a mear.
-3. **Resolución y pago:** al frenar, el conductor baja y evalúa según el tipo de hueco (si lo apretaste bien en el Tetris deja espacio extra), el equipo (chaleco reflectivo) y su personalidad (**Rata** se hace el boludo y te putea, **Borracho** paga de más, **Apurado** deja propina rápida).
+### Antes de desbloquear Auto-Park (Inicio / Early Game)
+1. **Autos comunes:** apuntás el hueco en el Tetris y apretás `E` → se alinea y entrás en la guía *"dale… ¡PARÁ!"* (`LMB` mantener = retrocede; soltar / `Espacio` = freno *one-shot*).
+2. **Autos que ofrecen Valet:** **`[E]`** subís y lo manejás vos en primera persona, o **`[Q]`** lo despachás con guía manual *"dale… ¡PARÁ!"*.
 
-*(Nota técnica: `ParkingGuideSession` construido en Hito 1 queda preservado como módulo opcional por si se reintroduce un modo manual o desafío puntual de guía por voz más adelante, pero deja de ser el cuello de botella del flujo principal).*
+### Tras desbloquear "Seña Automática" (Mid / Late Game)
+- Los autos comunes con **`[E]`** (y los Valet rechazados con **`[Q]`**) ejecutan **Auto-Park rápido (~3 s)** sin trabar tu movimiento, liberándote para atender varios autos, correr al semáforo en rojo, fajarte con rivales o escapar de la policía.
 
 ### Evaluación de resultado `[Propuesta del desarrollador]`
 Se mide la distancia `d` entre el paragolpes trasero del auto y el obstáculo/auto detrás —o, si el cordón está vacío, el borde trasero de la silueta proyectada que apuntó el jugador (ajustada automáticamente al fin del cordón o garaje):

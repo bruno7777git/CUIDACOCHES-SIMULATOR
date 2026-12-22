@@ -118,6 +118,9 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<MoneyChangedEvent>(HandleMoneyChanged);
             EventBus.Subscribe<InteractionPromptEvent>(HandlePromptChanged);
             EventBus.Subscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+            EventBus.Subscribe<ValetCompletedEvent>(HandleValetCompleted);
+            EventBus.Subscribe<WindshieldCleanedEvent>(HandleWindshieldCleaned);
+            EventBus.Subscribe<CarScratchedEvent>(HandleCarScratched);
             EventBus.Subscribe<PauseToggledEvent>(HandlePauseToggled);
         }
 
@@ -128,7 +131,34 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<MoneyChangedEvent>(HandleMoneyChanged);
             EventBus.Unsubscribe<InteractionPromptEvent>(HandlePromptChanged);
             EventBus.Unsubscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+            EventBus.Unsubscribe<ValetCompletedEvent>(HandleValetCompleted);
+            EventBus.Unsubscribe<WindshieldCleanedEvent>(HandleWindshieldCleaned);
+            EventBus.Unsubscribe<CarScratchedEvent>(HandleCarScratched);
             EventBus.Unsubscribe<PauseToggledEvent>(HandlePauseToggled);
+        }
+
+        private void HandleValetCompleted(ValetCompletedEvent evt)
+        {
+            ShowToast("valet_complete_toast", evt.TipAmount);
+        }
+
+        private void HandleWindshieldCleaned(WindshieldCleanedEvent evt)
+        {
+            ShowToast("windshield_done_toast", evt.TipAmount);
+        }
+
+        private void HandleCarScratched(CarScratchedEvent evt)
+        {
+            ShowToast("car_scratched_toast", 0);
+        }
+
+        private void ShowToast(string key, int tipAmount)
+        {
+            if (gradeToastText == null) return;
+            string label = _locale != null ? _locale.GetString("UI_Strings", key) : key;
+            gradeToastText.text = tipAmount > 0 ? $"{label} +${tipAmount}" : label;
+            gradeToastText.gameObject.SetActive(true);
+            _toastTimer = toastDurationSeconds;
         }
 
         private void HandlePauseToggled(PauseToggledEvent evt)

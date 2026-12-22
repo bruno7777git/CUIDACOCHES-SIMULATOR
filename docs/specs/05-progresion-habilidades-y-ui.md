@@ -29,12 +29,13 @@ El jugador sube de nivel realizando actividades reales del oficio callejero, des
 El árbol se divide en **3 ramas diferenciadas** (5–6 nodos por rama en V1, con prerrequisitos claros) para que puedas armar **builds distintas en cada partida nueva** y volver a jugarlo con otro estilo:
 
 ### Rama A — Laburo y Chamuyo *(Oficio, Carisma y Plata)*
-1. **Ojo Clínico:** mejor precisión en el auto-park rápido y mayor margen de estacionamiento **Milimétrico** `+20%` al estacionar en modo **Valet**.
-2. **Trapo Rápido:** limpiás los vidrios un `40%` más rápido y con radio más ancho.
-3. **Labia Callejera:** reduce un `30%` la probabilidad de que los conductores se nieguen a pagar o te puteen.
-4. **Propinero Nato:** `+25%` a todas las propinas en efectivo (incluye Valet).
-5. **Cara de Bueno:** los policías tardan más en sospechar de vos y baja la frecuencia de acoso policial.
-6. **Maestro del Tetris (Capstone):** podés meter autos en espacios aún más ajustados y los clientes VIP ofrecen Valet con mucha más frecuencia.
+1. **Ojo Clínico:** muestra mejor la zona óptima en *"dale… ¡PARÁ!"* y aumenta margen de estacionamiento **Milimétrico** `+20%` (incluye Valet).
+2. **Seña Automática *(Desbloqueo clave — Nivel 3 `[Propuesta del desarrollador]`)*:** desbloquea el **Auto-Park rápido (~3 s)** para autos comunes y Valet rechazados, liberándote para moverte en horas pico sin quedarte guiando.
+3. **Trapo Rápido:** limpiás los vidrios un `40%` más rápido y con radio más ancho.
+4. **Labia Callejera:** reduce un `30%` la probabilidad de que los conductores se nieguen a pagar o te puteen.
+5. **Propinero Nato:** `+25%` a todas las propinas en efectivo (incluye Valet).
+6. **Cara de Bueno:** los policías tardan más en sospechar de vos y baja la frecuencia de acoso policial.
+7. **Maestro del Tetris (Capstone):** podés meter autos en espacios aún más ajustados y los clientes VIP ofrecen Valet con mucha más frecuencia.
 
 ### Rama B — Calle y Piñas *(Fuerza, Territorio y Extorsión)*
 1. **Mano Pesada:** `+25%` daño cuerpo a cuerpo con puños y armas improvisadas.

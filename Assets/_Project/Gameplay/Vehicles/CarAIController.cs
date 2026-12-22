@@ -3,6 +3,7 @@ using UnityEngine;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Parking;
+using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Parking;
 
 namespace Cuidacoches.Gameplay.Vehicles
@@ -12,6 +13,8 @@ namespace Cuidacoches.Gameplay.Vehicles
         Approaching,
         WaitingForSpot,
         Aligning,
+        AutoParking,
+        ValetActive,
         GuidedReversing,
         Parked,
         Leaving,
@@ -22,13 +25,18 @@ namespace Cuidacoches.Gameplay.Vehicles
     {
         [SerializeField] private float approachSpeed = 6.0f;
         [SerializeField] private float alignSpeed = 3.5f;
+        [SerializeField] private float autoParkDurationSeconds = 3.0f;
         [SerializeField] private float parkedStaySeconds = 45f;
 
         private StreetZone _zone;
+        private WalletSystem _autoParkWallet;
         private CurbSpotQueryResult _assignedSpot;
         private bool _hasReservation;
         private float _waitTimer;
         private float _stayTimer;
+        private float _autoParkElapsed;
+        private Vector3 _autoParkStartPos;
+        private Vector3 _autoParkTargetPos;
         private Vector3 _alignTargetPos;
         private Vector3 _waitTargetPos;
         private float _curbPositionMeters;
@@ -40,11 +48,16 @@ namespace Cuidacoches.Gameplay.Vehicles
         public CurbSpotQueryResult AssignedSpot => _assignedSpot;
         public float CurbPositionMeters => _curbPositionMeters;
         public Vector3 WaitTargetPosition => _waitTargetPos;
+        public bool IsValetOffered { get; private set; }
+        public bool IsScratched { get; private set; }
+        public bool AshtrayLooted { get; set; }
+        public bool AtTrafficLight { get; set; }
+        public StreetZone Zone => _zone;
 
         public event Action<CarAIController> OnReadyForGuidedReverse;
         public event Action<CarAIController> OnDespawned;
 
-        public void Initialize(StreetZone zone, VehicleArchetypeSO archetype, DriverProfileSO driver, int waitQueueIndex = 0)
+        public void Initialize(StreetZone zone, VehicleArchetypeSO archetype, DriverProfileSO driver, int waitQueueIndex = 0, bool? offerValet = null)
         {
             ReleaseReservation();
             _zone = zone;
@@ -54,7 +67,11 @@ namespace Cuidacoches.Gameplay.Vehicles
             State = CarState.Approaching;
             _waitTimer = 0f;
             _stayTimer = 0f;
+            _autoParkElapsed = 0f;
             _hasReservation = false;
+            IsScratched = false;
+            AshtrayLooted = false;
+            IsValetOffered = offerValet ?? (driver != null && UnityEngine.Random.value < driver.ValetOfferChance);
 
             if (_zone != null)
             {
@@ -63,6 +80,109 @@ namespace Cuidacoches.Gameplay.Vehicles
                 transform.position = _zone.CurbMetersToWorld(waitZ - 12f, _zone.LaneOffsetX);
                 transform.rotation = _zone.CurbOrigin.rotation;
             }
+        }
+
+        public bool StartAutoPark(CurbSpotQueryResult spot, WalletSystem wallet)
+        {
+            if (_zone == null || Archetype == null || !spot.Fits) return false;
+            if (State != CarState.Approaching && State != CarState.WaitingForSpot) return false;
+
+            if (!_zone.CurbSolver.TryReserveSpot(CarId, spot.StartMeters, spot.EndMeters))
+            {
+                return false;
+            }
+
+            _assignedSpot = spot;
+            _hasReservation = true;
+            _autoParkWallet = wallet;
+            _autoParkElapsed = 0f;
+            _autoParkStartPos = transform.position;
+
+            float centerMeters = (spot.StartMeters + spot.EndMeters) * 0.5f;
+            _curbPositionMeters = centerMeters;
+            _autoParkTargetPos = _zone.CurbMetersToWorld(centerMeters, 0f);
+            State = CarState.AutoParking;
+            IsValetOffered = false;
+            return true;
+        }
+
+        public void TickAutoPark(float deltaTime)
+        {
+            if (State != CarState.AutoParking || _zone == null || Archetype == null) return;
+
+            _autoParkElapsed += Mathf.Max(0f, deltaTime);
+            float t = Mathf.Clamp01(_autoParkElapsed / Mathf.Max(0.25f, autoParkDurationSeconds));
+            float smooth = Mathf.SmoothStep(0f, 1f, t);
+            transform.position = Vector3.Lerp(_autoParkStartPos, _autoParkTargetPos, smooth);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, _zone.CurbOrigin.rotation, 140f * deltaTime);
+
+            if (t >= 1f)
+            {
+                FinishAutoPark();
+            }
+        }
+
+        public void EnterValetMode()
+        {
+            ReleaseReservation();
+            IsValetOffered = false;
+            State = CarState.ValetActive;
+        }
+
+        public void CompleteValetDelivery(ParkingEvaluationResult result, CurbSpotQueryResult? parkedSpot = null, bool caughtStealing = false)
+        {
+            if (State != CarState.ValetActive) return;
+            if (_zone != null && Archetype != null && parkedSpot.HasValue)
+            {
+                _curbPositionMeters = (parkedSpot.Value.StartMeters + parkedSpot.Value.EndMeters) * 0.5f;
+                _zone.CurbSolver.ConfirmParked(CarId, parkedSpot.Value.StartMeters, parkedSpot.Value.EndMeters);
+                _hasReservation = true;
+            }
+            State = CarState.Parked;
+            _stayTimer = 0f;
+            string barkKey = caughtStealing
+                ? "bark_valet_caught_stealing"
+                : (result.Grade == ParkingGrade.Crashed ? "bark_crash_insult" : "bark_valet_great");
+            EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", barkKey, 3.0f));
+        }
+
+        public void MarkScratched()
+        {
+            IsScratched = true;
+        }
+
+        private void FinishAutoPark()
+        {
+            float halfLen = Archetype.LengthMeters * 0.5f;
+            float actualStart = _curbPositionMeters - halfLen;
+            float actualEnd = _curbPositionMeters + halfLen;
+            _zone.CurbSolver.ConfirmParked(CarId, actualStart, actualEnd);
+            _hasReservation = true;
+
+            State = CarState.Parked;
+            _stayTimer = 0f;
+
+            float simulatedGap = _assignedSpot.ClearanceMeters < 0.5f ? 0.25f : 0.60f;
+            var eval = ParkingEvaluator.Evaluate(
+                gapMeters: simulatedGap,
+                collided: false,
+                isIllegalZone: _assignedSpot.IsIllegalZone,
+                baseTip: Archetype.BaseTipAmount,
+                vehicleTipMult: Archetype.BaseTipMultiplier,
+                driverTipMult: Driver != null ? Driver.TipMultiplier : 1f,
+                refusePayChance: Driver != null ? Driver.RefusePayChance : 0.05f,
+                insultChance: Driver != null ? Driver.InsultChance : 0.1f,
+                vestEquipped: false,
+                rngRoll01Pay: UnityEngine.Random.value,
+                rngRoll01Insult: UnityEngine.Random.value);
+
+            if (eval.TipAmount > 0 && _autoParkWallet != null)
+            {
+                _autoParkWallet.AddMoney(eval.TipAmount, TransactionSource.ParkingTip);
+            }
+
+            EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(eval), 2.8f));
+            EventBus.Publish(new ParkingCompletedEvent(_zone.ZoneId, eval.Grade, eval.TipAmount, eval.XpAwarded, eval.IsIllegalZone));
         }
 
         public bool AssignParkingSpot(CurbSpotQueryResult spot)
@@ -167,6 +287,11 @@ namespace Cuidacoches.Gameplay.Vehicles
                         State = CarState.GuidedReversing;
                         OnReadyForGuidedReverse?.Invoke(this);
                     }
+                    break;
+                }
+                case CarState.AutoParking:
+                {
+                    TickAutoPark(Time.deltaTime);
                     break;
                 }
                 case CarState.Parked:

@@ -1,0 +1,226 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Cuidacoches.Core.Events;
+using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Vehicles;
+
+namespace Cuidacoches.Gameplay.Parking
+{
+    public class ParkingDispatchController : MonoBehaviour
+    {
+        [SerializeField] private StreetZone streetZone;
+        [SerializeField] private TrafficSpawner trafficSpawner;
+        [SerializeField] private ParkingGhostPreview ghostPreview;
+        [SerializeField] private Camera playerCamera;
+        [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private float aimMaxDistance = 24f;
+        [SerializeField] private LayerMask curbRaycastMask = ~0;
+        [SerializeField] private bool autoParkUnlocked = false;
+        [SerializeField] private ParkingGuideController manualGuideController;
+
+        private WalletSystem _wallet;
+        private InputActionMap _onFootMap;
+        private InputAction _interactAction;
+        private InputAction _rejectAction;
+        private bool _showingPrompt;
+        private string _lastPromptKey;
+        private bool _isValetDriving;
+        private WindshieldCleaner _cleaner;
+        private Player.InteractionRaycaster _raycaster;
+        private Player.FirstPersonController _fps;
+
+        public bool AutoParkUnlocked => autoParkUnlocked;
+        public event Action<CarAIController> OnValetAccepted;
+
+        private void Awake()
+        {
+            _cleaner = GetComponent<WindshieldCleaner>();
+            _raycaster = GetComponent<Player.InteractionRaycaster>();
+            _fps = GetComponent<Player.FirstPersonController>();
+            BindInput();
+        }
+
+        private void OnDisable()
+        {
+            ghostPreview?.Hide();
+            ClearPrompt();
+        }
+
+        public void ConfigureRuntime(
+            StreetZone zone,
+            WalletSystem wallet,
+            TrafficSpawner spawner,
+            ParkingGhostPreview preview,
+            Camera cam,
+            InputActionAsset actions)
+        {
+            streetZone = zone;
+            _wallet = wallet;
+            trafficSpawner = spawner;
+            ghostPreview = preview;
+            playerCamera = cam;
+            if (actions != null) inputActions = actions;
+            BindInput();
+        }
+
+        public void SetWallet(WalletSystem wallet) => _wallet = wallet;
+        public void SetAutoParkUnlocked(bool unlocked) => autoParkUnlocked = unlocked;
+        public void SetManualGuideController(ParkingGuideController guide) => manualGuideController = guide;
+
+        public void SetValetDrivingActive(bool active)
+        {
+            _isValetDriving = active;
+            if (active)
+            {
+                ghostPreview?.Hide();
+                ClearPrompt();
+            }
+        }
+
+        public bool DispatchAutoPark(CarAIController car, CurbSpotQueryResult spot)
+        {
+            if (car == null || !spot.Fits) return false;
+            return car.StartAutoPark(spot, _wallet);
+        }
+
+        public bool DispatchNonValetCar(CarAIController car, CurbSpotQueryResult spot)
+        {
+            if (car == null || !spot.Fits) return false;
+            if (autoParkUnlocked)
+            {
+                return DispatchAutoPark(car, spot);
+            }
+            if (manualGuideController != null)
+            {
+                return manualGuideController.StartManualGuideForCar(car, spot);
+            }
+            return false;
+        }
+
+        public bool RejectValetOffer(CarAIController car, CurbSpotQueryResult fallbackSpot)
+        {
+            if (car == null) return false;
+            if (!fallbackSpot.Fits)
+            {
+                car.CancelAndDepart();
+                return false;
+            }
+            return DispatchNonValetCar(car, fallbackSpot);
+        }
+
+        public bool AcceptValetOffer(CarAIController car)
+        {
+            if (_isValetDriving || car == null || !car.IsValetOffered) return false;
+            if (car.State != CarState.Approaching && car.State != CarState.WaitingForSpot) return false;
+            if (OnValetAccepted == null) return false;
+
+            car.EnterValetMode();
+            ghostPreview?.Hide();
+            ClearPrompt();
+            OnValetAccepted.Invoke(car);
+            return true;
+        }
+
+        private void Update()
+        {
+            if (_isValetDriving || streetZone == null || trafficSpawner == null || playerCamera == null) return;
+            if (manualGuideController != null && manualGuideController.IsBusy) return;
+            if ((_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning) || (_raycaster != null && _raycaster.CurrentTarget != null))
+            {
+                ghostPreview?.Hide();
+                ClearPrompt();
+                return;
+            }
+
+            CarAIController waitingCar = trafficSpawner.GetFirstWaitingCar();
+            if (waitingCar == null || waitingCar.Archetype == null)
+            {
+                ghostPreview?.Hide();
+                ClearPrompt();
+                return;
+            }
+
+            if (waitingCar.IsValetOffered && waitingCar.State == CarState.WaitingForSpot)
+            {
+                Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                CurbSpotQueryResult spot = default;
+                if (Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask))
+                {
+                    float aimMeters = streetZone.WorldToCurbMeters(hit.point);
+                    spot = streetZone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
+                    ghostPreview?.Show(streetZone, spot, waitingCar.Archetype.WidthMeters);
+                }
+                else
+                {
+                    ghostPreview?.Hide();
+                }
+
+                PublishPrompt(autoParkUnlocked ? "prompt_accept_valet" : "prompt_accept_valet_manual", "E");
+                if (_interactAction != null && _interactAction.WasPressedThisFrame())
+                {
+                    AcceptValetOffer(waitingCar);
+                }
+                else if (_rejectAction != null && _rejectAction.WasPressedThisFrame())
+                {
+                    RejectValetOffer(waitingCar, spot);
+                }
+                return;
+            }
+
+            Ray r = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (Physics.Raycast(r, out RaycastHit curbHit, aimMaxDistance, curbRaycastMask))
+            {
+                float aimMeters = streetZone.WorldToCurbMeters(curbHit.point);
+                var query = streetZone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
+                ghostPreview?.Show(streetZone, query, waitingCar.Archetype.WidthMeters);
+
+                if (query.Fits)
+                {
+                    PublishPrompt(autoParkUnlocked ? "prompt_autopark_car" : "prompt_call_car", "E");
+                    if (_interactAction != null && _interactAction.WasPressedThisFrame())
+                    {
+                        if (DispatchNonValetCar(waitingCar, query))
+                        {
+                            ghostPreview?.Hide();
+                            ClearPrompt();
+                        }
+                    }
+                }
+                else
+                {
+                    ClearPrompt();
+                }
+            }
+            else
+            {
+                ghostPreview?.Hide();
+                ClearPrompt();
+            }
+        }
+
+        private void BindInput()
+        {
+            if (inputActions == null) return;
+            _onFootMap = inputActions.FindActionMap("OnFoot", false);
+            _interactAction = _onFootMap?.FindAction("Interact", false);
+            _rejectAction = _onFootMap?.FindAction("RejectOffer", false);
+        }
+
+        private void PublishPrompt(string key, string hint)
+        {
+            if (_showingPrompt && _lastPromptKey == key) return;
+            _showingPrompt = true;
+            _lastPromptKey = key;
+            EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", key, hint));
+        }
+
+        private void ClearPrompt()
+        {
+            if (!_showingPrompt) return;
+            _showingPrompt = false;
+            _lastPromptKey = null;
+            EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+        }
+    }
+}

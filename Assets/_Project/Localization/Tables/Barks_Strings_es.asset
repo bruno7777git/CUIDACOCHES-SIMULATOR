@@ -38,6 +38,34 @@ MonoBehaviour:
     m_Localized: "No tengo cambio, sal\xED de ac\xE1"
     m_Metadata:
       m_Items: []
+  - m_Id: 21237932457984
+    m_Localized: "Tom\xE1 las llaves, jefe, metelo vos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235200
+    m_Localized: "\xA1Eh! \xA1Me afanaste del cenicero, chorro!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235201
+    m_Localized: "\xA1Crack total! Guard\xE1 el cambio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235202
+    m_Localized: "Qued\xF3 pip\xED cuc\xFA, tom\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235203
+    m_Localized: "\xA1No te ped\xED que me toques el vidrio!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235204
+    m_Localized: "\xA1Sal\xED del medio que dio verde!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21237949235205
+    m_Localized: "\xA1POLIC\xCDA! \xA1Se lleva mi auto!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

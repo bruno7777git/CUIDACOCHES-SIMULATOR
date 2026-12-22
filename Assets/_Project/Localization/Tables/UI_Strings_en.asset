@@ -58,6 +58,54 @@ MonoBehaviour:
     m_Localized: CRASHED!
     m_Metadata:
       m_Items: []
+  - m_Id: 21239178166272
+    m_Localized: Quick park
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497920
+    m_Localized: Valet (take keys) | [Q] Quick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497921
+    m_Localized: Quick dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497922
+    m_Localized: "[WASD] Drive \xB7 [Space] Handbrake \xB7 [F] Ashtray \xB7 [E] Exit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497923
+    m_Localized: Clean windshield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497924
+    m_Localized: 'Hold [F]: Key car'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497925
+    m_Localized: Return keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497926
+    m_Localized: VALET COMPLETE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497927
+    m_Localized: CAR THEFT! Cops alerted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497928
+    m_Localized: WINDSHIELD CLEAN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21239228497929
+    m_Localized: KEYED!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27881873571840
+    m_Localized: Valet (drive) | [Q] Guide (Back/Stop)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
