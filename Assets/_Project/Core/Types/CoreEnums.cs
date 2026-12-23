@@ -176,4 +176,45 @@ namespace Cuidacoches.Core.Types
         LootGrabbed,
         RobberStopped
     }
+
+    public enum SkillBranch
+    {
+        LaburoYChamuyo,
+        CalleYPinas,
+        SupervivenciaYVicio
+    }
+
+    public enum StartingTraitId
+    {
+        None,
+        FunctionalAlcoholic,
+        ExBoxer,
+        NoTentHardMode
+    }
+
+    public enum PhoneAppTab
+    {
+        Messages,
+        Map,
+        Skills,
+        Stats
+    }
+
+    public enum SfxCueId
+    {
+        None,
+        Punch,
+        Thump,
+        BrakeScreech,
+        CarCrash,
+        Scrape,
+        Coin,
+        LighterFlick,
+        BottleOpen,
+        Pee,
+        Poop,
+        PhoneBuzz,
+        LevelUp,
+        ClothWipe
+    }
 }

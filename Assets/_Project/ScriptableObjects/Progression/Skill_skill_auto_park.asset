@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b6a97a3eeae413498e49ff5304bc28c, type: 3}
+  m_Name: Skill_skill_auto_park
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Progression.SkillNodeSO
+  SkillId: skill_auto_park
+  Branch: 0
+  RequiredLevel: 3
+  PrerequisiteSkillId: skill_clinical_eye
+  CostPoints: 1
+  DisplayNameKey: skill_auto_park_name
+  DescriptionKey: skill_auto_park_desc
+  TipMultiplierBonus: 0
+  MeleeDamageMultiplierBonus: 0
+  MaxHealthBonus: 0
+  MoveSpeedMultiplierBonus: 0
+  StealthDetectionMultiplier: 1
+  LossReductionBonus: 0
+  UnlocksAutoPark: 1

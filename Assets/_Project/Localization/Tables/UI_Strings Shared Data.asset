@@ -319,6 +319,110 @@ MonoBehaviour:
     m_Key: hud_day_weather
     m_Metadata:
       m_Items: []
+  - m_Id: 371686250348544
+    m_Key: hud_level_xp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125760
+    m_Key: toast_level_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125761
+    m_Key: toast_milestone_completed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125762
+    m_Key: toast_skill_unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125763
+    m_Key: phone_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125764
+    m_Key: phone_tab_messages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125765
+    m_Key: phone_tab_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125766
+    m_Key: phone_tab_skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125767
+    m_Key: phone_tab_stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125768
+    m_Key: phone_unlock_skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125769
+    m_Key: phone_no_skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125770
+    m_Key: phone_messages_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125771
+    m_Key: phone_unread_badge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125772
+    m_Key: phone_map_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125773
+    m_Key: phone_stats_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125774
+    m_Key: toast_phone_message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125775
+    m_Key: milestone_survive_week_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125776
+    m_Key: milestone_buy_moped_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125777
+    m_Key: milestone_match_day_5000_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125778
+    m_Key: milestone_three_friends_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125779
+    m_Key: trait_functional_alcoholic_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125780
+    m_Key: trait_functional_alcoholic_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125781
+    m_Key: trait_ex_boxer_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125782
+    m_Key: trait_ex_boxer_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125783
+    m_Key: trait_no_tent_hard_mode_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125784
+    m_Key: trait_no_tent_hard_mode_desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

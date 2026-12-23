@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skills_Strings_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 06997482822f43e41bf510f4fadde4e9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 26372440064
+    m_Localized: "Ojo Cl\xEDnico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188800
+    m_Localized: "Ves mejor la zona \xF3ptima y gan\xE1s margen milim\xE9trico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188801
+    m_Localized: "Se\xF1a Autom\xE1tica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188802
+    m_Localized: "Desbloquea el Auto-Park r\xE1pido (~3 s)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188803
+    m_Localized: "Trapo R\xE1pido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188804
+    m_Localized: "Limpi\xE1s los vidrios 40% m\xE1s r\xE1pido y con m\xE1s radio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188805
+    m_Localized: Labia Callejera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188806
+    m_Localized: Reduce 30% las chances de que te puteen o no paguen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188807
+    m_Localized: Propinero Nato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188808
+    m_Localized: +25% a todas las propinas en efectivo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188809
+    m_Localized: Cara de Bueno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188810
+    m_Localized: "Los polic\xEDas tardan m\xE1s en sospechar de vos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188811
+    m_Localized: Maestro del Tetris
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188812
+    m_Localized: "Meter autos en espacios imposibles y m\xE1s ofertas de Valet VIP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188813
+    m_Localized: Mano Pesada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188814
+    m_Localized: "+25% da\xF1o cuerpo a cuerpo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188815
+    m_Localized: Apriete de Esquina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188816
+    m_Localized: "Pod\xE9s apretar al conductor rata que no te paga."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188817
+    m_Localized: Llave Cirujana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188818
+    m_Localized: "Ray\xE1s autos el doble de r\xE1pido y con menos ruido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188819
+    m_Localized: Duro de Voltear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188820
+    m_Localized: "+30 salud m\xE1xima y aguant\xE1s m\xE1s golpes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188821
+    m_Localized: Defensor de la Carpa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188822
+    m_Localized: "M\xE1s aviso si rondan tu carpa y +30% da\xF1o defendiendo tu cuadra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188823
+    m_Localized: Jefe de Vereda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188824
+    m_Localized: "Los rivales d\xE9biles huyen y sueltan m\xE1s bot\xEDn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188825
+    m_Localized: "Est\xF3mago de Plomo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188826
+    m_Localized: "La comida barata casi no te cae mal; hambre y sed bajan m\xE1s lento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188827
+    m_Localized: Vejiga de Acero & Sigilo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188828
+    m_Localized: "Aguant\xE1s m\xE1s y termin\xE1s 40% m\xE1s r\xE1pido con menor detecci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188829
+    m_Localized: "H\xEDgado Entrenado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188830
+    m_Localized: "Buffs m\xE1s largos, resacas m\xE1s cortas y menos adicci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188831
+    m_Localized: Cazador de Colillas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188832
+    m_Localized: "Aparecen m\xE1s colillas y calman la abstinencia el doble."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188833
+    m_Localized: Pies Ligeros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188834
+    m_Localized: +15% velocidad corriendo y menos estamina.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188835
+    m_Localized: Rata Escurridiza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188836
+    m_Localized: "Perd\xE9s la mitad al quedar KO o arrestado y llev\xE1s m\xE1s \xEDtems."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

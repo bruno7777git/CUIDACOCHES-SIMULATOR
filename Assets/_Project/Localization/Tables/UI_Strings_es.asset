@@ -322,6 +322,110 @@ MonoBehaviour:
     m_Localized: "D\xEDa {0} \xB7 {1} \xB7 {2}"
     m_Metadata:
       m_Items: []
+  - m_Id: 371686250348544
+    m_Localized: "Nv {0} \xB7 {1} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125760
+    m_Localized: "\xA1Subiste al nivel {0}!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125761
+    m_Localized: "\xA1Meta cumplida!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125762
+    m_Localized: "\xA1Habilidad desbloqueada!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125763
+    m_Localized: Celular descartable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125764
+    m_Localized: Mensajes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125765
+    m_Localized: Mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125766
+    m_Localized: Habilidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125767
+    m_Localized: Barrio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125768
+    m_Localized: Desbloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125769
+    m_Localized: Sin habilidades para desbloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125770
+    m_Localized: No hay mensajes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125771
+    m_Localized: "\u25CF {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125772
+    m_Localized: "Est\xE1s en {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125773
+    m_Localized: "Nivel {0} \xB7 {1} XP \xB7 Puntos {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125774
+    m_Localized: Mensaje nuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125775
+    m_Localized: "Sobreviv\xED tu primera semana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125776
+    m_Localized: "Compr\xE1 tu primera motito"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125777
+    m_Localized: "Factur\xE1 $5.000 en un d\xEDa de partido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125778
+    m_Localized: Hacete amigo de los 3 cuidacoches del barrio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125779
+    m_Localized: "Alcoh\xF3lico Funcional"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125780
+    m_Localized: "Arranc\xE1s con m\xE1s adicci\xF3n al alcohol pero aguant\xE1s m\xE1s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125781
+    m_Localized: Ex-Boxeador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125782
+    m_Localized: "+20 salud inicial y +25% da\xF1o con los pu\xF1os."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125783
+    m_Localized: "Sin Carpa \u2014 Modo Dif\xEDcil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125784
+    m_Localized: "No ten\xE9s carpa: dorm\xEDs en el cart\xF3n de la plaza."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

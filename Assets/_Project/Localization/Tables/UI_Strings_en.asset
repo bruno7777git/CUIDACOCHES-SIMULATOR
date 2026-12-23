@@ -322,6 +322,110 @@ MonoBehaviour:
     m_Localized: "Day {0} \xB7 {1} \xB7 {2}"
     m_Metadata:
       m_Items: []
+  - m_Id: 371686250348544
+    m_Localized: "Lv {0} \xB7 {1} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125760
+    m_Localized: Level up! Level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125761
+    m_Localized: Milestone completed!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125762
+    m_Localized: Skill unlocked!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125763
+    m_Localized: Burner phone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125764
+    m_Localized: Messages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125765
+    m_Localized: Map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125766
+    m_Localized: Skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125767
+    m_Localized: Neighborhood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125768
+    m_Localized: Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125769
+    m_Localized: No skills available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125770
+    m_Localized: No messages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125771
+    m_Localized: "\u25CF {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125772
+    m_Localized: You are at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125773
+    m_Localized: "Level {0} \xB7 {1} XP \xB7 Points {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125774
+    m_Localized: New message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125775
+    m_Localized: Survive your first week
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125776
+    m_Localized: Buy your first moped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125777
+    m_Localized: Earn $5,000 on a match day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125778
+    m_Localized: Befriend all 3 neighborhood car watchers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125779
+    m_Localized: Functional Alcoholic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125780
+    m_Localized: You start with higher alcohol addiction but hold your liquor better.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125781
+    m_Localized: Ex-Boxer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125782
+    m_Localized: +20 starting health and +25% fist damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125783
+    m_Localized: "No Tent \u2014 Hard Mode"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371686267125784
+    m_Localized: 'No tent: you sleep on the plaza cardboard.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

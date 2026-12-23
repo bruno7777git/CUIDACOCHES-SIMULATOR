@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Skills_Strings_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 06997482822f43e41bf510f4fadde4e9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 26372440064
+    m_Localized: Clinical Eye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188800
+    m_Localized: See the ideal zone better and gain millimetric margin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188801
+    m_Localized: Auto Signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188802
+    m_Localized: Unlocks fast Auto-Park (~3 s).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188803
+    m_Localized: Fast Rag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188804
+    m_Localized: Clean windshields 40% faster with a wider radius.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188805
+    m_Localized: Street Hustle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188806
+    m_Localized: Reduces the chance of insults or refused payment by 30%.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188807
+    m_Localized: Natural Tipper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188808
+    m_Localized: +25% to all cash tips.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188809
+    m_Localized: Good Face
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188810
+    m_Localized: Police take longer to get suspicious of you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188811
+    m_Localized: Tetris Master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188812
+    m_Localized: Park in tighter gaps and get more VIP Valet offers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188813
+    m_Localized: Heavy Hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188814
+    m_Localized: +25% melee damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188815
+    m_Localized: Corner Shakedown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188816
+    m_Localized: You can pressure stingy drivers who refuse to pay.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188817
+    m_Localized: Surgeon Key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188818
+    m_Localized: Scratch cars twice as fast and more quietly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188819
+    m_Localized: Hard to Flip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188820
+    m_Localized: +30 max health and take more hits.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188821
+    m_Localized: Tent Defender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188822
+    m_Localized: Earlier warnings around your tent and +30% damage defending your block.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188823
+    m_Localized: Sidewalk Boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188824
+    m_Localized: Weak rivals flee and drop more loot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188825
+    m_Localized: Cast-Iron Stomach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188826
+    m_Localized: Cheap food rarely poisons you; hunger and thirst drain slower.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188827
+    m_Localized: Steel Bladder & Stealth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188828
+    m_Localized: Hold longer and finish 40% faster with lower detection.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188829
+    m_Localized: Trained Liver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188830
+    m_Localized: Longer buffs, shorter hangovers and slower addiction growth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188831
+    m_Localized: Butt Hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188832
+    m_Localized: More cigarette butts appear and soothe withdrawal twice as long.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188833
+    m_Localized: Light Feet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188834
+    m_Localized: +15% sprint speed and less stamina use.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188835
+    m_Localized: Slippery Rat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26410188836
+    m_Localized: Lose half as much on KO or arrest and carry more items.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

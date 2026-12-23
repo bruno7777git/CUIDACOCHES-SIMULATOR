@@ -440,4 +440,94 @@ namespace Cuidacoches.Core.Events
             ToastKey = toastKey;
         }
     }
+
+    public readonly struct XpGainedEvent
+    {
+        public readonly int Amount;
+        public readonly int CurrentXp;
+        public readonly int Level;
+
+        public XpGainedEvent(int amount, int currentXp, int level)
+        {
+            Amount = amount;
+            CurrentXp = currentXp;
+            Level = level;
+        }
+    }
+
+    public readonly struct LevelUpEvent
+    {
+        public readonly int NewLevel;
+        public readonly int SkillPoints;
+
+        public LevelUpEvent(int newLevel, int skillPoints)
+        {
+            NewLevel = newLevel;
+            SkillPoints = skillPoints;
+        }
+    }
+
+    public readonly struct SkillUnlockedEvent
+    {
+        public readonly string SkillId;
+        public readonly SkillBranch Branch;
+
+        public SkillUnlockedEvent(string skillId, SkillBranch branch)
+        {
+            SkillId = skillId;
+            Branch = branch;
+        }
+    }
+
+    public readonly struct MilestoneCompletedEvent
+    {
+        public readonly string MilestoneId;
+        public readonly string TitleKey;
+        public readonly StartingTraitId UnlockedTrait;
+
+        public MilestoneCompletedEvent(string milestoneId, string titleKey, StartingTraitId unlockedTrait)
+        {
+            MilestoneId = milestoneId;
+            TitleKey = titleKey;
+            UnlockedTrait = unlockedTrait;
+        }
+    }
+
+    public readonly struct PhoneToggledEvent
+    {
+        public readonly bool IsOpen;
+        public readonly PhoneAppTab ActiveTab;
+
+        public PhoneToggledEvent(bool isOpen, PhoneAppTab activeTab)
+        {
+            IsOpen = isOpen;
+            ActiveTab = activeTab;
+        }
+    }
+
+    public readonly struct PhoneMessageReceivedEvent
+    {
+        public readonly string Sender;
+        public readonly string MessageKey;
+
+        public PhoneMessageReceivedEvent(string sender, string messageKey)
+        {
+            Sender = sender;
+            MessageKey = messageKey;
+        }
+    }
+
+    public readonly struct PlaySfxEvent
+    {
+        public readonly SfxCueId CueId;
+        public readonly Vector3 Position;
+        public readonly float Volume;
+
+        public PlaySfxEvent(SfxCueId cueId, Vector3 position, float volume = 1f)
+        {
+            CueId = cueId;
+            Position = position;
+            Volume = volume;
+        }
+    }
 }
