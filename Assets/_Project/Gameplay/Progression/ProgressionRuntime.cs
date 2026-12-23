@@ -144,11 +144,13 @@ namespace Cuidacoches.Gameplay.Progression
             EnsureState();
             if (amount <= 0) return 0;
             int beforeLevel = State.Level;
+            int pointsBefore = State.SkillPoints;
             int levelsGained = State.GainXp(amount);
             EventBus.Publish(new XpGainedEvent(amount, State.Xp, State.Level));
             for (int level = beforeLevel + 1; level <= State.Level; level++)
             {
-                EventBus.Publish(new LevelUpEvent(level, State.SkillPoints));
+                int acquired = level - beforeLevel;
+                EventBus.Publish(new LevelUpEvent(level, pointsBefore + acquired));
             }
             return levelsGained;
         }

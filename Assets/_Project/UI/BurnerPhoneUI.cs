@@ -7,6 +7,7 @@ using Cuidacoches.Core;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Localization;
 using Cuidacoches.Core.Types;
+using Cuidacoches.Data.Progression;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Progression;
@@ -204,14 +205,22 @@ namespace Cuidacoches.UI
         public bool UnlockFirstAvailableSkill()
         {
             if (progressionRuntime == null || progressionRuntime.SkillTree == null) return false;
+            SkillNodeSO best = null;
             foreach (var node in progressionRuntime.SkillTree.Nodes)
             {
-                if (node != null && progressionRuntime.SkillTree.CanUnlock(node.SkillId))
-                {
-                    return UnlockSkill(node.SkillId);
-                }
+                if (node == null || !progressionRuntime.SkillTree.CanUnlock(node.SkillId)) continue;
+                if (best == null || CompareSkillOrder(node, best) < 0) best = node;
             }
-            return false;
+            return best != null && UnlockSkill(best.SkillId);
+        }
+
+        private static int CompareSkillOrder(SkillNodeSO a, SkillNodeSO b)
+        {
+            int branchCompare = ((int)a.Branch).CompareTo((int)b.Branch);
+            if (branchCompare != 0) return branchCompare;
+            int levelCompare = a.RequiredLevel.CompareTo(b.RequiredLevel);
+            if (levelCompare != 0) return levelCompare;
+            return string.CompareOrdinal(a.SkillId, b.SkillId);
         }
 
         private void HandleMessageReceived(PhoneMessageReceivedEvent evt)
@@ -308,7 +317,7 @@ namespace Cuidacoches.UI
                 bool canUnlock = progressionRuntime.SkillTree.CanUnlock(node.SkillId);
                 string mark = unlocked ? "[OK]" : (canUnlock ? "[+]" : "[ ]");
                 if (sb.Length > 0) sb.Append('\n');
-                sb.Append(mark).Append(' ').Append(L("Skills_Strings", node.DisplayNameKey)).Append(" (Nv ").Append(node.RequiredLevel).Append(')');
+                sb.Append(mark).Append(' ').Append(L("Skills_Strings", node.DisplayNameKey)).Append(" (Nv ").Append(node.RequiredLevel).Append(" · ").Append(node.CostPoints).Append(" pts)");
             }
             contentText.text = any ? sb.ToString() : L("UI_Strings", "phone_no_skills");
         }

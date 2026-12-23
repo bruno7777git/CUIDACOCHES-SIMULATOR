@@ -61,6 +61,37 @@ namespace Cuidacoches.Tests.EditMode.Progression
             Assert.AreEqual(0, state.GainXp(5000));
             Assert.AreEqual(20, state.Level);
             Assert.AreEqual(0, state.Xp);
+
+            state.SetRaw(20, 3000, 0);
+            Assert.AreEqual(20, state.Level);
+            Assert.AreEqual(0, state.Xp);
+        }
+
+        [Test]
+        public void ProgressionRuntime_LargeXpBurstPublishesLevelUpsInOrderWithIncrementalPoints()
+        {
+            var go = new GameObject("ProgressionRuntime");
+            try
+            {
+                var levelEvents = new List<LevelUpEvent>();
+                EventBus.Subscribe<LevelUpEvent>(e => levelEvents.Add(e));
+                var runtime = go.AddComponent<ProgressionRuntime>();
+                runtime.Configure(_cfg);
+
+                runtime.AwardXp(600);
+
+                Assert.AreEqual(3, runtime.State.Level);
+                Assert.AreEqual(2, runtime.State.SkillPoints);
+                Assert.AreEqual(2, levelEvents.Count);
+                Assert.AreEqual(2, levelEvents[0].NewLevel);
+                Assert.AreEqual(1, levelEvents[0].SkillPoints);
+                Assert.AreEqual(3, levelEvents[1].NewLevel);
+                Assert.AreEqual(2, levelEvents[1].SkillPoints);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
 
         [Test]

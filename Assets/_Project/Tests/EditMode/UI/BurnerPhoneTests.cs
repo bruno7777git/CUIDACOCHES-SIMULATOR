@@ -109,6 +109,42 @@ namespace Cuidacoches.Tests.EditMode.UI
         }
 
         [Test]
+        public void BurnerPhoneUI_UnlockFirstAvailableSkillIsDeterministicByBranchAndLevel()
+        {
+            var cfg = ScriptableObject.CreateInstance<ProgressionConfigSO>();
+            var runtimeGo = new GameObject("ProgressionRuntime");
+            var uiGo = new GameObject("PhoneUI");
+            var panel = new GameObject("Panel");
+            var header = new GameObject("Header").AddComponent<Text>();
+            var content = new GameObject("Content").AddComponent<Text>();
+            try
+            {
+                var nodes = AssetDatabase.FindAssets("t:SkillNodeSO", new[] { "Assets/_Project/ScriptableObjects/Progression" })
+                    .Select(g => AssetDatabase.LoadAssetAtPath<SkillNodeSO>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
+                var runtime = runtimeGo.AddComponent<ProgressionRuntime>();
+                runtime.Configure(cfg, nodes);
+                runtime.State.SetRaw(3, 0, 2);
+
+                var ui = uiGo.AddComponent<BurnerPhoneUI>();
+                ui.Configure(new BurnerPhoneState(), null, null, null, runtime, panel, header, content);
+
+                Assert.IsTrue(ui.UnlockFirstAvailableSkill());
+                Assert.IsTrue(runtime.SkillTree.IsUnlocked("skill_clinical_eye"));
+                Assert.IsTrue(ui.UnlockFirstAvailableSkill());
+                Assert.IsTrue(runtime.SkillTree.IsUnlocked("skill_fast_rag"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(content.gameObject);
+                Object.DestroyImmediate(header.gameObject);
+                Object.DestroyImmediate(panel);
+                Object.DestroyImmediate(uiGo);
+                Object.DestroyImmediate(runtimeGo);
+                Object.DestroyImmediate(cfg);
+            }
+        }
+
+        [Test]
         public void BurnerPhoneUI_UnlockSkillThroughProgressionTreeAndHudShowsLevelToastsAndBadge()
         {
             var cfg = ScriptableObject.CreateInstance<ProgressionConfigSO>();

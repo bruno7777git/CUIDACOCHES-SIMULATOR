@@ -62,7 +62,7 @@ namespace Cuidacoches.Gameplay.Progression
         public void SetRaw(int level, int xp, int skillPoints)
         {
             Level = Mathf.Clamp(level, 1, MaxLevel);
-            Xp = Mathf.Max(0, xp);
+            Xp = Level >= MaxLevel ? 0 : Mathf.Max(0, xp);
             SkillPoints = Mathf.Max(0, skillPoints);
         }
 
