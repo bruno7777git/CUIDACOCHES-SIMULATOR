@@ -10,13 +10,23 @@ namespace Cuidacoches.Gameplay.Economy
     {
         [SerializeField] private ShopInventorySO shopInventory;
 
+        private float _discountMultiplier = 1f;
+        private float _discountRemainingSeconds;
+
         public ShopInventorySO Inventory => shopInventory;
         public string ShopId => shopInventory != null ? shopInventory.ShopId : "almacen_mala_fama";
         public bool IsTemporarilyClosed { get; private set; }
+        public bool HasActiveDiscount => _discountMultiplier < 1f && _discountRemainingSeconds > 0f;
+        public float DiscountMultiplier => _discountMultiplier;
         public string PromptTable => "UI_Strings";
         public string PromptKey => IsTemporarilyClosed ? "toast_shop_closed" : "prompt_open_shop";
         public string KeyHint => IsTemporarilyClosed ? "" : "E";
         public bool CanInteract => shopInventory != null && !IsTemporarilyClosed;
+
+        private void Update()
+        {
+            TickDiscount(Time.deltaTime);
+        }
 
         public void CloseTemporarily()
         {
@@ -27,6 +37,33 @@ namespace Cuidacoches.Gameplay.Economy
         public void ReopenShop()
         {
             IsTemporarilyClosed = false;
+            ClearDiscount();
+        }
+
+        public void ApplyTemporaryDiscount(float multiplier, float durationSeconds)
+        {
+            _discountMultiplier = Mathf.Clamp(multiplier, 0.1f, 1f);
+            _discountRemainingSeconds = Mathf.Max(0f, durationSeconds);
+        }
+
+        public void TickDiscount(float deltaTime)
+        {
+            if (_discountRemainingSeconds <= 0f) return;
+            _discountRemainingSeconds -= Mathf.Max(0f, deltaTime);
+            if (_discountRemainingSeconds <= 0f) ClearDiscount();
+        }
+
+        private void ClearDiscount()
+        {
+            _discountMultiplier = 1f;
+            _discountRemainingSeconds = 0f;
+        }
+
+        public float GetPriceMultiplier(bool isDirty)
+        {
+            float mult = isDirty && shopInventory != null ? shopInventory.DirtyPriceMultiplier : 1f;
+            if (HasActiveDiscount) mult *= _discountMultiplier;
+            return mult;
         }
 
         public void Configure(ShopInventorySO inventory)
@@ -52,7 +89,7 @@ namespace Cuidacoches.Gameplay.Economy
             if (!inCatalog) return false;
             if (!bag.CanAdd(item, 1)) return false;
 
-            float mult = isDirty ? shopInventory.DirtyPriceMultiplier : 1f;
+            float mult = GetPriceMultiplier(isDirty);
             int finalPrice = Mathf.RoundToInt(item.Price * mult);
             if (finalPrice > 0 && !wallet.TrySpend(finalPrice, TransactionSource.ShopPurchase)) return false;
 
