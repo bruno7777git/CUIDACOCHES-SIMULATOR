@@ -3,6 +3,9 @@
     "rootNamespace": "Cuidacoches.UI",
     "references": [
         "Cuidacoches.Core",
+        "Cuidacoches.Data",
+        "Cuidacoches.Gameplay",
+        "Unity.InputSystem",
         "Unity.Localization",
         "Unity.TextMeshPro"
     ],

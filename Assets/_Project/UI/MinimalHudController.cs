@@ -14,6 +14,8 @@ namespace Cuidacoches.UI
         [SerializeField] private Text dayBlockText;
         [SerializeField] private Text gradeToastText;
         [SerializeField] private Text vitalsSummaryText;
+        [SerializeField] private Text levelXpText;
+        [SerializeField] private Text phoneBadgeText;
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private float toastDurationSeconds = 2.4f;
 
@@ -21,6 +23,9 @@ namespace Cuidacoches.UI
         private int _currentDay = 1;
         private TimeBlock _currentBlock = TimeBlock.Morning;
         private WeatherType _currentWeather = WeatherType.Clear;
+        private int _level = 1;
+        private int _xp = 0;
+        private int _unreadMessages = 0;
 
         private bool _promptVisible;
         private string _promptTable;
@@ -44,6 +49,8 @@ namespace Cuidacoches.UI
                 AttachLocaleService(CoreServices.LocaleService);
             }
             RefreshDayText();
+            RefreshLevelXp();
+            RefreshPhoneBadge();
             if (moneyText != null && string.IsNullOrEmpty(moneyText.text)) moneyText.text = "$0";
             if (promptText != null && !_promptVisible) promptText.gameObject.SetActive(false);
             if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
@@ -138,6 +145,12 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<CityEventEndedEvent>(HandleCityEventEnded);
             EventBus.Subscribe<StoreRobberyResolvedEvent>(HandleStoreRobberyResolved);
             EventBus.Subscribe<PoorVehicleStateEvent>(HandlePoorVehicleState);
+            EventBus.Subscribe<XpGainedEvent>(HandleXpGained);
+            EventBus.Subscribe<LevelUpEvent>(HandleLevelUp);
+            EventBus.Subscribe<MilestoneCompletedEvent>(HandleMilestoneCompleted);
+            EventBus.Subscribe<SkillUnlockedEvent>(HandleSkillUnlocked);
+            EventBus.Subscribe<PhoneMessageReceivedEvent>(HandlePhoneMessageReceived);
+            EventBus.Subscribe<PhoneToggledEvent>(HandlePhoneToggled);
         }
 
         private void UnsubscribeEvents()
@@ -165,6 +178,12 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<CityEventEndedEvent>(HandleCityEventEnded);
             EventBus.Unsubscribe<StoreRobberyResolvedEvent>(HandleStoreRobberyResolved);
             EventBus.Unsubscribe<PoorVehicleStateEvent>(HandlePoorVehicleState);
+            EventBus.Unsubscribe<XpGainedEvent>(HandleXpGained);
+            EventBus.Unsubscribe<LevelUpEvent>(HandleLevelUp);
+            EventBus.Unsubscribe<MilestoneCompletedEvent>(HandleMilestoneCompleted);
+            EventBus.Unsubscribe<SkillUnlockedEvent>(HandleSkillUnlocked);
+            EventBus.Unsubscribe<PhoneMessageReceivedEvent>(HandlePhoneMessageReceived);
+            EventBus.Unsubscribe<PhoneToggledEvent>(HandlePhoneToggled);
         }
 
         private void HandlePlayerArrested(PlayerArrestedEvent evt)
@@ -259,6 +278,78 @@ namespace Cuidacoches.UI
             if (!string.IsNullOrEmpty(evt.ToastKey)) ShowToast(evt.ToastKey, 0);
         }
 
+        private void HandleXpGained(XpGainedEvent evt)
+        {
+            _level = evt.Level;
+            _xp = evt.CurrentXp;
+            RefreshLevelXp();
+        }
+
+        private void HandleLevelUp(LevelUpEvent evt)
+        {
+            _level = evt.NewLevel;
+            RefreshLevelXp();
+            string pattern = _locale != null ? _locale.GetString("UI_Strings", "toast_level_up") : "[UI_Strings:toast_level_up]";
+            ShowToastText(pattern.StartsWith("[") ? $"Level {evt.NewLevel}" : string.Format(pattern, evt.NewLevel));
+        }
+
+        private void HandleMilestoneCompleted(MilestoneCompletedEvent evt)
+        {
+            ShowToast("toast_milestone_completed", 0);
+        }
+
+        private void HandleSkillUnlocked(SkillUnlockedEvent evt)
+        {
+            ShowToast("toast_skill_unlocked", 0);
+        }
+
+        private void HandlePhoneMessageReceived(PhoneMessageReceivedEvent evt)
+        {
+            _unreadMessages++;
+            RefreshPhoneBadge();
+            ShowToast("toast_phone_message", 0);
+        }
+
+        private void HandlePhoneToggled(PhoneToggledEvent evt)
+        {
+            if (evt.IsOpen && evt.ActiveTab == PhoneAppTab.Messages)
+            {
+                _unreadMessages = 0;
+                RefreshPhoneBadge();
+            }
+        }
+
+        public void SetLevelXpText(Text text)
+        {
+            levelXpText = text;
+            RefreshLevelXp();
+        }
+
+        public void SetPhoneBadgeText(Text text)
+        {
+            phoneBadgeText = text;
+            RefreshPhoneBadge();
+        }
+
+        private void RefreshLevelXp()
+        {
+            if (levelXpText == null) return;
+            string pattern = _locale != null ? _locale.GetString("UI_Strings", "hud_level_xp") : "[UI_Strings:hud_level_xp]";
+            levelXpText.text = pattern.StartsWith("[") ? $"Lv {_level} · {_xp} XP" : string.Format(pattern, _level, _xp);
+        }
+
+        private void RefreshPhoneBadge()
+        {
+            if (phoneBadgeText == null) return;
+            if (_unreadMessages <= 0)
+            {
+                phoneBadgeText.text = string.Empty;
+                return;
+            }
+            string pattern = _locale != null ? _locale.GetString("UI_Strings", "phone_unread_badge") : "[UI_Strings:phone_unread_badge]";
+            phoneBadgeText.text = pattern.StartsWith("[") ? _unreadMessages.ToString() : string.Format(pattern, _unreadMessages);
+        }
+
         private void HandleExcretion(ExcretionPerformedEvent evt)
         {
             ShowToast(evt.IsPoop ? "toast_poop_done" : "toast_pee_done", 0);
@@ -285,7 +376,13 @@ namespace Cuidacoches.UI
         {
             if (gradeToastText == null) return;
             string label = _locale != null ? _locale.GetString("UI_Strings", key) : key;
-            gradeToastText.text = tipAmount > 0 ? $"{label} +${tipAmount}" : label;
+            ShowToastText(tipAmount > 0 ? $"{label} +${tipAmount}" : label);
+        }
+
+        private void ShowToastText(string text)
+        {
+            if (gradeToastText == null) return;
+            gradeToastText.text = text;
             gradeToastText.gameObject.SetActive(true);
             _toastTimer = toastDurationSeconds;
         }
@@ -335,6 +432,8 @@ namespace Cuidacoches.UI
         {
             RefreshDayText();
             RefreshPromptText();
+            RefreshLevelXp();
+            RefreshPhoneBadge();
         }
 
         private void RefreshDayText()
