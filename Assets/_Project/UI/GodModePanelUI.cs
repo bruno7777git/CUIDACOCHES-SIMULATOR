@@ -87,7 +87,7 @@ namespace Cuidacoches.UI
             if (pausePanelRoot == null) return;
 
             Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var topLeft = new Vector2(0f, 0f);
+            var topLeft = new Vector2(0f, 1f);
             var topRight = new Vector2(1f, 1f);
             var centerTop = new Vector2(0.5f, 1f);
 
@@ -96,8 +96,8 @@ namespace Cuidacoches.UI
                 "GodModeEntryButton",
                 "MODO DIOS",
                 topLeft, topLeft, topLeft,
-                new Vector2(20f, 20f),
-                new Vector2(170f, 36f),
+                new Vector2(20f, -20f),
+                new Vector2(180f, 40f),
                 font,
                 () => controller?.ToggleGodMode());
 

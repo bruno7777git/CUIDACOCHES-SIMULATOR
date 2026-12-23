@@ -32,6 +32,9 @@ namespace Cuidacoches.Tests.EditMode.UI
                 ui.BuildUi();
 
                 Assert.IsNotNull(ui.EntryButton);
+                var entryRect = ui.EntryButton.GetComponent<RectTransform>();
+                Assert.AreEqual(new Vector2(0f, 1f), entryRect.anchorMin);
+                Assert.AreEqual(new Vector2(0f, 1f), entryRect.pivot);
                 Assert.IsNotNull(ui.GodPanel);
                 Assert.IsFalse(ui.GodPanel.activeSelf);
                 Assert.IsFalse(ui.GodModeToggleButton == null);
