@@ -15,6 +15,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         [SerializeField] private Transform seatPoint;
         [SerializeField] private Transform dismountPoint;
         [SerializeField] private float turnSpeed = 90f;
+        [SerializeField] private bool isOwned = true;
 
         private FirstPersonController _fps;
         private CharacterController _riderController;
@@ -22,6 +23,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         public PoorVehicleState State { get; private set; }
         public bool IsMounted { get; private set; }
+        public bool IsOwned => isOwned;
         public string VehicleId => vehicleData != null ? vehicleData.Id : gameObject.name;
         public string PromptTable => "UI_Strings";
         public string PromptKey => "prompt_mount_vehicle";
@@ -47,6 +49,11 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 State = new PoorVehicleState(vehicleData);
             }
+        }
+
+        public void SetOwned(bool owned)
+        {
+            isOwned = owned;
         }
 
         public void Interact(GameObject interactor)

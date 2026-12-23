@@ -10,12 +10,20 @@ namespace Cuidacoches.Gameplay.World
 {
     public class CityEventSystem : MonoBehaviour
     {
+        public const float EmergentIntervalGameHours = 1f;
+
         [SerializeField] private CityEventSO[] eventCatalog;
         [SerializeField] private TimeOfDaySystem timeOfDaySystem;
         [SerializeField] private ShopInteractable almacenShop;
 
         private WalletSystem _wallet;
         private bool _subscribed;
+        private float _emergentAccumulator;
+        private int _recentCrimeCount;
+        private System.Random _emergentRng = new System.Random(20261222);
+        private readonly HashSet<string> _scheduledTriggeredThisBlock = new HashSet<string>();
+        private int _trackedDay = -1;
+        private TimeBlock _trackedBlock;
 
         public CityEventScheduler Scheduler { get; private set; }
 
@@ -42,6 +50,11 @@ namespace Cuidacoches.Gameplay.World
             almacenShop = almacen;
             _wallet = wallet;
             Scheduler = new CityEventScheduler(eventCatalog);
+            _emergentRng = new System.Random(20261222);
+            _emergentAccumulator = 0f;
+            _recentCrimeCount = 0;
+            _scheduledTriggeredThisBlock.Clear();
+            _trackedDay = -1;
             SubscribeEvents();
         }
 
@@ -55,6 +68,7 @@ namespace Cuidacoches.Gameplay.World
             if (_subscribed) return;
             _subscribed = true;
             EventBus.Subscribe<TimeBlockChangedEvent>(HandleTimeBlockChanged);
+            EventBus.Subscribe<CrimeCommittedEvent>(HandleCrimeCommitted);
         }
 
         private void UnsubscribeEvents()
@@ -62,11 +76,20 @@ namespace Cuidacoches.Gameplay.World
             if (!_subscribed) return;
             _subscribed = false;
             EventBus.Unsubscribe<TimeBlockChangedEvent>(HandleTimeBlockChanged);
+            EventBus.Unsubscribe<CrimeCommittedEvent>(HandleCrimeCommitted);
         }
 
         private void HandleTimeBlockChanged(TimeBlockChangedEvent evt)
         {
+            _trackedDay = evt.DayNumber;
+            _trackedBlock = evt.TimeBlock;
+            _scheduledTriggeredThisBlock.Clear();
             TriggerScheduledEventsForBlock(evt.TimeBlock);
+        }
+
+        private void HandleCrimeCommitted(CrimeCommittedEvent evt)
+        {
+            if (evt.CulpritId == "Player") _recentCrimeCount++;
         }
 
         private void Update()
@@ -74,6 +97,7 @@ namespace Cuidacoches.Gameplay.World
             if (timeOfDaySystem == null || timeOfDaySystem.Clock == null) return;
             float gameHours = Time.deltaTime * timeOfDaySystem.Clock.HoursPerRealSecond;
             TickEvents(gameHours);
+            TickEmergent(gameHours);
         }
 
         public int TriggerScheduledEventsForBlock(TimeBlock block)
@@ -81,11 +105,23 @@ namespace Cuidacoches.Gameplay.World
             EnsureScheduler();
             int count = 0;
             if (eventCatalog == null) return 0;
+
+            int day = timeOfDaySystem != null && timeOfDaySystem.Clock != null
+                ? timeOfDaySystem.Clock.DayNumber
+                : (_trackedDay > 0 ? _trackedDay : 1);
+            if (_trackedDay != day || _trackedBlock != block)
+            {
+                _trackedDay = day;
+                _trackedBlock = block;
+                _scheduledTriggeredThisBlock.Clear();
+            }
+
             for (int i = 0; i < eventCatalog.Length; i++)
             {
                 var evt = eventCatalog[i];
                 if (evt == null || evt.EventKind != CityEventKind.Scheduled) continue;
                 if (!Scheduler.IsValidForBlock(evt, block)) continue;
+                if (!_scheduledTriggeredThisBlock.Add(evt.EventId)) continue;
                 var activated = Scheduler.TryActivate(evt.EventId, block);
                 if (activated == null) continue;
                 count++;
@@ -104,6 +140,42 @@ namespace Cuidacoches.Gameplay.World
                 EventBus.Publish(new CityEventEndedEvent(ended[i].EventId, ended[i].TargetZoneId));
             }
             return count;
+        }
+
+        public void TickEmergent(float deltaGameHours)
+        {
+            if (deltaGameHours <= 0f || float.IsNaN(deltaGameHours) || float.IsInfinity(deltaGameHours)) return;
+            _emergentAccumulator += deltaGameHours;
+            int guard = 0;
+            while (_emergentAccumulator >= EmergentIntervalGameHours && guard < 1000)
+            {
+                _emergentAccumulator -= EmergentIntervalGameHours;
+                guard++;
+                EvaluateEmergentOnce();
+            }
+        }
+
+        private void EvaluateEmergentOnce()
+        {
+            EnsureScheduler();
+            TimeBlock block = timeOfDaySystem != null && timeOfDaySystem.Clock != null
+                ? timeOfDaySystem.Clock.CurrentBlock
+                : TimeBlock.Morning;
+
+            if (block != TimeBlock.Morning
+                && Scheduler.FindActive("event_store_robbery") == null
+                && _emergentRng.NextDouble() < 0.4)
+            {
+                TryStartStoreRobbery(block);
+                return;
+            }
+
+            if (_recentCrimeCount >= 3
+                && Scheduler.FindActive("event_police_raid") == null
+                && _emergentRng.NextDouble() < 0.5)
+            {
+                TryStartPoliceRaid(block, true);
+            }
         }
 
         public bool TryStartStoreRobbery(TimeBlock block)

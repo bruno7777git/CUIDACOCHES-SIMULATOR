@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using UnityEngine;
@@ -139,6 +140,75 @@ namespace Cuidacoches.Tests.EditMode.Vehicles
             finally
             {
                 Object.DestroyImmediate(water);
+                Object.DestroyImmediate(cart);
+            }
+        }
+
+        [Test]
+        public void Cart_DoesNotDriftAtRestAndDriftFollowsDirection()
+        {
+            var cart = MakeVehicle(PoorVehicleType.ShoppingCart, 2.5f, 4, false);
+            try
+            {
+                var state = new PoorVehicleState(cart);
+                Assert.AreEqual(0f, state.Step(1f, 0f), 0.001f);
+                Assert.AreEqual(0f, state.LateralDrift, 0.001f);
+
+                Assert.Greater(state.Step(1f, 1f), 0f);
+                Assert.Greater(state.LateralDrift, 0f);
+
+                state.Step(1f, -0.2f);
+                Assert.Less(state.LateralDrift, 0f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(cart);
+            }
+        }
+
+        [Test]
+        public void RestoreTrunkItems_DoesNotWipeExistingTrunkWhenSavedDoesNotFit()
+        {
+            var cart = MakeVehicle(PoorVehicleType.ShoppingCart, 2.5f, 2, false);
+            var water = ScriptableObject.CreateInstance<ItemSO>();
+            water.Id = "water";
+            water.MaxStack = 2;
+            try
+            {
+                var state = new PoorVehicleState(cart);
+                Assert.IsTrue(state.Trunk.TryAdd(water, 1));
+
+                var tooBig = new List<SavedItemStack> { new SavedItemStack { itemId = "water", count = 5 } };
+                state.RestoreTrunkItems(tooBig, id => id == "water" ? water : null);
+                Assert.AreEqual(1, state.Trunk.GetCount("water"));
+
+                var fits = new List<SavedItemStack> { new SavedItemStack { itemId = "water", count = 2 } };
+                state.RestoreTrunkItems(fits, id => id == "water" ? water : null);
+                Assert.AreEqual(2, state.Trunk.GetCount("water"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(water);
+                Object.DestroyImmediate(cart);
+            }
+        }
+
+        [Test]
+        public void VehicleOwnership_DefaultsToOwnedAndCanBeMarkedUnowned()
+        {
+            var cart = MakeVehicle(PoorVehicleType.ShoppingCart, 2.5f, 4, false);
+            var go = new GameObject("Vehicle");
+            try
+            {
+                var ctrl = go.AddComponent<PlayerPoorVehicleController>();
+                ctrl.Configure(cart);
+                Assert.IsTrue(ctrl.IsOwned);
+                ctrl.SetOwned(false);
+                Assert.IsFalse(ctrl.IsOwned);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
                 Object.DestroyImmediate(cart);
             }
         }

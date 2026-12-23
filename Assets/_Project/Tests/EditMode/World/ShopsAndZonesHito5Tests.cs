@@ -99,7 +99,7 @@ namespace Cuidacoches.Tests.EditMode.World
         }
 
         [Test]
-        public void DiscountResetsOnBlockChangeAndShopScheduleFollowsClock()
+        public void DiscountPersistsUntilExpiryWhileScheduleFollowsClock()
         {
             var item = MakeItem("water", 50);
             var inv = MakeInventory(item);
@@ -121,8 +121,15 @@ namespace Cuidacoches.Tests.EditMode.World
             float secPerHour = cfg.RealSecondsPerGameDay / (cfg.DayEndHour - cfg.MorningStartHour);
             system.TickTime(secPerHour * 6.1f); // Morning -> Afternoon
             Assert.AreEqual(TimeBlock.Afternoon, shop.CurrentTimeBlock);
-            Assert.AreEqual(1f, shop.GetPriceMultiplier(false), 0.001f);
             Assert.IsFalse(shop.CanInteract);
+            Assert.IsTrue(shop.HasActiveDiscount);
+            Assert.Less(shop.GetPriceMultiplier(false), 1f);
+
+            shop.ReopenShop();
+            Assert.IsTrue(shop.HasActiveDiscount);
+
+            shop.TickDiscount(301f);
+            Assert.AreEqual(1f, shop.GetPriceMultiplier(false), 0.001f);
 
             system.TickTime(secPerHour * 7.1f); // Afternoon -> Night
             Assert.AreEqual(TimeBlock.Night, shop.CurrentTimeBlock);

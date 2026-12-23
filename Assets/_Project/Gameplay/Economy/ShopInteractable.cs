@@ -42,7 +42,6 @@ namespace Cuidacoches.Gameplay.Economy
         public void ReopenShop()
         {
             IsTemporarilyClosed = false;
-            ClearDiscount();
         }
 
         public void SetTimeBlock(TimeBlock block)

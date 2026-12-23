@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Economy;
 using Cuidacoches.Data.Vehicles;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Save;
 
 namespace Cuidacoches.Gameplay.Vehicles
 {
@@ -88,7 +90,14 @@ namespace Cuidacoches.Gameplay.Vehicles
             float speed = Data.MaxSpeed * throttle;
             if (Data.VehicleType == PoorVehicleType.ShoppingCart)
             {
-                LateralDrift = Mathf.Sign(speed) * Mathf.Abs(speed) * 0.2f + 0.15f;
+                if (Mathf.Abs(speed) <= 0.0001f || Mathf.Abs(throttle) <= 0.001f)
+                {
+                    LateralDrift = 0f;
+                }
+                else
+                {
+                    LateralDrift = Mathf.Sign(speed) * (Mathf.Abs(speed) * 0.2f + 0.1f);
+                }
             }
 
             if (Data.UsesFuel && Mathf.Abs(throttle) > 0f)
@@ -110,6 +119,29 @@ namespace Cuidacoches.Gameplay.Vehicles
         public void LoadFuel(float fuel01)
         {
             Fuel01 = UsesFuel ? Mathf.Clamp01(fuel01) : 1f;
+        }
+
+        public void RestoreTrunkItems(IList<SavedItemStack> saved, System.Func<string, ItemSO> resolve)
+        {
+            if (Trunk == null || saved == null || resolve == null) return;
+
+            var items = new List<ItemSO>();
+            var counts = new List<int>();
+            var validationBag = new InventoryBag(Trunk.TotalSlots);
+            for (int i = 0; i < saved.Count; i++)
+            {
+                var item = resolve(saved[i].itemId);
+                if (item == null || saved[i].count <= 0) continue;
+                if (!validationBag.TryAdd(item, saved[i].count)) return;
+                items.Add(item);
+                counts.Add(saved[i].count);
+            }
+
+            Trunk.ClearAll();
+            for (int i = 0; i < items.Count; i++)
+            {
+                Trunk.TryAdd(items[i], counts[i]);
+            }
         }
 
         public bool RefillWithFuelCan(InventoryBag bag, ItemSO fuelCanItem)

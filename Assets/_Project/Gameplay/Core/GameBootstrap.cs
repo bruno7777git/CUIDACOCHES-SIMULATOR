@@ -167,7 +167,7 @@ namespace Cuidacoches.Gameplay.Core
             for (int i = 0; i < vehicles.Length; i++)
             {
                 var vehicle = vehicles[i];
-                if (vehicle == null || vehicle.State == null || vehicle.State.Data == null) continue;
+                if (vehicle == null || !vehicle.IsOwned || vehicle.State == null || vehicle.State.Data == null) continue;
                 var saved = new SavedPoorVehicle
                 {
                     vehicleId = vehicle.VehicleId,
@@ -286,18 +286,9 @@ namespace Cuidacoches.Gameplay.Core
                     if (controller.State == null) continue;
                     controller.State.LoadFuel(saved.fuel01);
                     controller.transform.position = new Vector3(saved.posX, saved.posY, saved.posZ);
-                    var trunk = controller.State.Trunk;
-                    if (trunk != null && saved.trunkItems != null)
+                    if (saved.trunkItems != null)
                     {
-                        trunk.ClearAll();
-                        for (int t = 0; t < saved.trunkItems.Count; t++)
-                        {
-                            var item = FindCatalogItem(saved.trunkItems[t].itemId);
-                            if (item != null && saved.trunkItems[t].count > 0)
-                            {
-                                trunk.TryAdd(item, saved.trunkItems[t].count);
-                            }
-                        }
+                        controller.State.RestoreTrunkItems(saved.trunkItems, FindCatalogItem);
                     }
                     break;
                 }

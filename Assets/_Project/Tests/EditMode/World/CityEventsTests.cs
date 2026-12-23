@@ -155,6 +155,89 @@ namespace Cuidacoches.Tests.EditMode.World
         }
 
         [Test]
+        public void ScheduledEvents_DoNotReactivateWithinSameBlockAfterExpiry()
+        {
+            var nightclub = MakeEvent("event_nightclub", CityEventKind.Scheduled, "cuadra_2", new[] { TimeBlock.Night }, 2f, 1.35f, 0.25f, 4f);
+            var systemGo = new GameObject("CityEventSystem");
+            _cleanup.Add(systemGo);
+            int started = 0;
+            EventBus.Subscribe<CityEventStartedEvent>(_ => started++);
+
+            var system = systemGo.AddComponent<CityEventSystem>();
+            system.Configure(new[] { nightclub }, null, null, null);
+
+            Assert.AreEqual(1, system.TriggerScheduledEventsForBlock(TimeBlock.Night));
+            Assert.AreEqual(1, started);
+            system.TickEvents(4.1f);
+            Assert.IsNull(system.Scheduler.FindActive("event_nightclub"));
+
+            Assert.AreEqual(0, system.TriggerScheduledEventsForBlock(TimeBlock.Night));
+            Assert.AreEqual(1, started);
+
+            EventBus.Publish(new TimeBlockChangedEvent(2, TimeBlock.Night));
+            Assert.AreEqual(2, started);
+        }
+
+        [Test]
+        public void EmergentStoreRobbery_TriggersAutomaticallyFromClockTick()
+        {
+            var cfg = ScriptableObject.CreateInstance<TimeConfigSO>();
+            cfg.RealSecondsPerGameDay = 1000f;
+            cfg.MorningStartHour = 7f; cfg.AfternoonStartHour = 13f; cfg.NightStartHour = 20f; cfg.DayEndHour = 28f;
+            _cleanup.Add(cfg);
+            var timeGo = new GameObject("TimeOfDaySystem");
+            _cleanup.Add(timeGo);
+            var timeSys = timeGo.AddComponent<TimeOfDaySystem>();
+            timeSys.Configure(cfg, null, null);
+            float secPerHour = cfg.RealSecondsPerGameDay / (cfg.DayEndHour - cfg.MorningStartHour);
+            timeSys.TickTime(secPerHour * 6.1f);
+            Assert.AreEqual(TimeBlock.Afternoon, timeSys.Clock.CurrentBlock);
+
+            var robbery = MakeEvent("event_store_robbery", CityEventKind.Emergent, "cuadra_2", new[] { TimeBlock.Afternoon, TimeBlock.Night }, 1f, 1f, 0f, 1f);
+            var systemGo = new GameObject("CityEventSystem");
+            _cleanup.Add(systemGo);
+            var started = new HashSet<string>();
+            EventBus.Subscribe<CityEventStartedEvent>(e => started.Add(e.EventId));
+
+            var system = systemGo.AddComponent<CityEventSystem>();
+            system.Configure(new[] { robbery }, timeSys, null, null);
+            for (int i = 0; i < 40; i++) system.TickEmergent(1f);
+
+            Assert.IsTrue(started.Contains("event_store_robbery"));
+        }
+
+        [Test]
+        public void EmergentPoliceRaid_TriggersAutomaticallyOnlyAfterRecentCrimes()
+        {
+            var cfg = ScriptableObject.CreateInstance<TimeConfigSO>();
+            cfg.RealSecondsPerGameDay = 1000f;
+            cfg.MorningStartHour = 7f; cfg.AfternoonStartHour = 13f; cfg.NightStartHour = 20f; cfg.DayEndHour = 28f;
+            _cleanup.Add(cfg);
+            var timeGo = new GameObject("TimeOfDaySystem");
+            _cleanup.Add(timeGo);
+            var timeSys = timeGo.AddComponent<TimeOfDaySystem>();
+            timeSys.Configure(cfg, null, null);
+
+            var raid = MakeEvent("event_police_raid", CityEventKind.Emergent, "cuadra_1", new[] { TimeBlock.Morning, TimeBlock.Afternoon, TimeBlock.Night }, 0.8f, 1f, 0f, 2f);
+            var systemGo = new GameObject("CityEventSystem");
+            _cleanup.Add(systemGo);
+            var started = new HashSet<string>();
+            EventBus.Subscribe<CityEventStartedEvent>(e => started.Add(e.EventId));
+
+            var system = systemGo.AddComponent<CityEventSystem>();
+            system.Configure(new[] { raid }, timeSys, null, null);
+            for (int i = 0; i < 40; i++) system.TickEmergent(1f);
+            Assert.IsFalse(started.Contains("event_police_raid"));
+
+            for (int i = 0; i < 3; i++)
+            {
+                EventBus.Publish(new CrimeCommittedEvent(CrimeType.Vandalism, Vector3.zero, "Player", 5f, false));
+            }
+            for (int i = 0; i < 80; i++) system.TickEmergent(1f);
+            Assert.IsTrue(started.Contains("event_police_raid"));
+        }
+
+        [Test]
         public void CityEventSystem_PublishesStartEndAndStoreRobberyResolution()
         {
             var nightclub = MakeEvent("event_nightclub", CityEventKind.Scheduled, "cuadra_2", new[] { TimeBlock.Night }, 2f, 1.35f, 0.25f, 4f);
