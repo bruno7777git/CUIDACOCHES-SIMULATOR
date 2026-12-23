@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
@@ -9,15 +10,18 @@ namespace Cuidacoches.Gameplay.Progression
     public class ProgressionRuntime : MonoBehaviour
     {
         [SerializeField] private ProgressionConfigSO config;
+        [SerializeField] private SkillNodeSO[] skillNodes;
         [SerializeField] private ParkingDispatchController parkingDispatch;
 
         private bool _subscribed;
 
         public ProgressionState State { get; private set; }
+        public SkillTreeState SkillTree { get; private set; }
 
         private void Awake()
         {
             EnsureState();
+            EnsureSkillTree();
         }
 
         private void OnEnable()
@@ -30,17 +34,53 @@ namespace Cuidacoches.Gameplay.Progression
             UnsubscribeEvents();
         }
 
-        public void Configure(ProgressionConfigSO cfg, ParkingDispatchController dispatch = null)
+        public void Configure(ProgressionConfigSO cfg, SkillNodeSO[] nodes = null, ParkingDispatchController dispatch = null)
         {
             config = cfg;
+            if (nodes != null) skillNodes = nodes;
             if (dispatch != null) parkingDispatch = dispatch;
             State = new ProgressionState(config);
+            SkillTree = new SkillTreeState(State, skillNodes ?? new SkillNodeSO[0]);
             SubscribeEvents();
+            ApplySkillEffects();
         }
 
         private void EnsureState()
         {
             if (State == null) State = new ProgressionState(config);
+        }
+
+        private void EnsureSkillTree()
+        {
+            if (SkillTree == null) SkillTree = new SkillTreeState(State, skillNodes ?? new SkillNodeSO[0]);
+        }
+
+        public bool TryUnlockSkill(string skillId)
+        {
+            EnsureState();
+            EnsureSkillTree();
+            bool unlocked = SkillTree.TryUnlock(skillId);
+            if (unlocked) ApplySkillEffects();
+            return unlocked;
+        }
+
+        public void RestoreProgress(int level, int xp, int skillPoints, IEnumerable<string> unlockedSkillIds)
+        {
+            EnsureState();
+            State.SetRaw(level, xp, skillPoints);
+            EnsureSkillTree();
+            SkillTree.RestoreUnlocked(unlockedSkillIds);
+            ApplySkillEffects();
+        }
+
+        private void ApplySkillEffects()
+        {
+            EnsureState();
+            EnsureSkillTree();
+            if (parkingDispatch != null)
+            {
+                parkingDispatch.SetAutoParkUnlocked(SkillTree.Modifiers.AutoParkUnlocked);
+            }
         }
 
         private void SubscribeEvents()
