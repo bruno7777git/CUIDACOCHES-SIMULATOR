@@ -202,6 +202,126 @@ MonoBehaviour:
     m_Localized: Hold still! Frisk check
     m_Metadata:
       m_Items: []
+  - m_Id: 366904659902464
+    m_Localized: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262592
+    m_Localized: Heatwave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262593
+    m_Localized: Cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262594
+    m_Localized: Rain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262595
+    m_Localized: Snow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262596
+    m_Localized: Nightclub Night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262597
+    m_Localized: Match Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262598
+    m_Localized: Concert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262599
+    m_Localized: Store Robbery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262600
+    m_Localized: Police Raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262601
+    m_Localized: Scrap Market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262602
+    m_Localized: Night Contact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262603
+    m_Localized: Block 2 - Commercial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262604
+    m_Localized: Block 3 - Avenue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262605
+    m_Localized: Morning in the neighborhood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262606
+    m_Localized: Afternoon falls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262607
+    m_Localized: Night falls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262608
+    m_Localized: Weather changed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262609
+    m_Localized: Event started!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262610
+    m_Localized: Event ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262611
+    m_Localized: Out of fuel...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262612
+    m_Localized: Tank refilled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262613
+    m_Localized: Vehicle recovered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262614
+    m_Localized: You hit a pothole!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262615
+    m_Localized: Contact only works at night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262616
+    m_Localized: Shop discount!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262617
+    m_Localized: You minded your business
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262618
+    m_Localized: Store robbery resolved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262619
+    m_Localized: Mount vehicle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262620
+    m_Localized: "Day {0} \xB7 {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

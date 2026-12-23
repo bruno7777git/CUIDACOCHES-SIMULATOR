@@ -110,6 +110,22 @@ MonoBehaviour:
     m_Localized: Pepper spray
     m_Metadata:
       m_Items: []
+  - m_Id: 11900916826112
+    m_Localized: Shopping cart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409024
+    m_Localized: Banged-up skateboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409025
+    m_Localized: Rusty bicycle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409026
+    m_Localized: Beat-up 50cc moped
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

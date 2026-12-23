@@ -110,6 +110,22 @@ MonoBehaviour:
     m_Localized: Gas pimienta
     m_Metadata:
       m_Items: []
+  - m_Id: 11900916826112
+    m_Localized: Carrito de supermercado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409024
+    m_Localized: Patineta hecha pelota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409025
+    m_Localized: Bicicleta oxidada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409026
+    m_Localized: Motito 50cc destartalada
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9486d2b47e51b54a899e8eded4c305c, type: 3}
+  m_Name: Shop_Contacto
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Economy.ShopInventorySO
+  ShopId: contacto
+  Items:
+  - {fileID: 11400000, guid: 2788da319837ecb43b10a0935fc76a5f, type: 2}
+  - {fileID: 11400000, guid: 3103d59e6b9ba754bbd10203ce0f344e, type: 2}
+  - {fileID: 11400000, guid: a7cb616e1edb1f6499ed5118ba8b6dfd, type: 2}
+  DirtyPriceMultiplier: 1.3

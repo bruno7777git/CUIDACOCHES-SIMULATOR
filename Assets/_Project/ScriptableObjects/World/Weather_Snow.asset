@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40cbee5245146c44990d7ed756147f73, type: 3}
+  m_Name: Weather_Snow
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.World.WeatherProfileSO
+  WeatherType: 4
+  DisplayName:
+    m_TableReference:
+      m_TableCollectionName: UI_Strings
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: weather_snow
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  ThirstDrainMult: 1
+  EnergyDrainMult: 1.6
+  CarBrakeDistanceMult: 1.5
+  WindshieldDirtRate: 1.5
+  NpcVisionMult: 0.65
+  TipMultiplier: 1.2
+  references:
+    version: 2
+    RefIds: []

@@ -202,6 +202,126 @@ MonoBehaviour:
     m_Localized: "\xA1Quedate quieto! Revisi\xF3n"
     m_Metadata:
       m_Items: []
+  - m_Id: 366904659902464
+    m_Localized: Despejado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262592
+    m_Localized: Calor extremo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262593
+    m_Localized: "Fr\xEDo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262594
+    m_Localized: Lluvia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262595
+    m_Localized: Nieve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262596
+    m_Localized: Noche de boliche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262597
+    m_Localized: "D\xEDa de partido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262598
+    m_Localized: Recital
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262599
+    m_Localized: Robo en tienda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262600
+    m_Localized: Redada policial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262601
+    m_Localized: "Feria / Chatarrer\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262602
+    m_Localized: Contacto nocturno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262603
+    m_Localized: Cuadra 2 - Comercial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262604
+    m_Localized: Cuadra 3 - Avenida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262605
+    m_Localized: Amanece en el barrio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262606
+    m_Localized: "Cay\xF3 la tarde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262607
+    m_Localized: "Lleg\xF3 la noche"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262608
+    m_Localized: "Cambi\xF3 el clima"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262609
+    m_Localized: "\xA1Arranc\xF3 el evento!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262610
+    m_Localized: "Termin\xF3 el evento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262611
+    m_Localized: Sin nafta...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262612
+    m_Localized: Tanque lleno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262613
+    m_Localized: "Recuperaste tu veh\xEDculo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262614
+    m_Localized: "\xA1Te comiste un pozo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262615
+    m_Localized: El Contacto solo atiende de noche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262616
+    m_Localized: "\xA1Descuento en el almac\xE9n!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262617
+    m_Localized: Seguiste con lo tuyo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262618
+    m_Localized: Robo en tienda resuelto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262619
+    m_Localized: "Subir al veh\xEDculo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262620
+    m_Localized: "D\xEDa {0} \xB7 {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

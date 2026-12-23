@@ -146,4 +146,34 @@ namespace Cuidacoches.Core.Types
         FledFrisk,
         PoliceCombatKo
     }
+
+    public enum WeatherType
+    {
+        Clear,
+        Heatwave,
+        Cold,
+        Rain,
+        Snow
+    }
+
+    public enum CityEventKind
+    {
+        Scheduled,
+        Emergent
+    }
+
+    public enum PoorVehicleType
+    {
+        ShoppingCart,
+        Skateboard,
+        Bike,
+        Moped
+    }
+
+    public enum StoreRobberyAction
+    {
+        Ignored,
+        LootGrabbed,
+        RobberStopped
+    }
 }

@@ -98,6 +98,14 @@ MonoBehaviour:
     m_Localized: "\xA1Sal\xED de ac\xE1 loco! \xA1Te denuncio!"
     m_Metadata:
       m_Items: []
+  - m_Id: 366903414194176
+    m_Localized: "\xA1Se robaron todo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366903426777088
+    m_Localized: "\xA1Hoy se llena de gente!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

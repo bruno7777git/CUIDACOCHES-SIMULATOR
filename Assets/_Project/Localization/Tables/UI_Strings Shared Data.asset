@@ -199,6 +199,126 @@ MonoBehaviour:
     m_Key: toast_frisk_warning
     m_Metadata:
       m_Items: []
+  - m_Id: 366904659902464
+    m_Key: weather_clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262592
+    m_Key: weather_heatwave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262593
+    m_Key: weather_cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262594
+    m_Key: weather_rain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262595
+    m_Key: weather_snow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262596
+    m_Key: event_nightclub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262597
+    m_Key: event_match_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262598
+    m_Key: event_concert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262599
+    m_Key: event_store_robbery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262600
+    m_Key: event_police_raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262601
+    m_Key: shop_title_feria
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262602
+    m_Key: shop_title_contacto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262603
+    m_Key: zone_cuadra_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262604
+    m_Key: zone_cuadra_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262605
+    m_Key: toast_time_morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262606
+    m_Key: toast_time_afternoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262607
+    m_Key: toast_time_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262608
+    m_Key: toast_weather_changed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262609
+    m_Key: toast_event_started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262610
+    m_Key: toast_event_ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262611
+    m_Key: toast_vehicle_no_fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262612
+    m_Key: toast_vehicle_fuel_refilled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262613
+    m_Key: toast_vehicle_recovered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262614
+    m_Key: toast_vehicle_tripped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262615
+    m_Key: toast_contacto_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262616
+    m_Key: toast_shop_discount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262617
+    m_Key: toast_robbery_ignored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262618
+    m_Key: toast_robbery_resolved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262619
+    m_Key: prompt_mount_vehicle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366904689262620
+    m_Key: hud_day_weather
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

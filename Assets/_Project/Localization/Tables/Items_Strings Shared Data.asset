@@ -107,6 +107,22 @@ MonoBehaviour:
     m_Key: weapon_pepper_spray
     m_Metadata:
       m_Items: []
+  - m_Id: 11900916826112
+    m_Key: poor_vehicle_cart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409024
+    m_Key: poor_vehicle_skateboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409025
+    m_Key: poor_vehicle_bike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11900929409026
+    m_Key: poor_vehicle_moto
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

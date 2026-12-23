@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9348657a62c3d334ebe49ad606ffae6e, type: 3}
+  m_Name: Zone_Cuadra_02
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.World.StreetZoneConfigSO
+  ZoneId: cuadra_2
+  DisplayName:
+    m_TableReference:
+      m_TableCollectionName: UI_Strings
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: zone_cuadra_2
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  DefaultOwnerId: RivalCrew
+  BaseTrafficRateByBlock:
+  - 14
+  - 18
+  - 20
+  DriverPool:
+  - {fileID: 11400000, guid: 1208d432972a36e419f47ba32b79021b, type: 2}
+  - {fileID: 11400000, guid: de9a531eb47d6a04fbe30c0aa3deab76, type: 2}
+  - {fileID: 11400000, guid: bdbfcf939f51f6340a0a522935aa1b0d, type: 2}
+  - {fileID: 11400000, guid: 5324f329cbe985c4594e6cd5fb1f37d7, type: 2}
+  - {fileID: 11400000, guid: 530e7c66dc29043428d28e5526cd2906, type: 2}
+  - {fileID: 11400000, guid: 8682fa4816edae14c817e354834f3eff, type: 2}
+  VehiclePool:
+  - {fileID: 11400000, guid: e9ff8d99b9a7b524a885943efae116e7, type: 2}
+  - {fileID: 11400000, guid: d8bc6933446ef864495749fcf17673f4, type: 2}
+  - {fileID: 11400000, guid: e3973b56702bc14489411b84f48396e3, type: 2}
+  references:
+    version: 2
+    RefIds: []

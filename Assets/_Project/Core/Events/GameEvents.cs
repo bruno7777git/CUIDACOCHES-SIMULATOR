@@ -362,4 +362,82 @@ namespace Cuidacoches.Core.Events
             NewTier = newTier;
         }
     }
+
+    public readonly struct TimeBlockChangedEvent
+    {
+        public readonly int DayNumber;
+        public readonly TimeBlock TimeBlock;
+
+        public TimeBlockChangedEvent(int dayNumber, TimeBlock timeBlock)
+        {
+            DayNumber = dayNumber;
+            TimeBlock = timeBlock;
+        }
+    }
+
+    public readonly struct WeatherChangedEvent
+    {
+        public readonly WeatherType WeatherType;
+
+        public WeatherChangedEvent(WeatherType weatherType)
+        {
+            WeatherType = weatherType;
+        }
+    }
+
+    public readonly struct CityEventStartedEvent
+    {
+        public readonly string EventId;
+        public readonly string ZoneId;
+
+        public CityEventStartedEvent(string eventId, string zoneId)
+        {
+            EventId = eventId;
+            ZoneId = zoneId;
+        }
+    }
+
+    public readonly struct CityEventEndedEvent
+    {
+        public readonly string EventId;
+        public readonly string ZoneId;
+
+        public CityEventEndedEvent(string eventId, string zoneId)
+        {
+            EventId = eventId;
+            ZoneId = zoneId;
+        }
+    }
+
+    public readonly struct StoreRobberyResolvedEvent
+    {
+        public readonly StoreRobberyAction Action;
+        public readonly bool CommittedCrime;
+        public readonly int CashGained;
+        public readonly bool ShopDiscountGranted;
+
+        public StoreRobberyResolvedEvent(StoreRobberyAction action, bool committedCrime, int cashGained, bool shopDiscountGranted)
+        {
+            Action = action;
+            CommittedCrime = committedCrime;
+            CashGained = cashGained;
+            ShopDiscountGranted = shopDiscountGranted;
+        }
+    }
+
+    public readonly struct PoorVehicleStateEvent
+    {
+        public readonly string VehicleId;
+        public readonly PoorVehicleType VehicleType;
+        public readonly float Fuel01;
+        public readonly string ToastKey;
+
+        public PoorVehicleStateEvent(string vehicleId, PoorVehicleType vehicleType, float fuel01, string toastKey = null)
+        {
+            VehicleId = vehicleId;
+            VehicleType = vehicleType;
+            Fuel01 = fuel01;
+            ToastKey = toastKey;
+        }
+    }
 }

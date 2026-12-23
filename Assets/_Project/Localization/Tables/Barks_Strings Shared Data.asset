@@ -95,6 +95,14 @@ MonoBehaviour:
     m_Key: bark_shop_attacked
     m_Metadata:
       m_Items: []
+  - m_Id: 366903414194176
+    m_Key: bark_robbery_alert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366903426777088
+    m_Key: bark_event_hype
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
