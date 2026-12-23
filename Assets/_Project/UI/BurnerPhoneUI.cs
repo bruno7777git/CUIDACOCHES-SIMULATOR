@@ -29,6 +29,8 @@ namespace Cuidacoches.UI
         [SerializeField] private ValetDriveController valetController;
         [SerializeField] private WindshieldCleaner cleaner;
         [SerializeField] private ProgressionRuntime progressionRuntime;
+        [SerializeField] private Button[] tabButtons;
+        [SerializeField] private Button unlockButton;
 
         private bool _subscribed;
         private bool _savedMovementLocked;
@@ -44,6 +46,32 @@ namespace Cuidacoches.UI
         private void OnDisable()
         {
             UnsubscribeEvents();
+        }
+
+        private void Start()
+        {
+            WireButtons();
+            SubscribeEvents();
+            RefreshView();
+        }
+
+        private void WireButtons()
+        {
+            if (tabButtons != null)
+            {
+                for (int i = 0; i < tabButtons.Length && i < TabOrder.Length; i++)
+                {
+                    if (tabButtons[i] == null) continue;
+                    var tab = TabOrder[i];
+                    tabButtons[i].onClick.RemoveAllListeners();
+                    tabButtons[i].onClick.AddListener(() => SelectTab(tab));
+                }
+            }
+            if (unlockButton != null)
+            {
+                unlockButton.onClick.RemoveAllListeners();
+                unlockButton.onClick.AddListener(() => UnlockFirstAvailableSkill());
+            }
         }
 
         public void Configure(
@@ -68,21 +96,9 @@ namespace Cuidacoches.UI
             headerText = header;
             contentText = content;
             badgeText = badge;
-            if (tabButtons != null)
-            {
-                for (int i = 0; i < tabButtons.Length && i < TabOrder.Length; i++)
-                {
-                    if (tabButtons[i] == null) continue;
-                    var tab = TabOrder[i];
-                    tabButtons[i].onClick.RemoveAllListeners();
-                    tabButtons[i].onClick.AddListener(() => SelectTab(tab));
-                }
-            }
-            if (unlockButton != null)
-            {
-                unlockButton.onClick.RemoveAllListeners();
-                unlockButton.onClick.AddListener(() => UnlockFirstAvailableSkill());
-            }
+            if (tabButtons != null) this.tabButtons = tabButtons;
+            if (unlockButton != null) this.unlockButton = unlockButton;
+            WireButtons();
             SubscribeEvents();
             RefreshView();
         }
