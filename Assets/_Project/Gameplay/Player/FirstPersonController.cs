@@ -33,12 +33,14 @@ namespace Cuidacoches.Gameplay.Player
         private float _pitch;
         private float _verticalVelocity;
         private bool _movementLocked;
+        private bool _lookWhileMovementLocked;
         private bool _jumpSuppressed;
         private bool _pauseSuppressed;
         private float _speedMultiplier = 1f;
 
         public Transform CameraRoot => cameraRoot;
         public bool IsMovementLocked => _movementLocked;
+        public bool IsLookWhileLockedEnabled => _lookWhileMovementLocked;
         public bool IsJumpSuppressed => _jumpSuppressed;
         public bool IsPauseSuppressed => _pauseSuppressed;
 
@@ -82,6 +84,16 @@ namespace Cuidacoches.Gameplay.Player
             }
         }
 
+        public void SetLookWhileMovementLocked(bool enabled)
+        {
+            _lookWhileMovementLocked = enabled;
+            if (enabled)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+        }
+
         public void SetJumpSuppressed(bool suppressed)
         {
             _jumpSuppressed = suppressed;
@@ -119,7 +131,11 @@ namespace Cuidacoches.Gameplay.Player
                 EventBus.Publish(new PauseToggledEvent(nextPaused));
             }
 
-            if (_movementLocked) return;
+            if (_movementLocked)
+            {
+                if (_lookWhileMovementLocked) HandleLook();
+                return;
+            }
 
             HandleLook();
             HandleMove();

@@ -239,6 +239,40 @@ namespace Cuidacoches.Tests.EditMode.Vehicles
         }
 
         [Test]
+        public void Mount_KeepsCameraLookEnabledWhileMovementIsLocked()
+        {
+            var cart = MakeVehicle(PoorVehicleType.ShoppingCart, 2.5f, 4, false);
+            var playerGo = new GameObject("Player");
+            var vehicleGo = new GameObject("Vehicle");
+            try
+            {
+                playerGo.AddComponent<CharacterController>();
+                var fps = playerGo.AddComponent<Cuidacoches.Gameplay.Player.FirstPersonController>();
+                var controller = vehicleGo.AddComponent<PlayerPoorVehicleController>();
+                controller.Configure(cart);
+
+                controller.Mount(playerGo.transform);
+
+                Assert.IsTrue(controller.IsMounted);
+                Assert.IsTrue(fps.IsMovementLocked);
+                Assert.IsTrue(fps.IsLookWhileLockedEnabled);
+                Assert.AreEqual(CursorLockMode.Locked, Cursor.lockState);
+
+                controller.Dismount();
+
+                Assert.IsFalse(controller.IsMounted);
+                Assert.IsFalse(fps.IsMovementLocked);
+                Assert.IsFalse(fps.IsLookWhileLockedEnabled);
+            }
+            finally
+            {
+                Object.DestroyImmediate(vehicleGo);
+                Object.DestroyImmediate(playerGo);
+                Object.DestroyImmediate(cart);
+            }
+        }
+
+        [Test]
         public void SaveRoundTrip_PreservesTimeBlockWeatherAndOwnedVehicles()
         {
             string path = Path.Combine(_tempDir, "full.json");

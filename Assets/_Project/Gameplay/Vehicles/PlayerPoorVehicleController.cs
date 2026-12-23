@@ -76,7 +76,11 @@ namespace Cuidacoches.Gameplay.Vehicles
             _rider = rider;
             _fps = rider.GetComponent<FirstPersonController>();
             _riderController = rider.GetComponent<CharacterController>();
-            if (_fps != null) _fps.SetMovementLocked(true);
+            if (_fps != null)
+            {
+                _fps.SetMovementLocked(true);
+                _fps.SetLookWhileMovementLocked(true);
+            }
             if (_riderController != null) _riderController.enabled = false;
 
             rider.SetParent(transform);
@@ -105,7 +109,11 @@ namespace Cuidacoches.Gameplay.Vehicles
                     : transform.position + transform.right * 1.4f + Vector3.up * 0.2f;
             }
             if (_riderController != null) _riderController.enabled = true;
-            if (_fps != null) _fps.SetMovementLocked(false);
+            if (_fps != null)
+            {
+                _fps.SetLookWhileMovementLocked(false);
+                _fps.SetMovementLocked(false);
+            }
 
             IsMounted = false;
             _rider = null;
