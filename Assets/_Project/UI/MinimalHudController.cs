@@ -20,6 +20,7 @@ namespace Cuidacoches.UI
         private LocaleService _locale;
         private int _currentDay = 1;
         private TimeBlock _currentBlock = TimeBlock.Morning;
+        private WeatherType _currentWeather = WeatherType.Clear;
 
         private bool _promptVisible;
         private string _promptTable;
@@ -131,6 +132,12 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<PlayerKnockedOutEvent>(HandlePlayerKnockedOut);
             EventBus.Subscribe<StreetZoneOwnerChangedEvent>(HandleZoneOwnerChanged);
             EventBus.Subscribe<TentThreatenedEvent>(HandleTentThreatened);
+            EventBus.Subscribe<TimeBlockChangedEvent>(HandleTimeBlockChanged);
+            EventBus.Subscribe<WeatherChangedEvent>(HandleWeatherChanged);
+            EventBus.Subscribe<CityEventStartedEvent>(HandleCityEventStarted);
+            EventBus.Subscribe<CityEventEndedEvent>(HandleCityEventEnded);
+            EventBus.Subscribe<StoreRobberyResolvedEvent>(HandleStoreRobberyResolved);
+            EventBus.Subscribe<PoorVehicleStateEvent>(HandlePoorVehicleState);
         }
 
         private void UnsubscribeEvents()
@@ -152,6 +159,12 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<PlayerKnockedOutEvent>(HandlePlayerKnockedOut);
             EventBus.Unsubscribe<StreetZoneOwnerChangedEvent>(HandleZoneOwnerChanged);
             EventBus.Unsubscribe<TentThreatenedEvent>(HandleTentThreatened);
+            EventBus.Unsubscribe<TimeBlockChangedEvent>(HandleTimeBlockChanged);
+            EventBus.Unsubscribe<WeatherChangedEvent>(HandleWeatherChanged);
+            EventBus.Unsubscribe<CityEventStartedEvent>(HandleCityEventStarted);
+            EventBus.Unsubscribe<CityEventEndedEvent>(HandleCityEventEnded);
+            EventBus.Unsubscribe<StoreRobberyResolvedEvent>(HandleStoreRobberyResolved);
+            EventBus.Unsubscribe<PoorVehicleStateEvent>(HandlePoorVehicleState);
         }
 
         private void HandlePlayerArrested(PlayerArrestedEvent evt)
@@ -198,8 +211,52 @@ namespace Cuidacoches.UI
         private void HandlePlayerSlept(PlayerSleptEvent evt)
         {
             _currentDay = evt.DayNumber;
+            _currentBlock = TimeBlock.Morning;
             RefreshDayText();
             ShowToast(evt.UsedCardboard ? "toast_slept_cardboard" : "toast_slept_tent", 0);
+        }
+
+        private void HandleTimeBlockChanged(TimeBlockChangedEvent evt)
+        {
+            _currentDay = evt.DayNumber;
+            _currentBlock = evt.TimeBlock;
+            RefreshDayText();
+            string key = evt.TimeBlock switch
+            {
+                TimeBlock.Morning => "toast_time_morning",
+                TimeBlock.Afternoon => "toast_time_afternoon",
+                _ => "toast_time_night"
+            };
+            ShowToast(key, 0);
+        }
+
+        private void HandleWeatherChanged(WeatherChangedEvent evt)
+        {
+            _currentWeather = evt.WeatherType;
+            RefreshDayText();
+            ShowToast("toast_weather_changed", 0);
+        }
+
+        private void HandleCityEventStarted(CityEventStartedEvent evt)
+        {
+            ShowToast("toast_event_started", 0);
+        }
+
+        private void HandleCityEventEnded(CityEventEndedEvent evt)
+        {
+            ShowToast("toast_event_ended", 0);
+        }
+
+        private void HandleStoreRobberyResolved(StoreRobberyResolvedEvent evt)
+        {
+            if (evt.ShopDiscountGranted) ShowToast("toast_shop_discount", 0);
+            else if (evt.Action == StoreRobberyAction.Ignored) ShowToast("toast_robbery_ignored", 0);
+            else ShowToast("toast_robbery_resolved", 0);
+        }
+
+        private void HandlePoorVehicleState(PoorVehicleStateEvent evt)
+        {
+            if (!string.IsNullOrEmpty(evt.ToastKey)) ShowToast(evt.ToastKey, 0);
         }
 
         private void HandleExcretion(ExcretionPerformedEvent evt)
@@ -290,7 +347,28 @@ namespace Cuidacoches.UI
                 _ => "hud_day_night"
             };
             string pattern = _locale != null ? _locale.GetString("UI_Strings", key) : $"Day {_currentDay}";
-            dayBlockText.text = string.Format(pattern, _currentDay);
+            string text = string.Format(pattern, _currentDay);
+            if (_locale != null)
+            {
+                string weather = _locale.GetString("UI_Strings", WeatherKey(_currentWeather));
+                if (!string.IsNullOrEmpty(weather) && !weather.StartsWith("["))
+                {
+                    text += " · " + weather;
+                }
+            }
+            dayBlockText.text = text;
+        }
+
+        private static string WeatherKey(WeatherType type)
+        {
+            switch (type)
+            {
+                case WeatherType.Heatwave: return "weather_heatwave";
+                case WeatherType.Cold: return "weather_cold";
+                case WeatherType.Rain: return "weather_rain";
+                case WeatherType.Snow: return "weather_snow";
+                default: return "weather_clear";
+            }
         }
 
         private void RefreshPromptText()

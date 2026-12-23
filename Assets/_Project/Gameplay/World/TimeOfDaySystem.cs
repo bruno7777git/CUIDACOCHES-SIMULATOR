@@ -24,6 +24,7 @@ namespace Cuidacoches.Gameplay.World
             EnsureClock();
             SyncDay();
             ApplyLighting();
+            UpdateShops(reopen: false);
         }
 
         private void OnEnable()
@@ -64,6 +65,7 @@ namespace Cuidacoches.Gameplay.World
             SubscribeEvents();
             SyncDay();
             ApplyLighting();
+            UpdateShops(reopen: false);
         }
 
         private void EnsureClock()
@@ -84,7 +86,7 @@ namespace Cuidacoches.Gameplay.World
         private void HandleBlockChanged()
         {
             EventBus.Publish(new TimeBlockChangedEvent(Clock.DayNumber, Clock.CurrentBlock));
-            ReopenClosedShops();
+            UpdateShops(reopen: true);
         }
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
@@ -94,15 +96,17 @@ namespace Cuidacoches.Gameplay.World
             SyncDay();
             ApplyLighting();
             EventBus.Publish(new TimeBlockChangedEvent(Clock.DayNumber, Clock.CurrentBlock));
-            ReopenClosedShops();
+            UpdateShops(reopen: true);
         }
 
-        private void ReopenClosedShops()
+        private void UpdateShops(bool reopen)
         {
             var shops = FindObjectsByType<ShopInteractable>(FindObjectsSortMode.None);
             for (int i = 0; i < shops.Length; i++)
             {
-                if (shops[i] != null) shops[i].ReopenShop();
+                if (shops[i] == null) continue;
+                shops[i].SetTimeBlock(Clock.CurrentBlock);
+                if (reopen) shops[i].ReopenShop();
             }
         }
 

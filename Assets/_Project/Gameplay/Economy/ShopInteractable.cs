@@ -9,19 +9,24 @@ namespace Cuidacoches.Gameplay.Economy
     public class ShopInteractable : MonoBehaviour, IInteractable
     {
         [SerializeField] private ShopInventorySO shopInventory;
+        [SerializeField] private bool nightOnly;
 
         private float _discountMultiplier = 1f;
         private float _discountRemainingSeconds;
+        private TimeBlock _currentTimeBlock = TimeBlock.Morning;
 
         public ShopInventorySO Inventory => shopInventory;
         public string ShopId => shopInventory != null ? shopInventory.ShopId : "almacen_mala_fama";
         public bool IsTemporarilyClosed { get; private set; }
+        public bool NightOnly => nightOnly;
+        public TimeBlock CurrentTimeBlock => _currentTimeBlock;
+        public bool IsScheduleClosed => nightOnly && _currentTimeBlock != TimeBlock.Night;
         public bool HasActiveDiscount => _discountMultiplier < 1f && _discountRemainingSeconds > 0f;
         public float DiscountMultiplier => _discountMultiplier;
         public string PromptTable => "UI_Strings";
-        public string PromptKey => IsTemporarilyClosed ? "toast_shop_closed" : "prompt_open_shop";
-        public string KeyHint => IsTemporarilyClosed ? "" : "E";
-        public bool CanInteract => shopInventory != null && !IsTemporarilyClosed;
+        public string PromptKey => IsScheduleClosed ? "toast_contacto_closed" : IsTemporarilyClosed ? "toast_shop_closed" : "prompt_open_shop";
+        public string KeyHint => (IsTemporarilyClosed || IsScheduleClosed) ? "" : "E";
+        public bool CanInteract => shopInventory != null && !IsTemporarilyClosed && !IsScheduleClosed;
 
         private void Update()
         {
@@ -38,6 +43,11 @@ namespace Cuidacoches.Gameplay.Economy
         {
             IsTemporarilyClosed = false;
             ClearDiscount();
+        }
+
+        public void SetTimeBlock(TimeBlock block)
+        {
+            _currentTimeBlock = block;
         }
 
         public void ApplyTemporaryDiscount(float multiplier, float durationSeconds)
@@ -66,20 +76,21 @@ namespace Cuidacoches.Gameplay.Economy
             return mult;
         }
 
-        public void Configure(ShopInventorySO inventory)
+        public void Configure(ShopInventorySO inventory, bool nightOnly = false)
         {
             shopInventory = inventory;
+            this.nightOnly = nightOnly;
         }
 
         public void Interact(GameObject interactor)
         {
-            if (shopInventory == null || IsTemporarilyClosed) return;
+            if (shopInventory == null || IsTemporarilyClosed || IsScheduleClosed) return;
             EventBus.Publish(new ShopToggledEvent(true, ShopId));
         }
 
         public bool TryBuyItem(ItemSO item, WalletSystem wallet, InventoryBag bag, bool isDirty = false)
         {
-            if (IsTemporarilyClosed) return false;
+            if (IsTemporarilyClosed || IsScheduleClosed) return false;
             if (item == null || wallet == null || bag == null || shopInventory == null || shopInventory.Items == null) return false;
             bool inCatalog = false;
             for (int i = 0; i < shopInventory.Items.Length; i++)
