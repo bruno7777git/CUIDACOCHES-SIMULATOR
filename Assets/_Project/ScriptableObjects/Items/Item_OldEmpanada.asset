@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a15a68cf0bc53c48b8a97e98acb0e30, type: 3}
+  m_Name: Item_OldEmpanada
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Economy.ConsumableItemSO
+  Id: old_empanada
+  DisplayName:
+    m_TableReference:
+      m_TableCollectionName: Items_Strings
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: item_old_empanada
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  Category: 0
+  GearSlot: 0
+  Price: 14
+  Icon: {fileID: 0}
+  WorldPrefab: {fileID: 0}
+  IsIllegal: 0
+  MaxStack: 6
+  HungerDelta: 30
+  ThirstDelta: -4
+  HealthDelta: -2
+  EnergyDelta: 0
+  BladderDelta: 0
+  BowelDelta: 35
+  FoodPoisonChance: 0.35
+  AddictionAxis: 0
+  AddictionSeverityGain: 0
+  CravingRelief: 0
+  StatusEffectsToApply: []
+  references:
+    version: 2
+    RefIds: []

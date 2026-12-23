@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a15a68cf0bc53c48b8a97e98acb0e30, type: 3}
+  m_Name: Item_CigButt
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Economy.ConsumableItemSO
+  Id: cig_butt
+  DisplayName:
+    m_TableReference:
+      m_TableCollectionName: Items_Strings
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: item_cig_butt
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  Category: 2
+  GearSlot: 0
+  Price: 0
+  Icon: {fileID: 0}
+  WorldPrefab: {fileID: 0}
+  IsIllegal: 0
+  MaxStack: 10
+  HungerDelta: 0
+  ThirstDelta: 0
+  HealthDelta: -2
+  EnergyDelta: 0
+  BladderDelta: 0
+  BowelDelta: 0
+  FoodPoisonChance: 0
+  AddictionAxis: 1
+  AddictionSeverityGain: 0.08
+  CravingRelief: 35
+  StatusEffectsToApply: []
+  references:
+    version: 2
+    RefIds: []

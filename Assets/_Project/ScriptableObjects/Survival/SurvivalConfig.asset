@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e4b1801962b0c24ca7f74b52de61cc5, type: 3}
+  m_Name: SurvivalConfig
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Survival.SurvivalConfigSO
+  HungerDrainPerSec: 0.08
+  ThirstDrainPerSec: 0.11
+  EnergyDrainPerSec: 0.05
+  BladderFillPerSec: 0.09
+  BowelFillPerSec: 0.05
+  StarvationHealthDrainPerSec: 0.6
+  InitialNicotineAddiction: 1
+  InitialAlcoholAddiction: 1
+  InitialSubstancesAddiction: 0
+  BaseCravingFillPerSec: 0.12
+  WithdrawalThreshold: 70

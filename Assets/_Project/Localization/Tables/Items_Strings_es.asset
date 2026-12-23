@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Items_Strings_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 1e5dd08de8cda984a9d2c3e32a787f20, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 753631232
+    m_Localized: Agua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214144
+    m_Localized: Pancho dudoso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214145
+    m_Localized: Empanada vieja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214146
+    m_Localized: "Vino en cart\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214147
+    m_Localized: Cerveza barata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214148
+    m_Localized: Cigarrillo suelto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214149
+    m_Localized: Colilla del piso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214150
+    m_Localized: Botella a medias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214151
+    m_Localized: Estimulante callejero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214152
+    m_Localized: Porro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214153
+    m_Localized: "Bid\xF3n de nafta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214154
+    m_Localized: Abrigo viejo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214155
+    m_Localized: Borracho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214156
+    m_Localized: Resaca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214157
+    m_Localized: Acelerado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214158
+    m_Localized: "Baj\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214159
+    m_Localized: "Olor / Verg\xFCenza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 766214160
+    m_Localized: Relajado
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

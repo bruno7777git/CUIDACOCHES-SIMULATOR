@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a15a68cf0bc53c48b8a97e98acb0e30, type: 3}
+  m_Name: Item_BoxWine
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Economy.ConsumableItemSO
+  Id: box_wine
+  DisplayName:
+    m_TableReference:
+      m_TableCollectionName: Items_Strings
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: item_box_wine
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  Category: 2
+  GearSlot: 0
+  Price: 28
+  Icon: {fileID: 0}
+  WorldPrefab: {fileID: 0}
+  IsIllegal: 0
+  MaxStack: 4
+  HungerDelta: 5
+  ThirstDelta: 20
+  HealthDelta: 0
+  EnergyDelta: 5
+  BladderDelta: 45
+  BowelDelta: 0
+  FoodPoisonChance: 0
+  AddictionAxis: 2
+  AddictionSeverityGain: 0.25
+  CravingRelief: 80
+  StatusEffectsToApply:
+  - {fileID: 11400000, guid: b92ff441f6b3a8b4e954756bb641adc6, type: 2}
+  references:
+    version: 2
+    RefIds: []

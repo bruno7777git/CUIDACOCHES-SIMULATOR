@@ -1,0 +1,71 @@
+using System;
+using Cuidacoches.Data.Survival;
+
+namespace Cuidacoches.Gameplay.Survival
+{
+    public sealed class SurvivalState
+    {
+        private readonly SurvivalConfigSO _config;
+
+        public float Health { get; set; } = 100f;
+        public float Stamina { get; set; } = 100f;
+        public float Energy { get; set; } = 100f;
+        public float Hunger { get; set; } = 100f;
+        public float Thirst { get; set; } = 100f;
+        public float Bladder { get; set; } = 0f;
+        public float Bowel { get; set; } = 0f;
+
+        public SurvivalState(SurvivalConfigSO config)
+        {
+            _config = config;
+        }
+
+        public void Tick(float deltaTime, float thirstMult, out bool bladderAccident, out bool bowelAccident)
+        {
+            bladderAccident = false;
+            bowelAccident = false;
+            if (deltaTime <= 0f || _config == null) return;
+
+            Hunger = Clamp100(Hunger - _config.HungerDrainPerSec * deltaTime);
+            Thirst = Clamp100(Thirst - _config.ThirstDrainPerSec * Math.Max(0.2f, thirstMult) * deltaTime);
+            Energy = Clamp100(Energy - _config.EnergyDrainPerSec * deltaTime);
+            Bladder = Clamp100(Bladder + _config.BladderFillPerSec * deltaTime);
+            Bowel = Clamp100(Bowel + _config.BowelFillPerSec * deltaTime);
+
+            if (Hunger <= 0f || Thirst <= 0f)
+            {
+                Health = Clamp100(Health - _config.StarvationHealthDrainPerSec * deltaTime);
+            }
+
+            if (Bladder >= 100f)
+            {
+                Bladder = 0f;
+                bladderAccident = true;
+            }
+            if (Bowel >= 100f)
+            {
+                Bowel = 0f;
+                bowelAccident = true;
+            }
+        }
+
+        public void ApplyDeltas(float hunger, float thirst, float health, float energy, float bladder, float bowel)
+        {
+            Hunger = Clamp100(Hunger + hunger);
+            Thirst = Clamp100(Thirst + thirst);
+            Health = Clamp100(Health + health);
+            Energy = Clamp100(Energy + energy);
+            Bladder = Clamp100(Bladder + bladder);
+            Bowel = Clamp100(Bowel + bowel);
+        }
+
+        public void Sleep(float energyTarget)
+        {
+            Energy = Math.Max(Energy, Clamp100(energyTarget));
+            Bladder = Math.Min(Bladder, 85f);
+            Bowel = Math.Min(Bowel, 85f);
+        }
+
+        private static float Clamp100(float v) => Math.Max(0f, Math.Min(100f, v));
+    }
+}
