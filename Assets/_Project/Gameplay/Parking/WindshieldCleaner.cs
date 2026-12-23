@@ -4,6 +4,7 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Progression;
 
 namespace Cuidacoches.Gameplay.Parking
 {
@@ -139,7 +140,7 @@ namespace Cuidacoches.Gameplay.Parking
             if (zone == null) return;
 
             bool insulted = Random.value < insultChance;
-            int tip = insulted ? 0 : zone.BaseTip + (zone.AtTrafficLight ? 8 : 0);
+            int tip = insulted ? 0 : ProgressionRuntime.ApplyTipModifiers(zone.BaseTip + (zone.AtTrafficLight ? 8 : 0));
 
             if (tip > 0 && _wallet != null)
             {

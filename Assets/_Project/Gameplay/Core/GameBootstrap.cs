@@ -67,6 +67,21 @@ namespace Cuidacoches.Gameplay.Core
             }
         }
 
+        private void Start()
+        {
+            if (startingTrait == StartingTraitId.None) return;
+            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            SleepSpotInteractable tentSpot = null;
+            SleepSpotInteractable cardboardSpot = null;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (spots[i] == null) continue;
+                if (spots[i].IsCardboardFallback) cardboardSpot = spots[i];
+                else tentSpot = spots[i];
+            }
+            StartingTraitApplier.Apply(startingTrait, survivalRuntime, tentSpot, cardboardSpot);
+        }
+
         private void OnEnable()
         {
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
@@ -302,8 +317,23 @@ namespace Cuidacoches.Gameplay.Core
                     data.completedMilestoneIds);
             }
             startingTrait = data.startingTrait;
+            ApplyLoadedStartingTrait();
             RestoreOwnedVehicles(data.ownedVehicles);
             return true;
+        }
+
+        private void ApplyLoadedStartingTrait()
+        {
+            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            SleepSpotInteractable tentSpot = null;
+            SleepSpotInteractable cardboardSpot = null;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (spots[i] == null) continue;
+                if (spots[i].IsCardboardFallback) cardboardSpot = spots[i];
+                else tentSpot = spots[i];
+            }
+            StartingTraitApplier.Apply(startingTrait, null, tentSpot, cardboardSpot);
         }
 
         private void RestoreOwnedVehicles(System.Collections.Generic.List<SavedPoorVehicle> ownedVehicles)

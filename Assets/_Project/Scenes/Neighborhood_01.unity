@@ -306,6 +306,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8b711c7dedb2ff648adcb01313cf0fa1, type: 2}
   - {fileID: 11400000, guid: 37d499db3446a7441b9899c03b83654b, type: 2}
   parkingDispatch: {fileID: 211628877}
+  survivalRuntime: {fileID: 0}
 --- !u!4 &18594782
 Transform:
   m_ObjectHideFlags: 0
@@ -2970,6 +2971,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Parking.ParkingDispatchController
   streetZone: {fileID: 102444899}
   trafficSpawner: {fileID: 462070980}
+  extraSpawners:
+  - {fileID: 700067797}
+  - {fileID: 1622249893}
   ghostPreview: {fileID: 2087505752}
   playerCamera: {fileID: 2126937518}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
@@ -3023,6 +3027,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Economy.ShopQuickBuyHandler
   targetShop: {fileID: 1252806709}
+  shops:
+  - {fileID: 1252806709}
+  - {fileID: 1336982578}
+  - {fileID: 1677729709}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   autoCloseDistance: 6
 --- !u!114 &211628881
@@ -7377,6 +7385,55 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 51d19c5de6febcc409070242760d4728, type: 3}
   m_PrefabInstance: {fileID: 627698041}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &640735449
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 640735451}
+  - component: {fileID: 640735450}
+  m_Layer: 0
+  m_Name: StoreRobberyController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &640735450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 640735449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f899aa93402f5468c931e4843ec7c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.World.StoreRobberyEventController
+  cityEventSystem: {fileID: 1896469677}
+  robberyPosition: {x: -4, y: 1, z: 12}
+  lootCash: 25
+  robberSpeed: 3.2
+  robberEscapeDistance: 25
+--- !u!4 &640735451
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 640735449}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &647584048
 GameObject:
   m_ObjectHideFlags: 0
@@ -7633,6 +7690,54 @@ Transform:
   - {fileID: 1808775567}
   - {fileID: 775113847}
   m_Father: {fileID: 2137106757}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &700067796
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 700067798}
+  - component: {fileID: 700067797}
+  m_Layer: 0
+  m_Name: TrafficSpawner_Cuadra2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &700067797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700067796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 786f7315f6201ea4eb52db4fd599661f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Vehicles.TrafficSpawner
+  streetZone: {fileID: 930607037}
+  spawnIntervalSeconds: 10
+  maxWaitingCars: 2
+  maxActiveCars: 5
+--- !u!4 &700067798
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700067796}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &708622401
 GameObject:
@@ -15023,6 +15128,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1622249892
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1622249894}
+  - component: {fileID: 1622249893}
+  m_Layer: 0
+  m_Name: TrafficSpawner_Cuadra3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1622249893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1622249892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 786f7315f6201ea4eb52db4fd599661f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Vehicles.TrafficSpawner
+  streetZone: {fileID: 205834635}
+  spawnIntervalSeconds: 9
+  maxWaitingCars: 2
+  maxActiveCars: 5
+--- !u!4 &1622249894
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1622249892}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1634098897
 GameObject:
   m_ObjectHideFlags: 0
@@ -16350,6 +16503,53 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 04f8c5757bf39e84b9ce1b420d70b3db, type: 3}
   m_PrefabInstance: {fileID: 1760098377}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1764664171
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1764664173}
+  - component: {fileID: 1764664172}
+  m_Layer: 0
+  m_Name: PoliceRaidController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1764664172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764664171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7eb737598b977a74ba70061e48b595e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.World.PoliceRaidController
+  policeArchetype: {fileID: 11400000, guid: 52df95da6ad735d48baff84c7c0309f4, type: 2}
+  spawnPoint: {fileID: 1764664173}
+  extraOfficers: 2
+--- !u!4 &1764664173
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764664171}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 13, y: 0.5, z: 58}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1780276068
 GameObject:
   m_ObjectHideFlags: 0
@@ -20639,3 +20839,7 @@ SceneRoots:
   - {fileID: 410292345}
   - {fileID: 2093577796}
   - {fileID: 888723715}
+  - {fileID: 700067798}
+  - {fileID: 1622249894}
+  - {fileID: 640735451}
+  - {fileID: 1764664173}

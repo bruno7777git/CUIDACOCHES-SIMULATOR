@@ -5,6 +5,7 @@ using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Combat;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Progression;
 using Cuidacoches.Gameplay.Survival;
 using Cuidacoches.Gameplay.Vehicles;
 
@@ -142,7 +143,8 @@ namespace Cuidacoches.Gameplay.Combat
 
             _weaponDurability = result.NextDurability;
             Vector3 pushDir = (target.transform.position - transform.position).normalized;
-            target.TakeDamage(result.Damage, "Player", pushDir, result.Knockback, result.StunSeconds);
+            float traitMultiplier = StartingTraitApplier.AppliedMeleeMultiplier;
+            target.TakeDamage(result.Damage * ProgressionRuntime.GlobalMeleeDamageMultiplier * traitMultiplier, "Player", pushDir, result.Knockback, result.StunSeconds);
 
             CrimeType crime = target.Role switch
             {

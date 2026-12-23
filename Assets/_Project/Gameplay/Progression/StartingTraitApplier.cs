@@ -14,6 +14,8 @@ namespace Cuidacoches.Gameplay.Progression
 
     public static class StartingTraitApplier
     {
+        public static float AppliedMeleeMultiplier { get; private set; } = 1f;
+
         public static StartingTraitEffects GetEffects(StartingTraitId traitId)
         {
             switch (traitId)
@@ -60,10 +62,16 @@ namespace Cuidacoches.Gameplay.Progression
             SleepSpotInteractable cardboard)
         {
             var effects = GetEffects(traitId);
+            AppliedMeleeMultiplier = effects.MeleeDamageMultiplier;
             if (runtime != null && runtime.Addiction != null && effects.AlcoholAddictionBonus > 0f)
             {
                 float alcohol = runtime.Addiction.GetLevel(AddictionAxis.Alcohol) + effects.AlcoholAddictionBonus;
                 runtime.Addiction.SetRaw(AddictionAxis.Alcohol, alcohol, runtime.Addiction.GetCraving(AddictionAxis.Alcohol));
+            }
+            if (runtime != null && runtime.Survival != null && effects.MaxHealthBonus > 0f)
+            {
+                runtime.Survival.MaxHealth += effects.MaxHealthBonus;
+                runtime.Survival.Health += effects.MaxHealthBonus;
             }
             if (tent != null && effects.DisablesTent)
             {

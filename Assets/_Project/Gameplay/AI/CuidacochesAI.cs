@@ -26,16 +26,27 @@ namespace Cuidacoches.Gameplay.AI
         public string PromptTable => "UI_Strings";
         public string PromptKey => "prompt_share_vice";
         public string KeyHint => "E";
-        public bool CanInteract => !_damageable.State.IsKnockedOut && Logic != null && Logic.RelationTier != CuidacochesRelationTier.Rival && !Logic.IsInCombat;
+        public bool CanInteract => _damageable != null && !_damageable.State.IsKnockedOut && Logic != null && Logic.RelationTier != CuidacochesRelationTier.Rival && !Logic.IsInCombat;
 
         private void Awake()
         {
-            _brain = GetComponent<NpcBrain>();
-            _damageable = GetComponent<Damageable>();
-            int score = _brain.Archetype != null ? _brain.Archetype.InitialRelationshipScore : initialRelationshipScore;
-            Logic = new CuidacochesBrainState(_brain.NpcId, score);
-            _damageable.OnDamaged += HandleDamaged;
-            _damageable.OnKnockedOut += HandleKnockedOut;
+            EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_brain == null) _brain = GetComponent<NpcBrain>();
+            if (_damageable == null) _damageable = GetComponent<Damageable>();
+            if (Logic == null)
+            {
+                int score = _brain != null && _brain.Archetype != null ? _brain.Archetype.InitialRelationshipScore : initialRelationshipScore;
+                Logic = new CuidacochesBrainState(_brain != null ? _brain.NpcId : gameObject.name, score);
+                if (_damageable != null)
+                {
+                    _damageable.OnDamaged += HandleDamaged;
+                    _damageable.OnKnockedOut += HandleKnockedOut;
+                }
+            }
         }
 
         private void Start()
@@ -59,6 +70,7 @@ namespace Cuidacoches.Gameplay.AI
 
         public void Configure(int relationScore, StreetZone zone = null)
         {
+            EnsureInitialized();
             initialRelationshipScore = relationScore;
             defendedZone = zone;
             if (Logic == null) Logic = new CuidacochesBrainState(_brain != null ? _brain.NpcId : gameObject.name, relationScore);
@@ -76,6 +88,8 @@ namespace Cuidacoches.Gameplay.AI
 
         private void HandleDamaged(float amount, string attackerId)
         {
+            if (Logic == null) EnsureInitialized();
+            if (Logic == null) return;
             if (attackerId == "Player")
             {
                 Logic.OnPlayerAttacked();
@@ -85,7 +99,9 @@ namespace Cuidacoches.Gameplay.AI
 
         private void HandleKnockedOut(string attackerId)
         {
-            _brain.SetState(NpcBrainState.KnockedOut);
+            if (Logic == null) EnsureInitialized();
+            if (_brain != null) _brain.SetState(NpcBrainState.KnockedOut);
+            if (Logic == null) return;
             Logic.SetInCombat(false);
             if (attackerId == "Player" && defendedZone != null && defendedZone.OwnerId != "Player")
             {
@@ -95,6 +111,8 @@ namespace Cuidacoches.Gameplay.AI
 
         private void Update()
         {
+            EnsureInitialized();
+            if (_damageable == null || Logic == null) return;
             if (_damageable.State.IsKnockedOut) return;
             if (_damageable.State.IsStunned) return;
             if (_attackTimer > 0f) _attackTimer -= Time.deltaTime;

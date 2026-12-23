@@ -6,6 +6,7 @@ using Cuidacoches.Data.Parking;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Progression;
 
 namespace Cuidacoches.Gameplay.Vehicles
 {
@@ -291,7 +292,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                         ? ParkingGrade.Poor
                         : (query.ClearanceMeters < 0.75f ? ParkingGrade.Millimetric : ParkingGrade.Good));
 
-                int tip = session.ComputeDeliveryTip(grade, _damageRatio);
+                int tip = ProgressionRuntime.ApplyTipModifiers(session.ComputeDeliveryTip(grade, _damageRatio));
                 int xp = grade == ParkingGrade.Millimetric ? 40 : (grade == ParkingGrade.Good ? 25 : 5);
 
                 var eval = new ParkingEvaluationResult(grade, 0.25f, query.IsIllegalZone, tip, xp, tip == 0, session.CaughtStealing || grade == ParkingGrade.Crashed);

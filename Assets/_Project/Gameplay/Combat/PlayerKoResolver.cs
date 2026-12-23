@@ -3,6 +3,7 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Interfaces;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Progression;
 
 namespace Cuidacoches.Gameplay.Combat
 {
@@ -41,7 +42,7 @@ namespace Cuidacoches.Gameplay.Combat
                 return new KoOutcome(true, arrest.FinePaid, arrest.ConfiscatedCount, arrest.HoursLost, 0.50f);
             }
 
-            float pct = Mathf.Clamp(stealPercent01, 0.40f, 0.60f);
+            float pct = Mathf.Clamp(stealPercent01, 0.40f, 0.60f) * (1f - ProgressionRuntime.GlobalLossReduction);
             int stolenCash = 0;
             if (wallet != null && wallet.Balance > 0)
             {

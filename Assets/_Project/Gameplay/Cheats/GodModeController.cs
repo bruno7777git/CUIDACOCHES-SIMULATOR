@@ -128,7 +128,7 @@ namespace Cuidacoches.Gameplay.Cheats
                 if (survivalRuntime.Survival != null)
                 {
                     var s = survivalRuntime.Survival;
-                    s.Health = 100f;
+                    s.Health = s.MaxHealth;
                     s.Stamina = 100f;
                     s.Energy = 100f;
                     s.Hunger = 100f;

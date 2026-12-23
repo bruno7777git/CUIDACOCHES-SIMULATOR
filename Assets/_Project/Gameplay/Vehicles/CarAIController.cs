@@ -5,6 +5,8 @@ using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Parking;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Parking;
+using Cuidacoches.Gameplay.Progression;
+using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.Gameplay.Vehicles
 {
@@ -71,7 +73,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             _hasReservation = false;
             IsScratched = false;
             AshtrayLooted = false;
-            IsValetOffered = offerValet ?? (driver != null && UnityEngine.Random.value < driver.ValetOfferChance);
+            IsValetOffered = offerValet ?? (driver != null && UnityEngine.Random.value < Mathf.Clamp01(driver.ValetOfferChance + CityEventSystem.GlobalValetChanceBonus));
 
             if (_zone != null)
             {
@@ -163,7 +165,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             _stayTimer = 0f;
 
             float simulatedGap = _assignedSpot.ClearanceMeters < 0.5f ? 0.25f : 0.60f;
-            var eval = ParkingEvaluator.Evaluate(
+            var rawEval = ParkingEvaluator.Evaluate(
                 gapMeters: simulatedGap,
                 collided: false,
                 isIllegalZone: _assignedSpot.IsIllegalZone,
@@ -175,6 +177,14 @@ namespace Cuidacoches.Gameplay.Vehicles
                 vestEquipped: false,
                 rngRoll01Pay: UnityEngine.Random.value,
                 rngRoll01Insult: UnityEngine.Random.value);
+            var eval = new ParkingEvaluationResult(
+                rawEval.Grade,
+                rawEval.GapMeters,
+                rawEval.IsIllegalZone,
+                ProgressionRuntime.ApplyTipModifiers(rawEval.TipAmount),
+                rawEval.XpAwarded,
+                rawEval.RefusedPayment,
+                rawEval.Insulted);
 
             if (eval.TipAmount > 0 && _autoParkWallet != null)
             {

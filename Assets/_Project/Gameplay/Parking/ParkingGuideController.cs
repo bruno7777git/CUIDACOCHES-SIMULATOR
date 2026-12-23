@@ -5,7 +5,9 @@ using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Parking;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Progression;
 using Cuidacoches.Gameplay.Vehicles;
+using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.Gameplay.Parking
 {
@@ -36,6 +38,7 @@ namespace Cuidacoches.Gameplay.Parking
         private bool _hasValidAimSpot;
         private CurbSpotQueryResult _lastAimSpot;
         private bool _showingGuidePrompt;
+        private WeatherSystem _weatherSystem;
 
         public bool IsGuiding => _session != null && _activeCar != null;
         public bool IsBusy => IsGuiding || (_pendingAlignCar != null && _pendingAlignCar.State == CarState.Aligning);
@@ -100,6 +103,7 @@ namespace Cuidacoches.Gameplay.Parking
             float startRearMeters = car.CurbPositionMeters - halfLen;
             float obstacleRearMeters = car.AssignedSpot.RearLimitMeters;
 
+            if (_weatherSystem == null) _weatherSystem = FindFirstObjectByType<WeatherSystem>();
             _session = new ParkingGuideSession(
                 startPosMeters: startRearMeters,
                 obstacleLimitMeters: obstacleRearMeters,
@@ -107,6 +111,7 @@ namespace Cuidacoches.Gameplay.Parking
                 brakeDelaySeconds: car.Driver.BrakeDelaySeconds,
                 spontaneousPauseEnabled: car.Driver.SpontaneousPauseEnabled,
                 pauseIntervalSeconds: car.Driver.PauseIntervalSeconds,
+                weatherBrakeMult: _weatherSystem != null ? _weatherSystem.BrakeDistanceMultiplier : 1f,
                 hasPhysicalObstacleBehind: car.AssignedSpot.HasObstacleBehind,
                 speedSurgeVariance: car.Driver.SpeedSurgeVariance);
 
@@ -274,7 +279,7 @@ namespace Cuidacoches.Gameplay.Parking
                 car.AssignedSpot.RearLimitMeters);
             float gap = car.AssignedSpot.HasObstacleBehind ? rawGap : Mathf.Abs(rawGap);
 
-            ParkingEvaluationResult eval = ParkingEvaluator.Evaluate(
+            ParkingEvaluationResult rawEval = ParkingEvaluator.Evaluate(
                 gapMeters: gap,
                 collided: session.Collided,
                 isIllegalZone: car.AssignedSpot.IsIllegalZone,
@@ -286,6 +291,14 @@ namespace Cuidacoches.Gameplay.Parking
                 vestEquipped: vestEquipped,
                 rngRoll01Pay: Random.value,
                 rngRoll01Insult: Random.value);
+            ParkingEvaluationResult eval = new ParkingEvaluationResult(
+                rawEval.Grade,
+                rawEval.GapMeters,
+                rawEval.IsIllegalZone,
+                ProgressionRuntime.ApplyTipModifiers(rawEval.TipAmount),
+                rawEval.XpAwarded,
+                rawEval.RefusedPayment,
+                rawEval.Insulted);
 
             car.CompleteParking(eval);
 

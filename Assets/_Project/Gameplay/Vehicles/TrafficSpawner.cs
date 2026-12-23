@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Cuidacoches.Data.Parking;
 using Cuidacoches.Gameplay.Parking;
+using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.Gameplay.Vehicles
 {
@@ -16,6 +17,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         private float _spawnTimer;
 
         public IReadOnlyList<CarAIController> ActiveCars => _activeCars;
+        public StreetZone Zone => streetZone;
 
         public void ConfigureForSetup(StreetZone zone)
         {
@@ -34,8 +36,10 @@ namespace Cuidacoches.Gameplay.Vehicles
             if (_activeCars.Count >= maxActiveCars) return;
             if (CountWaitingCars() >= maxWaitingCars) return;
 
+            float trafficMult = CityEventSystem.GetTrafficMultiplierForZone(streetZone.ZoneId);
+            float effectiveInterval = spawnIntervalSeconds / Mathf.Max(0.1f, trafficMult);
             _spawnTimer += Time.deltaTime;
-            if (_spawnTimer >= spawnIntervalSeconds)
+            if (_spawnTimer >= effectiveInterval)
             {
                 _spawnTimer = 0f;
                 SpawnRandomCar();

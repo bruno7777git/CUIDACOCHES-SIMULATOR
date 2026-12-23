@@ -423,6 +423,22 @@ MonoBehaviour:
     m_Key: trait_no_tent_hard_mode_desc
     m_Metadata:
       m_Items: []
+  - m_Id: 385432368676864
+    m_Key: toast_trunk_stored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 385432402231296
+    m_Key: toast_trunk_taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 385432402231297
+    m_Key: toast_trunk_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 385432402231298
+    m_Key: toast_inventory_full
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

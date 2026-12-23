@@ -6,6 +6,7 @@ using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Survival;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Progression;
 using Cuidacoches.Gameplay.Vehicles;
 
 namespace Cuidacoches.Gameplay.Survival
@@ -132,7 +133,7 @@ namespace Cuidacoches.Gameplay.Survival
             EventBus.Publish(new ExcretionPerformedEvent(isPoop, transform.position, inPublicView));
             if (inPublicView)
             {
-                EventBus.Publish(new CrimeCommittedEvent(CrimeType.PublicIndecency, transform.position, "Player", publicDetectionRadius, false));
+                EventBus.Publish(new CrimeCommittedEvent(CrimeType.PublicIndecency, transform.position, "Player", publicDetectionRadius * ProgressionRuntime.GlobalStealthDetectionMultiplier, false));
             }
         }
 

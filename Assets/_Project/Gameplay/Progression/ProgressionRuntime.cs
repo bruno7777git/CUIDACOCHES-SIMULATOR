@@ -4,6 +4,7 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Progression;
 using Cuidacoches.Gameplay.Parking;
+using Cuidacoches.Gameplay.Survival;
 
 namespace Cuidacoches.Gameplay.Progression
 {
@@ -13,15 +14,31 @@ namespace Cuidacoches.Gameplay.Progression
         [SerializeField] private SkillNodeSO[] skillNodes;
         [SerializeField] private MilestoneSO[] milestoneDefinitions;
         [SerializeField] private ParkingDispatchController parkingDispatch;
+        [SerializeField] private SurvivalRuntime survivalRuntime;
 
         private bool _subscribed;
+
+        public static ProgressionRuntime Instance { get; private set; }
+        public static float GlobalTipMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.TipMultiplier : 1f;
+        public static float GlobalMeleeDamageMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.MeleeDamageMultiplier : 1f;
+        public static float GlobalMoveSpeedMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.MoveSpeedMultiplier : 1f;
+        public static float GlobalStealthDetectionMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.StealthDetectionMultiplier : 1f;
+        public static float GlobalLossReduction => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.LossReduction : 0f;
 
         public ProgressionState State { get; private set; }
         public SkillTreeState SkillTree { get; private set; }
         public MilestoneTracker Milestones { get; private set; }
 
+        public static int ApplyTipModifiers(int baseTip)
+        {
+            if (baseTip <= 0) return 0;
+            float mult = GlobalTipMultiplier * Cuidacoches.Gameplay.World.CityEventSystem.GlobalTipMultiplier;
+            return Mathf.Max(1, Mathf.RoundToInt(baseTip * mult));
+        }
+
         private void Awake()
         {
+            Instance = this;
             EnsureState();
             EnsureSkillTree();
             EnsureMilestones();
@@ -29,12 +46,18 @@ namespace Cuidacoches.Gameplay.Progression
 
         private void OnEnable()
         {
+            Instance = this;
             SubscribeEvents();
         }
 
         private void OnDisable()
         {
             UnsubscribeEvents();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         public void Configure(
@@ -47,6 +70,7 @@ namespace Cuidacoches.Gameplay.Progression
             if (nodes != null) skillNodes = nodes;
             if (dispatch != null) parkingDispatch = dispatch;
             if (milestoneDefs != null) milestoneDefinitions = milestoneDefs;
+            Instance = this;
             State = new ProgressionState(config);
             SkillTree = new SkillTreeState(State, skillNodes ?? new SkillNodeSO[0]);
             Milestones = new MilestoneTracker(milestoneDefinitions ?? new MilestoneSO[0]);
@@ -110,6 +134,17 @@ namespace Cuidacoches.Gameplay.Progression
             if (parkingDispatch != null)
             {
                 parkingDispatch.SetAutoParkUnlocked(SkillTree.Modifiers.AutoParkUnlocked);
+            }
+            if (survivalRuntime == null) survivalRuntime = FindFirstObjectByType<SurvivalRuntime>();
+            if (survivalRuntime != null && survivalRuntime.Survival != null)
+            {
+                float targetMax = 100f + SkillTree.Modifiers.MaxHealthBonus;
+                if (targetMax > survivalRuntime.Survival.MaxHealth)
+                {
+                    float delta = targetMax - survivalRuntime.Survival.MaxHealth;
+                    survivalRuntime.Survival.Health = Mathf.Min(targetMax, survivalRuntime.Survival.Health + delta);
+                }
+                survivalRuntime.Survival.MaxHealth = targetMax;
             }
         }
 

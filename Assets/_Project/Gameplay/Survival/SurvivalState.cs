@@ -7,6 +7,7 @@ namespace Cuidacoches.Gameplay.Survival
     {
         private readonly SurvivalConfigSO _config;
 
+        public float MaxHealth { get; set; } = 100f;
         public float Health { get; set; } = 100f;
         public float Stamina { get; set; } = 100f;
         public float Energy { get; set; } = 100f;
@@ -34,7 +35,7 @@ namespace Cuidacoches.Gameplay.Survival
 
             if (Hunger <= 0f || Thirst <= 0f)
             {
-                Health = Clamp100(Health - _config.StarvationHealthDrainPerSec * deltaTime);
+                Health = ClampHealth(Health - _config.StarvationHealthDrainPerSec * deltaTime);
             }
 
             if (Bladder >= 100f)
@@ -53,7 +54,7 @@ namespace Cuidacoches.Gameplay.Survival
         {
             Hunger = Clamp100(Hunger + hunger);
             Thirst = Clamp100(Thirst + thirst);
-            Health = Clamp100(Health + health);
+            Health = ClampHealth(Health + health);
             Energy = Clamp100(Energy + energy);
             Bladder = Clamp100(Bladder + bladder);
             Bowel = Clamp100(Bowel + bowel);
@@ -66,6 +67,7 @@ namespace Cuidacoches.Gameplay.Survival
             Bowel = Math.Min(Bowel, 85f);
         }
 
+        private float ClampHealth(float v) => Math.Max(0f, Math.Min(Math.Max(1f, MaxHealth), v));
         private static float Clamp100(float v) => Math.Max(0f, Math.Min(100f, v));
     }
 }

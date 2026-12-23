@@ -3,6 +3,7 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Interfaces;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Progression;
 
 namespace Cuidacoches.Gameplay.Crime
 {
@@ -32,6 +33,7 @@ namespace Cuidacoches.Gameplay.Crime
             {
                 fineTarget = Mathf.RoundToInt(fineTarget * 2f);
             }
+            fineTarget = Mathf.RoundToInt(fineTarget * (1f - ProgressionRuntime.GlobalLossReduction));
 
             int finePaid = 0;
             if (_wallet != null && _wallet.Balance > 0)

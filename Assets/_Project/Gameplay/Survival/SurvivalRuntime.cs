@@ -6,6 +6,7 @@ using Cuidacoches.Data.Economy;
 using Cuidacoches.Data.Survival;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Progression;
 
 namespace Cuidacoches.Gameplay.Survival
 {
@@ -105,7 +106,7 @@ namespace Cuidacoches.Gameplay.Survival
             EnsureInitialized();
 
             Effects.Tick(Time.deltaTime);
-            if (_fps != null) _fps.SetSpeedMultiplier(Effects.MoveSpeedMultiplier);
+            if (_fps != null) _fps.SetSpeedMultiplier(Effects.MoveSpeedMultiplier * ProgressionRuntime.GlobalMoveSpeedMultiplier);
             Survival.Tick(Time.deltaTime, Effects.ThirstDrainMultiplier * _weatherThirstMultiplier, out bool bladderAcc, out bool bowelAcc, _weatherEnergyMultiplier);
             float wThreshold = config != null ? config.WithdrawalThreshold : 70f;
             if (bladderAcc || bowelAcc)

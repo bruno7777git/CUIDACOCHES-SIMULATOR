@@ -426,6 +426,22 @@ MonoBehaviour:
     m_Localized: "No ten\xE9s carpa: dorm\xEDs en el cart\xF3n de la plaza."
     m_Metadata:
       m_Items: []
+  - m_Id: 385432368676864
+    m_Localized: "Guardaste un \xEDtem en el ba\xFAl"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 385432402231296
+    m_Localized: "Sacaste un \xEDtem del ba\xFAl"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 385432402231297
+    m_Localized: "El ba\xFAl est\xE1 lleno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 385432402231298
+    m_Localized: "No ten\xE9s espacio en el inventario"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

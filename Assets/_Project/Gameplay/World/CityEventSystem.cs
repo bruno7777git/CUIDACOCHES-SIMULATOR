@@ -25,12 +25,45 @@ namespace Cuidacoches.Gameplay.World
         private int _trackedDay = -1;
         private TimeBlock _trackedBlock;
 
+        public static CityEventSystem Instance { get; private set; }
+        public static float GlobalTipMultiplier => Instance != null ? Instance.TipMultiplier : 1f;
+        public static float GlobalValetChanceBonus => Instance != null ? Instance.ValetChanceBonus : 0f;
+
+        public static float GetTrafficMultiplierForZone(string zoneId)
+        {
+            return Instance != null ? Instance.TrafficMultiplierForZone(zoneId) : 1f;
+        }
+
         public CityEventScheduler Scheduler { get; private set; }
+        public float TrafficMultiplier => Scheduler != null ? Scheduler.TrafficMultiplier : 1f;
+        public float TipMultiplier => Scheduler != null ? Scheduler.TipMultiplier : 1f;
+        public float ValetChanceBonus => Scheduler != null ? Scheduler.ValetChanceBonus : 0f;
 
         private void Awake()
         {
+            Instance = this;
             EnsureScheduler();
             if (timeOfDaySystem == null) timeOfDaySystem = FindFirstObjectByType<TimeOfDaySystem>();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        public float TrafficMultiplierForZone(string zoneId)
+        {
+            EnsureScheduler();
+            float mult = 1f;
+            var active = Scheduler.ActiveEvents;
+            for (int i = 0; i < active.Count; i++)
+            {
+                var def = active[i].Definition;
+                if (def == null) continue;
+                bool applies = string.IsNullOrEmpty(def.TargetZoneId) || def.TargetZoneId == zoneId || def.EventId == "event_match_day";
+                if (applies) mult *= Mathf.Max(0f, def.TrafficMultiplier);
+            }
+            return mult;
         }
 
         private void OnEnable()
@@ -45,6 +78,7 @@ namespace Cuidacoches.Gameplay.World
 
         public void Configure(CityEventSO[] catalog, TimeOfDaySystem timeOfDay, ShopInteractable almacen = null, WalletSystem wallet = null)
         {
+            Instance = this;
             eventCatalog = catalog;
             timeOfDaySystem = timeOfDay;
             almacenShop = almacen;

@@ -17,16 +17,25 @@ namespace Cuidacoches.Gameplay.World
         private PerceptionSensor[] _sensors;
         private bool _subscribed;
 
+        public static WeatherSystem Instance { get; private set; }
         public WeatherState State { get; private set; }
         public WeatherType CurrentWeather => State != null ? State.CurrentType : WeatherType.Clear;
         public float CurrentTipMultiplier => State != null ? State.GetTipMultiplier() : 1f;
+        public float BrakeDistanceMultiplier => State != null ? State.GetBrakeDistanceMultiplier() : 1f;
+        public float WindshieldDirtRate => State != null ? State.GetWindshieldDirtRate() : 0f;
 
         private void Awake()
         {
+            Instance = this;
             EnsureState();
             CacheReferences();
             SubscribeEvents();
             ApplyCurrentWeather();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         private void OnEnable()
@@ -41,6 +50,7 @@ namespace Cuidacoches.Gameplay.World
 
         public void Configure(WeatherProfileSO[] weatherProfiles, SurvivalRuntime survival, ExcretionController excretion = null, PerceptionSensor[] sensors = null)
         {
+            Instance = this;
             profiles = weatherProfiles;
             survivalRuntime = survival;
             excretionController = excretion;
@@ -68,6 +78,7 @@ namespace Cuidacoches.Gameplay.World
             if (_subscribed) return;
             _subscribed = true;
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
         }
 
         private void UnsubscribeEvents()
@@ -75,6 +86,12 @@ namespace Cuidacoches.Gameplay.World
             if (!_subscribed) return;
             _subscribed = false;
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
+        }
+
+        private void HandleInventoryChanged(InventoryChangedEvent evt)
+        {
+            ApplyCurrentWeather();
         }
 
         public bool SetWeather(WeatherType type)

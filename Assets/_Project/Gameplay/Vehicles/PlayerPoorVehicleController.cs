@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Cuidacoches.Core.Events;
+using Cuidacoches.Core.Types;
 using Cuidacoches.Core.Interfaces;
 using Cuidacoches.Data.Economy;
 using Cuidacoches.Data.Vehicles;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Survival;
 
 namespace Cuidacoches.Gameplay.Vehicles
 {
@@ -19,7 +21,9 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private FirstPersonController _fps;
         private CharacterController _riderController;
+        private SurvivalRuntime _riderSurvival;
         private Transform _rider;
+        private bool _fuelEmptyNotified;
 
         public PoorVehicleState State { get; private set; }
         public bool IsMounted { get; private set; }
@@ -76,6 +80,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             _rider = rider;
             _fps = rider.GetComponent<FirstPersonController>();
             _riderController = rider.GetComponent<CharacterController>();
+            _riderSurvival = rider.GetComponent<SurvivalRuntime>();
             if (_fps != null)
             {
                 _fps.SetMovementLocked(true);
@@ -119,14 +124,78 @@ namespace Cuidacoches.Gameplay.Vehicles
             _rider = null;
             _riderController = null;
             _fps = null;
+            _riderSurvival = null;
         }
 
         public bool TryRefuel(InventoryBag bag, ItemSO fuelCanItem)
         {
             EnsureState();
             if (State == null || !State.RefillWithFuelCan(bag, fuelCanItem)) return false;
+            _fuelEmptyNotified = false;
             EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, "toast_vehicle_fuel_refilled"));
             return true;
+        }
+
+        public bool TryRefuelFromInventory(InventoryBag bag)
+        {
+            EnsureState();
+            if (State == null || bag == null || !State.UsesFuel) return false;
+            var slots = bag.Slots;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var item = slots[i].Item;
+                if (item == null || item.Id != "fuel_can" || slots[i].Count <= 0) continue;
+                if (TryRefuel(bag, item)) return true;
+            }
+            return false;
+        }
+
+        public bool StoreFirstInventoryItem()
+        {
+            EnsureState();
+            if (_riderSurvival == null || State == null || State.Trunk == null || _riderSurvival.Inventory == null) return false;
+            var inventory = _riderSurvival.Inventory;
+            var slots = inventory.Slots;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var item = slots[i].Item;
+                if (item == null || slots[i].Count <= 0) continue;
+                if (!State.Trunk.TryAdd(item, 1))
+                {
+                    EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, "toast_trunk_full"));
+                    return false;
+                }
+                slots[i].Count--;
+                if (slots[i].Count <= 0) slots[i].Item = null;
+                EventBus.Publish(new InventoryChangedEvent(inventory.OccupiedSlots, inventory.TotalSlots));
+                EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, "toast_trunk_stored"));
+                return true;
+            }
+            return false;
+        }
+
+        public bool TakeFirstTrunkItem()
+        {
+            EnsureState();
+            if (_riderSurvival == null || State == null || State.Trunk == null || _riderSurvival.Inventory == null) return false;
+            var trunk = State.Trunk;
+            var inventory = _riderSurvival.Inventory;
+            var slots = trunk.Slots;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var item = slots[i].Item;
+                if (item == null || slots[i].Count <= 0) continue;
+                if (!inventory.TryAdd(item, 1))
+                {
+                    EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, "toast_inventory_full"));
+                    return false;
+                }
+                slots[i].Count--;
+                if (slots[i].Count <= 0) slots[i].Item = null;
+                EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, "toast_trunk_taken"));
+                return true;
+            }
+            return false;
         }
 
         private void Update()
@@ -140,17 +209,62 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 throttle = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
                 steer = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
+                if (kb.rKey.wasPressedThisFrame && _riderSurvival != null)
+                {
+                    TryRefuelFromInventory(_riderSurvival.Inventory);
+                }
+                if (State.Trunk != null)
+                {
+                    if (kb.qKey.wasPressedThisFrame) StoreFirstInventoryItem();
+                    if (kb.zKey.wasPressedThisFrame) TakeFirstTrunkItem();
+                }
             }
 
-            float speed = State.Step(Time.deltaTime, throttle);
-            transform.Rotate(0f, steer * turnSpeed * Time.deltaTime, 0f);
-            transform.position += transform.forward * (speed * Time.deltaTime)
-                + transform.right * (State.LateralDrift * Time.deltaTime);
+            TickMovement(throttle, steer, Time.deltaTime);
+        }
+
+        public void TickMovement(float throttle, float steer, float deltaTime)
+        {
+            if (State == null || State.Data == null || deltaTime <= 0f) return;
+
+            bool rough = vehicleData.VehicleType == PoorVehicleType.Skateboard;
+            float speed = State.Step(deltaTime, throttle, rough);
+            if (State.UsesFuel && throttle != 0f && State.Fuel01 <= 0f && !_fuelEmptyNotified)
+            {
+                _fuelEmptyNotified = true;
+                EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, "toast_vehicle_no_fuel"));
+            }
 
             if (State.TrippedThisStep)
             {
                 EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, "toast_vehicle_tripped"));
+                if (IsMounted) Dismount();
+                return;
             }
+
+            transform.Rotate(0f, steer * turnSpeed * deltaTime, 0f);
+            Vector3 delta = transform.forward * (speed * deltaTime) + transform.right * (State.LateralDrift * deltaTime);
+            if (delta.sqrMagnitude > 0.000001f && !IsBlockedByCollider(delta))
+            {
+                transform.position += delta;
+            }
+        }
+
+        private bool IsBlockedByCollider(Vector3 delta)
+        {
+            float dist = delta.magnitude;
+            if (dist <= 0.0001f) return false;
+            Vector3 origin = transform.position + Vector3.up * 0.5f;
+            var hits = Physics.SphereCastAll(origin, 0.35f, delta.normalized, dist, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var hit = hits[i];
+                if (hit.collider == null) continue;
+                if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+                if (_rider != null && (hit.transform == _rider || hit.transform.IsChildOf(_rider))) continue;
+                return true;
+            }
+            return false;
         }
     }
 }

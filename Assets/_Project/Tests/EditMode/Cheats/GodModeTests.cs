@@ -227,7 +227,8 @@ namespace Cuidacoches.Tests.EditMode.Cheats
 
             Assert.IsTrue(s.God.IsEnabled);
             Assert.AreEqual(GodModeState.GodMoney, s.Wallet.Balance);
-            Assert.AreEqual(100f, s.Survival.Survival.Health, 0.01f);
+            Assert.AreEqual(130f, s.Survival.Survival.MaxHealth, 0.01f);
+            Assert.AreEqual(130f, s.Survival.Survival.Health, 0.01f);
             Assert.AreEqual(100f, s.Survival.Survival.Hunger, 0.01f);
             Assert.AreEqual(100f, s.Survival.Survival.Thirst, 0.01f);
             Assert.AreEqual(100f, s.Survival.Survival.Energy, 0.01f);
@@ -252,7 +253,7 @@ namespace Cuidacoches.Tests.EditMode.Cheats
             Assert.IsFalse(s.Police.enabled);
             Assert.IsTrue(s.Ko.IsInvulnerable);
             s.Ko.ApplyIncomingDamage(999f, false, "rival");
-            Assert.AreEqual(100f, s.Survival.Survival.Health, 0.01f);
+            Assert.AreEqual(130f, s.Survival.Survival.Health, 0.01f);
         }
 
         [Test]

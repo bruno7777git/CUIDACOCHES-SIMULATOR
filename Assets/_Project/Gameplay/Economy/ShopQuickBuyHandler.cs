@@ -9,18 +9,21 @@ namespace Cuidacoches.Gameplay.Economy
     public class ShopQuickBuyHandler : MonoBehaviour
     {
         [SerializeField] private ShopInteractable targetShop;
+        [SerializeField] private ShopInteractable[] shops;
         [SerializeField] private InputActionAsset inputActions;
         [SerializeField] private float autoCloseDistance = 6.0f;
 
         private WalletSystem _wallet;
         private SurvivalRuntime _survival;
         private FirstPersonController _fps;
+        private ShopInteractable _activeShop;
         private bool _isOpen;
         private bool _subscribed;
         private InputAction[] _buyActions = new InputAction[7];
         private InputAction _closeAction;
 
         public bool IsOpen => _isOpen;
+        public ShopInteractable ActiveShop => _activeShop != null ? _activeShop : targetShop;
 
         private void Awake()
         {
@@ -65,6 +68,31 @@ namespace Cuidacoches.Gameplay.Economy
 
         public void SetWallet(WalletSystem wallet) => _wallet = wallet;
 
+        private ShopInteractable ResolveShop(string shopId)
+        {
+            if (shops != null)
+            {
+                for (int i = 0; i < shops.Length; i++)
+                {
+                    if (shops[i] != null && shops[i].ShopId == shopId) return shops[i];
+                }
+            }
+            if (targetShop != null && targetShop.ShopId == shopId) return targetShop;
+            var allShops = FindObjectsByType<ShopInteractable>(FindObjectsSortMode.None);
+            for (int i = 0; i < allShops.Length; i++)
+            {
+                if (allShops[i] != null && allShops[i].ShopId == shopId) return allShops[i];
+            }
+            return null;
+        }
+
+        private static string ShopTitleKey(string shopId)
+        {
+            if (shopId == "feria") return "shop_title_feria";
+            if (shopId == "contacto") return "shop_title_contacto";
+            return "shop_title_almacen";
+        }
+
         public void CloseShop()
         {
             if (!_isOpen) return;
@@ -85,13 +113,14 @@ namespace Cuidacoches.Gameplay.Economy
 
         private void HandleShopToggled(ShopToggledEvent evt)
         {
-            _isOpen = evt.IsOpen;
+            _activeShop = evt.IsOpen ? ResolveShop(evt.ShopId) : _activeShop;
+            _isOpen = evt.IsOpen && _activeShop != null;
             _fps?.SetPauseSuppressed(_isOpen);
             _survival?.SetHotbarSuppressed(_isOpen);
 
             if (_isOpen)
             {
-                EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "shop_title_almacen", "1-7 · Esc"));
+                EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", ShopTitleKey(_activeShop.ShopId), "1-7 · Esc"));
             }
             else
             {
@@ -101,9 +130,10 @@ namespace Cuidacoches.Gameplay.Economy
 
         private void Update()
         {
-            if (!_isOpen || targetShop == null || targetShop.Inventory == null) return;
+            var shop = ActiveShop;
+            if (!_isOpen || shop == null || shop.Inventory == null) return;
 
-            if (Vector3.Distance(transform.position, targetShop.transform.position) > autoCloseDistance)
+            if (Vector3.Distance(transform.position, shop.transform.position) > autoCloseDistance)
             {
                 CloseShop();
                 return;
@@ -115,13 +145,13 @@ namespace Cuidacoches.Gameplay.Economy
                 return;
             }
 
-            var items = targetShop.Inventory.Items;
+            var items = shop.Inventory.Items;
             for (int i = 0; i < _buyActions.Length && i < items.Length; i++)
             {
                 if (_buyActions[i] != null && _buyActions[i].WasPressedThisFrame())
                 {
                     bool dirty = _survival != null && _survival.Effects != null && _survival.Effects.HasSmellDebuff;
-                    targetShop.TryBuyItem(items[i], _wallet, _survival != null ? _survival.Inventory : null, dirty);
+                    shop.TryBuyItem(items[i], _wallet, _survival != null ? _survival.Inventory : null, dirty);
                 }
             }
         }

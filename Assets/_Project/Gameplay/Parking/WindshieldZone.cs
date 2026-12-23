@@ -1,5 +1,6 @@
 using UnityEngine;
 using Cuidacoches.Core.Interfaces;
+using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.Gameplay.Parking
 {
@@ -56,7 +57,9 @@ namespace Cuidacoches.Gameplay.Parking
 
         public void Scrub(float u, float v, float radius = 0.22f, float strength = 0.9f)
         {
-            Grid.CleanAt(u, v, radius, strength);
+            float dirtRate = WeatherSystem.Instance != null ? WeatherSystem.Instance.WindshieldDirtRate : 0f;
+            float dirtResistance = Mathf.Max(1f, dirtRate);
+            Grid.CleanAt(u, v, radius, strength / dirtResistance);
             UpdateVisualDirt();
         }
 

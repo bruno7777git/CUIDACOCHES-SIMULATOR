@@ -11,6 +11,7 @@ namespace Cuidacoches.Gameplay.Parking
     {
         [SerializeField] private StreetZone streetZone;
         [SerializeField] private TrafficSpawner trafficSpawner;
+        [SerializeField] private TrafficSpawner[] extraSpawners;
         [SerializeField] private ParkingGhostPreview ghostPreview;
         [SerializeField] private Camera playerCamera;
         [SerializeField] private InputActionAsset inputActions;
@@ -122,9 +123,38 @@ namespace Cuidacoches.Gameplay.Parking
             return true;
         }
 
+        private StreetZone ResolveActiveZone(TrafficSpawner chosenSpawner)
+        {
+            if (chosenSpawner != null && chosenSpawner.Zone != null) return chosenSpawner.Zone;
+            return streetZone;
+        }
+
+        private TrafficSpawner ResolveActiveSpawner(out StreetZone activeZone)
+        {
+            TrafficSpawner best = trafficSpawner;
+            StreetZone bestZone = streetZone;
+            float bestDist = bestZone != null ? Vector3.Distance(transform.position, bestZone.CurbMetersToWorld(bestZone.CurbLengthMeters * 0.5f)) : float.MaxValue;
+            if (extraSpawners == null) { activeZone = bestZone; return best; }
+            for (int i = 0; i < extraSpawners.Length; i++)
+            {
+                var spawner = extraSpawners[i];
+                if (spawner == null || spawner.Zone == null) continue;
+                if (spawner.GetFirstWaitingCar() == null) continue;
+                float dist = Vector3.Distance(transform.position, spawner.Zone.CurbMetersToWorld(spawner.Zone.CurbLengthMeters * 0.5f));
+                if (best == null || best.GetFirstWaitingCar() == null || dist < bestDist)
+                {
+                    best = spawner;
+                    bestZone = spawner.Zone;
+                    bestDist = dist;
+                }
+            }
+            activeZone = bestZone;
+            return best;
+        }
+
         private void Update()
         {
-            if (_isValetDriving || streetZone == null || trafficSpawner == null || playerCamera == null) return;
+            if (_isValetDriving || streetZone == null || playerCamera == null) return;
             if (manualGuideController != null && manualGuideController.IsBusy) return;
             if ((_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning) || (_raycaster != null && _raycaster.CurrentTarget != null))
             {
@@ -133,13 +163,16 @@ namespace Cuidacoches.Gameplay.Parking
                 return;
             }
 
-            CarAIController waitingCar = trafficSpawner.GetFirstWaitingCar();
+            TrafficSpawner activeSpawner = ResolveActiveSpawner(out StreetZone activeZone);
+            if (activeSpawner == null) { ghostPreview?.Hide(); ClearPrompt(); return; }
+            CarAIController waitingCar = activeSpawner.GetFirstWaitingCar();
             if (waitingCar == null || waitingCar.Archetype == null)
             {
                 ghostPreview?.Hide();
                 ClearPrompt();
                 return;
             }
+            StreetZone zone = activeZone ?? streetZone;
 
             if (waitingCar.IsValetOffered && waitingCar.State == CarState.WaitingForSpot)
             {
@@ -147,9 +180,9 @@ namespace Cuidacoches.Gameplay.Parking
                 CurbSpotQueryResult spot = default;
                 if (Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask))
                 {
-                    float aimMeters = streetZone.WorldToCurbMeters(hit.point);
-                    spot = streetZone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
-                    ghostPreview?.Show(streetZone, spot, waitingCar.Archetype.WidthMeters);
+                    float aimMeters = zone.WorldToCurbMeters(hit.point);
+                    spot = zone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
+                    ghostPreview?.Show(zone, spot, waitingCar.Archetype.WidthMeters);
                 }
                 else
                 {
@@ -171,9 +204,9 @@ namespace Cuidacoches.Gameplay.Parking
             Ray r = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             if (Physics.Raycast(r, out RaycastHit curbHit, aimMaxDistance, curbRaycastMask))
             {
-                float aimMeters = streetZone.WorldToCurbMeters(curbHit.point);
-                var query = streetZone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
-                ghostPreview?.Show(streetZone, query, waitingCar.Archetype.WidthMeters);
+                float aimMeters = zone.WorldToCurbMeters(curbHit.point);
+                var query = zone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
+                ghostPreview?.Show(zone, query, waitingCar.Archetype.WidthMeters);
 
                 if (query.Fits)
                 {
