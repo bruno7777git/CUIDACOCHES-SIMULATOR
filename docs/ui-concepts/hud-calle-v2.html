@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cuidacoches Simulator — HUD Sticker Callejero v2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Permanent+Marker&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --fluor: #e6f21a;
+    --asphalt: #16181c;
+    --kraft: #d7b98c;
+    --paper: #f2ece1;
+    --tape: rgba(236, 224, 186, 0.52);
+    --danger: #ff3b30;
+    --cop: #216eff;
+    --ok: #29d66f;
+    --ink: #0f1013;
+  }
+
+  body {
+    background: #0c0d10;
+    color: #f3f4f6;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Barra del prototipo (NO es parte del juego) */
+  .preview-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+    background: #14161b; border-bottom: 1px solid #262a33;
+    z-index: 100; font-size: 13px;
+  }
+  .preview-bar .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .preview-title { font-family: 'Archivo Black', sans-serif; color: var(--fluor); margin-right: 10px; font-size: 13px; letter-spacing: 0.03em; }
+  .ctrl-btn {
+    border: 1px solid #303542; background: #1d2028; color: #d7dbe3;
+    padding: 6px 11px; border-radius: 6px; cursor: pointer;
+    font: 700 12px 'Space Grotesk', sans-serif; transition: 0.14s;
+  }
+  .ctrl-btn:hover { background: #292e3a; color: #fff; }
+  .ctrl-btn.active { background: var(--fluor); color: #111; border-color: var(--fluor); }
+  .ctrl-btn.toggle.active { background: var(--cop); color: #fff; border-color: var(--cop); }
+  .ctrl-btn.toggle.danger.active { background: var(--danger); border-color: var(--danger); }
+
+  /* Escena 1ra persona callejera */
+  .viewport {
+    position: relative; flex: 1; overflow: hidden; user-select: none;
+    background:
+      linear-gradient(180deg,
+        #222938 0%, #44495a 27%, #c4845f 48%,
+        #222429 48.2%, #2c2f36 68%, #181a1e 100%);
+  }
+  /* Textura sutil de grano urbano */
+  .viewport::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+    background-size: 18px 18px;
+    opacity: 0.55;
+  }
+  .scene-bg { position: absolute; inset: 0; pointer-events: none; }
+  .building { position: absolute; bottom: 52%; background: #20232b; border-top: 3px solid #323745; }
+  .b1 { left: -2%; width: 23%; height: 34%; background: #262932; }
+  .b2 { left: 19%; width: 15%; height: 42%; background: #1c1f27; }
+  .b3 { right: 15%; width: 20%; height: 38%; background: #24232c; }
+  .b4 { right: -2%; width: 19%; height: 30%; background: #1e222b; }
+  .neon-sign {
+    position: absolute; bottom: 60%; right: 20%;
+    padding: 4px 10px; font: 800 11px 'Archivo Black', sans-serif; letter-spacing: 0.14em;
+    color: #ff5de8; border: 2px solid #ff5de8;
+    text-shadow: 0 0 12px #ff5de8; box-shadow: 0 0 18px rgba(255,93,232,0.45);
+    border-radius: 4px; opacity: 0.85;
+  }
+  .road-mark {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 46%;
+    background: repeating-linear-gradient(180deg, rgba(230,242,26,0.55) 0 34px, transparent 34px 74px);
+    clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+    opacity: 0.6;
+  }
+  .fake-car {
+    position: absolute; bottom: 26%; left: 50%; transform: translateX(-50%);
+    width: 244px; height: 92px;
+    background: linear-gradient(180deg, #b83b36 0%, #862623 100%);
+    border-radius: 26px 26px 14px 14px;
+    box-shadow: 0 22px 45px rgba(0,0,0,0.65);
+    border: 2px solid rgba(255,255,255,0.08);
+  }
+  .fake-car::before {
+    content: ''; position: absolute; top: -38px; left: 32px; right: 32px; height: 44px;
+    background: linear-gradient(180deg, #5d7b99 0%, #2b3847 100%);
+    border-radius: 22px 22px 4px 4px; border: 4px solid #8f2a27;
+  }
+  .taillight { position: absolute; top: 20px; width: 38px; height: 14px; border-radius: 5px; background: #ff2b2b; box-shadow: 0 0 18px rgba(255,43,43,0.85); }
+  .taillight.l { left: 16px; } .taillight.r { right: 16px; }
+  .plate {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #e9ecf0; color: #111; font: 800 11px 'JetBrains Mono', monospace;
+    padding: 2px 8px; border-radius: 3px; letter-spacing: 0.08em;
+  }
+  .sidewalk-fade {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 24%;
+    background: linear-gradient(180deg, transparent 0%, rgba(10,11,14,0.72) 100%);
+  }
+
+  .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+  .crosshair {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--fluor);
+    box-shadow: 0 0 0 1.8px #000;
+  }
+
+  /* =========================================================
+     ANILLOS CIRCULARES (SIEMPRE PRESENTES EN LAS 3)
+     ========================================================= */
+  .rings-row { display: flex; align-items: center; gap: 9px; }
+  .ring-sticker {
+    position: relative; width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: transform 0.16s ease;
+  }
+  .ring-sticker svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring-sticker.critical { animation: shakeCrit 0.9s infinite; }
+  .ring-sticker.critical::after {
+    content: '!'; position: absolute; top: -4px; right: -2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--danger); color: #fff;
+    border: 2px solid #000;
+    font: 800 10px 'JetBrains Mono', monospace;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* =========================================================
+     VARIANTE 1 — CINTA Y MARCADOR (Tape & Sharpie)
+     ========================================================= */
+  .v1 .top-right {
+    position: absolute; top: 24px; right: 26px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+  .v1 .cash-kraft {
+    position: relative;
+    background: linear-gradient(160deg, #dfc499 0%, #c8a675 100%);
+    color: #14120e;
+    font: 400 28px 'Permanent Marker', cursive;
+    padding: 5px 20px 6px;
+    border: 2px solid #14120e;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.85);
+    transform: rotate(-2.2deg);
+    letter-spacing: 0.02em;
+  }
+  .v1 .cash-kraft::before {
+    /* pedazo de cinta scotch arriba */
+    content: ''; position: absolute; top: -9px; left: 50%; transform: translateX(-50%) rotate(3deg);
+    width: 46px; height: 14px;
+    background: var(--tape);
+    border: 1px solid rgba(0,0,0,0.18);
+  }
+  .v1 .duct-strip {
+    background: #1a1c20;
+    color: var(--paper);
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    padding: 5px 12px;
+    font: 700 11px 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transform: rotate(0.8deg);
+  }
+  .v1 .duct-strip b { color: var(--fluor); }
+
+  .v1 .prompt {
+    position: absolute; top: calc(50% + 28px); left: 50%; transform: translateX(-50%) rotate(-1deg);
+    display: flex; align-items: center; gap: 8px;
+    background: #ece3cf; color: #111;
+    border: 2px solid #111;
+    box-shadow: 3px 3px 0 #000;
+    padding: 5px 14px;
+    font: 700 13px 'Space Grotesk', sans-serif;
+  }
+  .v1 .prompt .k {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--fluor); border: 2px solid #111;
+    display: inline-flex; align-items: center; justify-content: center;
+    font: 800 12px 'JetBrains Mono', monospace;
+  }
+  .v1 .prompt .alt { color: #57534e; font-size: 11px; margin-left: 4px; }
+
+  .v1 .vitals {
+    position: absolute; bottom: 22px; left: 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .v1 .bar-tape {
+    display: flex; align-items: center; gap: 8px;
+    width: 210px; padding: 5px 9px;
+    background: #17191d;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    transform: rotate(-0.6deg);
+  }
+  .v1 .bar-tape span { font: 800 10px 'JetBrains Mono', monospace; width: 20px; color: var(--paper); }
+  .v1 .track { flex: 1; height: 8px; background: #2c2f36; border: 1.5px solid #000; }
+  .v1 .fill { height: 100%; }
+  .v1 .ring-sticker {
+    background: rgba(20, 22, 26, 0.9);
+    border: 2px solid #000;
+    box-shadow: 2px 3px 0 #000;
+  }
+
+  .v1 .hotbar {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; align-items: flex-end;
+  }
+  .v1 .slot {
+    position: relative; width: 54px; height: 54px;
+    background: #23221f;
+    border: 2.5px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .v1 .slot:nth-child(odd) { transform: rotate(-1.2deg); }
+  .v1 .slot:nth-child(even) { transform: rotate(1deg); }
+  .v1 .slot.selected {
+    background: var(--fluor);
+    transform: translateY(-9px) rotate(-1.5deg) !important;
+    box-shadow: 4px 8px 0 #000;
+  }
+  .v1 .slot.selected::before {
+    content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%) rotate(4deg);
+    width: 28px; height: 10px; background: var(--tape); border: 1px solid rgba(0,0,0,0.2);
+  }
+  .v1 .num { position: absolute; top: 3px; left: 5px; font: 800 9px 'JetBrains Mono', monospace; color: #a1a1aa; }
+  .v1 .slot.selected .num { color: #000; }
+  .v1 .qty { position: absolute; bottom: 2px; right: 5px; font: 800 10px 'JetBrains Mono', monospace; color: #fff; }
+  .v1 .slot.selected .qty { color: #000; }
+
+  /* =========================================================
+     VARIANTE 2 — CHAPA Y CORDÓN (Señal Vial / Reflectivo)
+     ========================================================= */
+  .v2 .top-right {
+    position: absolute; top: 22px; right: 24px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .v2 .plate-cash {
+    position: relative;
+    background: var(--fluor);
+    color: #0e0f11;
+    border: 3px solid #000;
+    box-shadow: 4px 4px 0 #000;
+    padding: 5px 18px 6px;
+    font: 900 26px 'Archivo Black', sans-serif;
+    letter-spacing: -0.02em;
+    border-left: 10px solid #000;
+  }
+  .v2 .hazard-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: #14161a; color: #fff;
+    border: 2.5px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    padding: 5px 12px 5px 16px;
+    font: 800 11px 'JetBrains Mono', monospace;
+    position: relative; overflow: hidden;
+  }
+  .v2 .hazard-bar::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px;
+    background: repeating-linear-gradient(-45deg, var(--fluor) 0 5px, #111 5px 10px);
+  }
+  .v2 .prompt {
+    position: absolute; top: calc(50% + 28px); left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 9px;
+    background: #14161a; color: #fff;
+    border: 2.5px solid #000;
+    box-shadow: 4px 4px 0 #000;
+    padding: 6px 14px;
+    font: 800 12px 'Space Grotesk', sans-serif;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 4px solid var(--fluor);
+  }
+  .v2 .prompt .k {
+    background: var(--fluor); color: #000;
+    padding: 1px 7px; border: 2px solid #000;
+    font: 800 11px 'JetBrains Mono', monospace;
+  }
+  .v2 .prompt .alt { color: #9ca3af; font-size: 11px; }
+
+  .v2 .vitals {
+    position: absolute; bottom: 22px; left: 24px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .v2 .hp-row {
+    display: flex; gap: 8px;
+  }
+  .v2 .hp-box {
+    width: 116px; background: #14161a; border: 2.5px solid #000; box-shadow: 3px 3px 0 #000; padding: 5px 8px;
+  }
+  .v2 .hp-box label { display: flex; justify-content: space-between; font: 800 9px 'JetBrains Mono', monospace; color: #d4d4d8; margin-bottom: 3px; }
+  .v2 .track { height: 7px; background: #272a31; border: 1.5px solid #000; }
+  .v2 .fill { height: 100%; }
+  .v2 .curb-rings {
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 9px;
+    background: #16181c;
+    border: 2.5px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    border-bottom: 5px solid #000;
+    position: relative;
+  }
+  .v2 .curb-rings::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px;
+    background: repeating-linear-gradient(90deg, var(--fluor) 0 18px, #111 18px 34px);
+  }
+  .v2 .ring-sticker { width: 40px; height: 40px; background: #20232a; font-size: 16px; }
+
+  .v2 .hotbar {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 0;
+    border: 3px solid #000; box-shadow: 4px 4px 0 #000;
+    background: #16181c;
+  }
+  .v2 .slot {
+    position: relative; width: 54px; height: 54px;
+    border-right: 2px solid #000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .v2 .slot:last-child { border-right: none; }
+  .v2 .slot.selected {
+    background: var(--fluor);
+    box-shadow: inset 0 -5px 0 #000;
+  }
+  .v2 .num { position: absolute; top: 3px; left: 5px; font: 800 9px 'JetBrains Mono', monospace; color: #9ca3af; }
+  .v2 .slot.selected .num { color: #000; }
+  .v2 .qty { position: absolute; bottom: 6px; right: 5px; font: 800 10px 'JetBrains Mono', monospace; color: #fff; }
+  .v2 .slot.selected .qty { color: #000; }
+
+  /* =========================================================
+     VARIANTE 3 — ZINE / STICKERS DE ESQUINA (Pop Sucio)
+     ========================================================= */
+  .v3 .top-right {
+    position: absolute; top: 22px; right: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .v3 .meta-pill {
+    background: var(--paper); color: #111;
+    border: 2.5px solid #000; box-shadow: 3px 3px 0 #000;
+    padding: 6px 12px;
+    font: 800 11px 'JetBrains Mono', monospace;
+    transform: rotate(1deg);
+  }
+  .v3 .cash-burst {
+    background: #111; color: var(--fluor);
+    border: 3px solid var(--fluor);
+    outline: 2.5px solid #000;
+    box-shadow: 4px 4px 0 #000;
+    padding: 6px 16px;
+    font: 900 25px 'Archivo Black', sans-serif;
+    transform: rotate(-2deg);
+  }
+  .v3 .prompt {
+    position: absolute; top: calc(50% + 28px); left: 50%; transform: translateX(-50%) rotate(-0.8deg);
+    display: flex; align-items: center; gap: 8px;
+    background: var(--fluor); color: #000;
+    border: 2.5px solid #000; box-shadow: 4px 4px 0 #000;
+    padding: 6px 14px;
+    font: 800 12px 'Archivo Black', sans-serif;
+    text-transform: uppercase;
+  }
+  .v3 .prompt .k {
+    background: #000; color: var(--fluor);
+    padding: 1px 7px; font: 800 11px 'JetBrains Mono', monospace;
+  }
+  .v3 .prompt .alt { color: #27272a; font: 700 11px 'JetBrains Mono', monospace; }
+
+  .v3 .vitals {
+    position: absolute; bottom: 22px; left: 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .v3 .caps-row { display: flex; gap: 8px; }
+  .v3 .cap {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 10px; border-radius: 99px;
+    background: #15171c; border: 2.5px solid #000; box-shadow: 2px 3px 0 #000;
+    width: 118px;
+  }
+  .v3 .cap span { font: 800 10px 'JetBrains Mono', monospace; color: #fff; }
+  .v3 .track { flex: 1; height: 7px; border-radius: 99px; background: #2c2f36; overflow: hidden; }
+  .v3 .fill { height: 100%; border-radius: 99px; }
+  .v3 .ring-sticker {
+    background: #181b20;
+    border: 2.5px solid #000;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .v3 .ring-sticker:nth-child(odd) { transform: rotate(-4deg); }
+  .v3 .ring-sticker:nth-child(even) { transform: rotate(3deg); }
+
+  .v3 .hotbar {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 9px; align-items: flex-end;
+  }
+  .v3 .slot {
+    position: relative; width: 52px; height: 52px; border-radius: 12px;
+    background: var(--paper); color: #111;
+    border: 2.5px solid #000; box-shadow: 3px 3px 0 #000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .v3 .slot:nth-child(1) { transform: rotate(-2deg); }
+  .v3 .slot:nth-child(2) { transform: rotate(1.5deg); }
+  .v3 .slot:nth-child(3) { transform: rotate(-1deg); }
+  .v3 .slot:nth-child(4) { transform: rotate(2deg); }
+  .v3 .slot:nth-child(5) { transform: rotate(-1.5deg); }
+  .v3 .slot:nth-child(6) { transform: rotate(1deg); }
+  .v3 .slot.selected {
+    background: var(--fluor);
+    transform: translateY(-10px) rotate(0deg) scale(1.06) !important;
+    box-shadow: 4px 8px 0 #000;
+  }
+  .v3 .num { position: absolute; top: 3px; left: 6px; font: 800 9px 'JetBrains Mono', monospace; color: #52525b; }
+  .v3 .slot.selected .num { color: #000; }
+  .v3 .qty {
+    position: absolute; bottom: -5px; right: -5px;
+    background: #000; color: #fff; font: 800 10px 'JetBrains Mono', monospace;
+    padding: 1px 5px; border-radius: 6px; border: 1.5px solid #000;
+  }
+
+  /* Elementos comunes */
+  .wanted-badge {
+    position: absolute; top: 102px; right: 26px;
+    display: none; align-items: center; gap: 7px;
+    padding: 6px 12px;
+    background: #0f172a; color: #fff;
+    border: 2.5px solid #000;
+    box-shadow: 3px 3px 0 #000, 0 0 18px rgba(33,110,255,0.65);
+    font: 900 12px 'Archivo Black', sans-serif;
+    letter-spacing: 0.06em;
+    transform: rotate(-1.5deg);
+    animation: siren 0.65s infinite alternate;
+    z-index: 20;
+  }
+  .wanted-badge.show { display: flex; }
+
+  /* Toast estilo ticket térmico */
+  .toast {
+    position: absolute; top: 152px; right: 26px;
+    background: var(--paper); color: #111;
+    border: 2.5px solid #000;
+    box-shadow: 4px 4px 0 #000;
+    border-left: 8px solid var(--ok);
+    padding: 8px 14px;
+    font: 800 13px 'Space Grotesk', sans-serif;
+    transform: translateX(24px) rotate(1deg);
+    opacity: 0; transition: all 0.25s ease;
+    z-index: 20;
+  }
+  .toast.show { opacity: 1; transform: translateX(0) rotate(-1deg); }
+  .toast small { display: block; font: 700 11px 'JetBrains Mono', monospace; color: #166534; margin-top: 2px; }
+
+  .mic-indicator {
+    position: absolute; bottom: 26px; right: 26px;
+    display: none; align-items: center; gap: 6px;
+    padding: 6px 11px;
+    background: #14161a; color: #fff;
+    border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    font: 700 11px 'JetBrains Mono', monospace; z-index: 20;
+  }
+  .mic-indicator.show { display: flex; }
+  .mic-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+  .desc-badge {
+    position: absolute; top: 18px; left: 22px; z-index: 20;
+    background: rgba(12,13,16,0.78);
+    border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    padding: 6px 12px; font-size: 11px; color: #e5e7eb; max-width: 340px;
+  }
+  .desc-badge b { color: var(--fluor); }
+
+  @keyframes shakeCrit {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.07) rotate(-4deg); }
+    75% { transform: scale(1.07) rotate(4deg); }
+  }
+  @keyframes siren {
+    0% { background: #1d4ed8; }
+    100% { background: #dc2626; }
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-bar">
+  <div class="group">
+    <span class="preview-title">STICKER CALLEJERO v2</span>
+    <button class="ctrl-btn active" onclick="setVariant('v1', this)">1 · Cinta y Marcador</button>
+    <button class="ctrl-btn" onclick="setVariant('v2', this)">2 · Chapa y Cordón</button>
+    <button class="ctrl-btn" onclick="setVariant('v3', this)">3 · Zine / Pop Sucio</button>
+  </div>
+  <div class="group">
+    <button class="ctrl-btn toggle danger" id="btnCrit" onclick="toggleCritical()">Estado crítico</button>
+    <button class="ctrl-btn toggle" id="btnWanted" onclick="toggleWanted()">Buscado</button>
+    <button class="ctrl-btn toggle" onclick="fireToast()">Toast ticket</button>
+    <button class="ctrl-btn toggle" id="btnVoice" onclick="toggleVoice()">Modo Voz</button>
+  </div>
+</div>
+
+<div class="viewport">
+  <div class="scene-bg">
+    <div class="building b1"></div>
+    <div class="building b2"></div>
+    <div class="building b3"></div>
+    <div class="building b4"></div>
+    <div class="neon-sign">BOLICHE</div>
+    <div class="road-mark"></div>
+    <div class="sidewalk-fade"></div>
+    <div class="fake-car">
+      <div class="taillight l"></div>
+      <div class="taillight r"></div>
+      <div class="plate">AF 412 KK</div>
+    </div>
+  </div>
+
+  <div class="desc-badge" id="descBadge"></div>
+  <div class="hud-layer v1" id="hudLayer"></div>
+
+  <div class="wanted-badge" id="wantedBadge">🚨 BUSCADO ★★</div>
+  <div class="toast" id="toastBox">¡MILIMÉTRICO!<small>+$45 PROPINA · +25 XP</small></div>
+  <div class="mic-indicator" id="micBox"><span class="mic-dot"></span> "dale / pará"</div>
+</div>
+
+<script>
+  let variant = 'v1';
+  let isCrit = false;
+
+  const descs = {
+    v1: '<b>1 · Cinta y Marcador</b> — Etiqueta kraft con cinta scotch, marcador grueso, cinta aisladora negra y <b>anillos circulares</b> estilo sticker.',
+    v2: '<b>2 · Chapa y Cordón</b> — Patente/señal vial reflectiva, franja de peligro diagonal, <b>anillos sobre el cordón</b> y hotbar de una pieza.',
+    v3: '<b>3 · Zine / Pop Sucio</b> — Papel sucio + amarillo flúor, <b>anillos sticker inclinados</b>, tinta gruesa y máxima actitud callejera.'
+  };
+
+  function ringHtml(pct, color, emoji, critical, size) {
+    const r = (size / 2) - 4;
+    const c = 2 * Math.PI * r;
+    const offset = c * (1 - pct / 100);
+    return `
+      <div class="ring-sticker ${critical ? 'critical' : ''}" style="width:${size}px;height:${size}px;">
+        <svg width="${size}" height="${size}">
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="4"/>
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${critical ? '#ff3b30' : color}" stroke-width="4" stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+        </svg>
+        <span style="position:relative;z-index:2;font-size:${size === 40 ? 16 : 18}px">${emoji}</span>
+      </div>`;
+  }
+
+  function renderHud() {
+    const layer = document.getElementById('hudLayer');
+    layer.className = 'hud-layer ' + variant;
+    document.getElementById('descBadge').innerHTML = descs[variant];
+
+    const hp = isCrit ? 32 : 92;
+    const st = isCrit ? 24 : 85;
+    const hunger = isCrit ? 18 : 78;
+    const thirst = isCrit ? 12 : 70;
+    const pee = isCrit ? 90 : 28;
+    const poop = isCrit ? 84 : 15;
+    const vice = isCrit ? 88 : 22;
+
+    const ringSize = variant === 'v2' ? 40 : 44;
+    const rings = `
+      ${ringHtml(hunger, '#f59e0b', '🍔', hunger < 25, ringSize)}
+      ${ringHtml(thirst, '#38bdf8', '💧', thirst < 25, ringSize)}
+      ${ringHtml(pee, '#facc15', '🚽', pee > 75, ringSize)}
+      ${ringHtml(poop, '#a16207', '💩', poop > 75, ringSize)}
+      ${ringHtml(vice, '#c084fc', '🚬', vice > 70, ringSize)}
+    `;
+
+    const hotbar = `
+      <div class="hotbar">
+        <div class="slot selected"><span class="num">1</span>✊</div>
+        <div class="slot"><span class="num">2</span>🧽</div>
+        <div class="slot"><span class="num">3</span>🍾<span class="qty">2</span></div>
+        <div class="slot"><span class="num">4</span>💧<span class="qty">1</span></div>
+        <div class="slot"><span class="num">5</span>🚬<span class="qty">4</span></div>
+        <div class="slot"><span class="num">6</span>🔦</div>
+      </div>`;
+
+    if (variant === 'v1') {
+      layer.innerHTML = `
+        <div class="crosshair"></div>
+        <div class="prompt"><span class="k">E</span> Aceptar llaves <span class="alt">[Q] Guía</span></div>
+        <div class="top-right">
+          <div class="cash-kraft">$145</div>
+          <div class="duct-strip">Día 3 · Tarde · ☀️ · <b>Lv.4</b></div>
+        </div>
+        <div class="vitals">
+          <div class="bar-tape"><span>HP</span><div class="track"><div class="fill" style="width:${hp}%;background:${isCrit?'#ff3b30':'#29d66f'}"></div></div></div>
+          <div class="bar-tape"><span>ST</span><div class="track"><div class="fill" style="width:${st}%;background:#e6f21a"></div></div></div>
+          <div class="rings-row">${rings}</div>
+        </div>
+        ${hotbar}`;
+    } else if (variant === 'v2') {
+      layer.innerHTML = `
+        <div class="crosshair"></div>
+        <div class="prompt"><span class="k">E</span> Aceptar llaves <span class="alt">[Q] Guía</span></div>
+        <div class="top-right">
+          <div class="plate-cash">$145</div>
+          <div class="hazard-bar">DÍA 3 · TARDE · ☀️ · LV.4</div>
+        </div>
+        <div class="vitals">
+          <div class="hp-row">
+            <div class="hp-box"><label><span>HP</span><span>${hp}</span></label><div class="track"><div class="fill" style="width:${hp}%;background:${isCrit?'#ff3b30':'#29d66f'}"></div></div></div>
+            <div class="hp-box"><label><span>ST</span><span>${st}</span></label><div class="track"><div class="fill" style="width:${st}%;background:#e6f21a"></div></div></div>
+          </div>
+          <div class="curb-rings">${rings}</div>
+        </div>
+        ${hotbar}`;
+    } else {
+      layer.innerHTML = `
+        <div class="crosshair"></div>
+        <div class="prompt"><span class="k">E</span> Aceptar llaves <span class="alt">[Q] Guía</span></div>
+        <div class="top-right">
+          <div class="meta-pill">DÍA 3 · TARDE · ☀️ · LV.4</div>
+          <div class="cash-burst">$145</div>
+        </div>
+        <div class="vitals">
+          <div class="caps-row">
+            <div class="cap"><span>HP</span><div class="track"><div class="fill" style="width:${hp}%;background:${isCrit?'#ff3b30':'#29d66f'}"></div></div></div>
+            <div class="cap"><span>ST</span><div class="track"><div class="fill" style="width:${st}%;background:#e6f21a"></div></div></div>
+          </div>
+          <div class="rings-row">${rings}</div>
+        </div>
+        ${hotbar}`;
+    }
+  }
+
+  function setVariant(v, btn) {
+    variant = v;
+    document.querySelectorAll('.preview-bar .group:first-child .ctrl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderHud();
+  }
+  function toggleCritical() {
+    isCrit = !isCrit;
+    document.getElementById('btnCrit').classList.toggle('active', isCrit);
+    renderHud();
+  }
+  function toggleWanted() {
+    const el = document.getElementById('wantedBadge');
+    el.classList.toggle('show');
+    document.getElementById('btnWanted').classList.toggle('active', el.classList.contains('show'));
+  }
+  function fireToast() {
+    const el = document.getElementById('toastBox');
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
+  }
+  function toggleVoice() {
+    const el = document.getElementById('micBox');
+    el.classList.toggle('show');
+    document.getElementById('btnVoice').classList.toggle('active', el.classList.contains('show'));
+  }
+
+  renderHud();
+</script>
+</body>
+</html>

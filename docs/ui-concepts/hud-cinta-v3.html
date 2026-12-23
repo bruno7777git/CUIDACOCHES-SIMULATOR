@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cuidacoches Simulator — Cinta y Marcador v3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Permanent+Marker&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --fluor: #e6f21a;
+    --kraft: #d8be94;
+    --kraft-dark: #b99968;
+    --paper: #f3ede0;
+    --tape: rgba(235, 224, 185, 0.56);
+    --tape-yellow: rgba(230, 242, 26, 0.72);
+    --duct: #1a1c21;
+    --danger: #ff3b30;
+    --cop: #216eff;
+    --ok: #29d66f;
+    --ink: #111113;
+  }
+
+  body {
+    background: #0c0d10;
+    color: #f3f4f6;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  .preview-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+    background: #14161b; border-bottom: 1px solid #262a33; z-index: 100; font-size: 13px;
+  }
+  .preview-bar .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .preview-title { font-family: 'Permanent Marker', cursive; color: var(--fluor); margin-right: 10px; font-size: 15px; letter-spacing: 0.02em; }
+  .ctrl-btn {
+    border: 1px solid #303542; background: #1d2028; color: #d7dbe3;
+    padding: 6px 11px; border-radius: 6px; cursor: pointer;
+    font: 700 12px 'Space Grotesk', sans-serif; transition: 0.14s;
+  }
+  .ctrl-btn:hover { background: #292e3a; color: #fff; }
+  .ctrl-btn.active { background: var(--fluor); color: #111; border-color: var(--fluor); }
+  .ctrl-btn.toggle.active { background: var(--cop); color: #fff; border-color: var(--cop); }
+  .ctrl-btn.toggle.danger.active { background: var(--danger); border-color: var(--danger); }
+
+  .viewport {
+    position: relative; flex: 1; overflow: hidden; user-select: none;
+    background:
+      linear-gradient(180deg,
+        #222938 0%, #44495a 27%, #c4845f 48%,
+        #222429 48.2%, #2c2f36 68%, #181a1e 100%);
+  }
+  .viewport::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+    background-size: 18px 18px; opacity: 0.55;
+  }
+  .scene-bg { position: absolute; inset: 0; pointer-events: none; }
+  .building { position: absolute; bottom: 52%; background: #20232b; border-top: 3px solid #323745; }
+  .b1 { left: -2%; width: 23%; height: 34%; background: #262932; }
+  .b2 { left: 19%; width: 15%; height: 42%; background: #1c1f27; }
+  .b3 { right: 15%; width: 20%; height: 38%; background: #24232c; }
+  .b4 { right: -2%; width: 19%; height: 30%; background: #1e222b; }
+  .neon-sign {
+    position: absolute; bottom: 60%; right: 20%;
+    padding: 4px 10px; font: 800 11px 'Archivo Black', sans-serif; letter-spacing: 0.14em;
+    color: #ff5de8; border: 2px solid #ff5de8;
+    text-shadow: 0 0 12px #ff5de8; box-shadow: 0 0 18px rgba(255,93,232,0.45);
+    border-radius: 4px; opacity: 0.85;
+  }
+  .road-mark {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 46%;
+    background: repeating-linear-gradient(180deg, rgba(230,242,26,0.55) 0 34px, transparent 34px 74px);
+    clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%); opacity: 0.6;
+  }
+  .fake-car {
+    position: absolute; bottom: 26%; left: 50%; transform: translateX(-50%);
+    width: 244px; height: 92px;
+    background: linear-gradient(180deg, #b83b36 0%, #862623 100%);
+    border-radius: 26px 26px 14px 14px;
+    box-shadow: 0 22px 45px rgba(0,0,0,0.65); border: 2px solid rgba(255,255,255,0.08);
+  }
+  .fake-car::before {
+    content: ''; position: absolute; top: -38px; left: 32px; right: 32px; height: 44px;
+    background: linear-gradient(180deg, #5d7b99 0%, #2b3847 100%);
+    border-radius: 22px 22px 4px 4px; border: 4px solid #8f2a27;
+  }
+  .taillight { position: absolute; top: 20px; width: 38px; height: 14px; border-radius: 5px; background: #ff2b2b; box-shadow: 0 0 18px rgba(255,43,43,0.85); }
+  .taillight.l { left: 16px; } .taillight.r { right: 16px; }
+  .plate {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #e9ecf0; color: #111; font: 800 11px 'JetBrains Mono', monospace;
+    padding: 2px 8px; border-radius: 3px; letter-spacing: 0.08em;
+  }
+  .sidewalk-fade {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 24%;
+    background: linear-gradient(180deg, transparent 0%, rgba(10,11,14,0.72) 100%);
+  }
+
+  .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+  .crosshair {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--fluor); box-shadow: 0 0 0 1.8px #000;
+  }
+
+  /* Anillos circulares base */
+  .rings-row { display: flex; align-items: center; gap: 9px; }
+  .ring-sticker {
+    position: relative; width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(18, 20, 24, 0.92);
+    border: 2px solid #000;
+    box-shadow: 2px 3px 0 #000;
+    transition: all 0.18s ease;
+  }
+  .ring-sticker svg.ring-svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring-sticker .icon-center { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; }
+  .ring-sticker.calm { opacity: 0.86; }
+  .ring-sticker.critical {
+    opacity: 1; background: #2b1111;
+    animation: shakeCrit 0.85s infinite;
+  }
+  .ring-sticker.critical::after {
+    content: '!'; position: absolute; top: -5px; right: -3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--danger); color: #fff; border: 2px solid #000;
+    font: 800 10px 'JetBrains Mono', monospace;
+    display: flex; align-items: center; justify-content: center; z-index: 3;
+  }
+
+  /* Prompt común estilo cinta de papel */
+  .tape-prompt {
+    position: absolute; top: calc(50% + 28px); left: 50%; transform: translateX(-50%) rotate(-1deg);
+    display: flex; align-items: center; gap: 8px;
+    background: var(--paper); color: var(--ink);
+    border: 2px solid #111; box-shadow: 3px 3px 0 #000;
+    padding: 5px 14px; font: 700 13px 'Space Grotesk', sans-serif;
+  }
+  .tape-prompt .k {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--fluor); border: 2px solid #111;
+    display: inline-flex; align-items: center; justify-content: center;
+    font: 800 12px 'JetBrains Mono', monospace;
+  }
+  .tape-prompt .alt { color: #57534e; font-size: 11px; margin-left: 4px; font-family: 'JetBrains Mono', monospace; }
+
+  /* =========================================================
+     A — CARTÓN PROLIJO (Clean Craft)
+     ========================================================= */
+  .va .top-right {
+    position: absolute; top: 24px; right: 26px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .va .cash-box {
+    position: relative;
+    background: linear-gradient(160deg, #e1c699 0%, #c8a675 100%);
+    color: var(--ink); font: 400 28px 'Permanent Marker', cursive;
+    padding: 5px 20px 6px; border: 2px solid #111;
+    box-shadow: 3px 4px 0 #000; transform: rotate(-1.8deg);
+  }
+  .va .cash-box::before {
+    content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%) rotate(2.5deg);
+    width: 48px; height: 13px; background: var(--tape); border: 1px solid rgba(0,0,0,0.16);
+  }
+  .va .meta-tape {
+    background: var(--duct); color: var(--paper);
+    border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    padding: 5px 12px 7px; transform: rotate(0.6deg);
+    display: flex; flex-direction: column; gap: 4px; min-width: 196px;
+  }
+  .va .meta-line { display: flex; justify-content: space-between; font: 700 11px 'JetBrains Mono', monospace; text-transform: uppercase; }
+  .va .meta-line b { color: var(--fluor); }
+  .va .xp-track { height: 4px; background: rgba(255,255,255,0.15); border: 1px solid #000; }
+  .va .xp-fill { width: 64%; height: 100%; background: var(--fluor); }
+
+  .va .vitals {
+    position: absolute; bottom: 22px; left: 24px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .va .bars-pair { display: flex; flex-direction: column; gap: 5px; width: 214px; }
+  .va .bar-tape {
+    display: flex; align-items: center; gap: 8px; padding: 4px 9px;
+    background: var(--duct); border: 2px solid #000; box-shadow: 2px 3px 0 #000;
+    transform: rotate(-0.5deg);
+  }
+  .va .bar-tape span { font: 800 10px 'JetBrains Mono', monospace; width: 20px; color: var(--paper); }
+  .va .track { flex: 1; height: 7px; background: #2c2f36; border: 1.5px solid #000; }
+  .va .fill { height: 100%; }
+
+  .va .hotbar {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 7px; align-items: flex-end;
+  }
+  .va .slot {
+    position: relative; width: 52px; height: 52px;
+    background: #1f2126; border: 2px solid #000; box-shadow: 2px 3px 0 #000;
+    display: flex; align-items: center; justify-content: center; font-size: 21px;
+  }
+  .va .slot.selected {
+    background: var(--fluor); transform: translateY(-8px) rotate(-1.4deg);
+    box-shadow: 4px 7px 0 #000;
+  }
+  .va .slot.selected::before {
+    content: ''; position: absolute; top: -7px; left: 50%; transform: translateX(-50%) rotate(3deg);
+    width: 26px; height: 10px; background: var(--tape); border: 1px solid rgba(0,0,0,0.18);
+  }
+
+  /* =========================================================
+     B — CUADERNO SUCIO (Gritty Street)
+     ========================================================= */
+  .vb .top-right {
+    position: absolute; top: 24px; right: 26px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+  .vb .cash-box {
+    position: relative;
+    background: linear-gradient(155deg, #d7b988 0%, #b49260 100%);
+    color: #15120d; font: 400 32px 'Permanent Marker', cursive;
+    padding: 6px 24px 8px;
+    clip-path: polygon(2% 0%, 96% 3%, 100% 88%, 92% 100%, 4% 96%, 0% 10%);
+    border: 2.5px solid #111;
+    box-shadow: 5px 5px 0 #000; transform: rotate(-3deg);
+  }
+  .vb .tape-x1, .vb .tape-x2 {
+    position: absolute; width: 34px; height: 11px; background: var(--tape);
+    border: 1px solid rgba(0,0,0,0.2); z-index: 2;
+  }
+  .vb .tape-x1 { top: -5px; left: -6px; transform: rotate(-35deg); }
+  .vb .tape-x2 { bottom: -4px; right: -4px; transform: rotate(-28deg); }
+  .vb .meta-tape {
+    background: #141518; color: var(--paper);
+    border: 2.5px solid #000; box-shadow: 4px 4px 0 #000;
+    padding: 5px 13px; transform: rotate(1.4deg);
+    font: 700 11px 'JetBrains Mono', monospace;
+  }
+  .vb .meta-tape b { color: var(--fluor); }
+
+  .vb .vitals {
+    position: absolute; bottom: 22px; left: 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .vb .bar-tape {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px; width: 224px;
+    background: #16171a; border: 2.5px solid #000; box-shadow: 4px 4px 0 #000;
+    transform: rotate(-1.2deg);
+  }
+  .vb .bar-tape span { font: 400 13px 'Permanent Marker', cursive; width: 24px; color: var(--fluor); }
+  .vb .track { flex: 1; height: 9px; background: #2d3037; border: 2px solid #000; }
+  .vb .fill { height: 100%; }
+  .vb .ring-sticker { width: 46px; height: 46px; border-width: 2.5px; box-shadow: 3px 4px 0 #000; }
+  .vb .ring-sticker:nth-child(odd) { transform: rotate(-5deg); }
+  .vb .ring-sticker:nth-child(even) { transform: rotate(4deg); }
+
+  .vb .hotbar {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; align-items: flex-end;
+  }
+  .vb .slot {
+    position: relative; width: 54px; height: 54px;
+    background: #2b2722; border: 2.5px solid #000; box-shadow: 3px 4px 0 #000;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .vb .slot:nth-child(odd) { transform: rotate(-2deg); }
+  .vb .slot:nth-child(even) { transform: rotate(1.6deg); }
+  .vb .slot.selected {
+    background: var(--fluor);
+    transform: translateY(-10px) rotate(-2deg) scale(1.04) !important;
+    box-shadow: 5px 8px 0 #000;
+  }
+  .vb .slot.selected::before {
+    content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%) rotate(5deg);
+    width: 30px; height: 11px; background: var(--tape); border: 1px solid rgba(0,0,0,0.22);
+  }
+
+  /* =========================================================
+     C — TICKET TÉRMICO Y CINTA (Receipt & Tape)
+     ========================================================= */
+  .vc .top-right {
+    position: absolute; top: 24px; right: 26px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 9px;
+  }
+  .vc .receipt-cash {
+    position: relative;
+    background: var(--paper); color: var(--ink);
+    padding: 8px 18px 14px;
+    min-width: 146px; text-align: right;
+    border: 2px solid #111; border-bottom: none;
+    box-shadow: 4px 5px 0 rgba(0,0,0,0.85);
+    transform: rotate(-1.5deg);
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 92% 96%, 84% 88%, 75% 96%, 67% 88%, 58% 96%, 50% 88%, 42% 96%, 33% 88%, 25% 96%, 17% 88%, 8% 96%, 0 88%);
+  }
+  .vc .receipt-cash::before {
+    content: ''; position: absolute; top: -9px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+    width: 50px; height: 13px; background: var(--tape-yellow); border: 1px solid rgba(0,0,0,0.2);
+  }
+  .vc .receipt-cash .lbl { font: 700 9px 'JetBrains Mono', monospace; color: #57534e; letter-spacing: 0.08em; }
+  .vc .receipt-cash .amt { font: 400 28px 'Permanent Marker', cursive; line-height: 1.05; }
+  .vc .meta-tape {
+    background: #ece3cf; color: #111;
+    border: 2px solid #111; box-shadow: 3px 3px 0 #000;
+    padding: 4px 12px; font: 700 11px 'JetBrains Mono', monospace;
+    transform: rotate(1deg);
+  }
+  .vc .meta-tape b { background: #111; color: var(--fluor); padding: 1px 5px; margin-left: 4px; }
+
+  .vc .vitals {
+    position: absolute; bottom: 22px; left: 24px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .vc .bar-tape {
+    display: flex; align-items: center; gap: 8px; padding: 5px 9px; width: 210px;
+    background: var(--paper); color: #111;
+    border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    transform: rotate(-0.6deg);
+  }
+  .vc .bar-tape span { font: 800 10px 'JetBrains Mono', monospace; width: 20px; }
+  .vc .track { flex: 1; height: 7px; background: #d6cfc2; border: 1.5px solid #000; }
+  .vc .fill { height: 100%; }
+
+  .vc .hotbar {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px; align-items: flex-end;
+  }
+  .vc .slot {
+    position: relative; width: 52px; height: 54px;
+    background: var(--paper); color: #111;
+    border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    display: flex; align-items: center; justify-content: center; font-size: 21px;
+  }
+  .vc .slot.selected {
+    background: var(--fluor); transform: translateY(-9px) rotate(-1.2deg);
+    box-shadow: 4px 7px 0 #000;
+  }
+  .vc .slot.selected::before {
+    content: ''; position: absolute; top: -7px; left: 50%; transform: translateX(-50%) rotate(2deg);
+    width: 28px; height: 10px; background: var(--tape-yellow); border: 1px solid rgba(0,0,0,0.2);
+  }
+  .vc .num { color: #57534e !important; }
+  .vc .qty { background: #111; color: #fff !important; padding: 0 4px; border-radius: 3px; }
+
+  .num { position: absolute; top: 3px; left: 5px; font: 800 9px 'JetBrains Mono', monospace; color: #a1a1aa; }
+  .slot.selected .num { color: #000 !important; }
+  .qty { position: absolute; bottom: 2px; right: 5px; font: 800 10px 'JetBrains Mono', monospace; color: #fff; }
+  .slot.selected .qty { color: #000; }
+
+  /* Comunes */
+  .wanted-badge {
+    position: absolute; top: 112px; right: 26px;
+    display: none; align-items: center; gap: 7px; padding: 6px 12px;
+    background: #1d4ed8; color: #fff; border: 2.5px solid #000;
+    box-shadow: 3px 3px 0 #000; font: 900 12px 'Archivo Black', sans-serif;
+    transform: rotate(-1.5deg); animation: siren 0.65s infinite alternate; z-index: 20;
+  }
+  .wanted-badge.show { display: flex; }
+
+  .toast {
+    position: absolute; top: 158px; right: 26px;
+    background: var(--paper); color: #111;
+    border: 2.5px solid #000; box-shadow: 4px 4px 0 #000;
+    border-left: 8px solid var(--ok); padding: 8px 14px;
+    font: 400 15px 'Permanent Marker', cursive;
+    transform: translateX(24px) rotate(1deg); opacity: 0; transition: all 0.25s ease; z-index: 20;
+  }
+  .toast.show { opacity: 1; transform: translateX(0) rotate(-1.2deg); }
+  .toast small { display: block; font: 700 11px 'JetBrains Mono', monospace; color: #166534; margin-top: 2px; }
+
+  .mic-indicator {
+    position: absolute; bottom: 26px; right: 26px;
+    display: none; align-items: center; gap: 6px; padding: 6px 11px;
+    background: #14161a; color: #fff; border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    font: 700 11px 'JetBrains Mono', monospace; z-index: 20;
+  }
+  .mic-indicator.show { display: flex; }
+  .mic-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+  .desc-badge {
+    position: absolute; top: 18px; left: 22px; z-index: 20;
+    background: rgba(12,13,16,0.8); border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    padding: 6px 12px; font-size: 11px; color: #e5e7eb; max-width: 350px;
+  }
+  .desc-badge b { color: var(--fluor); }
+
+  @keyframes shakeCrit {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.07) rotate(-4deg); }
+    75% { transform: scale(1.07) rotate(4deg); }
+  }
+  @keyframes siren {
+    0% { background: #1d4ed8; }
+    100% { background: #dc2626; }
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-bar">
+  <div class="group">
+    <span class="preview-title">Cinta &amp; Marcador v3</span>
+    <button class="ctrl-btn active" onclick="setVariant('va', this)">A · Cartón Prolijo</button>
+    <button class="ctrl-btn" onclick="setVariant('vb', this)">B · Cuaderno Sucio</button>
+    <button class="ctrl-btn" onclick="setVariant('vc', this)">C · Ticket Kiosco</button>
+  </div>
+  <div class="group">
+    <button class="ctrl-btn toggle" id="btnIcons" onclick="toggleIconMode()">Íconos: Emoji</button>
+    <button class="ctrl-btn toggle danger" id="btnCrit" onclick="toggleCritical()">Estado crítico</button>
+    <button class="ctrl-btn toggle" id="btnWanted" onclick="toggleWanted()">Buscado</button>
+    <button class="ctrl-btn toggle" onclick="fireToast()">Toast propina</button>
+    <button class="ctrl-btn toggle" id="btnVoice" onclick="toggleVoice()">Modo Voz</button>
+  </div>
+</div>
+
+<div class="viewport">
+  <div class="scene-bg">
+    <div class="building b1"></div><div class="building b2"></div>
+    <div class="building b3"></div><div class="building b4"></div>
+    <div class="neon-sign">BOLICHE</div>
+    <div class="road-mark"></div><div class="sidewalk-fade"></div>
+    <div class="fake-car"><div class="taillight l"></div><div class="taillight r"></div><div class="plate">AF 412 KK</div></div>
+  </div>
+
+  <div class="desc-badge" id="descBadge"></div>
+  <div class="hud-layer va" id="hudLayer"></div>
+
+  <div class="wanted-badge" id="wantedBadge">🚨 BUSCADO ★★</div>
+  <div class="toast" id="toastBox">¡MILIMÉTRICO!<small>+$45 PROPINA · +25 XP</small></div>
+  <div class="mic-indicator" id="micBox"><span class="mic-dot"></span> "dale / pará"</div>
+</div>
+
+<script>
+  let variant = 'va';
+  let isCrit = false;
+  let useSvgIcons = false;
+
+  const descs = {
+    va: '<b>A · Cartón Prolijo</b> — La más limpia para jugar horas: kraft + cinta scotch, cinta aisladora con mini-barra de XP y <b>anillos circulares</b> bien legibles.',
+    vb: '<b>B · Cuaderno Sucio</b> — Máxima onda callejera: cartón recortado con cinta en X, Permanent Marker en barras/plata y <b>anillos inclinados</b> más gruesos.',
+    vc: '<b>C · Ticket Kiosco</b> — Plata en ticket térmico serrado pegado con cinta flúor, barras de papel y hotbar de tickets numerados.'
+  };
+
+  const svgIcons = {
+    hunger: (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M4 11h16M5 11a7 7 0 0 1 14 0M5 15h14M6 18h12"/></svg>`,
+    thirst: (c) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="${c}"><path d="M12 2.5C12 2.5 6 10 6 14.5a6 6 0 0 0 12 0C18 10 12 2.5 12 2.5Z"/></svg>`,
+    pee:    (c) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h10l-1 8H8l-1-8Z"/><path d="M15 4v6M9 21h6"/></svg>`,
+    poop:   (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round"><path d="M12 5c2 2 2 4 0 5 3 0 5 2 4 4 2 0 3 2 2 4H6c-1-2 0-4 2-4-1-2 1-4 4-4-2-1-2-3 0-5Z"/></svg>`,
+    vice:   (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M3 15h14v3H3zM19 15h2v3h-2zM17 11c0-2 2-2 2-4M14 11c0-2 1.5-2 1.5-4"/></svg>`
+  };
+
+  function ringHtml(id, pct, color, emoji, critical, size, strokeW) {
+    const r = (size / 2) - 4.5;
+    const c = 2 * Math.PI * r;
+    const offset = c * (1 - pct / 100);
+    const ringColor = critical ? '#ff3b30' : color;
+    const center = useSvgIcons
+      ? svgIcons[id](ringColor)
+      : `<span style="font-size:17px">${emoji}</span>`;
+    return `
+      <div class="ring-sticker ${critical ? 'critical' : 'calm'}" style="width:${size}px;height:${size}px;">
+        <svg class="ring-svg" width="${size}" height="${size}">
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="${strokeW}"/>
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="${strokeW}" stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+        </svg>
+        <div class="icon-center">${center}</div>
+      </div>`;
+  }
+
+  function renderHud() {
+    const layer = document.getElementById('hudLayer');
+    layer.className = 'hud-layer ' + variant;
+    document.getElementById('descBadge').innerHTML = descs[variant];
+
+    const hp = isCrit ? 32 : 92;
+    const st = isCrit ? 24 : 85;
+    const hunger = isCrit ? 18 : 78;
+    const thirst = isCrit ? 12 : 70;
+    const pee = isCrit ? 90 : 28;
+    const poop = isCrit ? 84 : 15;
+    const vice = isCrit ? 88 : 22;
+
+    const rSize = variant === 'vb' ? 46 : 44;
+    const strokeW = variant === 'vb' ? 5 : 4;
+    const rings = `
+      ${ringHtml('hunger', hunger, '#f59e0b', '🍔', hunger < 25, rSize, strokeW)}
+      ${ringHtml('thirst', thirst, '#38bdf8', '💧', thirst < 25, rSize, strokeW)}
+      ${ringHtml('pee', pee, '#facc15', '🚽', pee > 75, rSize, strokeW)}
+      ${ringHtml('poop', poop, '#a16207', '💩', poop > 75, rSize, strokeW)}
+      ${ringHtml('vice', vice, '#c084fc', '🚬', vice > 70, rSize, strokeW)}
+    `;
+
+    const hotbar = `
+      <div class="hotbar">
+        <div class="slot selected"><span class="num">1</span>✊</div>
+        <div class="slot"><span class="num">2</span>🧽</div>
+        <div class="slot"><span class="num">3</span>🍾<span class="qty">2</span></div>
+        <div class="slot"><span class="num">4</span>💧<span class="qty">1</span></div>
+        <div class="slot"><span class="num">5</span>🚬<span class="qty">4</span></div>
+        <div class="slot"><span class="num">6</span>🔦</div>
+      </div>`;
+
+    if (variant === 'va') {
+      layer.innerHTML = `
+        <div class="crosshair"></div>
+        <div class="tape-prompt"><span class="k">E</span> Aceptar llaves <span class="alt">[Q] Guía</span></div>
+        <div class="top-right">
+          <div class="cash-box">$145</div>
+          <div class="meta-tape">
+            <div class="meta-line"><span>Día 3 · Tarde ☀️</span><b>Lv.4</b></div>
+            <div class="xp-track"><div class="xp-fill"></div></div>
+          </div>
+        </div>
+        <div class="vitals">
+          <div class="bars-pair">
+            <div class="bar-tape"><span>HP</span><div class="track"><div class="fill" style="width:${hp}%;background:${isCrit?'#ff3b30':'#29d66f'}"></div></div></div>
+            <div class="bar-tape"><span>ST</span><div class="track"><div class="fill" style="width:${st}%;background:#e6f21a"></div></div></div>
+          </div>
+          <div class="rings-row">${rings}</div>
+        </div>
+        ${hotbar}`;
+    } else if (variant === 'vb') {
+      layer.innerHTML = `
+        <div class="crosshair"></div>
+        <div class="tape-prompt"><span class="k">E</span> Aceptar llaves <span class="alt">[Q] Guía</span></div>
+        <div class="top-right">
+          <div class="cash-box"><span class="tape-x1"></span><span class="tape-x2"></span>$145</div>
+          <div class="meta-tape">DÍA 3 · TARDE · ☀️ · <b>LV.4</b></div>
+        </div>
+        <div class="vitals">
+          <div class="bar-tape"><span>HP</span><div class="track"><div class="fill" style="width:${hp}%;background:${isCrit?'#ff3b30':'#29d66f'}"></div></div></div>
+          <div class="bar-tape"><span>ST</span><div class="track"><div class="fill" style="width:${st}%;background:#e6f21a"></div></div></div>
+          <div class="rings-row">${rings}</div>
+        </div>
+        ${hotbar}`;
+    } else {
+      layer.innerHTML = `
+        <div class="crosshair"></div>
+        <div class="tape-prompt"><span class="k">E</span> Aceptar llaves <span class="alt">[Q] Guía</span></div>
+        <div class="top-right">
+          <div class="receipt-cash"><div class="lbl">CUADRA 1 · CAJA</div><div class="amt">$145</div></div>
+          <div class="meta-tape">DÍA 3 · TARDE ☀️<b>LV.4</b></div>
+        </div>
+        <div class="vitals">
+          <div class="bar-tape"><span>HP</span><div class="track"><div class="fill" style="width:${hp}%;background:${isCrit?'#ff3b30':'#29d66f'}"></div></div></div>
+          <div class="bar-tape"><span>ST</span><div class="track"><div class="fill" style="width:${st}%;background:#e6f21a"></div></div></div>
+          <div class="rings-row">${rings}</div>
+        </div>
+        ${hotbar}`;
+    }
+  }
+
+  function setVariant(v, btn) {
+    variant = v;
+    document.querySelectorAll('.preview-bar .group:first-child .ctrl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderHud();
+  }
+  function toggleIconMode() {
+    useSvgIcons = !useSvgIcons;
+    const btn = document.getElementById('btnIcons');
+    btn.textContent = useSvgIcons ? 'Íconos: SVG Limpio' : 'Íconos: Emoji';
+    btn.classList.toggle('active', useSvgIcons);
+    renderHud();
+  }
+  function toggleCritical() {
+    isCrit = !isCrit;
+    document.getElementById('btnCrit').classList.toggle('active', isCrit);
+    renderHud();
+  }
+  function toggleWanted() {
+    const el = document.getElementById('wantedBadge');
+    el.classList.toggle('show');
+    document.getElementById('btnWanted').classList.toggle('active', el.classList.contains('show'));
+  }
+  function fireToast() {
+    const el = document.getElementById('toastBox');
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
+  }
+  function toggleVoice() {
+    const el = document.getElementById('micBox');
+    el.classList.toggle('show');
+    document.getElementById('btnVoice').classList.toggle('active', el.classList.contains('show'));
+  }
+
+  renderHud();
+</script>
+</body>
+</html>

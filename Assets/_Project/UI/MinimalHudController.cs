@@ -19,6 +19,17 @@ namespace Cuidacoches.UI
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private float toastDurationSeconds = 2.4f;
 
+        [Header("HUD Croto Visuals")]
+        [SerializeField] private Image hpBarFill;
+        [SerializeField] private Image stBarFill;
+        [SerializeField] private Image hungerRingFill;
+        [SerializeField] private Image thirstRingFill;
+        [SerializeField] private Image peeRingFill;
+        [SerializeField] private Image poopRingFill;
+        [SerializeField] private Image viceRingFill;
+        [SerializeField] private GameObject promptRoot;
+        [SerializeField] private GameObject toastRoot;
+
         private LocaleService _locale;
         private int _currentDay = 1;
         private TimeBlock _currentBlock = TimeBlock.Morning;
@@ -52,7 +63,9 @@ namespace Cuidacoches.UI
             RefreshLevelXp();
             RefreshPhoneBadge();
             if (moneyText != null && string.IsNullOrEmpty(moneyText.text)) moneyText.text = "$0";
+            if (promptRoot != null && !_promptVisible) promptRoot.SetActive(false);
             if (promptText != null && !_promptVisible) promptText.gameObject.SetActive(false);
+            if (toastRoot != null) toastRoot.SetActive(false);
             if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
             if (pausePanel != null) pausePanel.SetActive(false);
         }
@@ -68,9 +81,10 @@ namespace Cuidacoches.UI
             if (_toastTimer > 0f)
             {
                 _toastTimer -= Time.deltaTime;
-                if (_toastTimer <= 0f && gradeToastText != null)
+                if (_toastTimer <= 0f)
                 {
-                    gradeToastText.gameObject.SetActive(false);
+                    if (toastRoot != null) toastRoot.SetActive(false);
+                    if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
                 }
             }
         }
@@ -218,6 +232,14 @@ namespace Cuidacoches.UI
 
         private void HandleSurvivalUpdated(SurvivalUpdatedEvent evt)
         {
+            UpdateBar(hpBarFill, evt.Health / 100f, evt.Health < 30f, new Color(0.15f, 0.79f, 0.39f));
+            UpdateBar(stBarFill, evt.Stamina / 100f, evt.Stamina < 25f, new Color(0.85f, 0.90f, 0.09f));
+            UpdateRing(hungerRingFill, evt.Hunger / 100f, evt.Hunger < 25f, new Color(0.96f, 0.62f, 0.04f));
+            UpdateRing(thirstRingFill, evt.Thirst / 100f, evt.Thirst < 25f, new Color(0.22f, 0.74f, 0.97f));
+            UpdateRing(peeRingFill, evt.Bladder / 100f, evt.Bladder > 75f, new Color(0.98f, 0.80f, 0.08f));
+            UpdateRing(poopRingFill, evt.Bowel / 100f, evt.Bowel > 75f, new Color(0.69f, 0.48f, 0.26f));
+            UpdateRing(viceRingFill, evt.MaxCraving / 100f, evt.MaxCraving >= 70f, new Color(0.75f, 0.52f, 0.99f));
+
             if (vitalsSummaryText == null) return;
             // Adaptive ultra-clean readout: only highlights low/urgent values prominently
             vitalsSummaryText.text =
@@ -225,6 +247,42 @@ namespace Cuidacoches.UI
             vitalsSummaryText.color = (evt.Hunger < 20f || evt.Thirst < 20f || evt.Bladder > 80f || evt.Bowel > 80f || evt.MaxCraving >= 70f)
                 ? new Color(1f, 0.45f, 0.35f)
                 : new Color(0.85f, 0.88f, 0.90f, 0.72f);
+        }
+
+        private static void UpdateBar(Image img, float amount01, bool critical, Color normalColor)
+        {
+            if (img == null) return;
+            img.fillAmount = Mathf.Clamp01(amount01);
+            img.color = critical ? new Color(1f, 0.20f, 0.17f) : normalColor;
+        }
+
+        private static void UpdateRing(Image img, float amount01, bool critical, Color normalColor)
+        {
+            if (img == null) return;
+            img.fillAmount = Mathf.Clamp01(amount01);
+            img.color = critical ? new Color(1f, 0.20f, 0.17f) : normalColor;
+        }
+
+        public void BindCrotoVisuals(
+            Image hpFill,
+            Image stFill,
+            Image hungerRing,
+            Image thirstRing,
+            Image peeRing,
+            Image poopRing,
+            Image viceRing,
+            GameObject promptContainer,
+            GameObject toastContainer)
+        {
+            hpBarFill = hpFill;
+            stBarFill = stFill;
+            hungerRingFill = hungerRing;
+            thirstRingFill = thirstRing;
+            peeRingFill = peeRing;
+            poopRingFill = poopRing;
+            viceRingFill = viceRing;
+            promptRoot = promptContainer;
+            toastRoot = toastContainer;
         }
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
@@ -383,6 +441,7 @@ namespace Cuidacoches.UI
         {
             if (gradeToastText == null) return;
             gradeToastText.text = text;
+            if (toastRoot != null) toastRoot.SetActive(true);
             gradeToastText.gameObject.SetActive(true);
             _toastTimer = toastDurationSeconds;
         }
@@ -475,12 +534,14 @@ namespace Cuidacoches.UI
             if (promptText == null) return;
             if (!_promptVisible)
             {
+                if (promptRoot != null) promptRoot.SetActive(false);
                 promptText.gameObject.SetActive(false);
                 return;
             }
 
             string localized = _locale != null ? _locale.GetString(_promptTable, _promptKey) : _promptKey;
             promptText.text = string.IsNullOrEmpty(_promptHint) ? localized : $"[{_promptHint}] {localized}";
+            if (promptRoot != null) promptRoot.SetActive(true);
             promptText.gameObject.SetActive(true);
         }
     }
