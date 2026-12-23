@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Cuidacoches.Core.Events;
+using Cuidacoches.Core.Types;
+using Cuidacoches.Data.Survival;
+using Cuidacoches.Gameplay.Parking;
+using Cuidacoches.Gameplay.Player;
+using Cuidacoches.Gameplay.Vehicles;
+
+namespace Cuidacoches.Gameplay.Survival
+{
+    public class ExcretionController : MonoBehaviour
+    {
+        [SerializeField] private float poopHoldSeconds = 4.0f;
+        [SerializeField] private float publicDetectionRadius = 11f;
+        [SerializeField] private GameObject poopPropPrefab;
+
+        private SurvivalState _survival;
+        private FirstPersonController _fps;
+        private ValetDriveController _valet;
+        private WindshieldCleaner _cleaner;
+        private InputAction _peeAction;
+        private InputAction _poopAction;
+        private float _poopElapsed;
+        private bool _blocked;
+        private readonly List<GameObject> _spawnedPoops = new List<GameObject>();
+
+        public int SpawnedPoopCount => _spawnedPoops.Count;
+        public float PoopProgress01 => Mathf.Clamp01(_poopElapsed / Mathf.Max(0.5f, poopHoldSeconds));
+
+        public void ConfigureRuntime(
+            SurvivalState survival,
+            FirstPersonController fps,
+            ValetDriveController valet,
+            WindshieldCleaner cleaner,
+            InputActionAsset actions,
+            GameObject poopPrefab)
+        {
+            _survival = survival;
+            _fps = fps;
+            _valet = valet;
+            _cleaner = cleaner;
+            poopPropPrefab = poopPrefab;
+            if (actions != null)
+            {
+                var map = actions.FindActionMap("OnFoot", false);
+                _peeAction = map?.FindAction("Pee", false);
+                _poopAction = map?.FindAction("Poop", false);
+            }
+        }
+
+        public void SetBlocked(bool blocked) => _blocked = blocked;
+
+        private void Update()
+        {
+            if (_survival == null) return;
+            bool cannotAct = _blocked ||
+                             (_fps != null && _fps.IsMovementLocked) ||
+                             (_valet != null && _valet.IsDriving) ||
+                             (_cleaner != null && _cleaner.IsCleaning);
+            if (cannotAct)
+            {
+                _poopElapsed = 0f;
+                return;
+            }
+
+            if (_peeAction != null && _peeAction.WasPressedThisFrame())
+            {
+                PerformPee(IsInPublicView());
+            }
+
+            bool holdingPoop = _poopAction != null && _poopAction.IsPressed();
+            TickPoopHold(holdingPoop, Time.deltaTime, IsInPublicView());
+        }
+
+        public bool PerformPee(bool inPublicView)
+        {
+            if (_blocked || _survival == null) return false;
+            _survival.Bladder = 0f;
+            EmitExcretion(isPoop: false, inPublicView: inPublicView);
+            return true;
+        }
+
+        public void TickPoopHold(bool held, float deltaTime, bool inPublicView)
+        {
+            if (_blocked || _survival == null)
+            {
+                _poopElapsed = 0f;
+                return;
+            }
+
+            if (!held)
+            {
+                _poopElapsed = 0f;
+                return;
+            }
+
+            _poopElapsed += Mathf.Max(0f, deltaTime);
+            if (_poopElapsed >= poopHoldSeconds)
+            {
+                _poopElapsed = 0f;
+                _survival.Bowel = 0f;
+                SpawnPoopProp();
+                EmitExcretion(isPoop: true, inPublicView: inPublicView);
+            }
+        }
+
+        private void EmitExcretion(bool isPoop, bool inPublicView)
+        {
+            EventBus.Publish(new ExcretionPerformedEvent(isPoop, transform.position, inPublicView));
+            if (inPublicView)
+            {
+                EventBus.Publish(new CrimeCommittedEvent(CrimeType.PublicIndecency, transform.position, "Player", publicDetectionRadius, false));
+            }
+        }
+
+        private void SpawnPoopProp()
+        {
+            Vector3 dropPos = transform.position + transform.forward * -0.4f;
+            dropPos.y = 0.08f;
+            GameObject prop = poopPropPrefab != null
+                ? Instantiate(poopPropPrefab, dropPos, Quaternion.identity)
+                : GameObject.CreatePrimitive(PrimitiveType.Sphere);
+
+            prop.name = "StreetPoopProp";
+            prop.transform.position = dropPos;
+            prop.transform.localScale = new Vector3(0.26f, 0.16f, 0.26f);
+            var col = prop.GetComponent<Collider>();
+            if (col != null) col.isTrigger = true;
+            _spawnedPoops.Add(prop);
+        }
+
+        public void ClearPoopsOnNewDay()
+        {
+            for (int i = _spawnedPoops.Count - 1; i >= 0; i--)
+            {
+                if (_spawnedPoops[i] != null) Destroy(_spawnedPoops[i]);
+            }
+            _spawnedPoops.Clear();
+        }
+
+        private bool IsInPublicView()
+        {
+            // Hidden when tucked inside side alleys/plaza (x < -4.2) or near corners; exposed on street/sidewalk
+            return transform.position.x > -4.2f;
+        }
+    }
+}
