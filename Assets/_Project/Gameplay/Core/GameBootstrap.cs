@@ -49,6 +49,12 @@ namespace Cuidacoches.Gameplay.Core
             if (valetDriveController != null) valetDriveController.SetWallet(Wallet);
             if (windshieldCleaner != null) windshieldCleaner.SetWallet(Wallet);
             if (shopQuickBuyHandler != null) shopQuickBuyHandler.SetWallet(Wallet);
+
+            var playerKo = FindFirstObjectByType<PlayerKoHandler>();
+            if (playerKo != null)
+            {
+                playerKo.Configure(survivalRuntime, Wallet, new QuickFineJailHandler(Wallet, survivalRuntime != null ? survivalRuntime.Inventory : null));
+            }
         }
 
         private void OnEnable()

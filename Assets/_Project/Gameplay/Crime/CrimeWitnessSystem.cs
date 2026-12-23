@@ -49,6 +49,15 @@ namespace Cuidacoches.Gameplay.Crime
     {
         public CrimeWitnessRouter Router { get; } = new CrimeWitnessRouter();
 
+        private void Start()
+        {
+            var sensors = FindObjectsByType<PerceptionSensor>(FindObjectsSortMode.None);
+            for (int i = 0; i < sensors.Length; i++)
+            {
+                RegisterSensor(sensors[i]);
+            }
+        }
+
         private void OnEnable()
         {
             EventBus.Subscribe<CrimeCommittedEvent>(HandleCrimeCommitted);
