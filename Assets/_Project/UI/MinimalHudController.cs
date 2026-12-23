@@ -13,6 +13,7 @@ namespace Cuidacoches.UI
         [SerializeField] private Text promptText;
         [SerializeField] private Text dayBlockText;
         [SerializeField] private Text gradeToastText;
+        [SerializeField] private Text vitalsSummaryText;
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private float toastDurationSeconds = 2.4f;
 
@@ -122,6 +123,9 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<WindshieldCleanedEvent>(HandleWindshieldCleaned);
             EventBus.Subscribe<CarScratchedEvent>(HandleCarScratched);
             EventBus.Subscribe<PauseToggledEvent>(HandlePauseToggled);
+            EventBus.Subscribe<SurvivalUpdatedEvent>(HandleSurvivalUpdated);
+            EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Subscribe<ExcretionPerformedEvent>(HandleExcretion);
         }
 
         private void UnsubscribeEvents()
@@ -135,7 +139,35 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<WindshieldCleanedEvent>(HandleWindshieldCleaned);
             EventBus.Unsubscribe<CarScratchedEvent>(HandleCarScratched);
             EventBus.Unsubscribe<PauseToggledEvent>(HandlePauseToggled);
+            EventBus.Unsubscribe<SurvivalUpdatedEvent>(HandleSurvivalUpdated);
+            EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Unsubscribe<ExcretionPerformedEvent>(HandleExcretion);
         }
+
+        private void HandleSurvivalUpdated(SurvivalUpdatedEvent evt)
+        {
+            if (vitalsSummaryText == null) return;
+            // Adaptive ultra-clean readout: only highlights low/urgent values prominently
+            vitalsSummaryText.text =
+                $"HP {(int)evt.Health}  EN {(int)evt.Energy}  H {(int)evt.Hunger}  T {(int)evt.Thirst}  P {(int)evt.Bladder}  K {(int)evt.Bowel}  V {(int)evt.MaxCraving}";
+            vitalsSummaryText.color = (evt.Hunger < 20f || evt.Thirst < 20f || evt.Bladder > 80f || evt.Bowel > 80f || evt.MaxCraving >= 70f)
+                ? new Color(1f, 0.45f, 0.35f)
+                : new Color(0.85f, 0.88f, 0.90f, 0.72f);
+        }
+
+        private void HandlePlayerSlept(PlayerSleptEvent evt)
+        {
+            _currentDay = evt.DayNumber;
+            RefreshDayText();
+            ShowToast(evt.UsedCardboard ? "toast_slept_cardboard" : "toast_slept_tent", 0);
+        }
+
+        private void HandleExcretion(ExcretionPerformedEvent evt)
+        {
+            ShowToast(evt.IsPoop ? "toast_poop_done" : "toast_pee_done", 0);
+        }
+
+        public void SetVitalsText(Text text) => vitalsSummaryText = text;
 
         private void HandleValetCompleted(ValetCompletedEvent evt)
         {

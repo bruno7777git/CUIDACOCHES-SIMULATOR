@@ -29,6 +29,26 @@ namespace Cuidacoches.Gameplay.Survival
         public int SpawnedPoopCount => _spawnedPoops.Count;
         public float PoopProgress01 => Mathf.Clamp01(_poopElapsed / Mathf.Max(0.5f, poopHoldSeconds));
 
+        [SerializeField] private UnityEngine.InputSystem.InputActionAsset inputActions;
+
+        private void Start()
+        {
+            if (_survival == null)
+            {
+                var rt = GetComponent<SurvivalRuntime>();
+                if (rt != null) _survival = rt.Survival;
+            }
+            if (_fps == null) _fps = GetComponent<FirstPersonController>();
+            if (_valet == null) _valet = GetComponent<ValetDriveController>();
+            if (_cleaner == null) _cleaner = GetComponent<WindshieldCleaner>();
+            if (_peeAction == null && inputActions != null)
+            {
+                var map = inputActions.FindActionMap("OnFoot", false);
+                _peeAction = map?.FindAction("Pee", false);
+                _poopAction = map?.FindAction("Poop", false);
+            }
+        }
+
         public void ConfigureRuntime(
             SurvivalState survival,
             FirstPersonController fps,
@@ -41,6 +61,7 @@ namespace Cuidacoches.Gameplay.Survival
             _fps = fps;
             _valet = valet;
             _cleaner = cleaner;
+            if (actions != null) inputActions = actions;
             poopPropPrefab = poopPrefab;
             if (actions != null)
             {
