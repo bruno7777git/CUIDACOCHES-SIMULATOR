@@ -3,6 +3,7 @@ using Cuidacoches.Core;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Localization;
 using Cuidacoches.Core.Types;
+using Cuidacoches.Data.Economy;
 using Cuidacoches.Gameplay.AI;
 using Cuidacoches.Gameplay.Camp;
 using Cuidacoches.Gameplay.Combat;
@@ -12,6 +13,7 @@ using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Save;
 using Cuidacoches.Gameplay.Survival;
 using Cuidacoches.Gameplay.Vehicles;
+using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.Gameplay.Core
 {
@@ -23,6 +25,10 @@ namespace Cuidacoches.Gameplay.Core
         [SerializeField] private WindshieldCleaner windshieldCleaner;
         [SerializeField] private SurvivalRuntime survivalRuntime;
         [SerializeField] private ShopQuickBuyHandler shopQuickBuyHandler;
+        [SerializeField] private TimeOfDaySystem timeOfDaySystem;
+        [SerializeField] private WeatherSystem weatherSystem;
+        [SerializeField] private CityEventSystem cityEventSystem;
+        [SerializeField] private ItemSO[] itemCatalog;
         [SerializeField] private int startingCash = 0;
 
         public WalletSystem Wallet { get; private set; }
@@ -75,9 +81,13 @@ namespace Cuidacoches.Gameplay.Core
         public bool SaveCurrentState()
         {
             if (SaveManager == null || Wallet == null) return false;
+            var clock = timeOfDaySystem != null ? timeOfDaySystem.Clock : null;
             var data = new GameSaveData
             {
-                dayNumber = survivalRuntime != null ? survivalRuntime.CurrentDay : 1,
+                dayNumber = clock != null ? clock.DayNumber : (survivalRuntime != null ? survivalRuntime.CurrentDay : 1),
+                currentHour = clock != null ? clock.CurrentHour : 7f,
+                timeBlock = clock != null ? clock.CurrentBlock : TimeBlock.Morning,
+                weatherType = weatherSystem != null ? weatherSystem.CurrentWeather : WeatherType.Clear,
                 walletCash = Wallet.Balance,
                 tentStoredCash = TentStash != null ? TentStash.StoredCash : 0
             };
@@ -153,6 +163,34 @@ namespace Cuidacoches.Gameplay.Core
                     });
                 }
             }
+            var vehicles = FindObjectsByType<PlayerPoorVehicleController>(FindObjectsSortMode.None);
+            for (int i = 0; i < vehicles.Length; i++)
+            {
+                var vehicle = vehicles[i];
+                if (vehicle == null || vehicle.State == null || vehicle.State.Data == null) continue;
+                var saved = new SavedPoorVehicle
+                {
+                    vehicleId = vehicle.VehicleId,
+                    vehicleType = vehicle.State.Data.VehicleType,
+                    posX = vehicle.transform.position.x,
+                    posY = vehicle.transform.position.y,
+                    posZ = vehicle.transform.position.z,
+                    fuel01 = vehicle.State.Fuel01
+                };
+                var trunk = vehicle.State.Trunk;
+                if (trunk != null)
+                {
+                    var slots = trunk.Slots;
+                    for (int s = 0; s < slots.Count; s++)
+                    {
+                        if (slots[s].Item != null && slots[s].Count > 0)
+                        {
+                            saved.trunkItems.Add(new SavedItemStack { itemId = slots[s].Item.Id, count = slots[s].Count });
+                        }
+                    }
+                }
+                data.ownedVehicles.Add(saved);
+            }
             return SaveManager.Save(data);
         }
 
@@ -220,7 +258,60 @@ namespace Cuidacoches.Gameplay.Core
                     }
                 }
             }
+            if (timeOfDaySystem != null && timeOfDaySystem.Clock != null)
+            {
+                float hour = data.currentHour > 0f ? data.currentHour : 7f;
+                timeOfDaySystem.Clock.SetTime(Mathf.Max(1, data.dayNumber), hour);
+            }
+            if (weatherSystem != null)
+            {
+                weatherSystem.SetWeather(data.weatherType);
+            }
+            RestoreOwnedVehicles(data.ownedVehicles);
             return true;
+        }
+
+        private void RestoreOwnedVehicles(System.Collections.Generic.List<SavedPoorVehicle> ownedVehicles)
+        {
+            if (ownedVehicles == null || ownedVehicles.Count == 0) return;
+            var vehicles = FindObjectsByType<PlayerPoorVehicleController>(FindObjectsSortMode.None);
+            for (int i = 0; i < ownedVehicles.Count; i++)
+            {
+                var saved = ownedVehicles[i];
+                if (saved == null) continue;
+                for (int v = 0; v < vehicles.Length; v++)
+                {
+                    var controller = vehicles[v];
+                    if (controller == null || controller.VehicleId != saved.vehicleId) continue;
+                    if (controller.State == null) continue;
+                    controller.State.LoadFuel(saved.fuel01);
+                    controller.transform.position = new Vector3(saved.posX, saved.posY, saved.posZ);
+                    var trunk = controller.State.Trunk;
+                    if (trunk != null && saved.trunkItems != null)
+                    {
+                        trunk.ClearAll();
+                        for (int t = 0; t < saved.trunkItems.Count; t++)
+                        {
+                            var item = FindCatalogItem(saved.trunkItems[t].itemId);
+                            if (item != null && saved.trunkItems[t].count > 0)
+                            {
+                                trunk.TryAdd(item, saved.trunkItems[t].count);
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        private ItemSO FindCatalogItem(string itemId)
+        {
+            if (itemCatalog == null || string.IsNullOrEmpty(itemId)) return null;
+            for (int i = 0; i < itemCatalog.Length; i++)
+            {
+                if (itemCatalog[i] != null && itemCatalog[i].Id == itemId) return itemCatalog[i];
+            }
+            return null;
         }
 
         private void OnDestroy()
@@ -250,6 +341,14 @@ namespace Cuidacoches.Gameplay.Core
         {
             survivalRuntime = survival;
             if (shopHandler != null) shopQuickBuyHandler = shopHandler;
+        }
+
+        public void ConfigureHito5(TimeOfDaySystem time, WeatherSystem weather, CityEventSystem events, ItemSO[] items = null)
+        {
+            timeOfDaySystem = time;
+            weatherSystem = weather;
+            cityEventSystem = events;
+            if (items != null) itemCatalog = items;
         }
     }
 }

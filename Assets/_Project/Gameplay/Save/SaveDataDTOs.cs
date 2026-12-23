@@ -26,6 +26,18 @@ namespace Cuidacoches.Gameplay.Save
     }
 
     [Serializable]
+    public sealed class SavedPoorVehicle
+    {
+        public string vehicleId;
+        public PoorVehicleType vehicleType;
+        public float posX;
+        public float posY;
+        public float posZ;
+        public float fuel01 = 1f;
+        public List<SavedItemStack> trunkItems = new List<SavedItemStack>();
+    }
+
+    [Serializable]
     public sealed class GameSaveData
     {
         public int saveVersion = 1;
@@ -33,6 +45,9 @@ namespace Cuidacoches.Gameplay.Save
         public int walletCash = 0;
         public int tentStoredCash = 0;
         public TentState tentState = TentState.Pitched;
+        public float currentHour = 7f;
+        public TimeBlock timeBlock = TimeBlock.Morning;
+        public WeatherType weatherType = WeatherType.Clear;
 
         public float health = 100f;
         public float stamina = 100f;
@@ -53,5 +68,6 @@ namespace Cuidacoches.Gameplay.Save
         public List<SavedItemStack> tentStashItems = new List<SavedItemStack>();
         public List<SavedNpcRelationship> npcRelationships = new List<SavedNpcRelationship>();
         public List<SavedZoneOwner> zoneOwners = new List<SavedZoneOwner>();
+        public List<SavedPoorVehicle> ownedVehicles = new List<SavedPoorVehicle>();
     }
 }
