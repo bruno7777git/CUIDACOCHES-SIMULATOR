@@ -33,8 +33,9 @@ namespace Cuidacoches.Tests.EditMode.UI
 
                 Assert.IsNotNull(ui.EntryButton);
                 var entryRect = ui.EntryButton.GetComponent<RectTransform>();
-                Assert.AreEqual(new Vector2(0f, 1f), entryRect.anchorMin);
-                Assert.AreEqual(new Vector2(0f, 1f), entryRect.pivot);
+                Assert.AreEqual(new Vector2(0.5f, 0.5f), entryRect.anchorMin);
+                Assert.AreEqual(new Vector2(0.5f, 0.5f), entryRect.pivot);
+                Assert.Less(entryRect.anchoredPosition.y, 0f, "Debe quedar debajo del selector de idioma");
                 Assert.IsNotNull(ui.GodPanel);
                 Assert.IsFalse(ui.GodPanel.activeSelf);
                 Assert.IsFalse(ui.GodModeToggleButton == null);
