@@ -11,17 +11,20 @@ namespace Cuidacoches.Gameplay.Progression
     {
         [SerializeField] private ProgressionConfigSO config;
         [SerializeField] private SkillNodeSO[] skillNodes;
+        [SerializeField] private MilestoneSO[] milestoneDefinitions;
         [SerializeField] private ParkingDispatchController parkingDispatch;
 
         private bool _subscribed;
 
         public ProgressionState State { get; private set; }
         public SkillTreeState SkillTree { get; private set; }
+        public MilestoneTracker Milestones { get; private set; }
 
         private void Awake()
         {
             EnsureState();
             EnsureSkillTree();
+            EnsureMilestones();
         }
 
         private void OnEnable()
@@ -34,13 +37,19 @@ namespace Cuidacoches.Gameplay.Progression
             UnsubscribeEvents();
         }
 
-        public void Configure(ProgressionConfigSO cfg, SkillNodeSO[] nodes = null, ParkingDispatchController dispatch = null)
+        public void Configure(
+            ProgressionConfigSO cfg,
+            SkillNodeSO[] nodes = null,
+            ParkingDispatchController dispatch = null,
+            MilestoneSO[] milestoneDefs = null)
         {
             config = cfg;
             if (nodes != null) skillNodes = nodes;
             if (dispatch != null) parkingDispatch = dispatch;
+            if (milestoneDefs != null) milestoneDefinitions = milestoneDefs;
             State = new ProgressionState(config);
             SkillTree = new SkillTreeState(State, skillNodes ?? new SkillNodeSO[0]);
+            Milestones = new MilestoneTracker(milestoneDefinitions ?? new MilestoneSO[0]);
             SubscribeEvents();
             ApplySkillEffects();
         }
@@ -55,6 +64,11 @@ namespace Cuidacoches.Gameplay.Progression
             if (SkillTree == null) SkillTree = new SkillTreeState(State, skillNodes ?? new SkillNodeSO[0]);
         }
 
+        private void EnsureMilestones()
+        {
+            if (Milestones == null) Milestones = new MilestoneTracker(milestoneDefinitions ?? new MilestoneSO[0]);
+        }
+
         public bool TryUnlockSkill(string skillId)
         {
             EnsureState();
@@ -64,12 +78,28 @@ namespace Cuidacoches.Gameplay.Progression
             return unlocked;
         }
 
-        public void RestoreProgress(int level, int xp, int skillPoints, IEnumerable<string> unlockedSkillIds)
+        public void ReportMilestoneProgress(string milestoneId, int value)
+        {
+            EnsureMilestones();
+            Milestones.SetProgress(milestoneId, value);
+        }
+
+        public void RestoreProgress(
+            int level,
+            int xp,
+            int skillPoints,
+            IEnumerable<string> unlockedSkillIds,
+            IEnumerable<string> completedMilestoneIds = null)
         {
             EnsureState();
             State.SetRaw(level, xp, skillPoints);
             EnsureSkillTree();
             SkillTree.RestoreUnlocked(unlockedSkillIds);
+            if (completedMilestoneIds != null)
+            {
+                EnsureMilestones();
+                Milestones.RestoreCompleted(completedMilestoneIds);
+            }
             ApplySkillEffects();
         }
 
@@ -93,6 +123,7 @@ namespace Cuidacoches.Gameplay.Progression
             EventBus.Subscribe<CarScratchedEvent>(HandleCarScratched);
             EventBus.Subscribe<NpcDamagedEvent>(HandleNpcDamaged);
             EventBus.Subscribe<CityEventEndedEvent>(HandleCityEventEnded);
+            EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
         }
 
         private void UnsubscribeEvents()
@@ -105,6 +136,7 @@ namespace Cuidacoches.Gameplay.Progression
             EventBus.Unsubscribe<CarScratchedEvent>(HandleCarScratched);
             EventBus.Unsubscribe<NpcDamagedEvent>(HandleNpcDamaged);
             EventBus.Unsubscribe<CityEventEndedEvent>(HandleCityEventEnded);
+            EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
         }
 
         public int AwardXp(int amount)
@@ -167,6 +199,12 @@ namespace Cuidacoches.Gameplay.Progression
         private void HandleCityEventEnded(CityEventEndedEvent evt)
         {
             AwardXp(config != null ? config.XpCityEvent : 60);
+        }
+
+        private void HandlePlayerSlept(PlayerSleptEvent evt)
+        {
+            EnsureMilestones();
+            Milestones.SetProgress("milestone_survive_week", evt.DayNumber);
         }
     }
 }

@@ -10,6 +10,7 @@ using Cuidacoches.Gameplay.Combat;
 using Cuidacoches.Gameplay.Crime;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Parking;
+using Cuidacoches.Gameplay.Progression;
 using Cuidacoches.Gameplay.Save;
 using Cuidacoches.Gameplay.Survival;
 using Cuidacoches.Gameplay.Vehicles;
@@ -28,13 +29,16 @@ namespace Cuidacoches.Gameplay.Core
         [SerializeField] private TimeOfDaySystem timeOfDaySystem;
         [SerializeField] private WeatherSystem weatherSystem;
         [SerializeField] private CityEventSystem cityEventSystem;
+        [SerializeField] private ProgressionRuntime progressionRuntime;
         [SerializeField] private ItemSO[] itemCatalog;
+        [SerializeField] private StartingTraitId startingTrait = StartingTraitId.None;
         [SerializeField] private int startingCash = 0;
 
         public WalletSystem Wallet { get; private set; }
         public LocaleService LocaleService { get; private set; }
         public TentStash TentStash { get; private set; }
         public SaveManager SaveManager { get; private set; }
+        public StartingTraitId StartingTrait => startingTrait;
 
         private UnityLocalizationLookup _unityLookup;
 
@@ -191,6 +195,27 @@ namespace Cuidacoches.Gameplay.Core
                 }
                 data.ownedVehicles.Add(saved);
             }
+            data.startingTrait = startingTrait;
+            if (progressionRuntime != null && progressionRuntime.State != null)
+            {
+                data.level = progressionRuntime.State.Level;
+                data.xp = progressionRuntime.State.Xp;
+                data.skillPoints = progressionRuntime.State.SkillPoints;
+                if (progressionRuntime.SkillTree != null)
+                {
+                    foreach (var skillId in progressionRuntime.SkillTree.UnlockedSkillIds)
+                    {
+                        data.unlockedSkillIds.Add(skillId);
+                    }
+                }
+                if (progressionRuntime.Milestones != null)
+                {
+                    foreach (var milestoneId in progressionRuntime.Milestones.CompletedIds)
+                    {
+                        data.completedMilestoneIds.Add(milestoneId);
+                    }
+                }
+            }
             return SaveManager.Save(data);
         }
 
@@ -267,6 +292,16 @@ namespace Cuidacoches.Gameplay.Core
             {
                 weatherSystem.SetWeather(data.weatherType);
             }
+            if (progressionRuntime != null)
+            {
+                progressionRuntime.RestoreProgress(
+                    data.level,
+                    data.xp,
+                    data.skillPoints,
+                    data.unlockedSkillIds,
+                    data.completedMilestoneIds);
+            }
+            startingTrait = data.startingTrait;
             RestoreOwnedVehicles(data.ownedVehicles);
             return true;
         }
@@ -340,6 +375,12 @@ namespace Cuidacoches.Gameplay.Core
             weatherSystem = weather;
             cityEventSystem = events;
             if (items != null) itemCatalog = items;
+        }
+
+        public void ConfigureHito6(ProgressionRuntime progression, StartingTraitId trait = StartingTraitId.None)
+        {
+            progressionRuntime = progression;
+            startingTrait = trait;
         }
     }
 }

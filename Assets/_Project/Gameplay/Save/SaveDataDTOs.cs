@@ -64,6 +64,13 @@ namespace Cuidacoches.Gameplay.Save
         public float alcoholCraving = 20f;
         public float substancesCraving = 0f;
 
+        public int level = 1;
+        public int xp = 0;
+        public int skillPoints = 0;
+        public List<string> unlockedSkillIds = new List<string>();
+        public List<string> completedMilestoneIds = new List<string>();
+        public StartingTraitId startingTrait = StartingTraitId.None;
+
         public List<SavedItemStack> inventoryItems = new List<SavedItemStack>();
         public List<SavedItemStack> tentStashItems = new List<SavedItemStack>();
         public List<SavedNpcRelationship> npcRelationships = new List<SavedNpcRelationship>();
