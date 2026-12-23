@@ -122,6 +122,22 @@ namespace Cuidacoches.Gameplay.Economy
             return total;
         }
 
+        public int RemoveAllIllegalItems()
+        {
+            int removed = 0;
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                if (_slots[i].Item != null && _slots[i].Item.IsIllegal)
+                {
+                    removed += _slots[i].Count;
+                    _slots[i].Item = null;
+                    _slots[i].Count = 0;
+                }
+            }
+            if (removed > 0) EventBus.Publish(new InventoryChangedEvent(OccupiedSlots, TotalSlots));
+            return removed;
+        }
+
         public void ClearAll()
         {
             for (int i = 0; i < _slots.Count; i++)

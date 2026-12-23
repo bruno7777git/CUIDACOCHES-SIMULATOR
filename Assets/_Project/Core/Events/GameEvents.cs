@@ -258,4 +258,108 @@ namespace Cuidacoches.Core.Events
             HasSmell = hasSmell;
         }
     }
+
+    public readonly struct PlayerArrestedEvent
+    {
+        public readonly int FineAmount;
+        public readonly int ConfiscatedCount;
+        public readonly int HoursLost;
+        public readonly ArrestReason Reason;
+
+        public PlayerArrestedEvent(int fineAmount, int confiscatedCount, int hoursLost, ArrestReason reason = ArrestReason.WitnessedCrime)
+        {
+            FineAmount = fineAmount;
+            ConfiscatedCount = confiscatedCount;
+            HoursLost = hoursLost;
+            Reason = reason;
+        }
+    }
+
+    public readonly struct PlayerKnockedOutEvent
+    {
+        public readonly string AttackerId;
+        public readonly int StolenCash;
+        public readonly int StolenItemsCount;
+
+        public PlayerKnockedOutEvent(string attackerId, int stolenCash, int stolenItemsCount)
+        {
+            AttackerId = attackerId;
+            StolenCash = stolenCash;
+            StolenItemsCount = stolenItemsCount;
+        }
+    }
+
+    public readonly struct StreetZoneOwnerChangedEvent
+    {
+        public readonly string ZoneId;
+        public readonly string PreviousOwnerId;
+        public readonly string NewOwnerId;
+
+        public StreetZoneOwnerChangedEvent(string zoneId, string previousOwnerId, string newOwnerId)
+        {
+            ZoneId = zoneId;
+            PreviousOwnerId = previousOwnerId;
+            NewOwnerId = newOwnerId;
+        }
+    }
+
+    public readonly struct PoliceAlertChangedEvent
+    {
+        public readonly bool IsAlerted;
+        public readonly int WantedLevel;
+        public readonly bool IsSearching;
+
+        public PoliceAlertChangedEvent(bool isAlerted, int wantedLevel, bool isSearching)
+        {
+            IsAlerted = isAlerted;
+            WantedLevel = wantedLevel;
+            IsSearching = isSearching;
+        }
+    }
+
+    public readonly struct TentThreatenedEvent
+    {
+        public readonly Vector3 TentPosition;
+        public readonly string AttackerId;
+        public readonly int StolenCash;
+
+        public TentThreatenedEvent(Vector3 tentPosition, string attackerId, int stolenCash = 0)
+        {
+            TentPosition = tentPosition;
+            AttackerId = attackerId;
+            StolenCash = stolenCash;
+        }
+    }
+
+    public readonly struct NpcDamagedEvent
+    {
+        public readonly string NpcId;
+        public readonly NpcRole Role;
+        public readonly float Damage;
+        public readonly bool KnockedOut;
+        public readonly string AttackerId;
+
+        public NpcDamagedEvent(string npcId, NpcRole role, float damage, bool knockedOut, string attackerId)
+        {
+            NpcId = npcId;
+            Role = role;
+            Damage = damage;
+            KnockedOut = knockedOut;
+            AttackerId = attackerId;
+        }
+    }
+
+    public readonly struct SocialShareEvent
+    {
+        public readonly string NpcId;
+        public readonly int NewRelationshipScore;
+        public readonly CuidacochesRelationTier NewTier;
+
+        public SocialShareEvent(string npcId, int newRelationshipScore, CuidacochesRelationTier newTier)
+        {
+            NpcId = npcId;
+            NewRelationshipScore = newRelationshipScore;
+            NewTier = newTier;
+        }
+    }
 }

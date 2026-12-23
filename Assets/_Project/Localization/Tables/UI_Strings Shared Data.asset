@@ -163,6 +163,42 @@ MonoBehaviour:
     m_Key: hud_stash
     m_Metadata:
       m_Items: []
+  - m_Id: 364752868704256
+    m_Key: prompt_share_vice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258688
+    m_Key: toast_arrested
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258689
+    m_Key: toast_ko_robbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258690
+    m_Key: toast_zone_conquered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258691
+    m_Key: toast_tent_raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258692
+    m_Key: toast_shop_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258693
+    m_Key: hud_wanted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258694
+    m_Key: hud_searching
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258695
+    m_Key: toast_frisk_warning
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

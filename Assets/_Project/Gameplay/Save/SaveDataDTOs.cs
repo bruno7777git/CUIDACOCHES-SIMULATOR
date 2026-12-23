@@ -12,6 +12,20 @@ namespace Cuidacoches.Gameplay.Save
     }
 
     [Serializable]
+    public struct SavedNpcRelationship
+    {
+        public string npcId;
+        public int relationshipScore;
+    }
+
+    [Serializable]
+    public struct SavedZoneOwner
+    {
+        public string zoneId;
+        public string ownerId;
+    }
+
+    [Serializable]
     public sealed class GameSaveData
     {
         public int saveVersion = 1;
@@ -37,5 +51,7 @@ namespace Cuidacoches.Gameplay.Save
 
         public List<SavedItemStack> inventoryItems = new List<SavedItemStack>();
         public List<SavedItemStack> tentStashItems = new List<SavedItemStack>();
+        public List<SavedNpcRelationship> npcRelationships = new List<SavedNpcRelationship>();
+        public List<SavedZoneOwner> zoneOwners = new List<SavedZoneOwner>();
     }
 }

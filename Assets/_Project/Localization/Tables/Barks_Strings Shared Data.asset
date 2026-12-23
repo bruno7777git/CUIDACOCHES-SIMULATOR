@@ -63,6 +63,38 @@ MonoBehaviour:
     m_Key: bark_car_stolen
     m_Metadata:
       m_Items: []
+  - m_Id: 364751622995968
+    m_Key: bark_police_move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578880
+    m_Key: bark_police_frisk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578881
+    m_Key: bark_police_chase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578882
+    m_Key: bark_rival_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578883
+    m_Key: bark_friend_greet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578884
+    m_Key: bark_friend_share
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578885
+    m_Key: bark_ped_witness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578886
+    m_Key: bark_shop_attacked
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

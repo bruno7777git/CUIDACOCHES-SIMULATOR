@@ -166,6 +166,42 @@ MonoBehaviour:
     m_Localized: Carpa
     m_Metadata:
       m_Items: []
+  - m_Id: 364752868704256
+    m_Localized: Compartir vicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258688
+    m_Localized: "\xA1Arrestado! Multa y confiscaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258689
+    m_Localized: "\xA1Te dejaron KO y te chorearon!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258690
+    m_Localized: "\xA1Cuadra conquistada!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258691
+    m_Localized: "\xA1Te est\xE1n robando la carpa!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258692
+    m_Localized: "Almac\xE9n cerrado por quilombo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258693
+    m_Localized: BUSCADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258694
+    m_Localized: Buscando...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258695
+    m_Localized: "\xA1Quedate quieto! Revisi\xF3n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

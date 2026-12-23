@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e93ea301e4d7e6a4eb5f74529640bf46, type: 3}
+  m_Name: Npc_Shopkeeper
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.AI.NpcArchetypeSO
+  Id: shopkeeper_almacen
+  DisplayName:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  Role: 3
+  InitialRelationshipScore: 0
+  MaxHealth: 80
+  MoveSpeed: 3.1
+  VisionRange: 12
+  VisionAngle: 110
+  HearingRadius: 8
+  MeleeDamage: 10
+  BarkTableKeys:
+  - bark_shop_attacked
+  Prefab: {fileID: 0}
+  references:
+    version: 2
+    RefIds: []

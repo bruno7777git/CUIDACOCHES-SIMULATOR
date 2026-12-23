@@ -101,4 +101,49 @@ namespace Cuidacoches.Core.Types
         Confiscated,
         None
     }
+
+    public enum NpcRole
+    {
+        Pedestrian,
+        Police,
+        Cuidacoches,
+        Shopkeeper
+    }
+
+    public enum NpcBrainState
+    {
+        Idle,
+        Patrol,
+        WorkStreet,
+        ReactToPlayer,
+        InvestigateCrime,
+        Chase,
+        Combat,
+        Flee,
+        Hangout,
+        KnockedOut
+    }
+
+    public enum CuidacochesRelationTier
+    {
+        Rival,
+        Neutral,
+        Friend
+    }
+
+    public enum CrimeSeverity
+    {
+        Low,
+        Medium,
+        High,
+        Critical
+    }
+
+    public enum ArrestReason
+    {
+        WitnessedCrime,
+        FriskContraband,
+        FledFrisk,
+        PoliceCombatKo
+    }
 }

@@ -90,6 +90,26 @@ MonoBehaviour:
     m_Localized: Chilled
     m_Metadata:
       m_Items: []
+  - m_Id: 9749125627904
+    m_Localized: Fists
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210816
+    m_Localized: Glass bottle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210817
+    m_Localized: Broken broomstick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210818
+    m_Localized: Bike chain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210819
+    m_Localized: Pepper spray
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

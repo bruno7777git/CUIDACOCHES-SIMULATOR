@@ -90,6 +90,26 @@ MonoBehaviour:
     m_Localized: Relajado
     m_Metadata:
       m_Items: []
+  - m_Id: 9749125627904
+    m_Localized: "Pu\xF1os"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210816
+    m_Localized: Botella de vidrio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210817
+    m_Localized: Palo / Escoba rota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210818
+    m_Localized: Cadena de bicicleta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210819
+    m_Localized: Gas pimienta
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

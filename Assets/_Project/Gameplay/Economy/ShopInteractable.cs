@@ -12,10 +12,22 @@ namespace Cuidacoches.Gameplay.Economy
 
         public ShopInventorySO Inventory => shopInventory;
         public string ShopId => shopInventory != null ? shopInventory.ShopId : "almacen_mala_fama";
+        public bool IsTemporarilyClosed { get; private set; }
         public string PromptTable => "UI_Strings";
-        public string PromptKey => "prompt_open_shop";
-        public string KeyHint => "E";
-        public bool CanInteract => shopInventory != null;
+        public string PromptKey => IsTemporarilyClosed ? "toast_shop_closed" : "prompt_open_shop";
+        public string KeyHint => IsTemporarilyClosed ? "" : "E";
+        public bool CanInteract => shopInventory != null && !IsTemporarilyClosed;
+
+        public void CloseTemporarily()
+        {
+            IsTemporarilyClosed = true;
+            EventBus.Publish(new ShopToggledEvent(false, ShopId));
+        }
+
+        public void ReopenShop()
+        {
+            IsTemporarilyClosed = false;
+        }
 
         public void Configure(ShopInventorySO inventory)
         {
@@ -24,12 +36,13 @@ namespace Cuidacoches.Gameplay.Economy
 
         public void Interact(GameObject interactor)
         {
-            if (shopInventory == null) return;
+            if (shopInventory == null || IsTemporarilyClosed) return;
             EventBus.Publish(new ShopToggledEvent(true, ShopId));
         }
 
         public bool TryBuyItem(ItemSO item, WalletSystem wallet, InventoryBag bag, bool isDirty = false)
         {
+            if (IsTemporarilyClosed) return false;
             if (item == null || wallet == null || bag == null || shopInventory == null || shopInventory.Items == null) return false;
             bool inCatalog = false;
             for (int i = 0; i < shopInventory.Items.Length; i++)

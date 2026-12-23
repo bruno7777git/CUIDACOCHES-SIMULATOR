@@ -87,6 +87,26 @@ MonoBehaviour:
     m_Key: effect_chill
     m_Metadata:
       m_Items: []
+  - m_Id: 9749125627904
+    m_Key: weapon_fists
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210816
+    m_Key: weapon_bottle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210817
+    m_Key: weapon_stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210818
+    m_Key: weapon_bike_chain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9749138210819
+    m_Key: weapon_pepper_spray
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

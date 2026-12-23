@@ -127,6 +127,10 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Subscribe<ExcretionPerformedEvent>(HandleExcretion);
             EventBus.Subscribe<StatusEffectsChangedEvent>(HandleStatusEffectsChanged);
+            EventBus.Subscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            EventBus.Subscribe<PlayerKnockedOutEvent>(HandlePlayerKnockedOut);
+            EventBus.Subscribe<StreetZoneOwnerChangedEvent>(HandleZoneOwnerChanged);
+            EventBus.Subscribe<TentThreatenedEvent>(HandleTentThreatened);
         }
 
         private void UnsubscribeEvents()
@@ -144,6 +148,33 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Unsubscribe<ExcretionPerformedEvent>(HandleExcretion);
             EventBus.Unsubscribe<StatusEffectsChangedEvent>(HandleStatusEffectsChanged);
+            EventBus.Unsubscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            EventBus.Unsubscribe<PlayerKnockedOutEvent>(HandlePlayerKnockedOut);
+            EventBus.Unsubscribe<StreetZoneOwnerChangedEvent>(HandleZoneOwnerChanged);
+            EventBus.Unsubscribe<TentThreatenedEvent>(HandleTentThreatened);
+        }
+
+        private void HandlePlayerArrested(PlayerArrestedEvent evt)
+        {
+            ShowToast("toast_arrested", 0);
+        }
+
+        private void HandlePlayerKnockedOut(PlayerKnockedOutEvent evt)
+        {
+            ShowToast("toast_ko_robbed", 0);
+        }
+
+        private void HandleZoneOwnerChanged(StreetZoneOwnerChangedEvent evt)
+        {
+            if (evt.NewOwnerId == "Player")
+            {
+                ShowToast("toast_zone_conquered", 0);
+            }
+        }
+
+        private void HandleTentThreatened(TentThreatenedEvent evt)
+        {
+            ShowToast("toast_tent_raid", 0);
         }
 
         private void HandleStatusEffectsChanged(StatusEffectsChangedEvent evt)

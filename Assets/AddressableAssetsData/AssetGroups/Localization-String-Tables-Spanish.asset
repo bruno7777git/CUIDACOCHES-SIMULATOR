@@ -22,6 +22,13 @@ MonoBehaviour:
     - Locale-es
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 3d86798944df37440b4825ffc467e098
+    m_Address: Items_Strings_es
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 87cac57fa7b42fb4f95e2c88ebadd060
     m_Address: UI_Strings_es
     m_ReadOnly: 1

@@ -66,6 +66,38 @@ MonoBehaviour:
     m_Localized: "\xA1POLIC\xCDA! \xA1Se lleva mi auto!"
     m_Metadata:
       m_Items: []
+  - m_Id: 364751622995968
+    m_Localized: "Che, sal\xED de ac\xE1 que espant\xE1s a la gente"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578880
+    m_Localized: Quedate quieto que te reviso los bolsillos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578881
+    m_Localized: "\xA1Par\xE1 ah\xED, mugriento!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578882
+    m_Localized: "\xA1Esta esquina es m\xEDa, rastrero!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578883
+    m_Localized: "\xBFTodo tranqui, cumpa?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578884
+    m_Localized: "\xA1Qu\xE9 grande, cumpa!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578885
+    m_Localized: "\xA1Polic\xEDa! \xA1Miren lo que hizo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578886
+    m_Localized: "\xA1Sal\xED de ac\xE1 loco! \xA1Te denuncio!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -28,5 +28,13 @@ namespace Cuidacoches.Gameplay.Camp
             wallet.AddMoney(amount, TransactionSource.Scavenge);
             return true;
         }
+
+        public int StealCashUpTo(int maxAmount)
+        {
+            if (maxAmount <= 0 || StoredCash <= 0) return 0;
+            int stolen = StoredCash < maxAmount ? StoredCash : maxAmount;
+            StoredCash -= stolen;
+            return stolen;
+        }
     }
 }

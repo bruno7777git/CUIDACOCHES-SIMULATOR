@@ -166,6 +166,42 @@ MonoBehaviour:
     m_Localized: Stash
     m_Metadata:
       m_Items: []
+  - m_Id: 364752868704256
+    m_Localized: Share vice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258688
+    m_Localized: Arrested! Fine & confiscation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258689
+    m_Localized: Knocked out & robbed!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258690
+    m_Localized: Block conquered!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258691
+    m_Localized: Someone is raiding your tent!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258692
+    m_Localized: Shop closed after incident
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258693
+    m_Localized: WANTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258694
+    m_Localized: Searching...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364752902258695
+    m_Localized: Hold still! Frisk check
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

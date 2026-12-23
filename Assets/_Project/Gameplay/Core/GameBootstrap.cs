@@ -3,7 +3,10 @@ using Cuidacoches.Core;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Localization;
 using Cuidacoches.Core.Types;
+using Cuidacoches.Gameplay.AI;
 using Cuidacoches.Gameplay.Camp;
+using Cuidacoches.Gameplay.Combat;
+using Cuidacoches.Gameplay.Crime;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Save;
@@ -119,6 +122,31 @@ namespace Cuidacoches.Gameplay.Core
             {
                 data.tentState = tentSpot.CurrentTentState;
             }
+            var cuidacochesList = FindObjectsByType<CuidacochesAI>(FindObjectsSortMode.None);
+            for (int i = 0; i < cuidacochesList.Length; i++)
+            {
+                var c = cuidacochesList[i];
+                if (c != null && c.Logic != null)
+                {
+                    data.npcRelationships.Add(new SavedNpcRelationship
+                    {
+                        npcId = c.Logic.NpcId,
+                        relationshipScore = c.Logic.RelationshipScore
+                    });
+                }
+            }
+            var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            for (int i = 0; i < zones.Length; i++)
+            {
+                if (zones[i] != null)
+                {
+                    data.zoneOwners.Add(new SavedZoneOwner
+                    {
+                        zoneId = zones[i].ZoneId,
+                        ownerId = zones[i].OwnerId
+                    });
+                }
+            }
             return SaveManager.Save(data);
         }
 
@@ -152,6 +180,39 @@ namespace Cuidacoches.Gameplay.Core
                     survivalRuntime.Addiction.SetRaw(AddictionAxis.Substances, data.substancesAddiction, data.substancesCraving);
                 }
                 survivalRuntime.PublishVitals();
+            }
+            if (data.npcRelationships != null && data.npcRelationships.Count > 0)
+            {
+                var cuidacochesList = FindObjectsByType<CuidacochesAI>(FindObjectsSortMode.None);
+                for (int i = 0; i < cuidacochesList.Length; i++)
+                {
+                    var c = cuidacochesList[i];
+                    if (c == null || c.Logic == null) continue;
+                    for (int j = 0; j < data.npcRelationships.Count; j++)
+                    {
+                        if (data.npcRelationships[j].npcId == c.Logic.NpcId)
+                        {
+                            c.Logic.SetRelationshipScoreRaw(data.npcRelationships[j].relationshipScore);
+                            break;
+                        }
+                    }
+                }
+            }
+            if (data.zoneOwners != null && data.zoneOwners.Count > 0)
+            {
+                var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+                for (int i = 0; i < zones.Length; i++)
+                {
+                    if (zones[i] == null) continue;
+                    for (int j = 0; j < data.zoneOwners.Count; j++)
+                    {
+                        if (data.zoneOwners[j].zoneId == zones[i].ZoneId)
+                        {
+                            zones[i].SetOwner(data.zoneOwners[j].ownerId);
+                            break;
+                        }
+                    }
+                }
             }
             return true;
         }

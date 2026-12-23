@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 924fc7fc0d11dc84b9916ba29bc5e869, type: 3}
+  m_Name: Crime_Assault
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Crime.CrimeDefinitionSO
+  CrimeType: 3
+  Severity: 1
+  FineAmount: 40
+  ConfiscatesContraband: 1
+  SpawnsPoliceReinforcements: 0
+  WitnessAlertChance: 0.8
+  PolicePursuitDuration: 25

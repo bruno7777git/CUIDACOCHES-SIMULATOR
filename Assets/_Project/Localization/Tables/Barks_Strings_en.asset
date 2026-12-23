@@ -66,6 +66,38 @@ MonoBehaviour:
     m_Localized: POLICE! He's stealing my car!
     m_Metadata:
       m_Items: []
+  - m_Id: 364751622995968
+    m_Localized: Move along, you're scaring folks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578880
+    m_Localized: Freeze, emptying your pockets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578881
+    m_Localized: Stop right there!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578882
+    m_Localized: This corner is mine!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578883
+    m_Localized: All good, buddy?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578884
+    m_Localized: Cheers, pal!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578885
+    m_Localized: Police! Look what they did!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364751635578886
+    m_Localized: Get out! Calling the cops!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
