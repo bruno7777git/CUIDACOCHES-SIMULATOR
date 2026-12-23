@@ -1,0 +1,137 @@
+using UnityEngine;
+using Cuidacoches.Core.Events;
+using Cuidacoches.Core.Types;
+using Cuidacoches.Data.World;
+using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Survival;
+
+namespace Cuidacoches.Gameplay.World
+{
+    public class TimeOfDaySystem : MonoBehaviour
+    {
+        [SerializeField] private TimeConfigSO config;
+        [SerializeField] private Light sunLight;
+        [SerializeField] private SurvivalRuntime survivalRuntime;
+        [SerializeField] private Color morningColor = new Color(0.95f, 0.90f, 0.82f);
+        [SerializeField] private Color afternoonColor = new Color(1f, 0.82f, 0.62f);
+        [SerializeField] private Color nightColor = new Color(0.28f, 0.34f, 0.55f);
+
+        public TimeOfDayClock Clock { get; private set; }
+        private bool _subscribed;
+
+        private void Awake()
+        {
+            EnsureClock();
+            SyncDay();
+            ApplyLighting();
+        }
+
+        private void OnEnable()
+        {
+            SubscribeEvents();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeEvents();
+        }
+
+        private void SubscribeEvents()
+        {
+            if (_subscribed) return;
+            _subscribed = true;
+            EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
+        }
+
+        private void UnsubscribeEvents()
+        {
+            if (!_subscribed) return;
+            _subscribed = false;
+            EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
+        }
+
+        private void Update()
+        {
+            TickTime(Time.deltaTime);
+        }
+
+        public void Configure(TimeConfigSO cfg, Light sun, SurvivalRuntime survival = null)
+        {
+            config = cfg;
+            sunLight = sun;
+            if (survival != null) survivalRuntime = survival;
+            Clock = new TimeOfDayClock(config);
+            SubscribeEvents();
+            SyncDay();
+            ApplyLighting();
+        }
+
+        private void EnsureClock()
+        {
+            if (Clock == null) Clock = new TimeOfDayClock(config);
+        }
+
+        public bool TickTime(float deltaTime)
+        {
+            EnsureClock();
+            bool changed = Clock.Tick(deltaTime);
+            SyncDay();
+            ApplyLighting();
+            if (changed) HandleBlockChanged();
+            return changed;
+        }
+
+        private void HandleBlockChanged()
+        {
+            EventBus.Publish(new TimeBlockChangedEvent(Clock.DayNumber, Clock.CurrentBlock));
+            ReopenClosedShops();
+        }
+
+        private void HandlePlayerSlept(PlayerSleptEvent evt)
+        {
+            EnsureClock();
+            Clock.SyncToMorning(evt.DayNumber);
+            SyncDay();
+            ApplyLighting();
+            EventBus.Publish(new TimeBlockChangedEvent(Clock.DayNumber, Clock.CurrentBlock));
+            ReopenClosedShops();
+        }
+
+        private void ReopenClosedShops()
+        {
+            var shops = FindObjectsByType<ShopInteractable>(FindObjectsSortMode.None);
+            for (int i = 0; i < shops.Length; i++)
+            {
+                if (shops[i] != null) shops[i].ReopenShop();
+            }
+        }
+
+        private void SyncDay()
+        {
+            if (survivalRuntime != null && Clock != null)
+            {
+                survivalRuntime.CurrentDay = Clock.DayNumber;
+            }
+        }
+
+        private void ApplyLighting()
+        {
+            if (sunLight == null || Clock == null) return;
+            switch (Clock.CurrentBlock)
+            {
+                case TimeBlock.Morning:
+                    sunLight.color = morningColor;
+                    sunLight.intensity = 1.12f;
+                    break;
+                case TimeBlock.Afternoon:
+                    sunLight.color = afternoonColor;
+                    sunLight.intensity = 1.25f;
+                    break;
+                default:
+                    sunLight.color = nightColor;
+                    sunLight.intensity = 0.35f;
+                    break;
+            }
+        }
+    }
+}
