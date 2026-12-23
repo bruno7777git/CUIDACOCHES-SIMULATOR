@@ -34,10 +34,13 @@ namespace Cuidacoches.Gameplay.Player
         private float _verticalVelocity;
         private bool _movementLocked;
         private bool _jumpSuppressed;
+        private bool _pauseSuppressed;
+        private float _speedMultiplier = 1f;
 
         public Transform CameraRoot => cameraRoot;
         public bool IsMovementLocked => _movementLocked;
         public bool IsJumpSuppressed => _jumpSuppressed;
+        public bool IsPauseSuppressed => _pauseSuppressed;
 
         private void Awake()
         {
@@ -84,6 +87,16 @@ namespace Cuidacoches.Gameplay.Player
             _jumpSuppressed = suppressed;
         }
 
+        public void SetPauseSuppressed(bool suppressed)
+        {
+            _pauseSuppressed = suppressed;
+        }
+
+        public void SetSpeedMultiplier(float multiplier)
+        {
+            _speedMultiplier = Mathf.Clamp(multiplier, 0.35f, 2.0f);
+        }
+
         private void BindInput()
         {
             if (inputActions == null) return;
@@ -99,7 +112,7 @@ namespace Cuidacoches.Gameplay.Player
 
         private void Update()
         {
-            if (_pauseAction != null && _pauseAction.WasPressedThisFrame())
+            if (!_pauseSuppressed && _pauseAction != null && _pauseAction.WasPressedThisFrame())
             {
                 bool nextPaused = !_movementLocked;
                 SetMovementLocked(nextPaused);
@@ -130,7 +143,7 @@ namespace Cuidacoches.Gameplay.Player
 
             Vector2 moveInput = _moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
             bool sprinting = _sprintAction != null && _sprintAction.IsPressed();
-            float speed = sprinting ? sprintSpeed : walkSpeed;
+            float speed = (sprinting ? sprintSpeed : walkSpeed) * _speedMultiplier;
 
             Vector3 horizontal = (transform.right * moveInput.x + transform.forward * moveInput.y);
             if (horizontal.sqrMagnitude > 1f) horizontal.Normalize();

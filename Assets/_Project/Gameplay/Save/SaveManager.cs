@@ -29,7 +29,10 @@ namespace Cuidacoches.Gameplay.Save
                 }
 
                 string json = JsonUtility.ToJson(data, true);
-                File.WriteAllText(FilePath, json);
+                string tempPath = FilePath + ".tmp";
+                File.WriteAllText(tempPath, json);
+                if (File.Exists(FilePath)) File.Delete(FilePath);
+                File.Move(tempPath, FilePath);
                 return true;
             }
             catch (Exception ex)
@@ -50,7 +53,7 @@ namespace Cuidacoches.Gameplay.Save
                 if (string.IsNullOrWhiteSpace(json)) return false;
 
                 var parsed = JsonUtility.FromJson<GameSaveData>(json);
-                if (parsed == null || parsed.saveVersion <= 0) return false;
+                if (parsed == null || parsed.saveVersion <= 0 || parsed.saveVersion > CurrentSaveVersion) return false;
 
                 data = parsed;
                 return true;

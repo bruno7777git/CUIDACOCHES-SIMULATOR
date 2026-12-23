@@ -138,8 +138,13 @@ namespace Cuidacoches.Gameplay.Survival
 
         private void SpawnPoopProp()
         {
-            Vector3 dropPos = transform.position + transform.forward * -0.4f;
-            dropPos.y = 0.08f;
+            Vector3 origin = transform.position + transform.forward * -0.4f + Vector3.up * 0.8f;
+            float groundY = 0.15f;
+            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 3.0f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                groundY = hit.point.y;
+            }
+            Vector3 dropPos = new Vector3(origin.x, groundY + 0.08f, origin.z);
             GameObject prop = poopPropPrefab != null
                 ? Instantiate(poopPropPrefab, dropPos, Quaternion.identity)
                 : GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -163,8 +168,8 @@ namespace Cuidacoches.Gameplay.Survival
 
         private bool IsInPublicView()
         {
-            // Hidden when tucked inside side alleys/plaza (x < -4.2) or near corners; exposed on street/sidewalk
-            return transform.position.x > -4.2f;
+            // Hidden only inside the plaza/baldío (x < -6.2); visible on sidewalk, Almacén front, and road
+            return transform.position.x > -6.2f;
         }
     }
 }

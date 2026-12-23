@@ -10,15 +10,43 @@ namespace Cuidacoches.Gameplay.Economy
     {
         [SerializeField] private ShopInteractable targetShop;
         [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private float autoCloseDistance = 6.0f;
 
         private WalletSystem _wallet;
         private SurvivalRuntime _survival;
         private FirstPersonController _fps;
         private bool _isOpen;
-        private InputAction[] _buyActions = new InputAction[6];
+        private bool _subscribed;
+        private InputAction[] _buyActions = new InputAction[7];
         private InputAction _closeAction;
 
         public bool IsOpen => _isOpen;
+
+        private void Awake()
+        {
+            if (_survival == null) _survival = GetComponent<SurvivalRuntime>();
+            if (_fps == null) _fps = GetComponent<FirstPersonController>();
+            BindInput();
+        }
+
+        private void OnEnable()
+        {
+            if (!_subscribed)
+            {
+                _subscribed = true;
+                EventBus.Subscribe<ShopToggledEvent>(HandleShopToggled);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_subscribed)
+            {
+                _subscribed = false;
+                EventBus.Unsubscribe<ShopToggledEvent>(HandleShopToggled);
+            }
+            if (_isOpen) CloseShop();
+        }
 
         public void ConfigureRuntime(ShopInteractable shop, WalletSystem wallet, SurvivalRuntime survival, FirstPersonController fps, InputActionAsset actions)
         {
@@ -26,30 +54,44 @@ namespace Cuidacoches.Gameplay.Economy
             _wallet = wallet;
             _survival = survival;
             _fps = fps;
-            inputActions = actions;
+            if (actions != null) inputActions = actions;
             BindInput();
+            if (!_subscribed)
+            {
+                _subscribed = true;
+                EventBus.Subscribe<ShopToggledEvent>(HandleShopToggled);
+            }
         }
 
         public void SetWallet(WalletSystem wallet) => _wallet = wallet;
 
-        private void OnEnable() => EventBus.Subscribe<ShopToggledEvent>(HandleShopToggled);
-        private void OnDisable() => EventBus.Unsubscribe<ShopToggledEvent>(HandleShopToggled);
+        public void CloseShop()
+        {
+            if (!_isOpen) return;
+            _isOpen = false;
+            _fps?.SetPauseSuppressed(false);
+            _survival?.SetHotbarSuppressed(false);
+            EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+        }
 
         private void BindInput()
         {
             if (inputActions == null) return;
             var map = inputActions.FindActionMap("OnFoot", false);
             if (map == null) return;
-            for (int i = 0; i < 6; i++) _buyActions[i] = map.FindAction($"Hotbar{i + 1}", false);
+            for (int i = 0; i < 7; i++) _buyActions[i] = map.FindAction($"Hotbar{i + 1}", false);
             _closeAction = map.FindAction("Pause", false);
         }
 
         private void HandleShopToggled(ShopToggledEvent evt)
         {
             _isOpen = evt.IsOpen;
+            _fps?.SetPauseSuppressed(_isOpen);
+            _survival?.SetHotbarSuppressed(_isOpen);
+
             if (_isOpen)
             {
-                EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "shop_title_almacen", "1-6 Buy · Esc"));
+                EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "shop_title_almacen", "1-7 · Esc"));
             }
             else
             {
@@ -61,14 +103,20 @@ namespace Cuidacoches.Gameplay.Economy
         {
             if (!_isOpen || targetShop == null || targetShop.Inventory == null) return;
 
+            if (Vector3.Distance(transform.position, targetShop.transform.position) > autoCloseDistance)
+            {
+                CloseShop();
+                return;
+            }
+
             if (_closeAction != null && _closeAction.WasPressedThisFrame())
             {
-                EventBus.Publish(new ShopToggledEvent(false, targetShop.ShopId));
+                CloseShop();
                 return;
             }
 
             var items = targetShop.Inventory.Items;
-            for (int i = 0; i < 6 && i < items.Length; i++)
+            for (int i = 0; i < _buyActions.Length && i < items.Length; i++)
             {
                 if (_buyActions[i] != null && _buyActions[i].WasPressedThisFrame())
                 {

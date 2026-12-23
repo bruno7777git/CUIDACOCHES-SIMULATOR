@@ -30,16 +30,22 @@ namespace Cuidacoches.Gameplay.Economy
 
         public bool TryBuyItem(ItemSO item, WalletSystem wallet, InventoryBag bag, bool isDirty = false)
         {
-            if (item == null || wallet == null || bag == null) return false;
+            if (item == null || wallet == null || bag == null || shopInventory == null || shopInventory.Items == null) return false;
+            bool inCatalog = false;
+            for (int i = 0; i < shopInventory.Items.Length; i++)
+            {
+                if (shopInventory.Items[i] == item) { inCatalog = true; break; }
+            }
+            if (!inCatalog) return false;
             if (!bag.CanAdd(item, 1)) return false;
 
-            float mult = (isDirty && shopInventory != null) ? shopInventory.DirtyPriceMultiplier : 1f;
+            float mult = isDirty ? shopInventory.DirtyPriceMultiplier : 1f;
             int finalPrice = Mathf.RoundToInt(item.Price * mult);
-            if (!wallet.TrySpend(finalPrice, TransactionSource.ShopPurchase)) return false;
+            if (finalPrice > 0 && !wallet.TrySpend(finalPrice, TransactionSource.ShopPurchase)) return false;
 
             if (!bag.TryAdd(item, 1))
             {
-                wallet.AddMoney(finalPrice, TransactionSource.ShopPurchase);
+                if (finalPrice > 0) wallet.AddMoney(finalPrice, TransactionSource.ShopPurchase);
                 return false;
             }
             return true;

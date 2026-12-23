@@ -126,6 +126,7 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<SurvivalUpdatedEvent>(HandleSurvivalUpdated);
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Subscribe<ExcretionPerformedEvent>(HandleExcretion);
+            EventBus.Subscribe<StatusEffectsChangedEvent>(HandleStatusEffectsChanged);
         }
 
         private void UnsubscribeEvents()
@@ -142,6 +143,14 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<SurvivalUpdatedEvent>(HandleSurvivalUpdated);
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Unsubscribe<ExcretionPerformedEvent>(HandleExcretion);
+            EventBus.Unsubscribe<StatusEffectsChangedEvent>(HandleStatusEffectsChanged);
+        }
+
+        private void HandleStatusEffectsChanged(StatusEffectsChangedEvent evt)
+        {
+            if (evt.HasSmell) ShowToast("toast_accident", 0);
+            else if (evt.HasHangover) ShowToast("toast_hangover", 0);
+            else if (evt.HasWithdrawal) ShowToast("toast_withdrawal", 0);
         }
 
         private void HandleSurvivalUpdated(SurvivalUpdatedEvent evt)

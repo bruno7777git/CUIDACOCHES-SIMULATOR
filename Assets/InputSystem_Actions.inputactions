@@ -1012,7 +1012,8 @@
                 { "name": "Hotbar3", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000024", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Hotbar4", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000025", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Hotbar5", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000026", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Hotbar6", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000027", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "Hotbar6", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000027", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Hotbar7", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000028", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "a1b2c3d4-1111-4111-8111-000000000100", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -1036,7 +1037,8 @@
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000118", "path": "<Keyboard>/3", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar3", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000119", "path": "<Keyboard>/4", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar4", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000120", "path": "<Keyboard>/5", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar5", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000121", "path": "<Keyboard>/6", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar6", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000121", "path": "<Keyboard>/6", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar6", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000122", "path": "<Keyboard>/7", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar7", "isComposite": false, "isPartOfComposite": false }
             ]
         },
         {

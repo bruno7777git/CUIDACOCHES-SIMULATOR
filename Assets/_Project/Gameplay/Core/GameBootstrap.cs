@@ -103,7 +103,57 @@ namespace Cuidacoches.Gameplay.Core
                     }
                 }
             }
+            if (TentStash != null && TentStash.Items != null)
+            {
+                var stashSlots = TentStash.Items.Slots;
+                for (int i = 0; i < stashSlots.Count; i++)
+                {
+                    if (stashSlots[i].Item != null && stashSlots[i].Count > 0)
+                    {
+                        data.tentStashItems.Add(new SavedItemStack { itemId = stashSlots[i].Item.Id, count = stashSlots[i].Count });
+                    }
+                }
+            }
+            var tentSpot = FindFirstObjectByType<SleepSpotInteractable>();
+            if (tentSpot != null && !tentSpot.IsCardboardFallback)
+            {
+                data.tentState = tentSpot.CurrentTentState;
+            }
             return SaveManager.Save(data);
+        }
+
+        public bool LoadCurrentState()
+        {
+            if (SaveManager == null || !SaveManager.TryLoad(out var data)) return false;
+            if (Wallet != null)
+            {
+                int diff = data.walletCash - Wallet.Balance;
+                if (diff > 0) Wallet.AddMoney(diff, TransactionSource.Scavenge);
+                else if (diff < 0) Wallet.TrySpend(-diff, TransactionSource.ShopPurchase);
+            }
+            if (TentStash != null) TentStash.SetStoredCashRaw(data.tentStoredCash);
+            if (survivalRuntime != null)
+            {
+                survivalRuntime.CurrentDay = data.dayNumber;
+                if (survivalRuntime.Survival != null)
+                {
+                    survivalRuntime.Survival.Health = data.health;
+                    survivalRuntime.Survival.Stamina = data.stamina;
+                    survivalRuntime.Survival.Energy = data.energy;
+                    survivalRuntime.Survival.Hunger = data.hunger;
+                    survivalRuntime.Survival.Thirst = data.thirst;
+                    survivalRuntime.Survival.Bladder = data.bladder;
+                    survivalRuntime.Survival.Bowel = data.bowel;
+                }
+                if (survivalRuntime.Addiction != null)
+                {
+                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Nicotine, data.nicotineAddiction, data.nicotineCraving);
+                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Alcohol, data.alcoholAddiction, data.alcoholCraving);
+                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Substances, data.substancesAddiction, data.substancesCraving);
+                }
+                survivalRuntime.PublishVitals();
+            }
+            return true;
         }
 
         private void OnDestroy()
