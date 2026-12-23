@@ -159,9 +159,21 @@ namespace Cuidacoches.Gameplay.Survival
 
         public void ClearPoopsOnNewDay()
         {
+            ClearPoops();
+        }
+
+        public void ClearPoopsOnRain()
+        {
+            ClearPoops();
+        }
+
+        private void ClearPoops()
+        {
             for (int i = _spawnedPoops.Count - 1; i >= 0; i--)
             {
-                if (_spawnedPoops[i] != null) Destroy(_spawnedPoops[i]);
+                if (_spawnedPoops[i] == null) continue;
+                if (Application.isPlaying) Destroy(_spawnedPoops[i]);
+                else DestroyImmediate(_spawnedPoops[i]);
             }
             _spawnedPoops.Clear();
         }

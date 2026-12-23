@@ -20,7 +20,7 @@ namespace Cuidacoches.Gameplay.Survival
             _config = config;
         }
 
-        public void Tick(float deltaTime, float thirstMult, out bool bladderAccident, out bool bowelAccident)
+        public void Tick(float deltaTime, float thirstMult, out bool bladderAccident, out bool bowelAccident, float energyMult = 1f)
         {
             bladderAccident = false;
             bowelAccident = false;
@@ -28,7 +28,7 @@ namespace Cuidacoches.Gameplay.Survival
 
             Hunger = Clamp100(Hunger - _config.HungerDrainPerSec * deltaTime);
             Thirst = Clamp100(Thirst - _config.ThirstDrainPerSec * Math.Max(0.2f, thirstMult) * deltaTime);
-            Energy = Clamp100(Energy - _config.EnergyDrainPerSec * deltaTime);
+            Energy = Clamp100(Energy - _config.EnergyDrainPerSec * Math.Max(0.05f, energyMult) * deltaTime);
             Bladder = Clamp100(Bladder + _config.BladderFillPerSec * deltaTime);
             Bowel = Clamp100(Bowel + _config.BowelFillPerSec * deltaTime);
 

@@ -20,6 +20,8 @@ namespace Cuidacoches.Gameplay.Survival
         private InputAction[] _hotbarActions = new InputAction[6];
         private float _publishTimer;
         private bool _hotbarSuppressed;
+        private float _weatherThirstMultiplier = 1f;
+        private float _weatherEnergyMultiplier = 1f;
 
         public SurvivalState Survival { get; private set; }
         public AddictionState Addiction { get; private set; }
@@ -27,8 +29,16 @@ namespace Cuidacoches.Gameplay.Survival
         public InventoryBag Inventory { get; private set; }
         public int CurrentDay { get; set; } = 1;
         public bool IsHotbarSuppressed => _hotbarSuppressed;
+        public float WeatherThirstMultiplier => _weatherThirstMultiplier;
+        public float WeatherEnergyMultiplier => _weatherEnergyMultiplier;
 
         public void SetHotbarSuppressed(bool suppressed) => _hotbarSuppressed = suppressed;
+
+        public void SetWeatherModifiers(float thirstDrainMult, float energyDrainMult)
+        {
+            _weatherThirstMultiplier = Mathf.Max(0.1f, thirstDrainMult);
+            _weatherEnergyMultiplier = Mathf.Max(0.05f, energyDrainMult);
+        }
 
         public void ConfigureRuntime(SurvivalConfigSO cfg, StatusEffectSO smell, InputActionAsset actions)
         {
@@ -80,7 +90,7 @@ namespace Cuidacoches.Gameplay.Survival
 
             Effects.Tick(Time.deltaTime);
             if (_fps != null) _fps.SetSpeedMultiplier(Effects.MoveSpeedMultiplier);
-            Survival.Tick(Time.deltaTime, Effects.ThirstDrainMultiplier, out bool bladderAcc, out bool bowelAcc);
+            Survival.Tick(Time.deltaTime, Effects.ThirstDrainMultiplier * _weatherThirstMultiplier, out bool bladderAcc, out bool bowelAcc, _weatherEnergyMultiplier);
             float wThreshold = config != null ? config.WithdrawalThreshold : 70f;
             if (bladderAcc || bowelAcc)
             {
