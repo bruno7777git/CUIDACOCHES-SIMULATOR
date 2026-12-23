@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a41a1aa1749f38248a9d3ca22bf97f06, type: 3}
+  m_Name: Effect_Wired
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Survival.StatusEffectSO
+  Id: wired
+  DisplayName:
+    m_TableReference:
+      m_TableCollectionName: Items_Strings
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: effect_wired
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  DurationSeconds: 60
+  IsPositive: 1
+  IsHangover: 0
+  IsSmellDebuff: 0
+  MoveSpeedMult: 1.35
+  MeleeDamageMult: 1
+  ColdResist: 0
+  ThirstDrainMult: 1
+  ParkingShakeAmount: 0
+  AftermathEffect: {fileID: 11400000, guid: 7446d90a903ac9e46a256a1acffb4dfe, type: 2}
+  references:
+    version: 2
+    RefIds: []

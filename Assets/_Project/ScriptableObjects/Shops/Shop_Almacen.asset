@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9486d2b47e51b54a899e8eded4c305c, type: 3}
+  m_Name: Shop_Almacen
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Economy.ShopInventorySO
+  ShopId: almacen_mala_fama
+  Items:
+  - {fileID: 11400000, guid: 2e2c6578e049bfc44b5e3514e9826fb1, type: 2}
+  - {fileID: 11400000, guid: 404b7aa9460c303429844093ae92d0dc, type: 2}
+  - {fileID: 11400000, guid: 441b7638505018d4aa98c26315c8d6a8, type: 2}
+  - {fileID: 11400000, guid: 3cf1d298702118e4ca456a9c715c3760, type: 2}
+  - {fileID: 11400000, guid: b210c363f159d4541ada551807b3704f, type: 2}
+  - {fileID: 11400000, guid: a7cb616e1edb1f6499ed5118ba8b6dfd, type: 2}
+  - {fileID: 11400000, guid: dddd8723ef60b2e4fbf184dcf4f25914, type: 2}
+  DirtyPriceMultiplier: 1.25

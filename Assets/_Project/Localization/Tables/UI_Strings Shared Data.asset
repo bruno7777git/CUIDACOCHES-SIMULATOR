@@ -103,6 +103,66 @@ MonoBehaviour:
     m_Key: prompt_accept_valet_manual
     m_Metadata:
       m_Items: []
+  - m_Id: 355004496707584
+    m_Key: prompt_pick_scavenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004530262016
+    m_Key: prompt_open_shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456320
+    m_Key: prompt_sleep_tent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456321
+    m_Key: prompt_sleep_cardboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456322
+    m_Key: prompt_close_shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456323
+    m_Key: toast_pee_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456324
+    m_Key: toast_poop_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456325
+    m_Key: toast_accident
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456326
+    m_Key: toast_withdrawal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456327
+    m_Key: toast_hangover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456328
+    m_Key: toast_slept_tent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456329
+    m_Key: toast_slept_cardboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456330
+    m_Key: shop_title_almacen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456331
+    m_Key: shop_buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456332
+    m_Key: hud_stash
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

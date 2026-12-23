@@ -53,4 +53,52 @@ namespace Cuidacoches.Core.Types
         Yellow,
         Green
     }
+
+    public enum NeedType
+    {
+        Health,
+        Stamina,
+        Energy,
+        Hunger,
+        Thirst,
+        Bladder,
+        Bowel
+    }
+
+    public enum AddictionAxis
+    {
+        None,
+        Nicotine,
+        Alcohol,
+        Substances
+    }
+
+    public enum ItemCategory
+    {
+        Food,
+        Drink,
+        Vice,
+        Gear,
+        Weapon,
+        Vehicle,
+        CampUpgrade
+    }
+
+    public enum GearSlot
+    {
+        None,
+        Vest,
+        Flashlight,
+        Rag,
+        Coat,
+        FaceMask
+    }
+
+    public enum TentState
+    {
+        Pitched,
+        Damaged,
+        Confiscated,
+        None
+    }
 }

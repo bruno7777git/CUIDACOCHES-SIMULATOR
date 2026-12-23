@@ -106,6 +106,66 @@ MonoBehaviour:
     m_Localized: Valet (drive) | [Q] Guide (Back/Stop)
     m_Metadata:
       m_Items: []
+  - m_Id: 355004496707584
+    m_Localized: Pick up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004530262016
+    m_Localized: Sketchy Corner Store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456320
+    m_Localized: Sleep in tent (100% Energy)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456321
+    m_Localized: Sleep on cardboard (60% Energy)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456322
+    m_Localized: 'Close [Esc]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456323
+    m_Localized: Relief...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456324
+    m_Localized: Left a gift!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456325
+    m_Localized: ACCIDENT! Stink / Shame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456326
+    m_Localized: WITHDRAWAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456327
+    m_Localized: HANGOVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456328
+    m_Localized: "New day \xB7 Game saved"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456329
+    m_Localized: "Slept on cardboard \xB7 Saved"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456330
+    m_Localized: SKETCHY CORNER STORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456331
+    m_Localized: Buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456332
+    m_Localized: Stash
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

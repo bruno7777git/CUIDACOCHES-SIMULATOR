@@ -166,4 +166,96 @@ namespace Cuidacoches.Core.Events
             Position = position;
         }
     }
+
+    public readonly struct SurvivalUpdatedEvent
+    {
+        public readonly float Health;
+        public readonly float Stamina;
+        public readonly float Energy;
+        public readonly float Hunger;
+        public readonly float Thirst;
+        public readonly float Bladder;
+        public readonly float Bowel;
+        public readonly float MaxCraving;
+
+        public SurvivalUpdatedEvent(float health, float stamina, float energy, float hunger, float thirst, float bladder, float bowel, float maxCraving)
+        {
+            Health = health;
+            Stamina = stamina;
+            Energy = energy;
+            Hunger = hunger;
+            Thirst = thirst;
+            Bladder = bladder;
+            Bowel = bowel;
+            MaxCraving = maxCraving;
+        }
+    }
+
+    public readonly struct ExcretionPerformedEvent
+    {
+        public readonly bool IsPoop;
+        public readonly Vector3 Position;
+        public readonly bool InPublicView;
+
+        public ExcretionPerformedEvent(bool isPoop, Vector3 position, bool inPublicView)
+        {
+            IsPoop = isPoop;
+            Position = position;
+            InPublicView = inPublicView;
+        }
+    }
+
+    public readonly struct PlayerSleptEvent
+    {
+        public readonly int DayNumber;
+        public readonly float EnergyRecovered;
+        public readonly bool UsedCardboard;
+
+        public PlayerSleptEvent(int dayNumber, float energyRecovered, bool usedCardboard)
+        {
+            DayNumber = dayNumber;
+            EnergyRecovered = energyRecovered;
+            UsedCardboard = usedCardboard;
+        }
+    }
+
+    public readonly struct InventoryChangedEvent
+    {
+        public readonly int OccupiedSlots;
+        public readonly int TotalSlots;
+
+        public InventoryChangedEvent(int occupiedSlots, int totalSlots)
+        {
+            OccupiedSlots = occupiedSlots;
+            TotalSlots = totalSlots;
+        }
+    }
+
+    public readonly struct ShopToggledEvent
+    {
+        public readonly bool IsOpen;
+        public readonly string ShopId;
+
+        public ShopToggledEvent(bool isOpen, string shopId)
+        {
+            IsOpen = isOpen;
+            ShopId = shopId;
+        }
+    }
+
+    public readonly struct StatusEffectsChangedEvent
+    {
+        public readonly int ActiveCount;
+        public readonly bool HasHangover;
+        public readonly bool HasWithdrawal;
+        public readonly bool HasSmell;
+
+        public StatusEffectsChangedEvent(int activeCount, bool hasHangover, bool hasWithdrawal, bool hasSmell)
+        {
+            ActiveCount = activeCount;
+            HasHangover = hasHangover;
+            HasWithdrawal = hasWithdrawal;
+            HasSmell = hasSmell;
+        }
+    }
 }

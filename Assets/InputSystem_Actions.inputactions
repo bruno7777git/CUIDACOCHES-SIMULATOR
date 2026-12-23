@@ -1004,7 +1004,15 @@
                 { "name": "SecondaryAction", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000016", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Pause", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000017", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "RejectOffer", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000018", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "ContextCrime", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000019", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "ContextCrime", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000019", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Pee", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000020", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Poop", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000021", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Hotbar1", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000022", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Hotbar2", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000023", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Hotbar3", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000024", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Hotbar4", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000025", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Hotbar5", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000026", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Hotbar6", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000027", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "a1b2c3d4-1111-4111-8111-000000000100", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -1020,7 +1028,15 @@
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000110", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "SecondaryAction", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000111", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Pause", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000112", "path": "<Keyboard>/q", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "RejectOffer", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000113", "path": "<Keyboard>/f", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ContextCrime", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000113", "path": "<Keyboard>/f", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ContextCrime", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000114", "path": "<Keyboard>/p", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Pee", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000115", "path": "<Keyboard>/k", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Poop", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000116", "path": "<Keyboard>/1", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar1", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000117", "path": "<Keyboard>/2", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar2", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000118", "path": "<Keyboard>/3", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar3", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000119", "path": "<Keyboard>/4", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar4", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000120", "path": "<Keyboard>/5", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar5", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000121", "path": "<Keyboard>/6", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar6", "isComposite": false, "isPartOfComposite": false }
             ]
         },
         {

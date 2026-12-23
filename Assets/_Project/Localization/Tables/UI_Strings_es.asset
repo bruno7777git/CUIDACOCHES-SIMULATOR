@@ -106,6 +106,66 @@ MonoBehaviour:
     m_Localized: "Valet (manejar) | [Q] Guiar (Dale/Par\xE1)"
     m_Metadata:
       m_Items: []
+  - m_Id: 355004496707584
+    m_Localized: Juntar del piso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004530262016
+    m_Localized: "Almac\xE9n de Mala Fama"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456320
+    m_Localized: "Dormir en carpa (100% Energ\xEDa)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456321
+    m_Localized: "Dormir en cart\xF3n (60% Energ\xEDa)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456322
+    m_Localized: 'Cerrar [Esc]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456323
+    m_Localized: Alivio...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456324
+    m_Localized: "\xA1Dejaste un regalito!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456325
+    m_Localized: "\xA1NO LLEGASTE! Olor / Verg\xFCenza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456326
+    m_Localized: ABSTINENCIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456327
+    m_Localized: RESACA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456328
+    m_Localized: "Nuevo d\xEDa \xB7 Partida guardada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456329
+    m_Localized: "Dormiste en cart\xF3n \xB7 Guardado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456330
+    m_Localized: "ALMAC\xC9N DE MALA FAMA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456331
+    m_Localized: Comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355004534456332
+    m_Localized: Carpa
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
