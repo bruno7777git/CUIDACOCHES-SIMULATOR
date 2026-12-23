@@ -34,6 +34,22 @@ namespace Cuidacoches.Gameplay.Survival
 
         public void SetHotbarSuppressed(bool suppressed) => _hotbarSuppressed = suppressed;
 
+        public void EnsureInventorySlots(int minSlots)
+        {
+            EnsureInitialized();
+            int target = Mathf.Max(1, minSlots);
+            if (Inventory.TotalSlots >= target) return;
+            var expanded = new InventoryBag(target);
+            var oldSlots = Inventory.Slots;
+            for (int i = 0; i < oldSlots.Count && i < expanded.Slots.Count; i++)
+            {
+                expanded.Slots[i].Item = oldSlots[i].Item;
+                expanded.Slots[i].Count = oldSlots[i].Count;
+            }
+            Inventory = expanded;
+            EventBus.Publish(new InventoryChangedEvent(Inventory.OccupiedSlots, Inventory.TotalSlots));
+        }
+
         public void SetWeatherModifiers(float thirstDrainMult, float energyDrainMult)
         {
             _weatherThirstMultiplier = Mathf.Max(0.1f, thirstDrainMult);

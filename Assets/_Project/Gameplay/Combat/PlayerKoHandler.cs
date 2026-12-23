@@ -17,6 +17,12 @@ namespace Cuidacoches.Gameplay.Combat
         private float _lastPoliceReleaseTime = -9999f;
 
         public bool JustReleasedFromJail => (Time.time - _lastPoliceReleaseTime) < 60f;
+        public bool IsInvulnerable { get; private set; }
+
+        public void SetInvulnerable(bool invulnerable)
+        {
+            IsInvulnerable = invulnerable;
+        }
 
         public void Configure(SurvivalRuntime survival, WalletSystem wallet, IJailFlowHandler jailHandler = null, Transform stationSpawn = null)
         {
@@ -33,6 +39,10 @@ namespace Cuidacoches.Gameplay.Combat
 
         public KoOutcome ApplyIncomingDamage(float damage, bool fromPolice, string attackerId, bool isBlocking = false)
         {
+            if (IsInvulnerable)
+            {
+                return default;
+            }
             if (survivalRuntime == null || survivalRuntime.Survival == null)
             {
                 return default;

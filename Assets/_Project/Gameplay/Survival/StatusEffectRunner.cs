@@ -67,6 +67,14 @@ namespace Cuidacoches.Gameplay.Survival
             return changed;
         }
 
+        public void ClearAll()
+        {
+            _active.Clear();
+            HasHangover = false;
+            HasSmellDebuff = false;
+            Recalculate();
+        }
+
         public void FlushAftermathsOnSleep()
         {
             var toApply = new List<StatusEffectSO>();

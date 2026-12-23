@@ -15,6 +15,7 @@ namespace Cuidacoches.Gameplay.Progression
 
         public IReadOnlyCollection<string> CompletedIds => _completed;
         public IReadOnlyCollection<StartingTraitId> UnlockedTraits => _unlockedTraits;
+        public IReadOnlyCollection<string> AllIds => _definitions.Keys;
         public int Count => _completed.Count;
 
         public MilestoneTracker(MilestoneSO[] definitions)

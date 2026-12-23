@@ -7871,6 +7871,74 @@ Transform:
   m_Children: []
   m_Father: {fileID: 930607038}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &888723713
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 888723715}
+  - component: {fileID: 888723714}
+  m_Layer: 0
+  m_Name: GodModeController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &888723714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 888723713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fec1f8f551ac824bb166833820afa31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Cheats.GodModeController
+  gameBootstrap: {fileID: 734628109}
+  survivalRuntime: {fileID: 211628879}
+  progressionRuntime: {fileID: 18594781}
+  timeOfDaySystem: {fileID: 2046446640}
+  weatherSystem: {fileID: 855306374}
+  cityEventSystem: {fileID: 1896469677}
+  itemCatalog:
+  - {fileID: 11400000, guid: 5ba0e54354f53ea42a44e8960a9c26b5, type: 2}
+  - {fileID: 11400000, guid: 6a0f1653ae421344ba0077c5ecbe6843, type: 2}
+  - {fileID: 11400000, guid: 2c3f3ca34a4dcda4aa0b826acf675b31, type: 2}
+  - {fileID: 11400000, guid: de37a9dc23501b44f8b87acff502b548, type: 2}
+  - {fileID: 11400000, guid: 90bd5c2c61125e84b9c68628620c9a70, type: 2}
+  - {fileID: 11400000, guid: 3cf1d298702118e4ca456a9c715c3760, type: 2}
+  - {fileID: 11400000, guid: b210c363f159d4541ada551807b3704f, type: 2}
+  - {fileID: 11400000, guid: 404b7aa9460c303429844093ae92d0dc, type: 2}
+  - {fileID: 11400000, guid: 861b418abb2f85047bcb2e97f1db1fd4, type: 2}
+  - {fileID: 11400000, guid: 38f7e567a8dfbfb49bd34eb39ca5953b, type: 2}
+  - {fileID: 11400000, guid: dddd8723ef60b2e4fbf184dcf4f25914, type: 2}
+  - {fileID: 11400000, guid: 8da5edf138ba30940b17698f09b74ba9, type: 2}
+  - {fileID: 11400000, guid: 3103d59e6b9ba754bbd10203ce0f344e, type: 2}
+  - {fileID: 11400000, guid: a7cb616e1edb1f6499ed5118ba8b6dfd, type: 2}
+  - {fileID: 11400000, guid: 441b7638505018d4aa98c26315c8d6a8, type: 2}
+  - {fileID: 11400000, guid: 2788da319837ecb43b10a0935fc76a5f, type: 2}
+  - {fileID: 11400000, guid: 2e2c6578e049bfc44b5e3514e9826fb1, type: 2}
+--- !u!4 &888723715
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 888723713}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &897436905
 GameObject:
   m_ObjectHideFlags: 0
@@ -13292,6 +13360,7 @@ GameObject:
   - component: {fileID: 1685377700}
   - component: {fileID: 1685377699}
   - component: {fileID: 1685377705}
+  - component: {fileID: 1685377706}
   m_Layer: 0
   m_Name: MinimalHudCanvas
   m_TagString: Untagged
@@ -13456,6 +13525,21 @@ MonoBehaviour:
   - {fileID: 1190461893}
   - {fileID: 1537780279}
   unlockButton: {fileID: 275701665}
+--- !u!114 &1685377706
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1685377698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18dc104ffd3ce084c946b47b7e8c4f7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.UI::Cuidacoches.UI.GodModePanelUI
+  controller: {fileID: 888723714}
+  pausePanelRoot: {fileID: 215130675}
+  uiFont: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1689990246
 GameObject:
   m_ObjectHideFlags: 0
@@ -17617,3 +17701,4 @@ SceneRoots:
   - {fileID: 805340221}
   - {fileID: 410292345}
   - {fileID: 2093577796}
+  - {fileID: 888723715}

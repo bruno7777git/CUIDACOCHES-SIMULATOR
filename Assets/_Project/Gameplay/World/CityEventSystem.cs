@@ -178,6 +178,26 @@ namespace Cuidacoches.Gameplay.World
             }
         }
 
+        public bool ForceStartEvent(string eventId)
+        {
+            EnsureScheduler();
+            if (eventCatalog == null || string.IsNullOrEmpty(eventId)) return false;
+            for (int i = 0; i < eventCatalog.Length; i++)
+            {
+                var evt = eventCatalog[i];
+                if (evt == null || evt.EventId != eventId) continue;
+                if (Scheduler.FindActive(eventId) != null) return true;
+                TimeBlock block = evt.ValidTimeBlocks != null && evt.ValidTimeBlocks.Length > 0
+                    ? evt.ValidTimeBlocks[0]
+                    : TimeBlock.Morning;
+                var activated = Scheduler.TryActivate(eventId, block);
+                if (activated == null) return false;
+                PublishStarted(activated);
+                return true;
+            }
+            return false;
+        }
+
         public bool TryStartStoreRobbery(TimeBlock block)
         {
             EnsureScheduler();

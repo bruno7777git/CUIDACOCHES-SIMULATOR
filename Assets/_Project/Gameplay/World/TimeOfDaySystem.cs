@@ -83,6 +83,19 @@ namespace Cuidacoches.Gameplay.World
             return changed;
         }
 
+        public void SetBlock(TimeBlock block)
+        {
+            EnsureClock();
+            float hour = config != null ? config.MorningStartHour : 7f;
+            if (block == TimeBlock.Afternoon) hour = config != null ? config.AfternoonStartHour : 13f;
+            else if (block == TimeBlock.Night) hour = config != null ? config.NightStartHour : 20f;
+            Clock.SetTime(Clock.DayNumber, hour);
+            SyncDay();
+            ApplyLighting();
+            EventBus.Publish(new TimeBlockChangedEvent(Clock.DayNumber, Clock.CurrentBlock));
+            UpdateShops(reopen: true);
+        }
+
         private void HandleBlockChanged()
         {
             EventBus.Publish(new TimeBlockChangedEvent(Clock.DayNumber, Clock.CurrentBlock));
