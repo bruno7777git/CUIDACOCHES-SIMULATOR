@@ -27,6 +27,7 @@ namespace Cuidacoches.UI
         [SerializeField] private Image peeRingFill;
         [SerializeField] private Image poopRingFill;
         [SerializeField] private Image viceRingFill;
+        [SerializeField] private Image xpBarFill;
         [SerializeField] private GameObject promptRoot;
         [SerializeField] private GameObject toastRoot;
 
@@ -272,7 +273,8 @@ namespace Cuidacoches.UI
             Image poopRing,
             Image viceRing,
             GameObject promptContainer,
-            GameObject toastContainer)
+            GameObject toastContainer,
+            Image xpFill = null)
         {
             hpBarFill = hpFill;
             stBarFill = stFill;
@@ -283,6 +285,7 @@ namespace Cuidacoches.UI
             viceRingFill = viceRing;
             promptRoot = promptContainer;
             toastRoot = toastContainer;
+            if (xpFill != null) xpBarFill = xpFill;
         }
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
@@ -391,6 +394,11 @@ namespace Cuidacoches.UI
 
         private void RefreshLevelXp()
         {
+            if (xpBarFill != null)
+            {
+                float needed = Mathf.Max(1f, Mathf.Round(100f * Mathf.Pow(Mathf.Max(1, _level), 1.45f)));
+                xpBarFill.fillAmount = Mathf.Clamp01(_xp / needed);
+            }
             if (levelXpText == null) return;
             string pattern = _locale != null ? _locale.GetString("UI_Strings", "hud_level_xp") : "[UI_Strings:hud_level_xp]";
             levelXpText.text = pattern.StartsWith("[") ? $"Lv {_level} · {_xp} XP" : string.Format(pattern, _level, _xp);
