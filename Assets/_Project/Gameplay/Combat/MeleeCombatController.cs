@@ -4,11 +4,13 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Combat;
 using Cuidacoches.Data.Economy;
+using Cuidacoches.Gameplay.AI;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Progression;
 using Cuidacoches.Gameplay.Survival;
 using Cuidacoches.Gameplay.Vehicles;
+using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.Gameplay.Combat
 {
@@ -189,16 +191,30 @@ namespace Cuidacoches.Gameplay.Combat
             _weaponDurability = result.NextDurability;
             Vector3 pushDir = (target.transform.position - transform.position).normalized;
             float traitMultiplier = StartingTraitApplier.AppliedMeleeMultiplier;
+
+            bool legitimateDefense = false;
+            var activeThief = target.GetComponent<CarThiefAI>();
+            if (activeThief != null && activeThief.IsActivelyRobbing) legitimateDefense = true;
+            if (!legitimateDefense)
+            {
+                var defenseSystem = FindFirstObjectByType<CarTheftDefenseSystem>();
+                var brain = target.GetComponent<NpcBrain>();
+                if (defenseSystem != null && defenseSystem.IsLegitimateDefenseTarget(brain)) legitimateDefense = true;
+            }
+
             target.TakeDamage(result.Damage * ProgressionRuntime.GlobalMeleeDamageMultiplier * traitMultiplier, "Player", pushDir, result.Knockback, result.StunSeconds);
 
-            CrimeType crime = target.Role switch
+            if (!legitimateDefense)
             {
-                NpcRole.Police => CrimeType.PoliceAssault,
-                NpcRole.Pedestrian => CrimeType.CivilianAssault,
-                NpcRole.Shopkeeper => CrimeType.CivilianAssault,
-                _ => CrimeType.Assault
-            };
-            EventBus.Publish(new CrimeCommittedEvent(crime, target.transform.position, "Player", 14f, false));
+                CrimeType crime = target.Role switch
+                {
+                    NpcRole.Police => CrimeType.PoliceAssault,
+                    NpcRole.Pedestrian => CrimeType.CivilianAssault,
+                    NpcRole.Shopkeeper => CrimeType.CivilianAssault,
+                    _ => CrimeType.Assault
+                };
+                EventBus.Publish(new CrimeCommittedEvent(crime, target.transform.position, "Player", 14f, false));
+            }
 
             if (result.WeaponBroken)
             {

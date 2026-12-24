@@ -43,7 +43,8 @@ namespace Cuidacoches.Gameplay.Vehicles
         private Vector3 _waitTargetPos;
         private float _curbPositionMeters;
 
-        public string CarId { get; private set; }
+        private string _carId;
+        public string CarId => !string.IsNullOrEmpty(_carId) ? _carId : gameObject.name;
         public CarState State { get; private set; } = CarState.Approaching;
         public VehicleArchetypeSO Archetype { get; private set; }
         public DriverProfileSO Driver { get; private set; }
@@ -77,7 +78,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             _zone = zone;
             Archetype = archetype;
             Driver = driver;
-            CarId = $"car_{Guid.NewGuid():N}";
+            _carId = $"car_{Guid.NewGuid():N}";
             State = CarState.Approaching;
             _waitTimer = 0f;
             _stayTimer = 0f;
