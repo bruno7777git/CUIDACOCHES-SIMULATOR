@@ -87,6 +87,7 @@ namespace Cuidacoches.Tests.EditMode.AI
         public void WitnessSystem_PreservesCulpritMaskedFlagInRecognitionHook()
         {
             var router = new CrimeWitnessRouter();
+            router.RegisterWitness(new FakeWitness("witness_1", new Vector3(0f, 0f, 2f), canSee: true, canHear: false));
             router.EvaluateCrime(new CrimeCommittedEvent(CrimeType.Vandalism, Vector3.zero, "Player", 10f, culpritMasked: true));
             Assert.IsFalse(router.RecognitionState.IsRecognized);
             Assert.AreEqual(1, router.RecognitionState.MaskedCrimeCount);

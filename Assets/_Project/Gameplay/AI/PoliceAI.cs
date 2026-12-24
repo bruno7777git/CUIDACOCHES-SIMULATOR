@@ -3,6 +3,7 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Interfaces;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Gameplay.Combat;
+using Cuidacoches.Gameplay.Crime;
 using Cuidacoches.Gameplay.Survival;
 
 namespace Cuidacoches.Gameplay.AI
@@ -23,6 +24,7 @@ namespace Cuidacoches.Gameplay.AI
         private Transform _player;
         private PlayerKoHandler _playerKo;
         private SurvivalRuntime _playerSurvival;
+        private PlayerRecognitionState _recognition;
         private float _attackTimer;
         private float _barkTimer;
 
@@ -30,11 +32,10 @@ namespace Cuidacoches.Gameplay.AI
 
         private void Awake()
         {
-            _brain = GetComponent<NpcBrain>();
-            _sensor = GetComponent<PerceptionSensor>();
-            _damageable = GetComponent<Damageable>();
+            EnsureReferences();
             _sensor.OnCrimeDetected += HandleCrimeDetected;
             _damageable.OnDamaged += HandleDamaged;
+            _recognition = ResolveRecognition();
         }
 
         private void Start()
@@ -52,6 +53,28 @@ namespace Cuidacoches.Gameplay.AI
         {
             if (_sensor != null) _sensor.OnCrimeDetected -= HandleCrimeDetected;
             if (_damageable != null) _damageable.OnDamaged -= HandleDamaged;
+        }
+
+        private void EnsureReferences()
+        {
+            if (_brain == null) _brain = GetComponent<NpcBrain>();
+            if (_sensor == null) _sensor = GetComponent<PerceptionSensor>();
+            if (_damageable == null) _damageable = GetComponent<Damageable>();
+        }
+
+        private PlayerRecognitionState ResolveRecognition()
+        {
+            if (_recognition != null) return _recognition;
+            var system = FindFirstObjectByType<CrimeWitnessSystem>();
+            if (system != null && system.Router != null) _recognition = system.Router.RecognitionState;
+            return _recognition;
+        }
+
+        public void ConfigureForSetup(Transform playerTransform, PlayerRecognitionState recognition = null)
+        {
+            EnsureReferences();
+            _player = playerTransform;
+            if (recognition != null) _recognition = recognition;
         }
 
         private void HandleCrimeDetected(CrimeCommittedEvent evt)
@@ -75,6 +98,13 @@ namespace Cuidacoches.Gameplay.AI
 
         private void Update()
         {
+            TickPerception(Time.deltaTime);
+        }
+
+        public void TickPerception(float deltaTime)
+        {
+            EnsureReferences();
+            if (_damageable == null || _brain == null) return;
             if (_damageable.State.IsKnockedOut)
             {
                 _brain.SetState(NpcBrainState.KnockedOut);
@@ -82,8 +112,8 @@ namespace Cuidacoches.Gameplay.AI
             }
             if (_damageable.State.IsStunned) return;
 
-            if (_attackTimer > 0f) _attackTimer -= Time.deltaTime;
-            if (_barkTimer > 0f) _barkTimer -= Time.deltaTime;
+            if (_attackTimer > 0f) _attackTimer -= deltaTime;
+            if (_barkTimer > 0f) _barkTimer -= deltaTime;
 
             if (_player == null)
             {
@@ -92,13 +122,24 @@ namespace Cuidacoches.Gameplay.AI
             }
 
             float dist = Vector3.Distance(transform.position, _player.position);
-            bool canSee = _sensor.CanSeePoint(_player.position, _sensor.VisionRange);
+            bool canSee = _sensor != null && _sensor.CanSeePoint(_player.position, _sensor.VisionRange);
+
+            var recognition = ResolveRecognition();
+            if (canSee && recognition != null && recognition.WantedStars > 0 &&
+                !Logic.IsFriskActive &&
+                Logic.State != NpcBrainState.Chase &&
+                Logic.State != NpcBrainState.InvestigateCrime)
+            {
+                Logic.RegisterCrime(CrimeType.CarTheft);
+                _brain.SetState(Logic.State);
+                EventBus.Publish(new PoliceAlertChangedEvent(true, Logic.WantedLevel, false));
+            }
 
             if (Logic.IsFriskActive)
             {
                 bool stayedStill = dist < 3.2f;
                 bool hasContraband = _playerSurvival != null && _playerSurvival.Inventory != null && _playerSurvival.Inventory.CountIllegalItems() > 0;
-                FriskOutcome outcome = Logic.TickFrisk(Time.deltaTime, stayedStill, hasContraband);
+                FriskOutcome outcome = Logic.TickFrisk(deltaTime, stayedStill, hasContraband);
                 if (outcome == FriskOutcome.ContrabandArrest)
                 {
                     TriggerArrest(ArrestReason.FriskContraband, CrimeType.IllegalPossession);
@@ -112,7 +153,7 @@ namespace Cuidacoches.Gameplay.AI
 
             if (Logic.State == NpcBrainState.Chase || Logic.State == NpcBrainState.InvestigateCrime)
             {
-                Logic.TickSearch(Time.deltaTime, canSee);
+                Logic.TickSearch(deltaTime, canSee);
                 _brain.SetState(Logic.State);
                 if (Logic.WantedLevel == 0)
                 {

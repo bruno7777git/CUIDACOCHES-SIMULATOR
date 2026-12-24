@@ -16,6 +16,7 @@ namespace Cuidacoches.UI
         [SerializeField] private Text vitalsSummaryText;
         [SerializeField] private Text levelXpText;
         [SerializeField] private Text phoneBadgeText;
+        [SerializeField] private Text wantedStarsText;
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private float toastDurationSeconds = 2.4f;
 
@@ -38,6 +39,8 @@ namespace Cuidacoches.UI
         private int _level = 1;
         private int _xp = 0;
         private int _unreadMessages = 0;
+        private int _wantedStars = 0;
+        private bool _isMasked = false;
 
         private bool _promptVisible;
         private string _promptTable;
@@ -68,7 +71,9 @@ namespace Cuidacoches.UI
             if (promptText != null && !_promptVisible) promptText.gameObject.SetActive(false);
             if (toastRoot != null) toastRoot.SetActive(false);
             if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
+            if (wantedStarsText != null) wantedStarsText.gameObject.SetActive(false);
             if (pausePanel != null) pausePanel.SetActive(false);
+            RefreshWantedDisplay();
         }
 
         private void OnDisable()
@@ -88,6 +93,12 @@ namespace Cuidacoches.UI
                     if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
                 }
             }
+        }
+
+        public void BindWantedText(Text wantedText)
+        {
+            wantedStarsText = wantedText;
+            RefreshWantedDisplay();
         }
 
         public void BindUi(LocaleService locale, Text money, Text prompt, Text dayBlock, Text toast, GameObject pause = null)
@@ -176,6 +187,8 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<WorkerFiredEvent>(HandleWorkerFired);
             EventBus.Subscribe<WorkerCollectedEvent>(HandleWorkerCollected);
             EventBus.Subscribe<WorkerSlackDetectedEvent>(HandleWorkerSlackDetected);
+            EventBus.Subscribe<PlayerMarkedStateChangedEvent>(HandleMarkedStateChanged);
+            EventBus.Subscribe<EquipmentChangedEvent>(HandleEquipmentChanged);
         }
 
         private void UnsubscribeEvents()
@@ -219,6 +232,8 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<WorkerFiredEvent>(HandleWorkerFired);
             EventBus.Unsubscribe<WorkerCollectedEvent>(HandleWorkerCollected);
             EventBus.Unsubscribe<WorkerSlackDetectedEvent>(HandleWorkerSlackDetected);
+            EventBus.Unsubscribe<PlayerMarkedStateChangedEvent>(HandleMarkedStateChanged);
+            EventBus.Unsubscribe<EquipmentChangedEvent>(HandleEquipmentChanged);
         }
 
         private void HandlePlayerArrested(PlayerArrestedEvent evt)
@@ -443,6 +458,38 @@ namespace Cuidacoches.UI
             ShowToast("toast_worker_slacking", 0);
         }
 
+        private void HandleMarkedStateChanged(PlayerMarkedStateChangedEvent evt)
+        {
+            _wantedStars = Mathf.Clamp(evt.WantedStars, 0, 3);
+            _isMasked = evt.IsMasked;
+            RefreshWantedDisplay();
+        }
+
+        private void HandleEquipmentChanged(EquipmentChangedEvent evt)
+        {
+            if (evt.Slot != GearSlot.FaceMask) return;
+            _isMasked = evt.Equipped;
+            RefreshWantedDisplay();
+        }
+
+        private void RefreshWantedDisplay()
+        {
+            if (wantedStarsText == null) return;
+            bool visible = _wantedStars > 0 || _isMasked;
+            wantedStarsText.gameObject.SetActive(visible);
+            if (!visible)
+            {
+                wantedStarsText.text = string.Empty;
+                return;
+            }
+            string wanted = _locale != null ? _locale.GetString("UI_Strings", "hud_wanted") : "WANTED";
+            string mask = _locale != null ? _locale.GetString("UI_Strings", "hud_mask_on") : "MASK";
+            string stars = _wantedStars > 0 ? " " + new string('*', _wantedStars) : string.Empty;
+            string text = _wantedStars > 0 ? wanted + stars : string.Empty;
+            if (_isMasked) text += (text.Length > 0 ? " - " : string.Empty) + mask;
+            wantedStarsText.text = text;
+        }
+
         private void HandlePhoneToggled(PhoneToggledEvent evt)
         {
             if (evt.IsOpen && evt.ActiveTab == PhoneAppTab.Messages)
@@ -573,6 +620,7 @@ namespace Cuidacoches.UI
             RefreshPromptText();
             RefreshLevelXp();
             RefreshPhoneBadge();
+            RefreshWantedDisplay();
         }
 
         private void RefreshDayText()

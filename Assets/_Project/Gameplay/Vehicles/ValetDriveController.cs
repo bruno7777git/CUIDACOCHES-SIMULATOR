@@ -214,7 +214,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             // Distance-based CarTheft check
             if (_session.EvaluateDistanceAndTriggerTheft(_activeCar.transform.position))
             {
-                EventBus.Publish(new CrimeCommittedEvent(CrimeType.CarTheft, _activeCar.transform.position, "Player", 22f, false));
+                EventBus.Publish(new CrimeCommittedEvent(CrimeType.CarTheft, _activeCar.transform.position, "Player", 22f, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
                 EventBus.Publish(new DriverBarkEvent(_activeCar.transform.position + Vector3.up * 2.1f, "Barks_Strings", "bark_car_stolen", 3.5f));
                 EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "valet_theft_alert", string.Empty));
                 ExitValet(deliver: false);

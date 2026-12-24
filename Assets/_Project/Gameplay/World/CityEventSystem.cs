@@ -266,7 +266,7 @@ namespace Cuidacoches.Gameplay.World
             }
             if (resolution.CommittedCrime)
             {
-                EventBus.Publish(new CrimeCommittedEvent(resolution.CrimeType, transform.position, "Player", 12f, false));
+                EventBus.Publish(new CrimeCommittedEvent(resolution.CrimeType, transform.position, "Player", 12f, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
             }
             if (resolution.ShopDiscountGranted && almacenShop != null)
             {

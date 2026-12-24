@@ -277,7 +277,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
             if (result.Grade == ParkingGrade.Crashed)
             {
-                EventBus.Publish(new CrimeCommittedEvent(CrimeType.Vandalism, transform.position, "Player", 14f, false));
+                EventBus.Publish(new CrimeCommittedEvent(CrimeType.Vandalism, transform.position, "Player", 14f, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
             }
         }
 

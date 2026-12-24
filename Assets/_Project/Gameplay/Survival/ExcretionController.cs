@@ -133,7 +133,7 @@ namespace Cuidacoches.Gameplay.Survival
             EventBus.Publish(new ExcretionPerformedEvent(isPoop, transform.position, inPublicView));
             if (inPublicView)
             {
-                EventBus.Publish(new CrimeCommittedEvent(CrimeType.PublicIndecency, transform.position, "Player", publicDetectionRadius * ProgressionRuntime.GlobalStealthDetectionMultiplier, false));
+                EventBus.Publish(new CrimeCommittedEvent(CrimeType.PublicIndecency, transform.position, "Player", publicDetectionRadius * ProgressionRuntime.GlobalStealthDetectionMultiplier, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
             }
         }
 

@@ -164,6 +164,10 @@ namespace Cuidacoches.Gameplay.Core
             }
             var empireRuntime = FindFirstObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
             ExportHiredWorkers(data, empireRuntime != null ? empireRuntime.Roster : null);
+            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            data.wantedStars = witnessSystem != null && witnessSystem.Router != null
+                ? witnessSystem.Router.RecognitionState.WantedStars
+                : 0;
             if (TentStash != null && TentStash.Items != null)
             {
                 var stashSlots = TentStash.Items.Slots;
@@ -389,6 +393,11 @@ namespace Cuidacoches.Gameplay.Core
             }
             var empireRuntime = FindFirstObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
             if (empireRuntime != null) ImportHiredWorkers(data, empireRuntime.Roster, null);
+            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            if (witnessSystem != null && witnessSystem.Router != null)
+            {
+                witnessSystem.Router.RecognitionState.RestoreWantedStars(data.wantedStars);
+            }
             return true;
         }
 

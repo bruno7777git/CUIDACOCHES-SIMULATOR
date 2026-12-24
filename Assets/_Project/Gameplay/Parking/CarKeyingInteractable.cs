@@ -1,6 +1,7 @@
 using UnityEngine;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
+using Cuidacoches.Gameplay.Crime;
 using Cuidacoches.Gameplay.Vehicles;
 
 namespace Cuidacoches.Gameplay.Parking
@@ -59,7 +60,7 @@ namespace Cuidacoches.Gameplay.Parking
 
             string id = targetCar != null ? targetCar.CarId : gameObject.name;
             EventBus.Publish(new CarScratchedEvent(id, transform.position));
-            EventBus.Publish(new CrimeCommittedEvent(CrimeType.Vandalism, transform.position, "Player", 12f, false));
+            EventBus.Publish(new CrimeCommittedEvent(CrimeType.Vandalism, transform.position, "Player", 12f, CrimeMaskUtility.IsPlayerMasked()));
         }
     }
 }

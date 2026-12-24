@@ -10,6 +10,7 @@ namespace Cuidacoches.Gameplay.AI
     /// </summary>
     [RequireComponent(typeof(NpcBrain))]
     [RequireComponent(typeof(Damageable))]
+    [RequireComponent(typeof(PerceptionSensor))]
     public class PedestrianAI : MonoBehaviour
     {
         [SerializeField] private Transform[] patrolPoints;

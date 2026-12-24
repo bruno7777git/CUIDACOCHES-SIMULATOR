@@ -235,7 +235,8 @@ namespace Cuidacoches.Gameplay.Combat
                     NpcRole.Shopkeeper => CrimeType.CivilianAssault,
                     _ => CrimeType.Assault
                 };
-                EventBus.Publish(new CrimeCommittedEvent(crime, target.transform.position, "Player", 14f, false));
+                bool masked = _equipment != null && _equipment.IsMasked;
+                EventBus.Publish(new CrimeCommittedEvent(crime, target.transform.position, "Player", 14f, masked));
             }
 
             if (result.WeaponBroken)
