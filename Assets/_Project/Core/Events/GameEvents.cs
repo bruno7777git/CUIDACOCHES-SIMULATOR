@@ -654,4 +654,54 @@ namespace Cuidacoches.Core.Events
             NewOwnerId = newOwnerId;
         }
     }
+
+    public readonly struct WorkerHiredEvent
+    {
+        public readonly string WorkerId;
+        public readonly string AssignedZoneId;
+
+        public WorkerHiredEvent(string workerId, string assignedZoneId)
+        {
+            WorkerId = workerId;
+            AssignedZoneId = assignedZoneId;
+        }
+    }
+
+    public readonly struct WorkerFiredEvent
+    {
+        public readonly string WorkerId;
+        public readonly string ZoneId;
+
+        public WorkerFiredEvent(string workerId, string zoneId)
+        {
+            WorkerId = workerId;
+            ZoneId = zoneId;
+        }
+    }
+
+    public readonly struct WorkerCollectedEvent
+    {
+        public readonly string WorkerId;
+        public readonly int DeclaredPaid;
+        public readonly int SkimmedRecovered;
+
+        public WorkerCollectedEvent(string workerId, int declaredPaid, int skimmedRecovered)
+        {
+            WorkerId = workerId;
+            DeclaredPaid = declaredPaid;
+            SkimmedRecovered = skimmedRecovered;
+        }
+    }
+
+    public readonly struct WorkerSlackDetectedEvent
+    {
+        public readonly string WorkerId;
+        public readonly string ZoneId;
+
+        public WorkerSlackDetectedEvent(string workerId, string zoneId)
+        {
+            WorkerId = workerId;
+            ZoneId = zoneId;
+        }
+    }
 }
