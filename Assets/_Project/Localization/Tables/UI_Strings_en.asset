@@ -442,6 +442,130 @@ MonoBehaviour:
     m_Localized: Inventory is full
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000001
+    m_Localized: "P"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000002
+    m_Localized: "P · KEYS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000003
+    m_Localized: "WEAPON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000004
+    m_Localized: "MASK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000005
+    m_Localized: "INVENTORY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000006
+    m_Localized: "TENT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000007
+    m_Localized: "GEAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000008
+    m_Localized: "Use"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000009
+    m_Localized: "Drop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000010
+    m_Localized: "Store in tent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000011
+    m_Localized: "Take"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000012
+    m_Localized: "(empty)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000013
+    m_Localized: "Store $10"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000014
+    m_Localized: "Take $10"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000015
+    m_Localized: "BUY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000016
+    m_Localized: "SELL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000017
+    m_Localized: "Buy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000018
+    m_Localized: "Sell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000019
+    m_Localized: "Sell all"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000020
+    m_Localized: "Close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000021
+    m_Localized: "Bought {0} x{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000022
+    m_Localized: "Not enough cash!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000023
+    m_Localized: "Bag full!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000024
+    m_Localized: "Sold {0} x{1} (+${2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000025
+    m_Localized: "They won't buy that here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000026
+    m_Localized: "Sold all stolen loot (+${0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000027
+    m_Localized: "Smell surcharge applied"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000028
+    m_Localized: "Discount active"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000029
+    m_Localized: "Cash: ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000030
+    m_Localized: "Item sold"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000031
+    m_Localized: "Fence Kiosk"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

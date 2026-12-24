@@ -166,6 +166,7 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<SkillUnlockedEvent>(HandleSkillUnlocked);
             EventBus.Subscribe<PhoneMessageReceivedEvent>(HandlePhoneMessageReceived);
             EventBus.Subscribe<PhoneToggledEvent>(HandlePhoneToggled);
+            EventBus.Subscribe<ItemSoldEvent>(HandleItemSold);
         }
 
         private void UnsubscribeEvents()
@@ -199,6 +200,7 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<SkillUnlockedEvent>(HandleSkillUnlocked);
             EventBus.Unsubscribe<PhoneMessageReceivedEvent>(HandlePhoneMessageReceived);
             EventBus.Unsubscribe<PhoneToggledEvent>(HandlePhoneToggled);
+            EventBus.Unsubscribe<ItemSoldEvent>(HandleItemSold);
         }
 
         private void HandlePlayerArrested(PlayerArrestedEvent evt)
@@ -369,6 +371,11 @@ namespace Cuidacoches.UI
             _unreadMessages++;
             RefreshPhoneBadge();
             ShowToast("toast_phone_message", 0);
+        }
+
+        private void HandleItemSold(ItemSoldEvent evt)
+        {
+            ShowToast("toast_item_sold", evt.TotalRevenue);
         }
 
         private void HandlePhoneToggled(PhoneToggledEvent evt)

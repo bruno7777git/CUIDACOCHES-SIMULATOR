@@ -1013,7 +1013,10 @@
                 { "name": "Hotbar4", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000025", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Hotbar5", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000026", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Hotbar6", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000027", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Hotbar7", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000028", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "Hotbar7", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000028", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "ToggleInventory", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-000000000029", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "ToggleMask", "type": "Button", "id": "a1b2c3d4-1111-4111-8111-00000000002a", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "HotbarScroll", "type": "Value", "id": "a1b2c3d4-1111-4111-8111-00000000002b", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "a1b2c3d4-1111-4111-8111-000000000100", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -1038,7 +1041,10 @@
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000119", "path": "<Keyboard>/4", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar4", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000120", "path": "<Keyboard>/5", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar5", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000121", "path": "<Keyboard>/6", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar6", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000122", "path": "<Keyboard>/7", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar7", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000122", "path": "<Keyboard>/7", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Hotbar7", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000123", "path": "<Keyboard>/i", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ToggleInventory", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000124", "path": "<Keyboard>/m", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ToggleMask", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-1111-4111-8111-000000000125", "path": "<Mouse>/scroll", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "HotbarScroll", "isComposite": false, "isPartOfComposite": false }
             ]
         },
         {
@@ -1090,6 +1096,34 @@
                 { "name": "", "id": "a1b2c3d4-4444-4444-8444-000000000100", "path": "<Mouse>/delta", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ScrubMove", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-4444-4444-8444-000000000101", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ExitClean", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-4444-4444-8444-000000000102", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "ExitClean", "isComposite": false, "isPartOfComposite": false }
+            ]
+        },
+        {
+            "name": "OverlayUI",
+            "id": "a1b2c3d4-5555-4555-8555-000000000005",
+            "actions": [
+                { "name": "Close", "type": "Button", "id": "a1b2c3d4-5555-4555-8555-000000000510", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Point", "type": "PassThrough", "id": "a1b2c3d4-5555-4555-8555-000000000511", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Click", "type": "Button", "id": "a1b2c3d4-5555-4555-8555-000000000512", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+            ],
+            "bindings": [
+                { "name": "", "id": "a1b2c3d4-5555-4555-8555-000000000600", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Close", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-5555-4555-8555-000000000601", "path": "<Mouse>/position", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Point", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-5555-4555-8555-000000000602", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Click", "isComposite": false, "isPartOfComposite": false }
+            ]
+        },
+        {
+            "name": "LockpickMinigame",
+            "id": "a1b2c3d4-6666-4666-8666-000000000006",
+            "actions": [
+                { "name": "PinStrike", "type": "Button", "id": "a1b2c3d4-6666-4666-8666-000000000610", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Cancel", "type": "Button", "id": "a1b2c3d4-6666-4666-8666-000000000611", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+            ],
+            "bindings": [
+                { "name": "", "id": "a1b2c3d4-6666-4666-8666-000000000700", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "PinStrike", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-6666-4666-8666-000000000701", "path": "<Keyboard>/space", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "PinStrike", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-6666-4666-8666-000000000702", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Cancel", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-6666-4666-8666-000000000703", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": ";Keyboard&Mouse", "action": "Cancel", "isComposite": false, "isPartOfComposite": false }
             ]
         }
     ],

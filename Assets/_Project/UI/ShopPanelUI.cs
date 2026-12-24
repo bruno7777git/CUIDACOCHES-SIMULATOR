@@ -1,0 +1,537 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using Cuidacoches.Core;
+using Cuidacoches.Core.Events;
+using Cuidacoches.Core.Localization;
+using Cuidacoches.Data.Economy;
+using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Survival;
+
+namespace Cuidacoches.UI
+{
+    /// <summary>
+    /// Buy/Sell overlay for shops and the Kiosco Reducidor. Shows final prices (dirty surcharge
+    /// and active discounts), accepts quick keys 1-7 and localizes every label and feedback line.
+    /// </summary>
+    public class ShopPanelUI : MonoBehaviour
+    {
+        [SerializeField] private Font uiFont;
+        [SerializeField] private InputActionAsset inputActions;
+
+        private readonly List<string> _buyRowLabels = new List<string>();
+        private readonly List<string> _sellRowLabels = new List<string>();
+        private RectTransform _panelRoot;
+        private RectTransform _buyRowsContainer;
+        private RectTransform _sellRowsContainer;
+        private GameObject _buySection;
+        private GameObject _sellSection;
+        private Text _titleText;
+        private Text _moneyText;
+        private Text _noticeText;
+        private Text _feedbackText;
+        private Button _buyTabButton;
+        private Button _sellTabButton;
+        private bool _built;
+        private bool _isOpen;
+        private bool _buyTabActive = true;
+        private bool _subscribed;
+        private ShopInteractable _shop;
+        private WalletSystem _wallet;
+        private InventoryBag _bag;
+        private bool _isDirty;
+        private LocaleService _locale;
+        private InputAction _closeAction;
+        private WalletSystem _depWallet;
+        private InventoryBag _depBag;
+        private SurvivalRuntime _depSurvival;
+
+        public bool IsOpen => _isOpen;
+        public bool IsBuyTabActive => _buyTabActive;
+        public Text TitleText => _titleText;
+        public Text MoneyText => _moneyText;
+        public Text NoticeText => _noticeText;
+        public Text FeedbackText => _feedbackText;
+        public IReadOnlyList<string> BuyRowLabels => _buyRowLabels;
+        public IReadOnlyList<string> SellRowLabels => _sellRowLabels;
+        public Button BuyTabButton => _buyTabButton;
+        public Button SellTabButton => _sellTabButton;
+
+        public void ConfigureDependencies(WalletSystem wallet, InventoryBag bag, SurvivalRuntime survival = null, InputActionAsset actions = null)
+        {
+            _depWallet = wallet;
+            _depBag = bag;
+            _depSurvival = survival;
+            if (actions != null) BindInput(actions);
+            SubscribeEvents();
+        }
+
+        public void SetLocaleService(LocaleService locale)
+        {
+            _locale = locale;
+            if (_isOpen) RefreshUi();
+        }
+
+        public void BindInput(InputActionAsset actions)
+        {
+            inputActions = actions;
+            if (actions == null)
+            {
+                _closeAction = null;
+                return;
+            }
+            var overlay = actions.FindActionMap("OverlayUI", false);
+            _closeAction = overlay != null ? overlay.FindAction("Close", false) : null;
+        }
+
+        private void OnDestroy()
+        {
+            if (_subscribed)
+            {
+                _subscribed = false;
+                EventBus.Unsubscribe<ShopToggledEvent>(HandleShopToggled);
+            }
+        }
+
+        private void Update()
+        {
+            if (!_isOpen) return;
+            if (_closeAction != null && _closeAction.WasPressedThisFrame())
+            {
+                Close();
+            }
+        }
+
+        private void SubscribeEvents()
+        {
+            if (_subscribed) return;
+            _subscribed = true;
+            EventBus.Subscribe<ShopToggledEvent>(HandleShopToggled);
+        }
+
+        private void HandleShopToggled(ShopToggledEvent evt)
+        {
+            if (!evt.IsOpen)
+            {
+                Close();
+                return;
+            }
+            if (_depWallet == null || _depBag == null) return;
+            var shop = ResolveShop(evt.ShopId);
+            if (shop == null) return;
+            bool dirty = _depSurvival != null && _depSurvival.Effects != null && _depSurvival.Effects.HasSmellDebuff;
+            Open(shop, _depWallet, _depBag, dirty);
+        }
+
+        private static ShopInteractable ResolveShop(string shopId)
+        {
+            if (string.IsNullOrEmpty(shopId)) return null;
+            var all = FindObjectsByType<ShopInteractable>(FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] != null && all[i].ShopId == shopId) return all[i];
+            }
+            return null;
+        }
+
+        public void Open(ShopInteractable shop, WalletSystem wallet, InventoryBag bag, bool isDirty)
+        {
+            _shop = shop;
+            _wallet = wallet;
+            _bag = bag;
+            _isDirty = isDirty;
+            _buyTabActive = true;
+            _feedbackMessage = string.Empty;
+            EnsureBuilt();
+            _isOpen = true;
+            if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
+            RefreshUi();
+        }
+
+        public void Close()
+        {
+            if (!_isOpen) return;
+            _isOpen = false;
+            if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
+            EventBus.Publish(new ShopToggledEvent(false, _shop != null ? _shop.ShopId : string.Empty));
+        }
+
+        public void ShowBuyTab()
+        {
+            _buyTabActive = true;
+            if (_isOpen) RefreshUi();
+        }
+
+        public void ShowSellTab()
+        {
+            _buyTabActive = false;
+            if (_isOpen) RefreshUi();
+        }
+
+        public bool BuyAt(int catalogIndex)
+        {
+            if (_shop == null || _shop.Inventory == null || _shop.Inventory.Items == null) return false;
+            var items = _shop.Inventory.Items;
+            if (catalogIndex < 0 || catalogIndex >= items.Length) return false;
+            var item = items[catalogIndex];
+            if (item == null) return false;
+
+            bool ok = _shop.TryBuyItem(item, _wallet, _bag, _isDirty);
+            if (ok)
+            {
+                _feedbackMessage = Format("shop_feedback_bought", ShortName(item), 1);
+            }
+            else
+            {
+                if (_bag != null && !_bag.CanAdd(item, 1)) _feedbackMessage = Loc("shop_feedback_bag_full");
+                else
+                {
+                    int price = _shop.GetBuyPrice(item, _isDirty);
+                    if (_wallet == null || _wallet.Balance < price) _feedbackMessage = Loc("shop_feedback_no_money");
+                    else _feedbackMessage = Loc("shop_feedback_cannot_sell");
+                }
+            }
+            if (_isOpen) RefreshUi();
+            return ok;
+        }
+
+        public bool SellAt(int bagSlotIndex)
+        {
+            if (_shop == null || _bag == null || bagSlotIndex < 0 || bagSlotIndex >= _bag.Slots.Count) return false;
+            var slot = _bag.Slots[bagSlotIndex];
+            if (slot == null || slot.Item == null || slot.Count <= 0) return false;
+            var item = slot.Item;
+            int price = _shop.GetSellPrice(item);
+
+            bool ok = _shop.TrySellAtSlot(bagSlotIndex, 1, _wallet, _bag);
+            _feedbackMessage = ok
+                ? Format("shop_feedback_sold", ShortName(item), 1, price)
+                : Loc("shop_feedback_cannot_sell");
+            if (_isOpen) RefreshUi();
+            return ok;
+        }
+
+        public int SellAllStolen()
+        {
+            if (_shop == null || _wallet == null || _bag == null) return 0;
+            int before = _wallet.Balance;
+            int sold = _shop.TrySellAllStolen(_wallet, _bag);
+            int revenue = _wallet.Balance - before;
+            _feedbackMessage = sold > 0
+                ? Format("shop_feedback_sold_all", revenue)
+                : Loc("shop_feedback_cannot_sell");
+            if (_isOpen) RefreshUi();
+            return sold;
+        }
+
+        private string _feedbackMessage = string.Empty;
+
+        private void RefreshUi()
+        {
+            if (!_built) return;
+            string shopId = _shop != null ? _shop.ShopId : string.Empty;
+            _titleText.text = Loc(ShopTitleKey(shopId));
+            _moneyText.text = _wallet != null ? Format("shop_money", _wallet.Balance) : Format("shop_money", 0);
+
+            string notice = string.Empty;
+            if (_isDirty) notice = Loc("shop_dirty_warning");
+            else if (_shop != null && _shop.HasActiveDiscount) notice = Loc("shop_discount_active");
+            _noticeText.text = notice;
+            _feedbackText.text = _feedbackMessage;
+
+            if (_buyTabButton != null && _buyTabButton.GetComponentInChildren<Text>() != null)
+                _buyTabButton.GetComponentInChildren<Text>().text = Loc("shop_tab_buy");
+            if (_sellTabButton != null && _sellTabButton.GetComponentInChildren<Text>() != null)
+                _sellTabButton.GetComponentInChildren<Text>().text = Loc("shop_tab_sell");
+
+            _buySection.SetActive(_buyTabActive);
+            _sellSection.SetActive(!_buyTabActive);
+            RebuildBuyRows();
+            RebuildSellRows();
+        }
+
+        private static string ShopTitleKey(string shopId)
+        {
+            if (shopId == "feria") return "shop_title_feria";
+            if (shopId == "contacto") return "shop_title_contacto";
+            if (shopId == "kiosco_reducidor") return "shop_title_reducidor";
+            return "shop_title_almacen";
+        }
+
+        private void RebuildBuyRows()
+        {
+            ClearChildren(_buyRowsContainer);
+            _buyRowLabels.Clear();
+            if (_shop == null || _shop.Inventory == null || _shop.Inventory.Items == null)
+            {
+                CreateRowText(_buyRowsContainer, Loc("inventory_empty"), 0f);
+                return;
+            }
+            var items = _shop.Inventory.Items;
+            int row = 0;
+            for (int i = 0; i < items.Length; i++)
+            {
+                var item = items[i];
+                if (item == null) continue;
+                int price = _shop.GetBuyPrice(item, _isDirty);
+                string label = $"{ShortName(item)}  ${price}";
+                _buyRowLabels.Add(label);
+                var rowGo = CreateRowRoot(_buyRowsContainer, $"BuyRow_{i}", row * 30f, 520f);
+                var text = CreateRowText(rowGo.transform, label, 0f);
+                text.rectTransform.sizeDelta = new Vector2(360f, 26f);
+                text.alignment = TextAnchor.MiddleLeft;
+                int captured = i;
+                CreateActionButton(rowGo.transform, "BuyButton", Loc("shop_buy_button"), new Vector2(190f, 0f), new Vector2(110f, 24f), () => BuyAt(captured));
+                row++;
+            }
+            if (row == 0) CreateRowText(_buyRowsContainer, Loc("inventory_empty"), 0f);
+        }
+
+        private void RebuildSellRows()
+        {
+            ClearChildren(_sellRowsContainer);
+            _sellRowLabels.Clear();
+            if (_bag == null)
+            {
+                CreateRowText(_sellRowsContainer, Loc("inventory_empty"), 0f);
+                return;
+            }
+            int row = 0;
+            for (int i = 0; i < _bag.Slots.Count; i++)
+            {
+                var slot = _bag.Slots[i];
+                if (slot == null || slot.Item == null || slot.Count <= 0) continue;
+                int price = _shop != null ? _shop.GetSellPrice(slot.Item) : 0;
+                string label = $"{ShortName(slot.Item)} x{slot.Count}  ${price}";
+                _sellRowLabels.Add(label);
+                var rowGo = CreateRowRoot(_sellRowsContainer, $"SellRow_{i}", row * 30f, 520f);
+                var text = CreateRowText(rowGo.transform, label, 0f);
+                text.rectTransform.sizeDelta = new Vector2(360f, 26f);
+                text.alignment = TextAnchor.MiddleLeft;
+                int captured = i;
+                CreateActionButton(rowGo.transform, "SellButton", Loc("shop_sell_button"), new Vector2(190f, 0f), new Vector2(110f, 24f), () => SellAt(captured));
+                row++;
+            }
+            if (row == 0)
+            {
+                CreateRowText(_sellRowsContainer, Loc("inventory_empty"), 0f);
+            }
+            else if (_shop != null && _shop.Inventory != null && _shop.Inventory.AcceptsStolenGoods)
+            {
+                CreateActionButton(_sellRowsContainer, "SellAllButton", Loc("shop_sell_all"), new Vector2(190f, -(row * 30f) - 16f), new Vector2(150f, 28f), () => SellAllStolen());
+            }
+        }
+
+        private void EnsureBuilt()
+        {
+            if (_built) return;
+            _built = true;
+            Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var panelGo = new GameObject("ShopPanel", typeof(RectTransform));
+            panelGo.transform.SetParent(transform, false);
+            panelGo.transform.SetAsLastSibling();
+            _panelRoot = panelGo.GetComponent<RectTransform>();
+            _panelRoot.anchorMin = new Vector2(0.5f, 0.5f);
+            _panelRoot.anchorMax = new Vector2(0.5f, 0.5f);
+            _panelRoot.pivot = new Vector2(0.5f, 0.5f);
+            _panelRoot.anchoredPosition = Vector2.zero;
+            _panelRoot.sizeDelta = new Vector2(620f, 470f);
+            var bg = panelGo.AddComponent<Image>();
+            bg.color = new Color(0.08f, 0.09f, 0.12f, 0.95f);
+
+            _titleText = CreateText(panelGo.transform, "Title", string.Empty, new Vector2(0f, 210f), new Vector2(420f, 30f), 22, font, new Color(1f, 0.85f, 0.25f));
+            _moneyText = CreateText(panelGo.transform, "Money", string.Empty, new Vector2(0f, 180f), new Vector2(420f, 24f), 16, font, new Color(0.75f, 0.95f, 0.65f));
+            _noticeText = CreateText(panelGo.transform, "Notice", string.Empty, new Vector2(0f, 158f), new Vector2(560f, 22f), 13, font, new Color(1f, 0.65f, 0.35f));
+
+            _buyTabButton = CreateActionButton(panelGo.transform, "BuyTabButton", "COMPRAR", new Vector2(-120f, 128f), new Vector2(180f, 28f), ShowBuyTab);
+            _sellTabButton = CreateActionButton(panelGo.transform, "SellTabButton", "VENDER", new Vector2(120f, 128f), new Vector2(180f, 28f), ShowSellTab);
+
+            var buySectionGo = new GameObject("BuySection", typeof(RectTransform));
+            buySectionGo.transform.SetParent(panelGo.transform, false);
+            _buySection = buySectionGo;
+            var buyRt = buySectionGo.GetComponent<RectTransform>();
+            buyRt.anchorMin = new Vector2(0.5f, 0.5f);
+            buyRt.anchorMax = new Vector2(0.5f, 0.5f);
+            buyRt.pivot = new Vector2(0.5f, 0.5f);
+            buyRt.anchoredPosition = new Vector2(0f, -20f);
+            buyRt.sizeDelta = new Vector2(560f, 240f);
+            _buyRowsContainer = CreateRowsContainer(buySectionGo.transform, "BuyRows", new Vector2(0f, 110f));
+
+            var sellSectionGo = new GameObject("SellSection", typeof(RectTransform));
+            sellSectionGo.transform.SetParent(panelGo.transform, false);
+            _sellSection = sellSectionGo;
+            var sellRt = sellSectionGo.GetComponent<RectTransform>();
+            sellRt.anchorMin = new Vector2(0.5f, 0.5f);
+            sellRt.anchorMax = new Vector2(0.5f, 0.5f);
+            sellRt.pivot = new Vector2(0.5f, 0.5f);
+            sellRt.anchoredPosition = new Vector2(0f, -20f);
+            sellRt.sizeDelta = new Vector2(560f, 240f);
+            _sellRowsContainer = CreateRowsContainer(sellSectionGo.transform, "SellRows", new Vector2(0f, 110f));
+
+            _feedbackText = CreateText(panelGo.transform, "Feedback", string.Empty, new Vector2(0f, -180f), new Vector2(560f, 24f), 14, font, new Color(0.95f, 0.9f, 0.55f));
+            CreateActionButton(panelGo.transform, "CloseButton", "Cerrar", new Vector2(0f, -215f), new Vector2(130f, 28f), Close);
+
+            _panelRoot.gameObject.SetActive(false);
+        }
+
+        private static RectTransform CreateRowsContainer(Transform parent, string name, Vector2 anchoredPos)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = new Vector2(560f, 240f);
+            return rt;
+        }
+
+        private static RectTransform CreateRowRoot(Transform parent, string name, float y, float width)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -y);
+            rt.sizeDelta = new Vector2(width, 28f);
+            return rt;
+        }
+
+        private static Text CreateRowText(Transform parent, string content, float y)
+        {
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var go = new GameObject("RowText", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -y);
+            rt.sizeDelta = new Vector2(560f, 26f);
+            var text = go.AddComponent<Text>();
+            text.font = font;
+            text.fontSize = 14;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            text.text = content;
+            return text;
+        }
+
+        private static Button CreateActionButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, Action onClick)
+        {
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = size;
+            var image = go.AddComponent<Image>();
+            image.color = new Color(0.18f, 0.2f, 0.28f, 0.95f);
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = image;
+            var textGo = new GameObject("Label", typeof(RectTransform));
+            textGo.transform.SetParent(go.transform, false);
+            var trt = textGo.GetComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+            var text = textGo.AddComponent<Text>();
+            text.font = font;
+            text.fontSize = 13;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            text.text = label;
+            if (onClick != null) button.onClick.AddListener(() => onClick());
+            return button;
+        }
+
+        private static Text CreateText(Transform parent, string name, string content, Vector2 anchoredPos, Vector2 size, int fontSize, Font font, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = size;
+            var text = go.AddComponent<Text>();
+            text.font = font;
+            text.fontSize = fontSize;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = color;
+            text.raycastTarget = false;
+            text.text = content;
+            return text;
+        }
+
+        private static void ClearChildren(Transform parent)
+        {
+            if (parent == null) return;
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                var child = parent.GetChild(i).gameObject;
+                if (Application.isPlaying)
+                {
+                    child.transform.SetParent(null, false);
+                    Destroy(child);
+                }
+                else
+                {
+                    DestroyImmediate(child);
+                }
+            }
+        }
+
+        private string Loc(string key)
+        {
+            var locale = _locale != null ? _locale : CoreServices.LocaleService;
+            if (locale == null) return key;
+            string value = locale.GetString("UI_Strings", key);
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? key : value;
+        }
+
+        private string Format(string key, params object[] args)
+        {
+            string pattern = Loc(key);
+            try
+            {
+                return string.Format(pattern, args);
+            }
+            catch (FormatException)
+            {
+                return pattern;
+            }
+        }
+
+        private static string ShortName(ItemSO item)
+        {
+            if (item == null) return string.Empty;
+            try
+            {
+                if (item.DisplayName != null && !item.DisplayName.IsEmpty)
+                {
+                    string localized = item.DisplayName.GetLocalizedString();
+                    if (!string.IsNullOrEmpty(localized)) return localized;
+                }
+            }
+            catch
+            {
+                // Localization tables unavailable; fall back to the stable id.
+            }
+            return item.Id;
+        }
+    }
+}

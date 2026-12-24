@@ -442,6 +442,130 @@ MonoBehaviour:
     m_Localized: "No ten\xE9s espacio en el inventario"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000001
+    m_Localized: "P"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000002
+    m_Localized: "P · LLAVES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000003
+    m_Localized: "ARMA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000004
+    m_Localized: "MÁSCARA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000005
+    m_Localized: "INVENTARIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000006
+    m_Localized: "CARPA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000007
+    m_Localized: "EQUIPO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000008
+    m_Localized: "Usar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000009
+    m_Localized: "Tirar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000010
+    m_Localized: "Guardar en carpa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000011
+    m_Localized: "Retirar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000012
+    m_Localized: "(vacío)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000013
+    m_Localized: "Guardar $10"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000014
+    m_Localized: "Retirar $10"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000015
+    m_Localized: "COMPRAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000016
+    m_Localized: "VENDER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000017
+    m_Localized: "Comprar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000018
+    m_Localized: "Vender"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000019
+    m_Localized: "Vender todo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000020
+    m_Localized: "Cerrar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000021
+    m_Localized: "Compraste {0} x{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000022
+    m_Localized: "¡Sin plata!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000023
+    m_Localized: "¡Mochila llena!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000024
+    m_Localized: "Vendiste {0} x{1} (+${2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000025
+    m_Localized: "Acá no compran eso"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000026
+    m_Localized: "Vendiste todo lo robado (+${0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000027
+    m_Localized: "Recargo por olor aplicado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000028
+    m_Localized: "Descuento activo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000029
+    m_Localized: "Dinero: ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000030
+    m_Localized: "Ítem vendido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000031
+    m_Localized: "Kiosco Reducidor"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
