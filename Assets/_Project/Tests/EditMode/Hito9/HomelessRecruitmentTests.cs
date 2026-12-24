@@ -1,6 +1,10 @@
 using NUnit.Framework;
+using UnityEngine;
 using Cuidacoches.Core.Events;
+using Cuidacoches.Core.Interfaces;
 using Cuidacoches.Core.Types;
+using Cuidacoches.Gameplay.AI;
+using Cuidacoches.Gameplay.Combat;
 using Cuidacoches.Gameplay.Empire;
 
 namespace Cuidacoches.Tests.EditMode.Hito9
@@ -46,6 +50,28 @@ namespace Cuidacoches.Tests.EditMode.Hito9
             Assert.AreEqual(0.65f, accepted.Worker.PlayerShare, 0.0001f);
             Assert.IsTrue(System.Enum.IsDefined(typeof(WorkerPersonality), accepted.Worker.Personality));
             Assert.AreEqual("bark_homeless_accept", accepted.BarkKey);
+        }
+
+        [Test]
+        public void HomelessRecruitAI_ImplementsInteractableContractSoRaycasterCanTargetIt()
+        {
+            var go = new GameObject("HomelessInteractableTest");
+            try
+            {
+                go.AddComponent<NpcBrain>();
+                go.AddComponent<Damageable>();
+                var recruit = go.AddComponent<HomelessRecruitAI>();
+
+                Assert.IsInstanceOf<IInteractable>(recruit);
+                Assert.IsTrue(recruit.CanInteract);
+                Assert.AreEqual("UI_Strings", recruit.PromptTable);
+                Assert.AreEqual("prompt_offer_job", recruit.PromptKey);
+                Assert.AreEqual("E", recruit.KeyHint);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
     }
 }

@@ -26,7 +26,7 @@ namespace Cuidacoches.Gameplay.Empire
     public sealed class HomelessRecruitmentEvaluator
     {
         public const float RefusalThreshold = 0.45f;
-        public const float RefusalCooldownHours = 6f;
+        public const float RefusalCooldownHours = 2f;
         public const string AcceptBarkKey = "bark_homeless_accept";
         public const string CooldownBarkKey = "bark_homeless_cooldown";
 

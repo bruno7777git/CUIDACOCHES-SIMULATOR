@@ -13,7 +13,7 @@ namespace Cuidacoches.Gameplay.AI
     /// cooldown o aceptacion, y en ese caso lo suma a la plantilla y lo asigna a una cuadra libre.
     /// </summary>
     [RequireComponent(typeof(NpcBrain))]
-    public class HomelessRecruitAI : MonoBehaviour
+    public class HomelessRecruitAI : MonoBehaviour, IInteractable
     {
         private NpcBrain _brain;
         private Damageable _damageable;
