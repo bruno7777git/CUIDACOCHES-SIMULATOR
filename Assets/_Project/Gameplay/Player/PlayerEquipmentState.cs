@@ -24,6 +24,7 @@ namespace Cuidacoches.Gameplay.Player
         }
 
         public int SelectedSlotIndex => _selectedSlotIndex;
+        public InventoryBag Bag => _bag;
         public bool HasWeaponEquipped => _equippedWeapon != null;
         public bool IsMasked => _equippedGearIds.ContainsKey(GearSlot.FaceMask);
         public string EquippedMaskItemId => IsMasked ? _equippedGearIds[GearSlot.FaceMask] : string.Empty;

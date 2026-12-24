@@ -15,8 +15,17 @@ namespace Cuidacoches.Gameplay.Economy
     {
         private readonly List<InventorySlot> _slots;
 
-        public int TotalSlots { get; }
+        public int TotalSlots { get; private set; }
         public IReadOnlyList<InventorySlot> Slots => _slots;
+
+        /// <summary>Agranda la mochila en el lugar para que HUD y paneles conserven la misma referencia.</summary>
+        public void ExpandTo(int minSlots)
+        {
+            int target = Math.Max(TotalSlots, minSlots);
+            if (target < 1) target = 1;
+            while (_slots.Count < target) _slots.Add(new InventorySlot());
+            TotalSlots = target;
+        }
 
         public int OccupiedSlots
         {
