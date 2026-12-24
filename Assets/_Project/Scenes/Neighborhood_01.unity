@@ -20086,11 +20086,14 @@ MonoBehaviour:
   weatherSystem: {fileID: 855306374}
   cityEventSystem: {fileID: 1896469677}
   itemCatalog:
-  - {fileID: 11400000, guid: 5ba0e54354f53ea42a44e8960a9c26b5, type: 2}
+  - {fileID: 11400000, guid: 0cdc4ab030b30e14abf155b0ce4d39ca, type: 2}
+  - {fileID: 11400000, guid: a0dcda743e1feba41ac41bbe442c35d8, type: 2}
+  - {fileID: 11400000, guid: 2accf88ed4fd7e047810343324727628, type: 2}
+  - {fileID: 11400000, guid: 90bd5c2c61125e84b9c68628620c9a70, type: 2}
   - {fileID: 11400000, guid: 6a0f1653ae421344ba0077c5ecbe6843, type: 2}
+  - {fileID: 11400000, guid: 5ba0e54354f53ea42a44e8960a9c26b5, type: 2}
   - {fileID: 11400000, guid: 2c3f3ca34a4dcda4aa0b826acf675b31, type: 2}
   - {fileID: 11400000, guid: de37a9dc23501b44f8b87acff502b548, type: 2}
-  - {fileID: 11400000, guid: 90bd5c2c61125e84b9c68628620c9a70, type: 2}
   - {fileID: 11400000, guid: 3cf1d298702118e4ca456a9c715c3760, type: 2}
   - {fileID: 11400000, guid: b210c363f159d4541ada551807b3704f, type: 2}
   - {fileID: 11400000, guid: 404b7aa9460c303429844093ae92d0dc, type: 2}
@@ -20103,6 +20106,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 441b7638505018d4aa98c26315c8d6a8, type: 2}
   - {fileID: 11400000, guid: 2788da319837ecb43b10a0935fc76a5f, type: 2}
   - {fileID: 11400000, guid: 2e2c6578e049bfc44b5e3514e9826fb1, type: 2}
+  - {fileID: 11400000, guid: 2b26189f7b9585f47bc1458c53b3b29f, type: 2}
+  - {fileID: 11400000, guid: ef2f1b71819b3e14cb10bb496d5a9869, type: 2}
+  - {fileID: 11400000, guid: 6cc1394fde8eb054eb889716821bcc5a, type: 2}
+  - {fileID: 11400000, guid: 22bff183f9f6b6d42ae44101761e4e1b, type: 2}
+  - {fileID: 11400000, guid: 111b9ca4729999a4dbbeced5e60da344, type: 2}
 --- !u!4 &888723715
 Transform:
   m_ObjectHideFlags: 0
