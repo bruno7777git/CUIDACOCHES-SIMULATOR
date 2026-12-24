@@ -83,6 +83,8 @@ namespace Cuidacoches.Gameplay.AI
 
             HasBeenRecruited = true;
             if (_brain != null) _brain.SetState(NpcBrainState.Idle);
+            var marker = transform.Find("RecruitMarker");
+            if (marker != null) marker.gameObject.SetActive(false);
             if (runtime == null) return;
 
             var zone = FindAssignableZone();

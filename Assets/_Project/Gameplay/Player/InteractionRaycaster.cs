@@ -52,28 +52,34 @@ namespace Cuidacoches.Gameplay.Player
 
         private void Update()
         {
-            if (targetCamera != null)
-            {
-                Ray ray = targetCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-                IInteractable hitInteractable = null;
-                var hits = Physics.RaycastAll(ray, maxDistance, interactMask, QueryTriggerInteraction.Collide);
-                float bestDist = float.MaxValue;
-                for (int i = 0; i < hits.Length; i++)
-                {
-                    var candidate = hits[i].collider.GetComponentInParent<IInteractable>();
-                    if (candidate != null && candidate.CanInteract && hits[i].distance < bestDist)
-                    {
-                        bestDist = hits[i].distance;
-                        hitInteractable = candidate;
-                    }
-                }
-                EvaluateTarget(hitInteractable);
-            }
-
+            RefreshTargetNow();
             if (CurrentTarget != null && _interactAction != null && _interactAction.WasPressedThisFrame())
             {
                 TryInteractCurrent();
             }
+        }
+
+        /// <summary>
+        /// Recalcula el objetivo bajo la mira en el acto. Lo usan los controladores de
+        /// estacionamiento para cederle prioridad al interactuable apuntado sin depender del orden de Update.
+        /// </summary>
+        public void RefreshTargetNow()
+        {
+            if (targetCamera == null) return;
+            Ray ray = targetCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            IInteractable hitInteractable = null;
+            var hits = Physics.RaycastAll(ray, maxDistance, interactMask, QueryTriggerInteraction.Collide);
+            float bestDist = float.MaxValue;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var candidate = hits[i].collider.GetComponentInParent<IInteractable>();
+                if (candidate != null && candidate.CanInteract && hits[i].distance < bestDist)
+                {
+                    bestDist = hits[i].distance;
+                    hitInteractable = candidate;
+                }
+            }
+            EvaluateTarget(hitInteractable);
         }
 
         public void EvaluateTarget(IInteractable hitTarget)

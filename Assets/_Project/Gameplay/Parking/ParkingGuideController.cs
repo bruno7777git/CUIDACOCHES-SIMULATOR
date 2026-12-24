@@ -39,6 +39,7 @@ namespace Cuidacoches.Gameplay.Parking
         private CurbSpotQueryResult _lastAimSpot;
         private bool _showingGuidePrompt;
         private WeatherSystem _weatherSystem;
+        private InteractionRaycaster _raycaster;
 
         public bool IsGuiding => _session != null && _activeCar != null;
         public bool IsBusy => IsGuiding || (_pendingAlignCar != null && _pendingAlignCar.State == CarState.Aligning);
@@ -46,6 +47,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Awake()
         {
+            _raycaster = GetComponent<InteractionRaycaster>();
             BindInput();
         }
 
@@ -216,6 +218,18 @@ namespace Cuidacoches.Gameplay.Parking
         {
             if (streetZone == null || trafficSpawner == null || playerCamera == null) return;
 
+            if (_raycaster != null)
+            {
+                _raycaster.RefreshTargetNow();
+                if (_raycaster.CurrentTarget != null)
+                {
+                    ghostPreview?.Hide();
+                    _hasValidAimSpot = false;
+                    ResetGuidePromptSilently();
+                    return;
+                }
+            }
+
             CarAIController waitingCar = trafficSpawner.GetFirstWaitingCar();
             if (waitingCar == null || waitingCar.Archetype == null)
             {
@@ -226,7 +240,8 @@ namespace Cuidacoches.Gameplay.Parking
             }
 
             Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            if (Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask))
+            if (Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask)
+                && ParkingAimFilter.IsStreetSurface(hit.collider))
             {
                 float aimMeters = streetZone.WorldToCurbMeters(hit.point);
                 _lastAimSpot = streetZone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
@@ -335,8 +350,13 @@ namespace Cuidacoches.Gameplay.Parking
         private void ClearGuidePrompt()
         {
             if (!_showingGuidePrompt) return;
-            _showingGuidePrompt = false;
+            ResetGuidePromptSilently();
             EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+        }
+
+        private void ResetGuidePromptSilently()
+        {
+            _showingGuidePrompt = false;
         }
     }
 }

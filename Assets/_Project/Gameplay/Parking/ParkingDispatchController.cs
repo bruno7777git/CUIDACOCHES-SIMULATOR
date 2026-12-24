@@ -131,35 +131,58 @@ namespace Cuidacoches.Gameplay.Parking
 
         private TrafficSpawner ResolveActiveSpawner(out StreetZone activeZone)
         {
-            TrafficSpawner best = trafficSpawner;
-            StreetZone bestZone = streetZone;
-            float bestDist = bestZone != null ? Vector3.Distance(transform.position, bestZone.CurbMetersToWorld(bestZone.CurbLengthMeters * 0.5f)) : float.MaxValue;
-            if (extraSpawners == null) { activeZone = bestZone; return best; }
-            for (int i = 0; i < extraSpawners.Length; i++)
+            activeZone = null;
+            TrafficSpawner best = null;
+            StreetZone bestZone = null;
+            float bestDist = float.MaxValue;
+            ConsiderSpawner(trafficSpawner, ref best, ref bestZone, ref bestDist);
+            if (extraSpawners != null)
             {
-                var spawner = extraSpawners[i];
-                if (spawner == null || spawner.Zone == null) continue;
-                if (spawner.GetFirstWaitingCar() == null) continue;
-                float dist = Vector3.Distance(transform.position, spawner.Zone.CurbMetersToWorld(spawner.Zone.CurbLengthMeters * 0.5f));
-                if (best == null || best.GetFirstWaitingCar() == null || dist < bestDist)
+                for (int i = 0; i < extraSpawners.Length; i++)
                 {
-                    best = spawner;
-                    bestZone = spawner.Zone;
-                    bestDist = dist;
+                    ConsiderSpawner(extraSpawners[i], ref best, ref bestZone, ref bestDist);
                 }
             }
             activeZone = bestZone;
             return best;
         }
 
+        private void ConsiderSpawner(
+            TrafficSpawner spawner,
+            ref TrafficSpawner best,
+            ref StreetZone bestZone,
+            ref float bestDist)
+        {
+            if (spawner == null || spawner.Zone == null) return;
+            var waitingCar = spawner.GetFirstWaitingCar();
+            if (waitingCar == null || waitingCar.Archetype == null) return;
+            var zone = spawner.Zone;
+            float dist = Vector3.Distance(transform.position, zone.CurbMetersToWorld(zone.CurbLengthMeters * 0.5f));
+            float maxRange = Mathf.Max(12f, zone.CurbLengthMeters * 0.5f + 10f);
+            if (dist > maxRange) return;
+            if (best == null || dist < bestDist)
+            {
+                best = spawner;
+                bestZone = zone;
+                bestDist = dist;
+            }
+        }
+
         private void Update()
         {
             if (_isValetDriving || streetZone == null || playerCamera == null) return;
             if (manualGuideController != null && manualGuideController.IsBusy) return;
-            if ((_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning) || (_raycaster != null && _raycaster.CurrentTarget != null))
+            if (_raycaster != null) _raycaster.RefreshTargetNow();
+            if ((_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning))
             {
                 ghostPreview?.Hide();
                 ClearPrompt();
+                return;
+            }
+            if (_raycaster != null && _raycaster.CurrentTarget != null)
+            {
+                ghostPreview?.Hide();
+                ResetPromptSilently();
                 return;
             }
 
@@ -178,31 +201,34 @@ namespace Cuidacoches.Gameplay.Parking
             {
                 Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
                 CurbSpotQueryResult spot = default;
-                if (Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask))
+                bool aimingStreet = Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask)
+                                    && ParkingAimFilter.IsStreetSurface(hit.collider);
+                if (aimingStreet)
                 {
                     float aimMeters = zone.WorldToCurbMeters(hit.point);
                     spot = zone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
                     ghostPreview?.Show(zone, spot, waitingCar.Archetype.WidthMeters);
+                    PublishPrompt(autoParkUnlocked ? "prompt_accept_valet" : "prompt_accept_valet_manual", "E");
+                    if (_interactAction != null && _interactAction.WasPressedThisFrame())
+                    {
+                        AcceptValetOffer(waitingCar);
+                    }
+                    else if (_rejectAction != null && _rejectAction.WasPressedThisFrame())
+                    {
+                        RejectValetOffer(waitingCar, spot);
+                    }
                 }
                 else
                 {
                     ghostPreview?.Hide();
-                }
-
-                PublishPrompt(autoParkUnlocked ? "prompt_accept_valet" : "prompt_accept_valet_manual", "E");
-                if (_interactAction != null && _interactAction.WasPressedThisFrame())
-                {
-                    AcceptValetOffer(waitingCar);
-                }
-                else if (_rejectAction != null && _rejectAction.WasPressedThisFrame())
-                {
-                    RejectValetOffer(waitingCar, spot);
+                    ClearPrompt();
                 }
                 return;
             }
 
             Ray r = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            if (Physics.Raycast(r, out RaycastHit curbHit, aimMaxDistance, curbRaycastMask))
+            if (Physics.Raycast(r, out RaycastHit curbHit, aimMaxDistance, curbRaycastMask)
+                && ParkingAimFilter.IsStreetSurface(curbHit.collider))
             {
                 float aimMeters = zone.WorldToCurbMeters(curbHit.point);
                 var query = zone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
@@ -251,9 +277,14 @@ namespace Cuidacoches.Gameplay.Parking
         private void ClearPrompt()
         {
             if (!_showingPrompt) return;
+            ResetPromptSilently();
+            EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+        }
+
+        private void ResetPromptSilently()
+        {
             _showingPrompt = false;
             _lastPromptKey = null;
-            EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
         }
     }
 }
