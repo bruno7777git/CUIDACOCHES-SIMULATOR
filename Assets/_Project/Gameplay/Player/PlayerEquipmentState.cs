@@ -107,17 +107,33 @@ namespace Cuidacoches.Gameplay.Player
                 for (int i = 0; i < slots.Count; i++)
                 {
                     GearSlot slot = slots[i];
-                    if (FindGearItem(slot) == null)
+                    string equippedId = _equippedGearIds[slot];
+                    if (!HasGearItemById(slot, equippedId))
                     {
-                        string previousId = _equippedGearIds[slot];
                         _equippedGearIds.Remove(slot);
                         if (slot == GearSlot.FaceMask)
                         {
-                            EventBus.Publish(new EquipmentChangedEvent(GearSlot.FaceMask, previousId, false));
+                            EventBus.Publish(new EquipmentChangedEvent(GearSlot.FaceMask, equippedId, false));
                         }
                     }
                 }
             }
+        }
+
+        private bool HasGearItemById(GearSlot gearSlot, string itemId)
+        {
+            if (_bag == null || gearSlot == GearSlot.None || string.IsNullOrEmpty(itemId)) return false;
+            var slots = _bag.Slots;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var slot = slots[i];
+                if (slot != null && slot.Item != null && slot.Count > 0 &&
+                    slot.Item.GearSlot == gearSlot && slot.Item.Id == itemId)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>

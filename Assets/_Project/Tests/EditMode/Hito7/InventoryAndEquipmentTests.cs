@@ -126,6 +126,34 @@ namespace Cuidacoches.Tests.EditMode.Hito7
         }
 
         [Test]
+        public void Equipment_RemovingEquippedMask_WhileAnotherMaskRemains_UnequipsSafely()
+        {
+            var maskA = MakeItem("mask_a", ItemCategory.Gear, GearSlot.FaceMask, maxStack: 1);
+            var maskB = MakeItem("mask_b", ItemCategory.Gear, GearSlot.FaceMask, maxStack: 1);
+            try
+            {
+                var bag = new InventoryBag(4);
+                bag.TryAdd(maskA, 1);
+                var equipment = new PlayerEquipmentState(bag);
+                Assert.IsTrue(equipment.ToggleMask());
+                Assert.AreEqual("mask_a", equipment.EquippedMaskItemId);
+                bag.TryAdd(maskB, 1);
+
+                int slotA = bag.FindItemSlot("mask_a");
+                bag.RemoveAtSlot(slotA, 1);
+                equipment.ReconcileWithInventory(bag);
+
+                Assert.IsFalse(equipment.IsMasked);
+                Assert.AreEqual(string.Empty, equipment.EquippedMaskItemId);
+            }
+            finally
+            {
+                Object.DestroyImmediate(maskA);
+                Object.DestroyImmediate(maskB);
+            }
+        }
+
+        [Test]
         public void Equipment_SelectingLockpickSlot_SetsIsLockpickActive()
         {
             var lockpick = MakeItem("item_lockpick", ItemCategory.Tool, maxStack: 1);

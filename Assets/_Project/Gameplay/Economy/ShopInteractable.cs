@@ -96,10 +96,9 @@ namespace Cuidacoches.Gameplay.Economy
 
         public int GetSellPrice(ItemSO item)
         {
-            if (item == null) return 0;
-            int baseValue = item.SellValue > 0 ? item.SellValue : Mathf.RoundToInt(item.Price * 0.5f);
+            if (item == null || item.SellValue <= 0) return 0;
             float mult = shopInventory != null && shopInventory.SellPriceMultiplier > 0f ? shopInventory.SellPriceMultiplier : 1f;
-            return Mathf.Max(0, Mathf.RoundToInt(baseValue * mult));
+            return Mathf.Max(0, Mathf.RoundToInt(item.SellValue * mult));
         }
 
         public bool TryBuyItem(ItemSO item, WalletSystem wallet, InventoryBag bag, bool isDirty = false)
@@ -136,6 +135,7 @@ namespace Cuidacoches.Gameplay.Economy
             if (item.IsStolenGoods && !shopInventory.AcceptsStolenGoods) return false;
 
             int pricePerUnit = GetSellPrice(item);
+            if (pricePerUnit <= 0) return false;
             int removed = bag.RemoveAtSlot(slotIndex, quantity);
             if (removed <= 0) return false;
             int revenue = pricePerUnit * removed;
@@ -155,6 +155,7 @@ namespace Cuidacoches.Gameplay.Economy
                 var slot = bag.Slots[i];
                 if (slot == null || slot.Item == null || slot.Count <= 0 || !slot.Item.IsStolenGoods) continue;
                 var item = slot.Item;
+                if (GetSellPrice(item) <= 0) continue;
                 int quantity = slot.Count;
                 int removed = bag.RemoveAtSlot(i, quantity);
                 if (removed <= 0) continue;

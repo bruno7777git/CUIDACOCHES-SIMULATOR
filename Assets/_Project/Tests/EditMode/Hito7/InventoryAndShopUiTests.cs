@@ -274,6 +274,48 @@ namespace Cuidacoches.Tests.EditMode.Hito7
         }
 
         [Test]
+        public void ShopPanelUI_RefreshesOnExternalInventoryAndMoneyEvents()
+        {
+            var lookup = BuildLocaleLookup();
+            var locale = new LocaleService(lookup);
+            var root = new GameObject("ShopHudEvents", typeof(RectTransform));
+            var so = ScriptableObject.CreateInstance<ShopInventorySO>();
+            so.ShopId = "kiosco_reducidor";
+            so.AcceptsStolenGoods = true;
+            so.SellPriceMultiplier = 1f;
+            var watch = ScriptableObject.CreateInstance<ItemSO>();
+            watch.Id = "watch";
+            watch.SellValue = 40;
+            watch.MaxStack = 1;
+            var shopGo = new GameObject("FenceShopEvents");
+            try
+            {
+                var shop = shopGo.AddComponent<ShopInteractable>();
+                shop.Configure(so);
+                var bag = new InventoryBag(4);
+                var wallet = new WalletSystem(20);
+                var panel = root.AddComponent<ShopPanelUI>();
+                panel.SetLocaleService(locale);
+                panel.Open(shop, wallet, bag, false);
+                panel.ShowSellTab();
+
+                Assert.IsTrue(bag.TryAdd(watch, 1));
+                Assert.AreEqual(1, panel.SellRowLabels.Count);
+                Assert.IsTrue(panel.SellRowLabels[0].Contains("watch"));
+
+                wallet.AddMoney(5, TransactionSource.FenceSale);
+                Assert.AreEqual("Dinero: $25", panel.MoneyText.text);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(shopGo);
+                Object.DestroyImmediate(so);
+                Object.DestroyImmediate(watch);
+            }
+        }
+
+        [Test]
         public void Hito7InputActionsAndLocalizationKeys_Exist()
         {
             var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");

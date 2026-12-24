@@ -98,7 +98,19 @@ namespace Cuidacoches.UI
             {
                 _subscribed = false;
                 EventBus.Unsubscribe<ShopToggledEvent>(HandleShopToggled);
+                EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
+                EventBus.Unsubscribe<MoneyChangedEvent>(HandleMoneyChanged);
             }
+        }
+
+        private void HandleInventoryChanged(InventoryChangedEvent evt)
+        {
+            if (_isOpen) RefreshUi();
+        }
+
+        private void HandleMoneyChanged(MoneyChangedEvent evt)
+        {
+            if (_isOpen) RefreshUi();
         }
 
         private void Update()
@@ -116,6 +128,8 @@ namespace Cuidacoches.UI
             if (_subscribed) return;
             _subscribed = true;
             EventBus.Subscribe<ShopToggledEvent>(HandleShopToggled);
+            EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
+            EventBus.Subscribe<MoneyChangedEvent>(HandleMoneyChanged);
         }
 
         private void HandleShopToggled(ShopToggledEvent evt)
@@ -152,8 +166,9 @@ namespace Cuidacoches.UI
             _buyTabActive = true;
             _feedbackMessage = string.Empty;
             EnsureBuilt();
+            SubscribeEvents();
             _isOpen = true;
-            if (_fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
+            if (Application.isPlaying && _fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
             if (_fps != null)
             {
                 _fps.SetMovementLocked(true);
@@ -322,6 +337,7 @@ namespace Cuidacoches.UI
                 var slot = _bag.Slots[i];
                 if (slot == null || slot.Item == null || slot.Count <= 0) continue;
                 int price = _shop != null ? _shop.GetSellPrice(slot.Item) : 0;
+                if (price <= 0) continue;
                 string label = $"{ShortName(slot.Item)} x{slot.Count}  ${price}";
                 _sellRowLabels.Add(label);
                 var rowGo = CreateRowRoot(_sellRowsContainer, $"SellRow_{i}", row * 30f, 520f);

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Cuidacoches.Core;
+using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Localization;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Economy;
@@ -42,6 +43,7 @@ namespace Cuidacoches.UI
         private InputAction _closeAction;
         private InputAction _pauseAction;
         private FirstPersonController _fps;
+        private bool _subscribed;
 
         public bool IsOpen => _isOpen;
         public bool IsTentMode => _isTentMode;
@@ -105,9 +107,14 @@ namespace Cuidacoches.UI
         {
             if (inputActions == null) BindInput(null);
             EnsureBuilt();
+            if (!_subscribed)
+            {
+                _subscribed = true;
+                EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
+            }
             _isOpen = true;
             _isTentMode = includeTentStash;
-            if (_fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
+            if (Application.isPlaying && _fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
             if (_fps != null)
             {
                 _fps.SetMovementLocked(true);
@@ -126,6 +133,20 @@ namespace Cuidacoches.UI
             {
                 _fps.SetMovementLocked(false);
                 _fps.SetPauseSuppressed(false);
+            }
+        }
+
+        private void HandleInventoryChanged(InventoryChangedEvent evt)
+        {
+            if (_isOpen) RefreshUi();
+        }
+
+        private void OnDestroy()
+        {
+            if (_subscribed)
+            {
+                _subscribed = false;
+                EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
             }
         }
 

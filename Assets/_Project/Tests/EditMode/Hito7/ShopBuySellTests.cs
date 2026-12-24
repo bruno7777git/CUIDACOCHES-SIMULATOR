@@ -145,6 +145,34 @@ namespace Cuidacoches.Tests.EditMode.Hito7
         }
 
         [Test]
+        public void Shop_ItemWithoutSellValue_CannotBeSoldAndIsNotConsumed()
+        {
+            var so = ScriptableObject.CreateInstance<ShopInventorySO>();
+            so.ShopId = "kiosco_reducidor";
+            so.AcceptsStolenGoods = true;
+            so.SellPriceMultiplier = 1f;
+            var junk = MakeItem("junk", 50, sellValue: 0, stolen: true);
+            var shop = MakeShop(so);
+            try
+            {
+                var bag = new InventoryBag(2);
+                Assert.IsTrue(bag.TryAdd(junk, 1));
+                var wallet = new WalletSystem(0);
+
+                Assert.AreEqual(0, shop.GetSellPrice(junk));
+                Assert.IsFalse(shop.TrySellAtSlot(0, 1, wallet, bag));
+                Assert.AreEqual(1, bag.GetCount("junk"));
+                Assert.AreEqual(0, wallet.Balance);
+            }
+            finally
+            {
+                Object.DestroyImmediate(shop.gameObject);
+                Object.DestroyImmediate(so);
+                Object.DestroyImmediate(junk);
+            }
+        }
+
+        [Test]
         public void Shop_SellAllStolen_SellsOnlyStolenItemsAndLeavesLegalItemsIntact()
         {
             var fenceSo = ScriptableObject.CreateInstance<ShopInventorySO>();
