@@ -5,6 +5,7 @@ using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Combat;
 using Cuidacoches.Data.Economy;
 using Cuidacoches.Gameplay.AI;
+using Cuidacoches.Gameplay.Crime;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Progression;
@@ -35,6 +36,16 @@ namespace Cuidacoches.Gameplay.Combat
         private int _weaponDurability;
         private PlayerEquipmentState _equipment;
         private ItemSO _trackedWeaponItem;
+        private PedestrianMuggingController _muggingController;
+
+        private PedestrianMuggingController MuggingController
+        {
+            get
+            {
+                if (_muggingController == null) _muggingController = GetComponent<PedestrianMuggingController>();
+                return _muggingController;
+            }
+        }
 
         public bool IsBlocking { get; private set; }
         public WeaponSO EquippedWeapon => equippedWeapon;
@@ -156,8 +167,19 @@ namespace Cuidacoches.Gameplay.Combat
 
             if (_shoveAction != null && _shoveAction.WasPressedThisFrame())
             {
-                TryStrike(isHeavy: false, isShove: true);
+                TryContextAction();
             }
+        }
+
+        /// <summary>
+        /// Desambigua la tecla F: con arma equipada frente a un civil no hostil ejecuta Asalto;
+        /// en cualquier otro caso cae al empujon normal de V1.
+        /// </summary>
+        public bool TryContextAction()
+        {
+            var mugging = MuggingController;
+            if (mugging != null && mugging.TryMugFromAim()) return true;
+            return TryStrike(isHeavy: false, isShove: true);
         }
 
         public bool TryStrike(bool isHeavy, bool isShove)
