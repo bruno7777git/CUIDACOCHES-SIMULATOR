@@ -782,6 +782,50 @@ MonoBehaviour:
     m_Localized: "Salir del auto"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000086
+    m_Localized: "Pagar fianza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000087
+    m_Localized: "Hacer arreglo (botonear)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000088
+    m_Localized: "Dormir condena"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000089
+    m_Localized: "Levantar pesas (+15 XP)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000090
+    m_Localized: "Trapear el piso"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000091
+    m_Localized: "Pedirle alambre al preso"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000092
+    m_Localized: "Forzar rejilla de fuga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000093
+    m_Localized: "Rejilla trabada (conseguí alambre)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000094
+    m_Localized: "CÁRCEL - Quedan {0}s - Fianza ${1} - Alambre: {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000095
+    m_Localized: "Sí"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000096
+    m_Localized: "No"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -150,6 +150,18 @@ MonoBehaviour:
     m_Localized: "¡POLICÍA! ¡ME QUIEREN ROBAR!"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000112
+    m_Localized: "Tomá el alambre, hacete el vivo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000113
+    m_Localized: "Sin alambre no abrís nada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000114
+    m_Localized: "¡Te vi, gil! De vuelta a la celda"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -147,6 +147,18 @@ MonoBehaviour:
     m_Key: bark_mugging_flee
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000112
+    m_Key: bark_prison_wire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000113
+    m_Key: bark_prison_no_tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000114
+    m_Key: bark_prison_escape_caught
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

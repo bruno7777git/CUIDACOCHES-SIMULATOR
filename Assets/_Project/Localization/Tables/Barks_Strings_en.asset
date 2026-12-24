@@ -150,6 +150,18 @@ MonoBehaviour:
     m_Localized: "POLICE! I'M BEING ROBBED!"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000112
+    m_Localized: "Take the wire, be clever"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000113
+    m_Localized: "No wire, no escape"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000114
+    m_Localized: "Caught you! Back to the cell"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

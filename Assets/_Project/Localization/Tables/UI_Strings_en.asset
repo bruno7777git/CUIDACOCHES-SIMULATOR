@@ -782,6 +782,50 @@ MonoBehaviour:
     m_Localized: "Leave car"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000086
+    m_Localized: "Pay bail"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000087
+    m_Localized: "Make a deal (snitch)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000088
+    m_Localized: "Sleep off sentence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000089
+    m_Localized: "Lift weights (+15 XP)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000090
+    m_Localized: "Mop the floor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000091
+    m_Localized: "Ask inmate for wire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000092
+    m_Localized: "Pick escape grate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000093
+    m_Localized: "Grate locked (get wire)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000094
+    m_Localized: "JAIL - {0}s left - Bail ${1} - Wire: {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000095
+    m_Localized: "Yes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000096
+    m_Localized: "No"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
