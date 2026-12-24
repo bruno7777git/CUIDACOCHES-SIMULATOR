@@ -114,6 +114,26 @@ MonoBehaviour:
     m_Localized: They're taking over your block!
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000103
+    m_Localized: "Alright, I'm in. When do I start?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000104
+    m_Localized: "Work? Get lost, fool"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000105
+    m_Localized: "You go work, I'm fine right here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000106
+    m_Localized: "No way I'm watching cars for you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000107
+    m_Localized: "I already said no, leave me alone"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

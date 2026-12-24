@@ -247,7 +247,8 @@ namespace Cuidacoches.Core.Types
         Messages,
         Map,
         Skills,
-        Stats
+        Stats,
+        Crew
     }
 
     public enum SfxCueId

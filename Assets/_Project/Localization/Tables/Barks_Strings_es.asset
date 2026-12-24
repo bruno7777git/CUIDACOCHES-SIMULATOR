@@ -114,6 +114,26 @@ MonoBehaviour:
     m_Localized: "¡Te están copando la cuadra!"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000103
+    m_Localized: "Dale, me prendo. ¿Cuándo arranco?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000104
+    m_Localized: "¿Laburar? Tomatelas gil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000105
+    m_Localized: "Andá a laburar vos, yo estoy piola acá"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000106
+    m_Localized: "Ni en pedo te cuido autos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000107
+    m_Localized: "Ya te dije que no, dejame piola"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

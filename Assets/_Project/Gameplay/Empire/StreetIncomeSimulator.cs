@@ -36,6 +36,7 @@ namespace Cuidacoches.Gameplay.Empire
         public Func<TimeBlock> TimeBlockProvider { get; set; }
         public Func<float> HourProvider { get; set; }
         public Func<float> RngProvider { get; set; }
+        public Func<StreetZone, bool> IsZoneRemote { get; set; }
 
         public StreetIncomeSimulator(
             WorkerRosterState roster,
@@ -99,6 +100,7 @@ namespace Cuidacoches.Gameplay.Empire
                 var worker = workers[i];
                 if (worker == null || !worker.IsAssigned) continue;
                 if (!_zones.TryGetValue(worker.AssignedZoneId, out var zone) || zone == null) continue;
+                if (IsZoneRemote != null && !IsZoneRemote(zone)) continue;
                 NeighborhoodConfigSO neighborhood = null;
                 if (zone.Config != null && !string.IsNullOrEmpty(zone.Config.NeighborhoodId))
                 {

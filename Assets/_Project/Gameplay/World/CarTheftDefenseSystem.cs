@@ -133,6 +133,20 @@ namespace Cuidacoches.Gameplay.World
             return thief != null && (thief.IsDefenseTarget || thief.IsActivelyRobbing);
         }
 
+        /// <summary>Un empleado fisico de la cuadra intercepta el primer robo activo de su zona.</summary>
+        public bool InterruptEarliestByWorkerInZone(string zoneId)
+        {
+            if (string.IsNullOrEmpty(zoneId)) return false;
+            var ids = new List<string>(_sessions.Keys);
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (!_sessions.TryGetValue(ids[i], out var session) || session == null || !session.IsActive) continue;
+                if (session.ZoneId != zoneId) continue;
+                return InterruptByWorker(ids[i]);
+            }
+            return false;
+        }
+
         private void ResolveExpired(CarTheftDefenseSession session)
         {
             session.IsActive = false;

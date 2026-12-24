@@ -658,6 +658,114 @@ MonoBehaviour:
     m_Localized: "Block defended"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000055
+    m_Localized: "Offer a job"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000056
+    m_Localized: "Supervise worker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000057
+    m_Localized: "Joined the crew!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000058
+    m_Localized: "Worker fired"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000059
+    m_Localized: "Collected cash"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000060
+    m_Localized: "Get back to work!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000061
+    m_Localized: "Recovered skimmed cash"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000062
+    m_Localized: "They didn't steal anything! Now they're mad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000063
+    m_Localized: "They quit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000064
+    m_Localized: "They're fighting back!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000065
+    m_Localized: "Your worker is slacking!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000066
+    m_Localized: "Crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000067
+    m_Localized: "CREW - WORKERS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000068
+    m_Localized: "No hired workers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000069
+    m_Localized: "{0} · {1} · Cash ${2} · Expected ${3} ({4} cars)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000070
+    m_Localized: "Working"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000071
+    m_Localized: "Slacking"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000072
+    m_Localized: "Cars leaving unparked in {0}!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000073
+    m_Localized: "Reassign"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000074
+    m_Localized: "Fire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000075
+    m_Localized: "WORKER SUPERVISION"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000076
+    m_Localized: "Declares: ${0} · Expected traffic: ${1} ({2} cars) · State: {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000077
+    m_Localized: "COLLECT CASH"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000078
+    m_Localized: "GET TO WORK!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000079
+    m_Localized: "WHERE'S THE REST?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000080
+    m_Localized: "FIRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000081
+    m_Localized: "CLOSE"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

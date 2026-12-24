@@ -9,6 +9,7 @@ using Cuidacoches.Core.Localization;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Progression;
 using Cuidacoches.Data.World;
+using Cuidacoches.Gameplay.Empire;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Progression;
@@ -22,7 +23,7 @@ namespace Cuidacoches.UI
     {
         private static readonly PhoneAppTab[] TabOrder =
         {
-            PhoneAppTab.Messages, PhoneAppTab.Map, PhoneAppTab.Skills, PhoneAppTab.Stats
+            PhoneAppTab.Messages, PhoneAppTab.Map, PhoneAppTab.Skills, PhoneAppTab.Stats, PhoneAppTab.Crew
         };
 
         [SerializeField] private GameObject panel;
@@ -141,6 +142,7 @@ namespace Cuidacoches.UI
             else if (kb.digit2Key.wasPressedThisFrame) SelectTab(PhoneAppTab.Map);
             else if (kb.digit3Key.wasPressedThisFrame) SelectTab(PhoneAppTab.Skills);
             else if (kb.digit4Key.wasPressedThisFrame) SelectTab(PhoneAppTab.Stats);
+            else if (kb.digit5Key.wasPressedThisFrame) SelectTab(PhoneAppTab.Crew);
         }
 
         public bool TogglePhone()
@@ -275,10 +277,97 @@ namespace Cuidacoches.UI
                 case PhoneAppTab.Stats:
                     RefreshStatsContent();
                     break;
+                case PhoneAppTab.Crew:
+                    RefreshCrewContent();
+                    break;
                 default:
                     RefreshMessagesContent();
                     break;
             }
+        }
+
+        private void RefreshCrewContent()
+        {
+            var runtime = EmpireRuntime.Instance != null
+                ? EmpireRuntime.Instance
+                : FindFirstObjectByType<EmpireRuntime>();
+            contentText.text = BuildCrewText(runtime != null ? runtime.Roster : null);
+        }
+
+        /// <summary>Arma la vista Equipo: empleados, cuadra, caja declarada vs trafico esperado y alertas.</summary>
+        public string BuildCrewText(WorkerRosterState roster)
+        {
+            var sb = new StringBuilder();
+            sb.Append(L("UI_Strings", "crew_header"));
+            if (roster == null || roster.Workers.Count == 0)
+            {
+                sb.Append('\n').Append(L("UI_Strings", "crew_empty"));
+                return sb.ToString();
+            }
+            var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            for (int i = 0; i < roster.Workers.Count; i++)
+            {
+                var worker = roster.Workers[i];
+                if (worker == null) continue;
+                string zoneName = worker.AssignedZoneId;
+                for (int z = 0; z < zones.Length; z++)
+                {
+                    if (zones[z] != null && zones[z].ZoneId == worker.AssignedZoneId)
+                    {
+                        zoneName = ZoneDisplayName(zones[z]);
+                        break;
+                    }
+                }
+                string state = worker.WorkState == WorkerWorkState.Slacking
+                    ? L("UI_Strings", "crew_state_slacking")
+                    : L("UI_Strings", "crew_state_working");
+                string pattern = L("UI_Strings", "crew_line");
+                string line;
+                try
+                {
+                    line = string.Format(pattern, worker.WorkerId, zoneName, worker.DeclaredCash, worker.ExpectedCashToday, worker.ExpectedCarsToday);
+                }
+                catch
+                {
+                    line = worker.WorkerId + " - " + zoneName + " - $" + worker.DeclaredCash;
+                }
+                sb.Append('\n').Append("  ").Append(line).Append(" [").Append(state).Append(']');
+                if (worker.WorkState == WorkerWorkState.Slacking)
+                {
+                    string alertPattern = L("UI_Strings", "crew_slack_alert");
+                    string alert;
+                    try { alert = string.Format(alertPattern, zoneName); }
+                    catch { alert = alertPattern; }
+                    sb.Append('\n').Append("  ").Append(alert);
+                }
+            }
+            return sb.ToString();
+        }
+
+        public bool TryReassignWorkerFromPhone(string workerId, string newZoneId)
+        {
+            var runtime = EmpireRuntime.Instance != null ? EmpireRuntime.Instance : FindFirstObjectByType<EmpireRuntime>();
+            if (runtime == null) return false;
+            var worker = runtime.Roster.GetWorker(workerId);
+            if (worker == null) return false;
+            var oldZone = runtime.FindZone(worker.AssignedZoneId);
+            var newZone = runtime.FindZone(newZoneId);
+            if (oldZone == null || newZone == null) return false;
+            bool ok = runtime.Roster.TryReassign(workerId, oldZone, newZone);
+            if (ok) RefreshView();
+            return ok;
+        }
+
+        public bool TryFireWorkerFromPhone(string workerId)
+        {
+            var runtime = EmpireRuntime.Instance != null ? EmpireRuntime.Instance : FindFirstObjectByType<EmpireRuntime>();
+            if (runtime == null) return false;
+            var worker = runtime.Roster.GetWorker(workerId);
+            if (worker == null) return false;
+            var zone = runtime.FindZone(worker.AssignedZoneId);
+            bool ok = runtime.Roster.FireWorker(workerId, zone);
+            if (ok) RefreshView();
+            return ok;
         }
 
         private void RefreshMessagesContent()
@@ -431,6 +520,7 @@ namespace Cuidacoches.UI
                 case PhoneAppTab.Map: return L("UI_Strings", "phone_tab_map");
                 case PhoneAppTab.Skills: return L("UI_Strings", "phone_tab_skills");
                 case PhoneAppTab.Stats: return L("UI_Strings", "phone_tab_stats");
+                case PhoneAppTab.Crew: return L("UI_Strings", "phone_tab_crew");
                 default: return L("UI_Strings", "phone_tab_messages");
             }
         }

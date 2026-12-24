@@ -162,6 +162,8 @@ namespace Cuidacoches.Gameplay.Core
             {
                 if (!string.IsNullOrEmpty(purchasedZoneId)) data.purchasedZoneIds.Add(purchasedZoneId);
             }
+            var empireRuntime = FindFirstObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
+            ExportHiredWorkers(data, empireRuntime != null ? empireRuntime.Roster : null);
             if (TentStash != null && TentStash.Items != null)
             {
                 var stashSlots = TentStash.Items.Slots;
@@ -385,7 +387,81 @@ namespace Cuidacoches.Gameplay.Core
                     ZoneAcquisitionService.Shared.RegisterPurchasedZone(data.purchasedZoneIds[i]);
                 }
             }
+            var empireRuntime = FindFirstObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
+            if (empireRuntime != null) ImportHiredWorkers(data, empireRuntime.Roster, null);
             return true;
+        }
+
+        /// <summary>Vuelca la plantilla de empleados y sus cajas al payload de save v2.</summary>
+        public static void ExportHiredWorkers(GameSaveData data, Cuidacoches.Gameplay.Empire.WorkerRosterState roster)
+        {
+            if (data == null) return;
+            if (data.hiredWorkers == null) data.hiredWorkers = new System.Collections.Generic.List<SavedHiredWorker>();
+            data.hiredWorkers.Clear();
+            if (roster == null) return;
+            var workers = roster.Workers;
+            for (int i = 0; i < workers.Count; i++)
+            {
+                var worker = workers[i];
+                if (worker == null || string.IsNullOrEmpty(worker.WorkerId)) continue;
+                data.hiredWorkers.Add(new SavedHiredWorker
+                {
+                    workerId = worker.WorkerId,
+                    assignedZoneId = worker.AssignedZoneId ?? string.Empty,
+                    personality = worker.Personality,
+                    declaredCash = worker.DeclaredCash,
+                    skimmedCash = worker.SkimmedCash,
+                    loyalty = worker.Loyalty,
+                    slackingSuppressedUntilHour = worker.SlackingSuppressedUntilHour
+                });
+            }
+        }
+
+        /// <summary>Restaura la plantilla de empleados y reasigna sus cuadras desde un save.</summary>
+        public static void ImportHiredWorkers(
+            GameSaveData data,
+            Cuidacoches.Gameplay.Empire.WorkerRosterState roster,
+            System.Collections.Generic.IEnumerable<StreetZone> zones)
+        {
+            if (data == null || roster == null) return;
+            var zoneList = zones != null
+                ? new System.Collections.Generic.List<StreetZone>(zones)
+                : new System.Collections.Generic.List<StreetZone>(FindObjectsByType<StreetZone>(FindObjectsSortMode.None));
+            for (int i = 0; i < zoneList.Count; i++)
+            {
+                if (zoneList[i] != null) zoneList[i].AssignedWorkerIds.Clear();
+            }
+            roster.Clear();
+            if (data.hiredWorkers == null) return;
+            for (int i = 0; i < data.hiredWorkers.Count; i++)
+            {
+                var saved = data.hiredWorkers[i];
+                if (saved == null || string.IsNullOrEmpty(saved.workerId)) continue;
+                StreetZone zone = null;
+                if (!string.IsNullOrEmpty(saved.assignedZoneId))
+                {
+                    for (int z = 0; z < zoneList.Count; z++)
+                    {
+                        if (zoneList[z] != null && zoneList[z].ZoneId == saved.assignedZoneId)
+                        {
+                            zone = zoneList[z];
+                            break;
+                        }
+                    }
+                }
+                var worker = new Cuidacoches.Gameplay.Empire.WorkerRecord
+                {
+                    WorkerId = saved.workerId,
+                    AssignedZoneId = saved.assignedZoneId ?? string.Empty,
+                    Personality = saved.personality,
+                    DeclaredCash = saved.declaredCash,
+                    SkimmedCash = saved.skimmedCash,
+                    Loyalty = saved.loyalty,
+                    SlackingSuppressedUntilHour = saved.slackingSuppressedUntilHour,
+                    WorkState = zone != null ? Cuidacoches.Core.Types.WorkerWorkState.Working : Cuidacoches.Core.Types.WorkerWorkState.Idle
+                };
+                roster.RestoreWorker(worker, zone);
+            }
         }
 
         private void RestoreBagFromSaved(InventoryBag bag, System.Collections.Generic.List<SavedItemStack> items)

@@ -111,6 +111,26 @@ MonoBehaviour:
     m_Key: bark_invasion_alert
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000103
+    m_Key: bark_homeless_accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000104
+    m_Key: bark_homeless_refuse_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000105
+    m_Key: bark_homeless_refuse_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000106
+    m_Key: bark_homeless_refuse_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000107
+    m_Key: bark_homeless_cooldown
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

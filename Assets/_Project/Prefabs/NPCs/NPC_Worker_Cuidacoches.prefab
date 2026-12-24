@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2021783409175139016
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6172674544398371423, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 85e78e7f8cab5cd4d9bc17258d11a41c, type: 2}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_Name
+      value: NPC_Worker_Cuidacoches
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 4266396235190234041, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1089852301018491618}
+    - targetCorrespondingSourceObject: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2490244633820084560}
+  m_SourcePrefab: {fileID: 100100000, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+--- !u!1 &7757858249575439901 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+  m_PrefabInstance: {fileID: 2021783409175139016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1089852301018491618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7757858249575439901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07587fdeaed4e444f9151188299e8064, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HiredWorkerAI
+  assignedZone: {fileID: 0}
+--- !u!114 &2490244633820084560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7757858249575439901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea85172e53a4476479b4f3e1992259bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.UI::Cuidacoches.UI.WorkerSupervisionInteractable
+  worker: {fileID: 1089852301018491618}

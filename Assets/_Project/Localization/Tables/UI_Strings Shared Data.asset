@@ -655,6 +655,114 @@ MonoBehaviour:
     m_Key: toast_invasion_resolved
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000055
+    m_Key: prompt_offer_job
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000056
+    m_Key: prompt_supervise_worker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000057
+    m_Key: toast_worker_hired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000058
+    m_Key: toast_worker_fired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000059
+    m_Key: toast_worker_collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000060
+    m_Key: toast_worker_scolded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000061
+    m_Key: toast_worker_skim_recovered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000062
+    m_Key: toast_worker_false_accusation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000063
+    m_Key: toast_worker_quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000064
+    m_Key: toast_worker_fight_started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000065
+    m_Key: toast_worker_slacking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000066
+    m_Key: phone_tab_crew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000067
+    m_Key: crew_header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000068
+    m_Key: crew_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000069
+    m_Key: crew_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000070
+    m_Key: crew_state_working
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000071
+    m_Key: crew_state_slacking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000072
+    m_Key: crew_slack_alert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000073
+    m_Key: crew_reassign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000074
+    m_Key: crew_fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000075
+    m_Key: panel_worker_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000076
+    m_Key: panel_worker_report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000077
+    m_Key: action_collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000078
+    m_Key: action_scold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000079
+    m_Key: action_confront
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000080
+    m_Key: action_fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000081
+    m_Key: action_close
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

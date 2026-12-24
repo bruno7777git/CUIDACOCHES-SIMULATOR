@@ -240,6 +240,15 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
         }
 
+        public void ForceWaitingForSpotForTest()
+        {
+            if (_zone != null)
+            {
+                State = CarState.WaitingForSpot;
+                _waitTimer = 0f;
+            }
+        }
+
         public void SetGuidedRearPositionMeters(float rearEdgeMeters)
         {
             if (_zone == null || Archetype == null) return;

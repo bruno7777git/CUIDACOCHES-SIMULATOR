@@ -658,6 +658,114 @@ MonoBehaviour:
     m_Localized: "Cuadra defendida"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000055
+    m_Localized: "Ofrecer laburo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000056
+    m_Localized: "Supervisar empleado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000057
+    m_Localized: "¡Se sumó a la banda!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000058
+    m_Localized: "Lo rajaste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000059
+    m_Localized: "Cobraste la caja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000060
+    m_Localized: "¡Ponete a laburar!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000061
+    m_Localized: "Recuperaste la plata afanada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000062
+    m_Localized: "¡No te afanó nada! Se enojó"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000063
+    m_Localized: "Renunció"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000064
+    m_Localized: "Se retobó: agarrate a las piñas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000065
+    m_Localized: "¡Tu empleado está vagueando!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000066
+    m_Localized: "Equipo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000067
+    m_Localized: "EQUIPO - EMPLEADOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000068
+    m_Localized: "No tenés empleados contratados"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000069
+    m_Localized: "{0} · {1} · Caja ${2} · Esperado ${3} ({4} autos)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000070
+    m_Localized: "Laburando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000071
+    m_Localized: "Vagueando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000072
+    m_Localized: "¡Autos yéndose sin estacionar en {0}!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000073
+    m_Localized: "Reasignar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000074
+    m_Localized: "Despedir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000075
+    m_Localized: "SUPERVISIÓN DE EMPLEADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000076
+    m_Localized: "Declara: ${0} · Tráfico esperado: ${1} ({2} autos) · Estado: {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000077
+    m_Localized: "COBRAR CAJA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000078
+    m_Localized: "¡PONETE A LABURAR!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000079
+    m_Localized: "¿DÓNDE ESTÁ EL RESTO?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000080
+    m_Localized: "DESPEDIR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000081
+    m_Localized: "CERRAR"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

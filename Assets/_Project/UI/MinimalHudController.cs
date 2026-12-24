@@ -172,6 +172,10 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<TerritoryInvasionStartedEvent>(HandleInvasionStarted);
             EventBus.Subscribe<TerritoryInvasionResolvedEvent>(HandleInvasionResolved);
             EventBus.Subscribe<ZonePurchasedEvent>(HandleZonePurchased);
+            EventBus.Subscribe<WorkerHiredEvent>(HandleWorkerHired);
+            EventBus.Subscribe<WorkerFiredEvent>(HandleWorkerFired);
+            EventBus.Subscribe<WorkerCollectedEvent>(HandleWorkerCollected);
+            EventBus.Subscribe<WorkerSlackDetectedEvent>(HandleWorkerSlackDetected);
         }
 
         private void UnsubscribeEvents()
@@ -211,6 +215,10 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<TerritoryInvasionStartedEvent>(HandleInvasionStarted);
             EventBus.Unsubscribe<TerritoryInvasionResolvedEvent>(HandleInvasionResolved);
             EventBus.Unsubscribe<ZonePurchasedEvent>(HandleZonePurchased);
+            EventBus.Unsubscribe<WorkerHiredEvent>(HandleWorkerHired);
+            EventBus.Unsubscribe<WorkerFiredEvent>(HandleWorkerFired);
+            EventBus.Unsubscribe<WorkerCollectedEvent>(HandleWorkerCollected);
+            EventBus.Unsubscribe<WorkerSlackDetectedEvent>(HandleWorkerSlackDetected);
         }
 
         private void HandlePlayerArrested(PlayerArrestedEvent evt)
@@ -412,6 +420,27 @@ namespace Cuidacoches.UI
         private void HandleZonePurchased(ZonePurchasedEvent evt)
         {
             ShowToast("toast_zone_purchased", 0);
+        }
+
+        private void HandleWorkerHired(WorkerHiredEvent evt)
+        {
+            ShowToast("toast_worker_hired", 0);
+        }
+
+        private void HandleWorkerFired(WorkerFiredEvent evt)
+        {
+            ShowToast("toast_worker_fired", 0);
+        }
+
+        private void HandleWorkerCollected(WorkerCollectedEvent evt)
+        {
+            if (evt.DeclaredPaid > 0) ShowToast("toast_worker_collected", evt.DeclaredPaid);
+            else if (evt.SkimmedRecovered > 0) ShowToast("toast_worker_skim_recovered", evt.SkimmedRecovered);
+        }
+
+        private void HandleWorkerSlackDetected(WorkerSlackDetectedEvent evt)
+        {
+            ShowToast("toast_worker_slacking", 0);
         }
 
         private void HandlePhoneToggled(PhoneToggledEvent evt)

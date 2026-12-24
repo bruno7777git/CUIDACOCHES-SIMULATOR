@@ -82,6 +82,30 @@ namespace Cuidacoches.Gameplay.Empire
             return true;
         }
 
+        public void Clear()
+        {
+            _workers.Clear();
+        }
+
+        /// <summary>Reinserta un empleado restaurado de un save sin publicar evento de contratacion.</summary>
+        public void RestoreWorker(WorkerRecord worker, StreetZone zone)
+        {
+            if (worker == null || string.IsNullOrEmpty(worker.WorkerId)) return;
+            if (GetWorker(worker.WorkerId) != null) return;
+            if (zone != null)
+            {
+                worker.AssignedZoneId = zone.ZoneId;
+                if (worker.WorkState == WorkerWorkState.Idle) worker.WorkState = WorkerWorkState.Working;
+                if (!zone.AssignedWorkerIds.Contains(worker.WorkerId)) zone.AssignedWorkerIds.Add(worker.WorkerId);
+            }
+            else
+            {
+                worker.AssignedZoneId = string.Empty;
+                worker.WorkState = WorkerWorkState.Idle;
+            }
+            _workers.Add(worker);
+        }
+
         public WorkerRecord GetWorkerForZone(string zoneId)
         {
             if (string.IsNullOrEmpty(zoneId)) return null;

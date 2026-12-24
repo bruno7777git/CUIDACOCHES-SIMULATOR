@@ -150,6 +150,93 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1605498592}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7339154
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 829284603}
+    m_Modifications:
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -88
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 34.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.6819984
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7313537
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289615868305915892, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_Name
+      value: Homeless_Estadio_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8542622075588294696, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 045d73cc795ab8645860350faee706e5, type: 2}
+    m_RemovedComponents:
+    - {fileID: 4549559043206078545, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8289615868305915892, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7339157}
+  m_SourcePrefab: {fileID: 100100000, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+--- !u!4 &7339155 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+  m_PrefabInstance: {fileID: 7339154}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7339156 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8289615868305915892, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+  m_PrefabInstance: {fileID: 7339154}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7339157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7339156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373e5c6dd56201842b2c6d85d94250a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HomelessRecruitAI
 --- !u!1001 &7453285
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2654,6 +2741,86 @@ Transform:
   - {fileID: 656126683}
   m_Father: {fileID: 1839905260}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &106055326
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 106055327}
+  - component: {fileID: 106055329}
+  - component: {fileID: 106055328}
+  m_Layer: 0
+  m_Name: Label_TabStats
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &106055327
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106055326}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1730323348}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &106055328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106055326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 16
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: Equipo
+--- !u!222 &106055329
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106055326}
+  m_CullTransparentMesh: 1
 --- !u!1001 &109022740
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12685,8 +12852,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -210, y: 18}
-  m_SizeDelta: {x: 130, y: 34}
+  m_AnchoredPosition: {x: -208, y: 18}
+  m_SizeDelta: {x: 100, y: 34}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &569668642
 MonoBehaviour:
@@ -17807,6 +17974,45 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
   m_PrefabInstance: {fileID: 827247336}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &829284602
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 829284603}
+  m_Layer: 0
+  m_Name: Homeless_Population
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &829284603
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 829284602}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1114930340}
+  - {fileID: 1318007026}
+  - {fileID: 7339155}
+  - {fileID: 1215857458}
+  - {fileID: 1025915442}
+  - {fileID: 1052639757}
+  - {fileID: 1347617158}
+  - {fileID: 1707220274}
+  m_Father: {fileID: 1839905260}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &830072842
 GameObject:
   m_ObjectHideFlags: 0
@@ -19261,6 +19467,7 @@ RectTransform:
   - {fileID: 1190461890}
   - {fileID: 1537780276}
   - {fileID: 275701668}
+  - {fileID: 1730323348}
   m_Father: {fileID: 1685377704}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -21390,6 +21597,93 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1378853745}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1025915441
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 829284603}
+    m_Modifications:
+    - target: {fileID: 1341792595464140803, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_Name
+      value: Homeless_Peligroso_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1558462614654887824, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 045d73cc795ab8645860350faee706e5, type: 2}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 77.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.06975648
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9975641
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 3580614960307156708, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1341792595464140803, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1025915444}
+  m_SourcePrefab: {fileID: 100100000, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+--- !u!4 &1025915442 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3471706017394591897, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+  m_PrefabInstance: {fileID: 1025915441}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1025915443 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1341792595464140803, guid: e47582c42a3441644b140f51769c4c27, type: 3}
+  m_PrefabInstance: {fileID: 1025915441}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1025915444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1025915443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373e5c6dd56201842b2c6d85d94250a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HomelessRecruitAI
 --- !u!1 &1028680873
 GameObject:
   m_ObjectHideFlags: 0
@@ -21780,6 +22074,93 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8289052374994080933, guid: e67abd3e148ea4d4d9ef9ec3b69f9449, type: 3}
   m_PrefabInstance: {fileID: 1040227863}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1052639756
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 829284603}
+    m_Modifications:
+    - target: {fileID: 6172674544398371423, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 045d73cc795ab8645860350faee706e5, type: 2}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 70
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 92.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.46174866
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.8870108
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_Name
+      value: Homeless_Peligroso_2
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 4266396235190234041, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1052639759}
+  m_SourcePrefab: {fileID: 100100000, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+--- !u!4 &1052639757 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+  m_PrefabInstance: {fileID: 1052639756}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1052639758 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+  m_PrefabInstance: {fileID: 1052639756}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1052639759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052639758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373e5c6dd56201842b2c6d85d94250a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HomelessRecruitAI
 --- !u!1 &1054572463
 GameObject:
   m_ObjectHideFlags: 0
@@ -23208,6 +23589,93 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0.0029606218, z: -0.000004999689}
     m_Extent: {x: 0.0023433268, y: 0.002294375, z: 0.0014549999}
   m_DirtyAABB: 0
+--- !u!1001 &1114930339
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 829284603}
+    m_Modifications:
+    - target: {fileID: 6172674544398371423, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 045d73cc795ab8645860350faee706e5, type: 2}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      propertyPath: m_Name
+      value: Homeless_Urbano_1
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 4266396235190234041, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1114930342}
+  m_SourcePrefab: {fileID: 100100000, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+--- !u!4 &1114930340 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6251328255160733753, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+  m_PrefabInstance: {fileID: 1114930339}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1114930341 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8622040013224185045, guid: b580e4d949058624dad9f5ebe7faf910, type: 3}
+  m_PrefabInstance: {fileID: 1114930339}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1114930342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1114930341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373e5c6dd56201842b2c6d85d94250a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HomelessRecruitAI
 --- !u!1 &1117614700
 GameObject:
   m_ObjectHideFlags: 0
@@ -24305,8 +24773,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 70, y: 18}
-  m_SizeDelta: {x: 130, y: 34}
+  m_AnchoredPosition: {x: 0, y: 18}
+  m_SizeDelta: {x: 100, y: 34}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &1190461891
 MonoBehaviour:
@@ -24705,6 +25173,93 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1214057163}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1215857457
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 829284603}
+    m_Modifications:
+    - target: {fileID: 2281774687243443068, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 045d73cc795ab8645860350faee706e5, type: 2}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -52
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 49.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.3338069
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9426415
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5693894023125576046, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      propertyPath: m_Name
+      value: Homeless_Estadio_2
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 552158778307220509, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5693894023125576046, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1215857460}
+  m_SourcePrefab: {fileID: 100100000, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+--- !u!4 &1215857458 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3103505778198044065, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+  m_PrefabInstance: {fileID: 1215857457}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1215857459 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5693894023125576046, guid: 9c79e03427667db4aa985e9778d646ea, type: 3}
+  m_PrefabInstance: {fileID: 1215857457}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1215857460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215857459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373e5c6dd56201842b2c6d85d94250a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HomelessRecruitAI
 --- !u!1 &1217831554
 GameObject:
   m_ObjectHideFlags: 0
@@ -26556,6 +27111,155 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1877625767679473159, guid: 8422967bb4f6fde4cb90a414427450ea, type: 3}
   m_PrefabInstance: {fileID: 1313833204}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1318007025
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 829284603}
+    m_Modifications:
+    - target: {fileID: 377230170307240068, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 045d73cc795ab8645860350faee706e5, type: 2}
+    - target: {fileID: 1008446013217129292, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_Name
+      value: Homeless_Urbano_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 9.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 52
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9170601
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.39874908
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 803439789073609913, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1008446013217129292, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1318007028}
+  m_SourcePrefab: {fileID: 100100000, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+--- !u!4 &1318007026 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+  m_PrefabInstance: {fileID: 1318007025}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1318007027 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1008446013217129292, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+  m_PrefabInstance: {fileID: 1318007025}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1318007028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318007027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373e5c6dd56201842b2c6d85d94250a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HomelessRecruitAI
+--- !u!1 &1318657751
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1318657753}
+  - component: {fileID: 1318657752}
+  m_Layer: 0
+  m_Name: EmpireRuntime
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1318657752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318657751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6ab33a97c4e494428bb960d88e82b49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Empire.EmpireRuntime
+  zones:
+  - {fileID: 930607037}
+  - {fileID: 102444899}
+  - {fileID: 858866128}
+  - {fileID: 2012061203}
+  - {fileID: 795357695}
+  - {fileID: 205834635}
+  - {fileID: 439129481}
+  - {fileID: 1694618917}
+  - {fileID: 1465570812}
+  neighborhoods:
+  - {fileID: 11400000, guid: b7dd0596da5b60d43ba3753db1d4912b, type: 2}
+  - {fileID: 11400000, guid: e392b977d2d42354a9cbadcd7a1f3951, type: 2}
+  - {fileID: 11400000, guid: c73e6691d9334e34aa05512913947bc0, type: 2}
+  - {fileID: 11400000, guid: 59aeec7e780d4d943aa0489d7ad077a6, type: 2}
+  player: {fileID: 211628870}
+  hiredWorkerPrefab: {fileID: 7757858249575439901, guid: c528fa2c116eda449a0b5d93ee0c816b, type: 3}
+  activeRadiusMeters: 95
+--- !u!4 &1318657753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318657751}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1322267763
 GameObject:
   m_ObjectHideFlags: 0
@@ -27327,6 +28031,93 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1001 &1347617157
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 829284603}
+    m_Modifications:
+    - target: {fileID: 377230170307240068, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 045d73cc795ab8645860350faee706e5, type: 2}
+    - target: {fileID: 1008446013217129292, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_Name
+      value: Homeless_Ricos_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 170
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.77714586
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.6293205
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 803439789073609913, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1008446013217129292, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1347617160}
+  m_SourcePrefab: {fileID: 100100000, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+--- !u!4 &1347617158 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2805392241584124735, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+  m_PrefabInstance: {fileID: 1347617157}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1347617159 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1008446013217129292, guid: b3a964d78959e6a459c7bb6fdbd6218c, type: 3}
+  m_PrefabInstance: {fileID: 1347617157}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1347617160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1347617159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373e5c6dd56201842b2c6d85d94250a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HomelessRecruitAI
 --- !u!1001 &1350141056
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31628,8 +32419,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 210, y: 18}
-  m_SizeDelta: {x: 130, y: 34}
+  m_AnchoredPosition: {x: 104, y: 18}
+  m_SizeDelta: {x: 100, y: 34}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &1537780277
 MonoBehaviour:
@@ -33352,6 +34143,56 @@ Transform:
   - {fileID: 2089108467}
   m_Father: {fileID: 1418734959}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1632331270
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1632331271}
+  - component: {fileID: 1632331272}
+  m_Layer: 0
+  m_Name: WorkerSupervisionPanelUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1632331271
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1632331270}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1685377704}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1632331272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1632331270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bfc0cb82f3b3db4bb77787a9aa3232c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.UI::Cuidacoches.UI.WorkerSupervisionPanelUI
+  uiFont: {fileID: 0}
 --- !u!1 &1632411978
 GameObject:
   m_ObjectHideFlags: 0
@@ -34784,6 +35625,7 @@ RectTransform:
   - {fileID: 178477235}
   - {fileID: 1347407759}
   - {fileID: 1881683934}
+  - {fileID: 1632331271}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -34816,6 +35658,7 @@ MonoBehaviour:
   - {fileID: 1838053030}
   - {fileID: 1190461893}
   - {fileID: 1537780279}
+  - {fileID: 1730323351}
   unlockButton: {fileID: 275701665}
 --- !u!114 &1685377706
 MonoBehaviour:
@@ -35130,6 +35973,93 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5043477078041711290, guid: f2d96e54fd010484ea880d1d44d4ea61, type: 3}
   m_PrefabInstance: {fileID: 1703742114}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1707220273
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 829284603}
+    m_Modifications:
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 10.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 190
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.96363044
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.26723844
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8289615868305915892, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: m_Name
+      value: Homeless_Ricos_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8542622075588294696, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      propertyPath: archetype
+      value: 
+      objectReference: {fileID: 11400000, guid: 045d73cc795ab8645860350faee706e5, type: 2}
+    m_RemovedComponents:
+    - {fileID: 4549559043206078545, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8289615868305915892, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1707220276}
+  m_SourcePrefab: {fileID: 100100000, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+--- !u!4 &1707220274 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1659634615498692813, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+  m_PrefabInstance: {fileID: 1707220273}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1707220275 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8289615868305915892, guid: e84d5bba4ed8c5240abd5af762c36d09, type: 3}
+  m_PrefabInstance: {fileID: 1707220273}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1707220276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1707220275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 373e5c6dd56201842b2c6d85d94250a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.HomelessRecruitAI
 --- !u!1 &1707882071
 GameObject:
   m_ObjectHideFlags: 0
@@ -35931,6 +36861,128 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1727434076}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1730323347
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1730323348}
+  - component: {fileID: 1730323350}
+  - component: {fileID: 1730323349}
+  - component: {fileID: 1730323351}
+  m_Layer: 0
+  m_Name: TabCrew
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1730323348
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730323347}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 106055327}
+  m_Father: {fileID: 897436906}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 208, y: 18}
+  m_SizeDelta: {x: 100, y: 34}
+  m_Pivot: {x: 0.5, y: 0}
+--- !u!114 &1730323349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730323347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.18, g: 0.2, b: 0.28, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1730323350
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730323347}
+  m_CullTransparentMesh: 1
+--- !u!114 &1730323351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730323347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1730323349}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &1732274797
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38124,8 +39176,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -70, y: 18}
-  m_SizeDelta: {x: 130, y: 34}
+  m_AnchoredPosition: {x: -104, y: 18}
+  m_SizeDelta: {x: 100, y: 34}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &1838053028
 MonoBehaviour:
@@ -38344,6 +39396,7 @@ Transform:
   - {fileID: 229471694}
   - {fileID: 919645571}
   - {fileID: 2005425338}
+  - {fileID: 829284603}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1840090780
@@ -47309,3 +48362,4 @@ SceneRoots:
   - {fileID: 1839905260}
   - {fileID: 519770133}
   - {fileID: 905526440}
+  - {fileID: 1318657753}
