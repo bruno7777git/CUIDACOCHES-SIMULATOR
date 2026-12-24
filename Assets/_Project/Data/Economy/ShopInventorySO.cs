@@ -9,6 +9,6 @@ namespace Cuidacoches.Data.Economy
         public ItemSO[] Items;
         [Min(0.1f)] public float DirtyPriceMultiplier = 1.25f;
         public bool AcceptsStolenGoods;
-        [Min(0f)] public float SellPriceMultiplier = 0.5f;
+        [Min(0f)] public float SellPriceMultiplier = 1f;
     }
 }

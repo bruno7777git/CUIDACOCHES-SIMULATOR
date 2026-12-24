@@ -68,6 +68,14 @@ namespace Cuidacoches.Gameplay.Economy
 
         public void SetWallet(WalletSystem wallet) => _wallet = wallet;
 
+        /// <summary>Quick-sells one inventory slot through the active shop (respects AcceptsStolenGoods).</summary>
+        public bool TrySellSlot(int slotIndex)
+        {
+            var shop = ActiveShop;
+            if (shop == null || _wallet == null || _survival == null || _survival.Inventory == null) return false;
+            return shop.TrySellAtSlot(slotIndex, 1, _wallet, _survival.Inventory);
+        }
+
         private ShopInteractable ResolveShop(string shopId)
         {
             if (shops != null)

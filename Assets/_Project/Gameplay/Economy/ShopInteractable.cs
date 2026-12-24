@@ -87,6 +87,21 @@ namespace Cuidacoches.Gameplay.Economy
             EventBus.Publish(new ShopToggledEvent(true, ShopId));
         }
 
+        public int GetBuyPrice(ItemSO item, bool isDirty)
+        {
+            if (item == null) return 0;
+            float mult = GetPriceMultiplier(isDirty);
+            return Mathf.Max(0, Mathf.RoundToInt(item.Price * mult));
+        }
+
+        public int GetSellPrice(ItemSO item)
+        {
+            if (item == null) return 0;
+            int baseValue = item.SellValue > 0 ? item.SellValue : Mathf.RoundToInt(item.Price * 0.5f);
+            float mult = shopInventory != null && shopInventory.SellPriceMultiplier > 0f ? shopInventory.SellPriceMultiplier : 1f;
+            return Mathf.Max(0, Mathf.RoundToInt(baseValue * mult));
+        }
+
         public bool TryBuyItem(ItemSO item, WalletSystem wallet, InventoryBag bag, bool isDirty = false)
         {
             if (IsTemporarilyClosed || IsScheduleClosed) return false;
@@ -99,8 +114,7 @@ namespace Cuidacoches.Gameplay.Economy
             if (!inCatalog) return false;
             if (!bag.CanAdd(item, 1)) return false;
 
-            float mult = GetPriceMultiplier(isDirty);
-            int finalPrice = Mathf.RoundToInt(item.Price * mult);
+            int finalPrice = GetBuyPrice(item, isDirty);
             if (finalPrice > 0 && !wallet.TrySpend(finalPrice, TransactionSource.ShopPurchase)) return false;
 
             if (!bag.TryAdd(item, 1))
@@ -109,6 +123,47 @@ namespace Cuidacoches.Gameplay.Economy
                 return false;
             }
             return true;
+        }
+
+        public bool TrySellAtSlot(int slotIndex, int quantity, WalletSystem wallet, InventoryBag bag)
+        {
+            if (IsTemporarilyClosed || IsScheduleClosed) return false;
+            if (wallet == null || bag == null || shopInventory == null || quantity <= 0) return false;
+            if (slotIndex < 0 || slotIndex >= bag.Slots.Count) return false;
+            var slot = bag.Slots[slotIndex];
+            if (slot == null || slot.Item == null || slot.Count <= 0) return false;
+            var item = slot.Item;
+            if (item.IsStolenGoods && !shopInventory.AcceptsStolenGoods) return false;
+
+            int pricePerUnit = GetSellPrice(item);
+            int removed = bag.RemoveAtSlot(slotIndex, quantity);
+            if (removed <= 0) return false;
+            int revenue = pricePerUnit * removed;
+            if (revenue > 0) wallet.AddMoney(revenue, TransactionSource.FenceSale);
+            EventBus.Publish(new ItemSoldEvent(ShopId, item.Id, removed, revenue));
+            return true;
+        }
+
+        public int TrySellAllStolen(WalletSystem wallet, InventoryBag bag)
+        {
+            if (IsTemporarilyClosed || IsScheduleClosed) return 0;
+            if (wallet == null || bag == null || shopInventory == null || !shopInventory.AcceptsStolenGoods) return 0;
+
+            int totalSold = 0;
+            for (int i = 0; i < bag.Slots.Count; i++)
+            {
+                var slot = bag.Slots[i];
+                if (slot == null || slot.Item == null || slot.Count <= 0 || !slot.Item.IsStolenGoods) continue;
+                var item = slot.Item;
+                int quantity = slot.Count;
+                int removed = bag.RemoveAtSlot(i, quantity);
+                if (removed <= 0) continue;
+                int revenue = GetSellPrice(item) * removed;
+                totalSold += removed;
+                if (revenue > 0) wallet.AddMoney(revenue, TransactionSource.FenceSale);
+                EventBus.Publish(new ItemSoldEvent(ShopId, item.Id, removed, revenue));
+            }
+            return totalSold;
         }
     }
 }
