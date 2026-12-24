@@ -746,4 +746,34 @@ namespace Cuidacoches.Core.Events
             IsMasked = isMasked;
         }
     }
+
+    public readonly struct PrisonEnteredEvent
+    {
+        public readonly ArrestReason Reason;
+        public readonly int BailCost;
+        public readonly float SentenceSeconds;
+
+        public PrisonEnteredEvent(ArrestReason reason, int bailCost, float sentenceSeconds)
+        {
+            Reason = reason;
+            BailCost = bailCost;
+            SentenceSeconds = sentenceSeconds;
+        }
+    }
+
+    public readonly struct PrisonExitedEvent
+    {
+        public readonly PrisonExitMethod Method;
+        public readonly int PaidAmount;
+        public readonly int HoursLost;
+        public readonly int WantedStarsOnExit;
+
+        public PrisonExitedEvent(PrisonExitMethod method, int paidAmount, int hoursLost, int wantedStarsOnExit)
+        {
+            Method = method;
+            PaidAmount = paidAmount;
+            HoursLost = hoursLost;
+            WantedStarsOnExit = wantedStarsOnExit;
+        }
+    }
 }
