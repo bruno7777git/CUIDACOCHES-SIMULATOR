@@ -157,6 +157,11 @@ namespace Cuidacoches.Gameplay.Core
                     if (!string.IsNullOrEmpty(gearIds[i])) data.equippedGearIds.Add(gearIds[i]);
                 }
             }
+            data.purchasedZoneIds.Clear();
+            foreach (var purchasedZoneId in ZoneAcquisitionService.Shared.PurchasedZoneIds)
+            {
+                if (!string.IsNullOrEmpty(purchasedZoneId)) data.purchasedZoneIds.Add(purchasedZoneId);
+            }
             if (TentStash != null && TentStash.Items != null)
             {
                 var stashSlots = TentStash.Items.Slots;
@@ -371,6 +376,14 @@ namespace Cuidacoches.Gameplay.Core
                 if (spots[i] == null || spots[i].IsCardboardFallback) continue;
                 spots[i].SetTentState(data.tentState);
                 break;
+            }
+            ZoneAcquisitionService.Shared.ClearPurchasedZones();
+            if (data.purchasedZoneIds != null)
+            {
+                for (int i = 0; i < data.purchasedZoneIds.Count; i++)
+                {
+                    ZoneAcquisitionService.Shared.RegisterPurchasedZone(data.purchasedZoneIds[i]);
+                }
             }
             return true;
         }

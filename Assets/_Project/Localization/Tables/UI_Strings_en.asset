@@ -566,6 +566,98 @@ MonoBehaviour:
     m_Localized: "Fence Kiosk"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000032
+    m_Localized: "Urban Neighborhood"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000033
+    m_Localized: "Stadium Neighborhood"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000034
+    m_Localized: "Dangerous Neighborhood"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000035
+    m_Localized: "Rich Neighborhood"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000036
+    m_Localized: "MAP — 4 DISTRICTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000037
+    m_Localized: "Yours"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000038
+    m_Localized: "Rival — Leader"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000039
+    m_Localized: "For sale (${0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000040
+    m_Localized: "Stadium Match Day today!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000041
+    m_Localized: "Stadium 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000042
+    m_Localized: "Stadium 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000043
+    m_Localized: "Dangerous 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000044
+    m_Localized: "Dangerous 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000045
+    m_Localized: "Rich 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000046
+    m_Localized: "Rich 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000047
+    m_Localized: "Buy block"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000048
+    m_Localized: "Block purchased!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000049
+    m_Localized: "Not enough cash"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000050
+    m_Localized: "Someone's stealing your car!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000051
+    m_Localized: "Car saved! +${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000052
+    m_Localized: "Your car was stolen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000053
+    m_Localized: "They're taking over a block!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000054
+    m_Localized: "Block defended"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -563,6 +563,98 @@ MonoBehaviour:
     m_Key: shop_title_reducidor
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000032
+    m_Key: neighborhood_urbano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000033
+    m_Key: neighborhood_estadio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000034
+    m_Key: neighborhood_peligroso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000035
+    m_Key: neighborhood_ricos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000036
+    m_Key: map_header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000037
+    m_Key: map_zone_mine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000038
+    m_Key: map_zone_leader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000039
+    m_Key: map_zone_for_sale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000040
+    m_Key: map_stadium_match_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000041
+    m_Key: zone_estadio_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000042
+    m_Key: zone_estadio_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000043
+    m_Key: zone_peligroso_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000044
+    m_Key: zone_peligroso_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000045
+    m_Key: zone_ricos_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000046
+    m_Key: zone_ricos_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000047
+    m_Key: prompt_buy_zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000048
+    m_Key: toast_zone_purchased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000049
+    m_Key: toast_zone_purchase_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000050
+    m_Key: toast_car_theft_started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000051
+    m_Key: toast_car_theft_saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000052
+    m_Key: toast_car_theft_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000053
+    m_Key: toast_invasion_started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000054
+    m_Key: toast_invasion_resolved
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

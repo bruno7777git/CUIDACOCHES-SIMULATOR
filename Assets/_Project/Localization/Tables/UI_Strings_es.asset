@@ -566,6 +566,98 @@ MonoBehaviour:
     m_Localized: "Kiosco Reducidor"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000032
+    m_Localized: "Barrio Urbano"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000033
+    m_Localized: "Barrio del Estadio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000034
+    m_Localized: "Barrio Peligroso"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000035
+    m_Localized: "Barrio de los Ricos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000036
+    m_Localized: "MAPA — 4 BARRIOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000037
+    m_Localized: "Tuya"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000038
+    m_Localized: "Rival — Líder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000039
+    m_Localized: "En venta (${0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000040
+    m_Localized: "¡Hoy es Día de Estadio!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000041
+    m_Localized: "Estadio 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000042
+    m_Localized: "Estadio 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000043
+    m_Localized: "Peligroso 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000044
+    m_Localized: "Peligroso 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000045
+    m_Localized: "Ricos 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000046
+    m_Localized: "Ricos 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000047
+    m_Localized: "Comprar cuadra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000048
+    m_Localized: "¡Cuadra comprada!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000049
+    m_Localized: "No te alcanza la plata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000050
+    m_Localized: "¡Te están choreando un auto!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000051
+    m_Localized: "¡Auto salvado! +${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000052
+    m_Localized: "Te robaron un auto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000053
+    m_Localized: "¡Te están copando una cuadra!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000054
+    m_Localized: "Cuadra defendida"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

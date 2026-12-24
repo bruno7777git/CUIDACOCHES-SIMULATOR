@@ -8,10 +8,13 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Localization;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Progression;
+using Cuidacoches.Data.World;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Progression;
+using Cuidacoches.Gameplay.Survival;
 using Cuidacoches.Gameplay.Vehicles;
+using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.UI
 {
@@ -38,6 +41,7 @@ namespace Cuidacoches.UI
         private bool _savedPauseSuppressed;
 
         public BurnerPhoneState State { get; private set; } = new BurnerPhoneState();
+        public Text ContentText => contentText;
 
         private void OnEnable()
         {
@@ -295,9 +299,93 @@ namespace Cuidacoches.UI
 
         private void RefreshMapContent()
         {
+            var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            if (zones != null && zones.Length > 0)
+            {
+                var survival = playerController != null ? playerController.GetComponent<SurvivalRuntime>() : null;
+                if (survival == null) survival = FindFirstObjectByType<SurvivalRuntime>();
+                int day = survival != null ? survival.CurrentDay : 1;
+                RefreshNeighborhoodMap(zones, day);
+                return;
+            }
             string pattern = L("UI_Strings", "phone_map_hint");
             string pos = playerController != null ? playerController.transform.position.ToString("F0") : "(0, 0, 0)";
             contentText.text = pattern.StartsWith("[") ? pos : string.Format(pattern, pos);
+        }
+
+        /// <summary>Renders the 4 neighborhoods, 9 zones with ownership status and stadium day.</summary>
+        public void RefreshNeighborhoodMap(IReadOnlyList<StreetZone> zones, int currentDay)
+        {
+            if (contentText == null) return;
+            contentText.text = BuildNeighborhoodMapText(zones, currentDay);
+        }
+
+        public string BuildNeighborhoodMapText(IReadOnlyList<StreetZone> zones, int currentDay)
+        {
+            var sb = new StringBuilder();
+            sb.Append(L("UI_Strings", "map_header"));
+            string[] order = { "urbano", "estadio", "peligroso", "ricos" };
+            for (int b = 0; b < order.Length; b++)
+            {
+                string barrio = order[b];
+                sb.Append('\n').Append(L("UI_Strings", "neighborhood_" + barrio));
+                if (barrio == "estadio" && StadiumEventCalendar.IsStadiumMatchDay(currentDay))
+                {
+                    sb.Append(" · ").Append(L("UI_Strings", "map_stadium_match_day"));
+                }
+                if (zones == null) continue;
+                for (int i = 0; i < zones.Count; i++)
+                {
+                    var zone = zones[i];
+                    if (zone == null) continue;
+                    string zoneBarrio = zone.Config != null && !string.IsNullOrEmpty(zone.Config.NeighborhoodId)
+                        ? zone.Config.NeighborhoodId
+                        : "urbano";
+                    if (zoneBarrio != barrio) continue;
+                    string name = ZoneDisplayName(zone);
+                    string state = ZoneStateLabel(zone);
+                    sb.Append('\n').Append("  ").Append(name).Append(": ").Append(state);
+                }
+            }
+            return sb.ToString();
+        }
+
+        private static string ZoneDisplayName(StreetZone zone)
+        {
+            string key = zone.ZoneId.StartsWith("zone_") ? zone.ZoneId : "zone_" + zone.ZoneId;
+            string localized = L("UI_Strings", key);
+            if (!localized.StartsWith("[")) return localized;
+            if (zone.Config != null && zone.Config.DisplayName != null && !zone.Config.DisplayName.IsEmpty)
+            {
+                try
+                {
+                    string value = zone.Config.DisplayName.GetLocalizedString();
+                    if (!string.IsNullOrEmpty(value)) return value;
+                }
+                catch
+                {
+                    // fall through to raw id
+                }
+            }
+            return zone.ZoneId;
+        }
+
+        private static string ZoneStateLabel(StreetZone zone)
+        {
+            if (zone.OwnerId == "Player") return L("UI_Strings", "map_zone_mine");
+            if (zone.Config != null && zone.Config.AcquisitionMode == ZoneAcquisitionMode.CashPurchase)
+            {
+                string pattern = L("UI_Strings", "map_zone_for_sale");
+                try
+                {
+                    return string.Format(pattern, zone.Config.PurchasePrice);
+                }
+                catch
+                {
+                    return pattern;
+                }
+            }
+            return L("UI_Strings", "map_zone_leader");
         }
 
         private void RefreshSkillsContent()

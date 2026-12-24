@@ -167,6 +167,11 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<PhoneMessageReceivedEvent>(HandlePhoneMessageReceived);
             EventBus.Subscribe<PhoneToggledEvent>(HandlePhoneToggled);
             EventBus.Subscribe<ItemSoldEvent>(HandleItemSold);
+            EventBus.Subscribe<CarTheftAttemptStartedEvent>(HandleCarTheftStarted);
+            EventBus.Subscribe<CarTheftAttemptResolvedEvent>(HandleCarTheftResolved);
+            EventBus.Subscribe<TerritoryInvasionStartedEvent>(HandleInvasionStarted);
+            EventBus.Subscribe<TerritoryInvasionResolvedEvent>(HandleInvasionResolved);
+            EventBus.Subscribe<ZonePurchasedEvent>(HandleZonePurchased);
         }
 
         private void UnsubscribeEvents()
@@ -201,6 +206,11 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<PhoneMessageReceivedEvent>(HandlePhoneMessageReceived);
             EventBus.Unsubscribe<PhoneToggledEvent>(HandlePhoneToggled);
             EventBus.Unsubscribe<ItemSoldEvent>(HandleItemSold);
+            EventBus.Unsubscribe<CarTheftAttemptStartedEvent>(HandleCarTheftStarted);
+            EventBus.Unsubscribe<CarTheftAttemptResolvedEvent>(HandleCarTheftResolved);
+            EventBus.Unsubscribe<TerritoryInvasionStartedEvent>(HandleInvasionStarted);
+            EventBus.Unsubscribe<TerritoryInvasionResolvedEvent>(HandleInvasionResolved);
+            EventBus.Unsubscribe<ZonePurchasedEvent>(HandleZonePurchased);
         }
 
         private void HandlePlayerArrested(PlayerArrestedEvent evt)
@@ -376,6 +386,32 @@ namespace Cuidacoches.UI
         private void HandleItemSold(ItemSoldEvent evt)
         {
             ShowToast("toast_item_sold", evt.TotalRevenue);
+        }
+
+        private void HandleCarTheftStarted(CarTheftAttemptStartedEvent evt)
+        {
+            ShowToast("toast_car_theft_started", 0);
+        }
+
+        private void HandleCarTheftResolved(CarTheftAttemptResolvedEvent evt)
+        {
+            if (evt.PreventedByPlayer) ShowToast("toast_car_theft_saved", 0);
+            else if (!evt.PreventedByWorker) ShowToast("toast_car_theft_failed", 0);
+        }
+
+        private void HandleInvasionStarted(TerritoryInvasionStartedEvent evt)
+        {
+            ShowToast("toast_invasion_started", 0);
+        }
+
+        private void HandleInvasionResolved(TerritoryInvasionResolvedEvent evt)
+        {
+            ShowToast("toast_invasion_resolved", 0);
+        }
+
+        private void HandleZonePurchased(ZonePurchasedEvent evt)
+        {
+            ShowToast("toast_zone_purchased", 0);
         }
 
         private void HandlePhoneToggled(PhoneToggledEvent evt)

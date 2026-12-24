@@ -103,6 +103,14 @@ MonoBehaviour:
     m_Key: bark_event_hype
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000101
+    m_Key: bark_car_theft_alert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000102
+    m_Key: bark_invasion_alert
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
