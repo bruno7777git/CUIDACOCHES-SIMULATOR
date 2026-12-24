@@ -299,7 +299,7 @@ namespace Cuidacoches.Tests.EditMode.Vehicles
 
             Assert.IsTrue(mgr.Save(data));
             Assert.IsTrue(mgr.TryLoad(out var loaded));
-            Assert.AreEqual(1, loaded.saveVersion);
+            Assert.AreEqual(SaveManager.CurrentSaveVersion, loaded.saveVersion);
             Assert.AreEqual(6, loaded.dayNumber);
             Assert.AreEqual(21.5f, loaded.currentHour, 0.001f);
             Assert.AreEqual(TimeBlock.Night, loaded.timeBlock);

@@ -120,6 +120,36 @@ namespace Cuidacoches.Gameplay.Player
             }
         }
 
+        /// <summary>
+        /// Restores the selected weapon slot and worn mask from a save after the bag has been
+        /// repopulated. Invalid indices or missing items resolve to safe un-equipped state.
+        /// </summary>
+        public void RestoreEquipmentState(InventoryBag bag, int weaponHotbarIndex, string maskItemId)
+        {
+            ReconcileWithInventory(bag);
+            if (_bag != null && weaponHotbarIndex >= 0 && weaponHotbarIndex < _bag.TotalSlots)
+            {
+                ItemSO slotItem = _bag.Slots[weaponHotbarIndex].Item;
+                if (IsWeaponItem(slotItem))
+                {
+                    SelectHotbarSlot(weaponHotbarIndex);
+                }
+            }
+
+            if (IsMasked && EquippedMaskItemId != maskItemId)
+            {
+                ToggleMask();
+            }
+            if (!IsMasked && !string.IsNullOrEmpty(maskItemId))
+            {
+                ItemSO mask = FindGearItem(GearSlot.FaceMask);
+                if (mask != null && mask.Id == maskItemId)
+                {
+                    ToggleMask();
+                }
+            }
+        }
+
         private ItemSO GetSelectedSlotItem()
         {
             if (_bag == null || _selectedSlotIndex < 0 || _selectedSlotIndex >= _bag.Slots.Count) return null;

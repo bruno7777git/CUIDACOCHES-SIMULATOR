@@ -42,6 +42,13 @@ namespace Cuidacoches.Gameplay.Core
 
         private UnityLocalizationLookup _unityLookup;
 
+        private void EnsureCoreState()
+        {
+            if (Wallet == null) Wallet = new WalletSystem(startingCash);
+            if (TentStash == null) TentStash = new TentStash();
+            if (SaveManager == null) SaveManager = new SaveManager();
+        }
+
         private void Awake()
         {
             _unityLookup = new UnityLocalizationLookup();
@@ -50,9 +57,7 @@ namespace Cuidacoches.Gameplay.Core
             _unityLookup.SyncUnitySelectedLocale(LocaleService.CurrentLocaleCode);
             CoreServices.SetLocaleService(LocaleService);
 
-            Wallet = new WalletSystem(startingCash);
-            TentStash = new TentStash();
-            SaveManager = new SaveManager();
+            EnsureCoreState();
 
             if (parkingGuideController != null) parkingGuideController.SetWallet(Wallet);
             if (parkingDispatchController != null) parkingDispatchController.SetWallet(Wallet);
@@ -139,6 +144,17 @@ namespace Cuidacoches.Gameplay.Core
                     {
                         data.inventoryItems.Add(new SavedItemStack { itemId = slots[i].Item.Id, count = slots[i].Count });
                     }
+                }
+            }
+            if (survivalRuntime != null && survivalRuntime.Equipment != null)
+            {
+                data.equippedMaskItemId = survivalRuntime.Equipment.EquippedMaskItemId;
+                data.activeWeaponHotbarIndex = survivalRuntime.Equipment.ActiveWeaponHotbarIndex;
+                data.equippedGearIds.Clear();
+                var gearIds = survivalRuntime.Equipment.EquippedGearIds;
+                for (int i = 0; i < gearIds.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(gearIds[i])) data.equippedGearIds.Add(gearIds[i]);
                 }
             }
             if (TentStash != null && TentStash.Items != null)
@@ -237,34 +253,7 @@ namespace Cuidacoches.Gameplay.Core
         public bool LoadCurrentState()
         {
             if (SaveManager == null || !SaveManager.TryLoad(out var data)) return false;
-            if (Wallet != null)
-            {
-                int diff = data.walletCash - Wallet.Balance;
-                if (diff > 0) Wallet.AddMoney(diff, TransactionSource.Scavenge);
-                else if (diff < 0) Wallet.TrySpend(-diff, TransactionSource.ShopPurchase);
-            }
-            if (TentStash != null) TentStash.SetStoredCashRaw(data.tentStoredCash);
-            if (survivalRuntime != null)
-            {
-                survivalRuntime.CurrentDay = data.dayNumber;
-                if (survivalRuntime.Survival != null)
-                {
-                    survivalRuntime.Survival.Health = data.health;
-                    survivalRuntime.Survival.Stamina = data.stamina;
-                    survivalRuntime.Survival.Energy = data.energy;
-                    survivalRuntime.Survival.Hunger = data.hunger;
-                    survivalRuntime.Survival.Thirst = data.thirst;
-                    survivalRuntime.Survival.Bladder = data.bladder;
-                    survivalRuntime.Survival.Bowel = data.bowel;
-                }
-                if (survivalRuntime.Addiction != null)
-                {
-                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Nicotine, data.nicotineAddiction, data.nicotineCraving);
-                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Alcohol, data.alcoholAddiction, data.alcoholCraving);
-                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Substances, data.substancesAddiction, data.substancesCraving);
-                }
-                survivalRuntime.PublishVitals();
-            }
+            RestoreLoadedState(data);
             if (data.npcRelationships != null && data.npcRelationships.Count > 0)
             {
                 var cuidacochesList = FindObjectsByType<CuidacochesAI>(FindObjectsSortMode.None);
@@ -320,6 +309,84 @@ namespace Cuidacoches.Gameplay.Core
             ApplyLoadedStartingTrait();
             RestoreOwnedVehicles(data.ownedVehicles);
             return true;
+        }
+
+        /// <summary>
+        /// Restores money, inventory, tent stash, tent state and equipment from a save payload
+        /// (migrating v1 -> v2 if needed). Safe to call without scene NPCs/world objects present.
+        /// </summary>
+        public bool RestoreLoadedState(GameSaveData data)
+        {
+            if (data == null) return false;
+            data = Cuidacoches.Gameplay.Save.SaveManager.MigrateIfNeeded(data);
+            EnsureCoreState();
+
+            if (Wallet != null)
+            {
+                int diff = data.walletCash - Wallet.Balance;
+                if (diff > 0) Wallet.AddMoney(diff, TransactionSource.Scavenge);
+                else if (diff < 0) Wallet.TrySpend(-diff, TransactionSource.ShopPurchase);
+            }
+            if (TentStash != null)
+            {
+                TentStash.SetStoredCashRaw(data.tentStoredCash);
+                RestoreBagFromSaved(TentStash.Items, data.tentStashItems);
+            }
+            if (survivalRuntime != null)
+            {
+                survivalRuntime.CurrentDay = data.dayNumber;
+                if (survivalRuntime.Survival != null)
+                {
+                    survivalRuntime.Survival.Health = data.health;
+                    survivalRuntime.Survival.Stamina = data.stamina;
+                    survivalRuntime.Survival.Energy = data.energy;
+                    survivalRuntime.Survival.Hunger = data.hunger;
+                    survivalRuntime.Survival.Thirst = data.thirst;
+                    survivalRuntime.Survival.Bladder = data.bladder;
+                    survivalRuntime.Survival.Bowel = data.bowel;
+                }
+                if (survivalRuntime.Addiction != null)
+                {
+                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Nicotine, data.nicotineAddiction, data.nicotineCraving);
+                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Alcohol, data.alcoholAddiction, data.alcoholCraving);
+                    survivalRuntime.Addiction.SetRaw(AddictionAxis.Substances, data.substancesAddiction, data.substancesCraving);
+                }
+                if (survivalRuntime.Inventory != null)
+                {
+                    RestoreBagFromSaved(survivalRuntime.Inventory, data.inventoryItems);
+                    if (survivalRuntime.Equipment != null)
+                    {
+                        survivalRuntime.Equipment.RestoreEquipmentState(
+                            survivalRuntime.Inventory,
+                            data.activeWeaponHotbarIndex,
+                            data.equippedMaskItemId);
+                    }
+                }
+                survivalRuntime.PublishVitals();
+            }
+
+            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (spots[i] == null || spots[i].IsCardboardFallback) continue;
+                spots[i].SetTentState(data.tentState);
+                break;
+            }
+            return true;
+        }
+
+        private void RestoreBagFromSaved(InventoryBag bag, System.Collections.Generic.List<SavedItemStack> items)
+        {
+            if (bag == null) return;
+            bag.ClearAll();
+            if (items == null) return;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i].count <= 0) continue;
+                var item = FindCatalogItem(items[i].itemId);
+                if (item == null) continue;
+                bag.TryAdd(item, items[i].count);
+            }
         }
 
         private void ApplyLoadedStartingTrait()

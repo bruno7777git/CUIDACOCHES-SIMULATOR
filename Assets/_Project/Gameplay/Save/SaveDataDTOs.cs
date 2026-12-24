@@ -38,9 +38,21 @@ namespace Cuidacoches.Gameplay.Save
     }
 
     [Serializable]
+    public sealed class SavedHiredWorker
+    {
+        public string workerId;
+        public string assignedZoneId;
+        public WorkerPersonality personality;
+        public int declaredCash;
+        public int skimmedCash;
+        public int loyalty;
+        public float slackingSuppressedUntilHour;
+    }
+
+    [Serializable]
     public sealed class GameSaveData
     {
-        public int saveVersion = 1;
+        public int saveVersion = 2;
         public int dayNumber = 1;
         public int walletCash = 0;
         public int tentStoredCash = 0;
@@ -76,5 +88,16 @@ namespace Cuidacoches.Gameplay.Save
         public List<SavedNpcRelationship> npcRelationships = new List<SavedNpcRelationship>();
         public List<SavedZoneOwner> zoneOwners = new List<SavedZoneOwner>();
         public List<SavedPoorVehicle> ownedVehicles = new List<SavedPoorVehicle>();
+
+        // Save v2 — Phase 2 (Hito 7+)
+        public int wantedStars = 0;
+        public string equippedMaskItemId = "";
+        public int activeWeaponHotbarIndex = -1;
+        public List<string> equippedGearIds = new List<string>();
+        public List<SavedHiredWorker> hiredWorkers = new List<SavedHiredWorker>();
+        public int totalGamblingNetProfit = 0;
+        public int timesArrested = 0;
+        public int carsSavedCount = 0;
+        public int carsLootedCount = 0;
     }
 }

@@ -8,6 +8,7 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Localization;
 using Cuidacoches.Data.Economy;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Survival;
 
 namespace Cuidacoches.UI
@@ -44,6 +45,8 @@ namespace Cuidacoches.UI
         private bool _isDirty;
         private LocaleService _locale;
         private InputAction _closeAction;
+        private InputAction _pauseAction;
+        private FirstPersonController _fps;
         private WalletSystem _depWallet;
         private InventoryBag _depBag;
         private SurvivalRuntime _depSurvival;
@@ -80,8 +83,11 @@ namespace Cuidacoches.UI
             if (actions == null)
             {
                 _closeAction = null;
+                _pauseAction = null;
                 return;
             }
+            var onFoot = actions.FindActionMap("OnFoot", false);
+            _pauseAction = onFoot != null ? onFoot.FindAction("Pause", false) : null;
             var overlay = actions.FindActionMap("OverlayUI", false);
             _closeAction = overlay != null ? overlay.FindAction("Close", false) : null;
         }
@@ -98,7 +104,8 @@ namespace Cuidacoches.UI
         private void Update()
         {
             if (!_isOpen) return;
-            if (_closeAction != null && _closeAction.WasPressedThisFrame())
+            if ((_closeAction != null && _closeAction.WasPressedThisFrame()) ||
+                (_pauseAction != null && _pauseAction.WasPressedThisFrame()))
             {
                 Close();
             }
@@ -146,6 +153,12 @@ namespace Cuidacoches.UI
             _feedbackMessage = string.Empty;
             EnsureBuilt();
             _isOpen = true;
+            if (_fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
+            if (_fps != null)
+            {
+                _fps.SetMovementLocked(true);
+                _fps.SetPauseSuppressed(true);
+            }
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             RefreshUi();
         }
@@ -155,6 +168,11 @@ namespace Cuidacoches.UI
             if (!_isOpen) return;
             _isOpen = false;
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
+            if (_fps != null)
+            {
+                _fps.SetMovementLocked(false);
+                _fps.SetPauseSuppressed(false);
+            }
             EventBus.Publish(new ShopToggledEvent(false, _shop != null ? _shop.ShopId : string.Empty));
         }
 
@@ -331,6 +349,7 @@ namespace Cuidacoches.UI
             Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var panelGo = new GameObject("ShopPanel", typeof(RectTransform));
+            panelGo.layer = gameObject.layer;
             panelGo.transform.SetParent(transform, false);
             panelGo.transform.SetAsLastSibling();
             _panelRoot = panelGo.GetComponent<RectTransform>();
@@ -350,6 +369,7 @@ namespace Cuidacoches.UI
             _sellTabButton = CreateActionButton(panelGo.transform, "SellTabButton", "VENDER", new Vector2(120f, 128f), new Vector2(180f, 28f), ShowSellTab);
 
             var buySectionGo = new GameObject("BuySection", typeof(RectTransform));
+            buySectionGo.layer = panelGo.layer;
             buySectionGo.transform.SetParent(panelGo.transform, false);
             _buySection = buySectionGo;
             var buyRt = buySectionGo.GetComponent<RectTransform>();
@@ -361,6 +381,7 @@ namespace Cuidacoches.UI
             _buyRowsContainer = CreateRowsContainer(buySectionGo.transform, "BuyRows", new Vector2(0f, 110f));
 
             var sellSectionGo = new GameObject("SellSection", typeof(RectTransform));
+            sellSectionGo.layer = panelGo.layer;
             sellSectionGo.transform.SetParent(panelGo.transform, false);
             _sellSection = sellSectionGo;
             var sellRt = sellSectionGo.GetComponent<RectTransform>();
@@ -380,6 +401,7 @@ namespace Cuidacoches.UI
         private static RectTransform CreateRowsContainer(Transform parent, string name, Vector2 anchoredPos)
         {
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
@@ -393,6 +415,7 @@ namespace Cuidacoches.UI
         private static RectTransform CreateRowRoot(Transform parent, string name, float y, float width)
         {
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 1f);
@@ -428,6 +451,7 @@ namespace Cuidacoches.UI
         {
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
@@ -460,6 +484,7 @@ namespace Cuidacoches.UI
         private static Text CreateText(Transform parent, string name, string content, Vector2 anchoredPos, Vector2 size, int fontSize, Font font, Color color)
         {
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);

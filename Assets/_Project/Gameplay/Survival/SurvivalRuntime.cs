@@ -37,6 +37,8 @@ namespace Cuidacoches.Gameplay.Survival
 
         public void SetHotbarSuppressed(bool suppressed) => _hotbarSuppressed = suppressed;
 
+        public void EnsureRuntimeInitialized() => EnsureInitialized();
+
         public void EnsureInventorySlots(int minSlots)
         {
             EnsureInitialized();

@@ -25,7 +25,8 @@ namespace Cuidacoches.Core.Types
         CivilianAssault,
         VehicularAssault,
         PoliceAssault,
-        CarTheft
+        CarTheft,
+        Mugging
     }
 
     public enum TransactionSource
@@ -38,7 +39,10 @@ namespace Cuidacoches.Core.Types
         PoliceFine,
         CombatLoot,
         Gambling,
-        FenceSale
+        FenceSale,
+        ZonePurchase,
+        WorkerIncome,
+        PrisonBail
     }
 
     public enum TimeBlock
@@ -110,7 +114,50 @@ namespace Cuidacoches.Core.Types
         Pedestrian,
         Police,
         Cuidacoches,
-        Shopkeeper
+        Shopkeeper,
+        Homeless,
+        CarThief,
+        ZoneLeader,
+        PrisonGuard,
+        Inmate
+    }
+
+    public enum ZoneAcquisitionMode
+    {
+        Free,
+        ViolentLeader,
+        CashPurchase
+    }
+
+    public enum WorkerPersonality
+    {
+        Reliable,
+        Slacker,
+        Skimmer,
+        Tough
+    }
+
+    public enum WorkerWorkState
+    {
+        Working,
+        Slacking,
+        Defending,
+        Idle
+    }
+
+    public enum MuggingOutcome
+    {
+        Surrendered,
+        FoughtBack,
+        Fled
+    }
+
+    public enum PrisonExitMethod
+    {
+        Bail,
+        ServeSentence,
+        Escape,
+        Snitch
     }
 
     public enum NpcBrainState

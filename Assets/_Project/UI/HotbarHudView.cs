@@ -164,6 +164,7 @@ namespace Cuidacoches.UI
             Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var rootGo = new GameObject("HotbarRoot", typeof(RectTransform));
+            rootGo.layer = gameObject.layer;
             rootGo.transform.SetParent(transform, false);
             _root = rootGo.GetComponent<RectTransform>();
             _root.anchorMin = new Vector2(0.5f, 0f);
@@ -181,6 +182,7 @@ namespace Cuidacoches.UI
             for (int i = 0; i < slots; i++)
             {
                 var slotGo = new GameObject($"HotbarSlot_{i + 1}", typeof(RectTransform));
+                slotGo.layer = rootGo.layer;
                 slotGo.transform.SetParent(rootGo.transform, false);
                 var rt = slotGo.GetComponent<RectTransform>();
                 rt.anchorMin = new Vector2(0.5f, 0f);
@@ -194,6 +196,7 @@ namespace Cuidacoches.UI
                 _slotBackgrounds[i] = image;
 
                 var labelGo = new GameObject("Label", typeof(RectTransform));
+                labelGo.layer = slotGo.layer;
                 labelGo.transform.SetParent(slotGo.transform, false);
                 var lrt = labelGo.GetComponent<RectTransform>();
                 lrt.anchorMin = Vector2.zero;
@@ -219,6 +222,7 @@ namespace Cuidacoches.UI
         private static Text CreateText(Transform parent, string name, string content, Vector2 anchoredPos, Font font, int fontSize, Color color)
         {
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0f);

@@ -129,14 +129,11 @@ namespace Cuidacoches.Gameplay.AI
                 }
             }
 
-            if (!_brain.HasPatrolPoints && (_fallbackPoints == null || _fallbackPoints.Length == 0))
+            bool hasLocal = patrolPoints != null && patrolPoints.Length > 0;
+            bool hasFallback = _fallbackPoints != null && _fallbackPoints.Length > 0;
+            if (!_brain.HasPatrolPoints && !hasLocal && !hasFallback)
             {
                 EnsureFallbackWaypoints(transform.position, fallbackRadius);
-            }
-            if (!_brain.HasPatrolPoints)
-            {
-                _brain.SetState(NpcBrainState.Patrol);
-                return;
             }
 
             _brain.SetState(NpcBrainState.Patrol);
@@ -146,10 +143,11 @@ namespace Cuidacoches.Gameplay.AI
                 return;
             }
 
-            var points = _fallbackPoints != null && _fallbackPoints.Length > 0 ? _fallbackPoints : patrolPoints;
+            var points = hasFallback
+                ? _fallbackPoints
+                : (hasLocal ? patrolPoints : _brain.PatrolPoints);
             if (points == null || points.Length == 0)
             {
-                if (_brain != null) _brain.TickPatrol(deltaTime);
                 return;
             }
 

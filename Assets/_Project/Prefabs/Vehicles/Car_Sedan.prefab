@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5904320815156598169}
   - component: {fileID: 601685532829461858}
   - component: {fileID: 8062324516190301061}
+  - component: {fileID: 4126812595777022990}
   m_Layer: 0
   m_Name: Car_Sedan
   m_TagString: Untagged
@@ -89,6 +90,23 @@ MonoBehaviour:
   targetCar: {fileID: 601685532829461858}
   scratchDecalObject: {fileID: 7524102010423125786}
   requiredHoldSeconds: 2.5
+--- !u!114 &4126812595777022990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143389199429422027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f58bbf2600ba784c80051e8aa8886bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Vehicles.CarParkingIndicator
+  visualRoot: {fileID: 0}
+  label: {fileID: 0}
+  maxVisibleDistance: 28
+  bobAmplitude: 0.12
+  bobSpeed: 2.2
 --- !u!1 &858530147040897441
 GameObject:
   m_ObjectHideFlags: 0

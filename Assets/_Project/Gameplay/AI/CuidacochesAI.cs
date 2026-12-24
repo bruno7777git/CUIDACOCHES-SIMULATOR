@@ -22,6 +22,7 @@ namespace Cuidacoches.Gameplay.AI
         private PlayerKoHandler _playerKo;
         private float _attackTimer;
         private Transform[] _idlePoints;
+        private bool _ownsIdlePoints;
         private int _idleWaypointIndex;
         private float _idlePauseTimer;
         private float _idlePauseMinSeconds = 3f;
@@ -72,14 +73,14 @@ namespace Cuidacoches.Gameplay.AI
                 _damageable.OnDamaged -= HandleDamaged;
                 _damageable.OnKnockedOut -= HandleKnockedOut;
             }
-            if (_idlePoints != null)
+            if (_idlePoints != null && _ownsIdlePoints)
             {
                 for (int i = 0; i < _idlePoints.Length; i++)
                 {
                     if (_idlePoints[i] != null) Destroy(_idlePoints[i].gameObject);
                 }
-                _idlePoints = null;
             }
+            _idlePoints = null;
         }
 
         public void Configure(int relationScore, StreetZone zone = null)
@@ -167,7 +168,15 @@ namespace Cuidacoches.Gameplay.AI
 
             if (_idlePoints == null || _idlePoints.Length == 0)
             {
-                EnsureIdleWaypoints(transform.position, _idleFallbackRadius);
+                if (_brain.PatrolPoints != null && _brain.PatrolPoints.Length > 0)
+                {
+                    _idlePoints = _brain.PatrolPoints;
+                    _ownsIdlePoints = false;
+                }
+                else
+                {
+                    EnsureIdleWaypoints(transform.position, _idleFallbackRadius);
+                }
             }
             if (_idlePoints == null || _idlePoints.Length == 0) return;
 
@@ -219,6 +228,7 @@ namespace Cuidacoches.Gameplay.AI
                 go.transform.position = origin + offsets[i];
                 _idlePoints[i] = go.transform;
             }
+            _ownsIdlePoints = true;
         }
     }
 }

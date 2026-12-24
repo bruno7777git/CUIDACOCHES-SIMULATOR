@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7538376254020535743}
   - component: {fileID: 5510620249942764541}
   - component: {fileID: 611681172856887033}
+  - component: {fileID: 2948835714686495173}
   m_Layer: 0
   m_Name: Car_Compact
   m_TagString: Untagged
@@ -89,6 +90,23 @@ MonoBehaviour:
   targetCar: {fileID: 5510620249942764541}
   scratchDecalObject: {fileID: 5529028988752214954}
   requiredHoldSeconds: 2.5
+--- !u!114 &2948835714686495173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1947370042846335637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f58bbf2600ba784c80051e8aa8886bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Vehicles.CarParkingIndicator
+  visualRoot: {fileID: 0}
+  label: {fileID: 0}
+  maxVisibleDistance: 28
+  bobAmplitude: 0.12
+  bobSpeed: 2.2
 --- !u!1 &3117159561501501506
 GameObject:
   m_ObjectHideFlags: 0

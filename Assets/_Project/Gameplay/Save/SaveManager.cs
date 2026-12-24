@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -6,7 +7,7 @@ namespace Cuidacoches.Gameplay.Save
 {
     public sealed class SaveManager
     {
-        public const int CurrentSaveVersion = 1;
+        public const int CurrentSaveVersion = 2;
         public string FilePath { get; }
 
         public SaveManager(string filePath = null)
@@ -55,7 +56,7 @@ namespace Cuidacoches.Gameplay.Save
                 var parsed = JsonUtility.FromJson<GameSaveData>(json);
                 if (parsed == null || parsed.saveVersion <= 0 || parsed.saveVersion > CurrentSaveVersion) return false;
 
-                data = parsed;
+                data = MigrateIfNeeded(parsed);
                 return true;
             }
             catch (Exception ex)
@@ -64,6 +65,37 @@ namespace Cuidacoches.Gameplay.Save
                 data = null;
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Upgrades legacy saves to the current schema. v1 saves gain safe v2 defaults and keep
+        /// inventory/tent data untouched so GameBootstrap can restore them after load.
+        /// </summary>
+        public static GameSaveData MigrateIfNeeded(GameSaveData data)
+        {
+            if (data == null) return null;
+
+            if (data.inventoryItems == null) data.inventoryItems = new List<SavedItemStack>();
+            if (data.tentStashItems == null) data.tentStashItems = new List<SavedItemStack>();
+            if (data.npcRelationships == null) data.npcRelationships = new List<SavedNpcRelationship>();
+            if (data.zoneOwners == null) data.zoneOwners = new List<SavedZoneOwner>();
+            if (data.ownedVehicles == null) data.ownedVehicles = new List<SavedPoorVehicle>();
+            if (data.equippedGearIds == null) data.equippedGearIds = new List<string>();
+            if (data.hiredWorkers == null) data.hiredWorkers = new List<SavedHiredWorker>();
+
+            if (data.saveVersion < 2)
+            {
+                data.wantedStars = 0;
+                data.equippedMaskItemId = string.Empty;
+                data.activeWeaponHotbarIndex = -1;
+                data.equippedGearIds.Clear();
+                data.hiredWorkers.Clear();
+                data.saveVersion = 2;
+            }
+
+            if (data.equippedMaskItemId == null) data.equippedMaskItemId = string.Empty;
+            if (data.activeWeaponHotbarIndex < -1) data.activeWeaponHotbarIndex = -1;
+            return data;
         }
     }
 }

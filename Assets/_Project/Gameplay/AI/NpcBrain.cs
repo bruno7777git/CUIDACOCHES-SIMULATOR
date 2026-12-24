@@ -18,6 +18,7 @@ namespace Cuidacoches.Gameplay.AI
         public NpcRole Role => archetype != null ? archetype.Role : NpcRole.Pedestrian;
         public float MoveSpeed => archetype != null ? archetype.MoveSpeed : 3.2f;
         public bool HasPatrolPoints => patrolPoints != null && patrolPoints.Length > 0;
+        public Transform[] PatrolPoints => patrolPoints;
 
         public void SetArchetype(NpcArchetypeSO arch) => archetype = arch;
         public void SetPatrolPoints(Transform[] points) => patrolPoints = points;

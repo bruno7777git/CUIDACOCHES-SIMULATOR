@@ -48,7 +48,7 @@ namespace Cuidacoches.Tests.EditMode.Save
 
             Assert.IsTrue(mgr.Save(data));
             Assert.IsTrue(mgr.TryLoad(out var loaded));
-            Assert.AreEqual(1, loaded.saveVersion);
+            Assert.AreEqual(SaveManager.CurrentSaveVersion, loaded.saveVersion);
             Assert.AreEqual(5, loaded.dayNumber);
             Assert.AreEqual(240, loaded.walletCash);
             Assert.AreEqual(600, loaded.tentStoredCash);

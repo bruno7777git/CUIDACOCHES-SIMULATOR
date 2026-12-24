@@ -40,6 +40,8 @@ namespace Cuidacoches.UI
         private LocaleService _locale;
         private InputAction _toggleAction;
         private InputAction _closeAction;
+        private InputAction _pauseAction;
+        private FirstPersonController _fps;
 
         public bool IsOpen => _isOpen;
         public bool IsTentMode => _isTentMode;
@@ -75,10 +77,12 @@ namespace Cuidacoches.UI
             {
                 _toggleAction = null;
                 _closeAction = null;
+                _pauseAction = null;
                 return;
             }
             var onFoot = actions.FindActionMap("OnFoot", false);
             _toggleAction = onFoot != null ? onFoot.FindAction("ToggleInventory", false) : null;
+            _pauseAction = onFoot != null ? onFoot.FindAction("Pause", false) : null;
             var overlay = actions.FindActionMap("OverlayUI", false);
             _closeAction = overlay != null ? overlay.FindAction("Close", false) : null;
         }
@@ -90,7 +94,8 @@ namespace Cuidacoches.UI
                 if (_isOpen) Close();
                 else Open(false);
             }
-            if (_isOpen && _closeAction != null && _closeAction.WasPressedThisFrame())
+            if (_isOpen && ((_closeAction != null && _closeAction.WasPressedThisFrame()) ||
+                            (_pauseAction != null && _pauseAction.WasPressedThisFrame())))
             {
                 Close();
             }
@@ -102,6 +107,12 @@ namespace Cuidacoches.UI
             EnsureBuilt();
             _isOpen = true;
             _isTentMode = includeTentStash;
+            if (_fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
+            if (_fps != null)
+            {
+                _fps.SetMovementLocked(true);
+                _fps.SetPauseSuppressed(true);
+            }
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             RefreshUi();
         }
@@ -111,6 +122,11 @@ namespace Cuidacoches.UI
             if (!_isOpen) return;
             _isOpen = false;
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
+            if (_fps != null)
+            {
+                _fps.SetMovementLocked(false);
+                _fps.SetPauseSuppressed(false);
+            }
         }
 
         public bool MoveToTent(int bagSlotIndex)
@@ -221,6 +237,7 @@ namespace Cuidacoches.UI
             Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var panelGo = new GameObject("InventoryPanel", typeof(RectTransform));
+            panelGo.layer = gameObject.layer;
             panelGo.transform.SetParent(transform, false);
             panelGo.transform.SetAsLastSibling();
             _panelRoot = panelGo.GetComponent<RectTransform>();
@@ -237,6 +254,7 @@ namespace Cuidacoches.UI
 
             CreateText(panelGo.transform, "BagColumnTitle", "MOCHILA", new Vector2(-190f, 135f), new Vector2(320f, 22f), 15, font, new Color(0.95f, 0.72f, 0.16f));
             var bagContainerGo = new GameObject("BagRows", typeof(RectTransform));
+            bagContainerGo.layer = panelGo.layer;
             bagContainerGo.transform.SetParent(panelGo.transform, false);
             _bagContainer = bagContainerGo.GetComponent<RectTransform>();
             _bagContainer.anchorMin = new Vector2(0.5f, 0.5f);
@@ -246,6 +264,7 @@ namespace Cuidacoches.UI
             _bagContainer.sizeDelta = new Vector2(340f, 220f);
 
             var stashGo = new GameObject("StashColumn", typeof(RectTransform));
+            stashGo.layer = panelGo.layer;
             stashGo.transform.SetParent(panelGo.transform, false);
             _stashColumn = stashGo;
             var stashRt = stashGo.GetComponent<RectTransform>();
@@ -256,6 +275,7 @@ namespace Cuidacoches.UI
             stashRt.sizeDelta = new Vector2(760f, 460f);
             _stashTitleText = CreateText(stashGo.transform, "StashTitle", "CARPA", new Vector2(190f, 135f), new Vector2(320f, 22f), 15, font, new Color(0.95f, 0.72f, 0.16f));
             var stashContainerGo = new GameObject("StashRows", typeof(RectTransform));
+            stashContainerGo.layer = panelGo.layer;
             stashContainerGo.transform.SetParent(stashGo.transform, false);
             _stashContainer = stashContainerGo.GetComponent<RectTransform>();
             _stashContainer.anchorMin = new Vector2(0.5f, 0.5f);
@@ -265,6 +285,7 @@ namespace Cuidacoches.UI
             _stashContainer.sizeDelta = new Vector2(340f, 220f);
 
             var cashGo = new GameObject("CashButtons", typeof(RectTransform));
+            cashGo.layer = panelGo.layer;
             cashGo.transform.SetParent(panelGo.transform, false);
             _cashContainer = cashGo.GetComponent<RectTransform>();
             _cashContainer.anchorMin = new Vector2(0.5f, 0.5f);
@@ -364,6 +385,7 @@ namespace Cuidacoches.UI
         private static RectTransform CreateRowRoot(Transform parent, string name, float y, float width)
         {
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 1f);
@@ -399,6 +421,7 @@ namespace Cuidacoches.UI
         {
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
@@ -431,6 +454,7 @@ namespace Cuidacoches.UI
         private Text CreateText(Transform parent, string name, string content, Vector2 anchoredPos, Vector2 size, int fontSize, Font font, Color color)
         {
             var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
