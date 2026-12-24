@@ -704,4 +704,46 @@ namespace Cuidacoches.Core.Events
             ZoneId = zoneId;
         }
     }
+
+    public readonly struct CarLootedEvent
+    {
+        public readonly string CarId;
+        public readonly bool LootedGlovebox;
+        public readonly bool LootedRadio;
+        public readonly int CashFound;
+
+        public CarLootedEvent(string carId, bool lootedGlovebox, bool lootedRadio, int cashFound)
+        {
+            CarId = carId;
+            LootedGlovebox = lootedGlovebox;
+            LootedRadio = lootedRadio;
+            CashFound = cashFound;
+        }
+    }
+
+    public readonly struct PedestrianMuggedEvent
+    {
+        public readonly string NpcId;
+        public readonly MuggingOutcome Outcome;
+        public readonly int CashTaken;
+
+        public PedestrianMuggedEvent(string npcId, MuggingOutcome outcome, int cashTaken)
+        {
+            NpcId = npcId;
+            Outcome = outcome;
+            CashTaken = cashTaken;
+        }
+    }
+
+    public readonly struct PlayerMarkedStateChangedEvent
+    {
+        public readonly int WantedStars;
+        public readonly bool IsMasked;
+
+        public PlayerMarkedStateChangedEvent(int wantedStars, bool isMasked)
+        {
+            WantedStars = wantedStars;
+            IsMasked = isMasked;
+        }
+    }
 }
