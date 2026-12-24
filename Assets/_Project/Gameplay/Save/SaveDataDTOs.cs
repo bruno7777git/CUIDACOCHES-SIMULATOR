@@ -99,5 +99,6 @@ namespace Cuidacoches.Gameplay.Save
         public int timesArrested = 0;
         public int carsSavedCount = 0;
         public int carsLootedCount = 0;
+        public List<string> purchasedZoneIds = new List<string>();
     }
 }

@@ -82,6 +82,7 @@ namespace Cuidacoches.Gameplay.Save
             if (data.ownedVehicles == null) data.ownedVehicles = new List<SavedPoorVehicle>();
             if (data.equippedGearIds == null) data.equippedGearIds = new List<string>();
             if (data.hiredWorkers == null) data.hiredWorkers = new List<SavedHiredWorker>();
+            if (data.purchasedZoneIds == null) data.purchasedZoneIds = new List<string>();
 
             if (data.saveVersion < 2)
             {
