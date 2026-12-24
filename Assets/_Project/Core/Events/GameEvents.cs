@@ -572,4 +572,86 @@ namespace Cuidacoches.Core.Events
             TotalRevenue = totalRevenue;
         }
     }
+
+    public readonly struct NeighborhoodEnteredEvent
+    {
+        public readonly string NeighborhoodId;
+
+        public NeighborhoodEnteredEvent(string neighborhoodId)
+        {
+            NeighborhoodId = neighborhoodId;
+        }
+    }
+
+    public readonly struct CarTheftAttemptStartedEvent
+    {
+        public readonly string CarId;
+        public readonly string ZoneId;
+        public readonly Vector3 Position;
+        public readonly float DurationSeconds;
+
+        public CarTheftAttemptStartedEvent(string carId, string zoneId, Vector3 position, float durationSeconds)
+        {
+            CarId = carId;
+            ZoneId = zoneId;
+            Position = position;
+            DurationSeconds = durationSeconds;
+        }
+    }
+
+    public readonly struct CarTheftAttemptResolvedEvent
+    {
+        public readonly string CarId;
+        public readonly string ZoneId;
+        public readonly bool PreventedByPlayer;
+        public readonly bool PreventedByWorker;
+
+        public CarTheftAttemptResolvedEvent(string carId, string zoneId, bool preventedByPlayer, bool preventedByWorker)
+        {
+            CarId = carId;
+            ZoneId = zoneId;
+            PreventedByPlayer = preventedByPlayer;
+            PreventedByWorker = preventedByWorker;
+        }
+    }
+
+    public readonly struct ZonePurchasedEvent
+    {
+        public readonly string ZoneId;
+        public readonly int PricePaid;
+
+        public ZonePurchasedEvent(string zoneId, int pricePaid)
+        {
+            ZoneId = zoneId;
+            PricePaid = pricePaid;
+        }
+    }
+
+    public readonly struct TerritoryInvasionStartedEvent
+    {
+        public readonly string ZoneId;
+        public readonly string InvaderId;
+        public readonly float DefenseWindowSeconds;
+
+        public TerritoryInvasionStartedEvent(string zoneId, string invaderId, float defenseWindowSeconds)
+        {
+            ZoneId = zoneId;
+            InvaderId = invaderId;
+            DefenseWindowSeconds = defenseWindowSeconds;
+        }
+    }
+
+    public readonly struct TerritoryInvasionResolvedEvent
+    {
+        public readonly string ZoneId;
+        public readonly bool Defended;
+        public readonly string NewOwnerId;
+
+        public TerritoryInvasionResolvedEvent(string zoneId, bool defended, string newOwnerId)
+        {
+            ZoneId = zoneId;
+            Defended = defended;
+            NewOwnerId = newOwnerId;
+        }
+    }
 }

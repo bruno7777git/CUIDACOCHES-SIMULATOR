@@ -22,7 +22,12 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  NeighborhoodId: urbano
   DefaultOwnerId: Player
+  AcquisitionMode: 0
+  PurchasePrice: 0
+  LeaderHealth: 90
+  LeaderDamage: 12
   BaseTrafficRateByBlock:
   - 12
   - 10
