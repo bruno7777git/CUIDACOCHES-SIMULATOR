@@ -52,8 +52,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.2, y: 3.3, z: 2.9677088}
-  m_Center: {x: 0, y: 1.65, z: 0}
+  m_Size: {x: 4.39, y: 3.5014906, z: 3.1599998}
+  m_Center: {x: 0, y: 1.7507453, z: 0}
 --- !u!1001 &1199923986217390935
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -109,7 +109,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 4716b636659fe9342a3c62832ae73027, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: bd4d857cd4abccb46bac670f4eaaa7b5, type: 2}
+      objectReference: {fileID: 2100000, guid: 2b19f518d4fc896498a4b2fafb5650d0, type: 2}
     - target: {fileID: -7511558181221131132, guid: 4716b636659fe9342a3c62832ae73027, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
@@ -118,6 +118,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[3]'
       value: 
       objectReference: {fileID: 2100000, guid: e40e440e68dba2d45a1cfebb9c653e2c, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4716b636659fe9342a3c62832ae73027, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ca4539195d852ec4e902af738ff5cb78, type: 2}
     - target: {fileID: 919132149155446097, guid: 4716b636659fe9342a3c62832ae73027, type: 3}
       propertyPath: m_Name
       value: Visuals

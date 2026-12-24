@@ -52,8 +52,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 7.3, y: 6.8999996, z: 7.3}
-  m_Center: {x: 0, y: 3.4499998, z: 0}
+  m_Size: {x: 7.96, y: 8.5, z: 7.74}
+  m_Center: {x: 0, y: 4.25, z: 0}
 --- !u!1001 &4047206186454269280
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -68,7 +68,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.1999998
+      value: 3.3000002
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: m_LocalPosition.z
@@ -109,27 +109,27 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: c673d4dbfe843d44fb77cae77d63f43c, type: 2}
+      objectReference: {fileID: 2100000, guid: 2b19f518d4fc896498a4b2fafb5650d0, type: 2}
     - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 1c584d040e142a6448eb1a3819262f07, type: 2}
+      objectReference: {fileID: 2100000, guid: fdc2d2692050f7242895f464f60693c2, type: 2}
     - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: 'm_Materials.Array.data[3]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8156473542d25b942840eccb6a7ec544, type: 2}
+      objectReference: {fileID: 2100000, guid: c673d4dbfe843d44fb77cae77d63f43c, type: 2}
     - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: 'm_Materials.Array.data[4]'
       value: 
-      objectReference: {fileID: 2100000, guid: f107b1c6b9d934e4f9759263d975d4dd, type: 2}
+      objectReference: {fileID: 2100000, guid: 8156473542d25b942840eccb6a7ec544, type: 2}
     - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: 'm_Materials.Array.data[5]'
       value: 
-      objectReference: {fileID: 2100000, guid: bd4d857cd4abccb46bac670f4eaaa7b5, type: 2}
+      objectReference: {fileID: 2100000, guid: 20ddb2b8bceaa7244988e3ae9b447c70, type: 2}
     - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: 'm_Materials.Array.data[6]'
       value: 
-      objectReference: {fileID: 2100000, guid: 20ddb2b8bceaa7244988e3ae9b447c70, type: 2}
+      objectReference: {fileID: 2100000, guid: f107b1c6b9d934e4f9759263d975d4dd, type: 2}
     - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: 'm_Materials.Array.data[7]'
       value: 
@@ -137,7 +137,19 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: 'm_Materials.Array.data[8]'
       value: 
+      objectReference: {fileID: 2100000, guid: ca4539195d852ec4e902af738ff5cb78, type: 2}
+    - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
+      propertyPath: 'm_Materials.Array.data[9]'
+      value: 
       objectReference: {fileID: 2100000, guid: 8cadaf991fbd7ad4ab7ebff07afc0b1d, type: 2}
+    - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
+      propertyPath: 'm_Materials.Array.data[10]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab0b25badf0a31046bf441b0c5e8f94f, type: 2}
+    - target: {fileID: -7511558181221131132, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
+      propertyPath: 'm_Materials.Array.data[11]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bd4d857cd4abccb46bac670f4eaaa7b5, type: 2}
     - target: {fileID: 919132149155446097, guid: f410d01fc2afc9242b1ba20c29270602, type: 3}
       propertyPath: m_Name
       value: Visuals
