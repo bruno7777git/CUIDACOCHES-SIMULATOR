@@ -516,6 +516,12 @@ namespace Cuidacoches.Gameplay.Core
             }
         }
 
+        /// <summary>Busca un item del catalogo por Id (loot, ganzuas, mascaras, etc.).</summary>
+        public ItemSO ResolveCatalogItem(string itemId)
+        {
+            return FindCatalogItem(itemId);
+        }
+
         private ItemSO FindCatalogItem(string itemId)
         {
             if (itemCatalog == null || string.IsNullOrEmpty(itemId)) return null;

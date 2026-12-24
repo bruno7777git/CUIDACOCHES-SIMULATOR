@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Cuidacoches.Gameplay.Survival;
 using Cuidacoches.Gameplay.Vehicles;
 
 namespace Cuidacoches.Gameplay.Parking
@@ -14,11 +15,41 @@ namespace Cuidacoches.Gameplay.Parking
         private CarKeyingInteractable _currentTarget;
         private Player.FirstPersonController _fps;
         private WindshieldCleaner _cleaner;
+        private SurvivalRuntime _survival;
+        private Player.PlayerEquipmentState _boundEquipment;
+
+        public bool ShouldYieldToLockpick
+        {
+            get
+            {
+                var equipment = _boundEquipment != null ? _boundEquipment : (_survival != null ? _survival.Equipment : null);
+                return equipment != null && equipment.IsLockpickActive;
+            }
+        }
+
+        public void BindEquipment(Player.PlayerEquipmentState equipment)
+        {
+            _boundEquipment = equipment;
+        }
+
+        /// <summary>Aplica el hold de rayado al auto apuntado salvo que la ganzua tenga prioridad.</summary>
+        public bool ApplyHold(CarKeyingInteractable target, bool held, float deltaTime)
+        {
+            if (target == null) return false;
+            if (ShouldYieldToLockpick)
+            {
+                target.TickHold(false, 0f);
+                return false;
+            }
+            target.TickHold(held, deltaTime);
+            return true;
+        }
 
         private void Awake()
         {
             _fps = GetComponent<Player.FirstPersonController>();
             _cleaner = GetComponent<WindshieldCleaner>();
+            _survival = GetComponent<SurvivalRuntime>();
             BindInput();
         }
 
@@ -40,7 +71,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Update()
         {
-            if (playerCamera == null || (_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning))
+            if (playerCamera == null || (_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning) || ShouldYieldToLockpick)
             {
                 if (_currentTarget != null)
                 {
@@ -71,7 +102,7 @@ namespace Cuidacoches.Gameplay.Parking
             if (_currentTarget != null)
             {
                 bool held = _crimeHoldAction != null && _crimeHoldAction.IsPressed();
-                _currentTarget.TickHold(held, Time.deltaTime);
+                ApplyHold(_currentTarget, held, Time.deltaTime);
             }
         }
 
