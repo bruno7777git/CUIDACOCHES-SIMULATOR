@@ -161,6 +161,31 @@ namespace Cuidacoches.Tests.EditMode.Hito9
         }
 
         [Test]
+        public void Roster_FireWorker_RemoteTicksAfterFireDoNotCrashOrResurrectWorker()
+        {
+            var cfg = MakeConfig("cuadra_2", "Player");
+            var zone = MakeZone(cfg);
+            try
+            {
+                var roster = new WorkerRosterState();
+                var worker = MakeWorker("worker_after_fire");
+                Assert.IsTrue(roster.TryHireAndAssign(worker, zone));
+                worker.DeclaredCash = 30;
+                Assert.IsTrue(roster.FireWorker("worker_after_fire", zone));
+
+                var simulator = new StreetIncomeSimulator(roster);
+                Assert.DoesNotThrow(() => simulator.TickRemoteSimulation(30f, false));
+                Assert.AreEqual(0, roster.Workers.Count);
+                Assert.AreEqual(30, worker.DeclaredCash, "Un empleado despedido no debe seguir generando caja");
+                Assert.AreEqual(0, zone.AssignedWorkerIds.Count);
+            }
+            finally
+            {
+                Cleanup(zone.gameObject, cfg);
+            }
+        }
+
+        [Test]
         public void TerritoryInvasion_UsesRosterWorkStateAndPersonality()
         {
             var cfg = MakeConfig("cuadra_2", "Player");

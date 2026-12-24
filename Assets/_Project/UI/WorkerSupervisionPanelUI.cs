@@ -107,7 +107,8 @@ namespace Cuidacoches.UI
         {
             if (_record == null) return;
             ResolveDependencies();
-            var result = _service.ConfrontSkimming(_record, _wallet, Random.value);
+            var zone = _runtime != null ? _runtime.FindZone(_record.AssignedZoneId) : null;
+            var result = _service.ConfrontSkimming(_record, _wallet, Random.value, _runtime != null ? _runtime.Roster : null, zone);
             if (result.Outcome == SkimmingConfrontationOutcome.Recovered)
             {
                 SetNotice(Loc("toast_worker_skim_recovered") + " +$" + result.RecoveredAmount);

@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
+using Cuidacoches.Data.World;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Empire;
+using Cuidacoches.Gameplay.Parking;
 
 namespace Cuidacoches.Tests.EditMode.Hito9
 {
@@ -144,6 +147,43 @@ namespace Cuidacoches.Tests.EditMode.Hito9
             Assert.IsTrue(quit.WorkerQuit);
             Assert.AreEqual(0, fragile.Loyalty);
             Assert.AreEqual(100, wallet.Balance);
+        }
+
+        [Test]
+        public void Supervision_FalseAccusationQuit_FiresWorkerFromRosterAndZone()
+        {
+            var cfg = ScriptableObject.CreateInstance<StreetZoneConfigSO>();
+            cfg.ZoneId = "cuadra_2";
+            cfg.NeighborhoodId = "urbano";
+            cfg.DefaultOwnerId = "Player";
+            cfg.AcquisitionMode = ZoneAcquisitionMode.ViolentLeader;
+            var zoneGo = new GameObject("Zone_quit_test");
+            var zone = zoneGo.AddComponent<StreetZone>();
+            zone.ConfigureForSetup(cfg, zoneGo.transform, 36f, new List<CurbSegmentDef>());
+            var fired = new List<WorkerFiredEvent>();
+            EventBus.Subscribe<WorkerFiredEvent>(fired.Add);
+            try
+            {
+                var roster = new WorkerRosterState();
+                var worker = MakeWorker(skimmed: 0, loyalty: 25);
+                Assert.IsTrue(roster.TryHireAndAssign(worker, zone));
+                var service = new WorkerSupervisionService();
+
+                var result = service.ConfrontSkimming(worker, new WalletSystem(10), 0.1f, roster, zone);
+
+                Assert.IsTrue(result.WorkerQuit);
+                Assert.IsNull(roster.GetWorker(worker.WorkerId));
+                Assert.IsNull(roster.GetWorkerForZone("cuadra_2"));
+                Assert.AreEqual(0, zone.AssignedWorkerIds.Count);
+                Assert.AreEqual(1, fired.Count);
+                Assert.AreEqual("worker_sup", fired[0].WorkerId);
+            }
+            finally
+            {
+                EventBus.Unsubscribe<WorkerFiredEvent>(fired.Add);
+                Object.DestroyImmediate(zoneGo);
+                Object.DestroyImmediate(cfg);
+            }
         }
     }
 }

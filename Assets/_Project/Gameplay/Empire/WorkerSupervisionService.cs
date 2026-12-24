@@ -2,6 +2,7 @@ using UnityEngine;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Parking;
 
 namespace Cuidacoches.Gameplay.Empire
 {
@@ -66,7 +67,12 @@ namespace Cuidacoches.Gameplay.Empire
             return true;
         }
 
-        public SkimmingConfrontationResult ConfrontSkimming(WorkerRecord worker, WalletSystem wallet, float fightBackRoll01)
+        public SkimmingConfrontationResult ConfrontSkimming(
+            WorkerRecord worker,
+            WalletSystem wallet,
+            float fightBackRoll01,
+            WorkerRosterState roster = null,
+            StreetZone zone = null)
         {
             if (worker == null) return new SkimmingConfrontationResult(SkimmingConfrontationOutcome.FalseAccusation, 0, false);
 
@@ -74,7 +80,15 @@ namespace Cuidacoches.Gameplay.Empire
             {
                 worker.Loyalty = Mathf.Clamp(worker.Loyalty - FalseAccusationLoyaltyPenalty, 0, 100);
                 bool quit = worker.Loyalty <= 0;
-                if (quit) worker.WorkState = WorkerWorkState.Idle;
+                if (quit)
+                {
+                    worker.WorkState = WorkerWorkState.Idle;
+                    if (roster != null)
+                    {
+                        if (zone == null && worker.IsAssigned) zone = FindZoneById(worker.AssignedZoneId);
+                        if (zone != null || !worker.IsAssigned) roster.FireWorker(worker.WorkerId, zone);
+                    }
+                }
                 return new SkimmingConfrontationResult(SkimmingConfrontationOutcome.FalseAccusation, 0, quit);
             }
 
@@ -91,6 +105,17 @@ namespace Cuidacoches.Gameplay.Empire
             if (wallet != null) wallet.AddMoney(recovered, TransactionSource.WorkerIncome);
             EventBus.Publish(new WorkerCollectedEvent(worker.WorkerId, 0, recovered));
             return new SkimmingConfrontationResult(SkimmingConfrontationOutcome.Recovered, recovered, false);
+        }
+
+        private static StreetZone FindZoneById(string zoneId)
+        {
+            if (string.IsNullOrEmpty(zoneId)) return null;
+            var zones = UnityEngine.Object.FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            for (int i = 0; i < zones.Length; i++)
+            {
+                if (zones[i] != null && zones[i].ZoneId == zoneId) return zones[i];
+            }
+            return null;
         }
 
         /// <summary>Recupera la plata afanada tras ganarle la pelea al empleado que se retobo.</summary>
