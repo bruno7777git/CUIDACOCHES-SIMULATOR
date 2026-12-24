@@ -1,0 +1,165 @@
+using UnityEngine;
+using Cuidacoches.Core;
+using Cuidacoches.Core.Localization;
+
+namespace Cuidacoches.Gameplay.Vehicles
+{
+    /// <summary>
+    /// Floating billboard shown above cars that are approaching or waiting for a parking spot.
+    /// Hides itself at traffic lights, hides past max visible distance, and bobs gently in place.
+    /// </summary>
+    public class CarParkingIndicator : MonoBehaviour
+    {
+        [SerializeField] private GameObject visualRoot;
+        [SerializeField] private TextMesh label;
+        [SerializeField] private float maxVisibleDistance = 28f;
+        [SerializeField] private float bobAmplitude = 0.12f;
+        [SerializeField] private float bobSpeed = 2.2f;
+
+        private CarAIController _car;
+        private Vector3 _baseLocalPosition;
+        private bool _hasBasePosition;
+        private float _bobTimer;
+        private bool _visible;
+        private string _lastLabelKey;
+
+        private void Awake()
+        {
+            EnsureVisual();
+            if (visualRoot != null)
+            {
+                _baseLocalPosition = visualRoot.transform.localPosition;
+                _hasBasePosition = true;
+            }
+            SetVisible(false);
+        }
+
+        private void OnEnable()
+        {
+            EnsureCar();
+        }
+
+        public bool ShouldShow(CarState state, bool atTrafficLight)
+        {
+            if (atTrafficLight) return false;
+            return state == CarState.Approaching || state == CarState.WaitingForSpot;
+        }
+
+        public string ResolveLabelKey(bool isValetOffered)
+        {
+            return isValetOffered ? "indicator_park_valet" : "indicator_park";
+        }
+
+        private void Update()
+        {
+            EnsureCar();
+            if (_car == null)
+            {
+                SetVisible(false);
+                return;
+            }
+
+            bool show = ShouldShow(_car.State, _car.AtTrafficLight);
+            if (show)
+            {
+                var cam = Camera.main;
+                if (cam != null)
+                {
+                    float dist = Vector3.Distance(cam.transform.position, transform.position);
+                    if (dist > maxVisibleDistance) show = false;
+                }
+            }
+
+            SetVisible(show);
+            if (!show) return;
+
+            RefreshBillboard();
+            AnimateBob();
+        }
+
+        /// <summary>Applies rotation, bobbing and localized label; called every frame while visible.</summary>
+        private void RefreshBillboard()
+        {
+            if (visualRoot == null) return;
+
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                Vector3 dir = visualRoot.transform.position - cam.transform.position;
+                if (dir.sqrMagnitude > 0.0001f)
+                {
+                    visualRoot.transform.rotation = Quaternion.LookRotation(dir);
+                }
+            }
+
+            string key = ResolveLabelKey(_car != null && _car.IsValetOffered);
+            if (label == null || key == _lastLabelKey) return;
+            _lastLabelKey = key;
+            var locale = CoreServices.LocaleService;
+            if (locale != null)
+            {
+                string localized = locale.GetString("UI_Strings", key);
+                label.text = localized.StartsWith("[") ? key : localized;
+            }
+            else
+            {
+                label.text = key;
+            }
+        }
+
+        private void AnimateBob()
+        {
+            if (visualRoot == null || !_hasBasePosition) return;
+            _bobTimer += Time.deltaTime * bobSpeed;
+            Vector3 pos = _baseLocalPosition;
+            pos.y += Mathf.Sin(_bobTimer) * bobAmplitude;
+            visualRoot.transform.localPosition = pos;
+        }
+
+        private void EnsureCar()
+        {
+            if (_car == null) _car = GetComponent<CarAIController>();
+        }
+
+        private void EnsureVisual()
+        {
+            if (visualRoot == null)
+            {
+                var child = new GameObject("ParkingIndicatorVisual");
+                child.transform.SetParent(transform, false);
+                child.transform.localPosition = new Vector3(0f, 2.1f, 0f);
+                visualRoot = child;
+            }
+            if (label == null)
+            {
+                label = visualRoot.GetComponent<TextMesh>();
+                if (label == null) label = visualRoot.AddComponent<TextMesh>();
+                label.anchor = TextAnchor.MiddleCenter;
+                label.alignment = TextAlignment.Center;
+                label.characterSize = 0.35f;
+                label.fontSize = 48;
+                label.color = new Color(1f, 0.82f, 0.15f, 1f);
+                var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                if (font != null)
+                {
+                    label.font = font;
+                    var renderer = label.GetComponent<MeshRenderer>();
+                    if (renderer != null) renderer.sharedMaterial = font.material;
+                }
+                label.text = ResolveLabelKey(false);
+            }
+            if (!_hasBasePosition && visualRoot != null)
+            {
+                _baseLocalPosition = visualRoot.transform.localPosition;
+                _hasBasePosition = true;
+            }
+        }
+
+        private void SetVisible(bool visible)
+        {
+            if (_visible == visible) return;
+            _visible = visible;
+            if (visualRoot != null) visualRoot.SetActive(visible);
+        }
+    }
+}

@@ -37,7 +37,8 @@ namespace Cuidacoches.Core.Types
         ShopPurchase,
         PoliceFine,
         CombatLoot,
-        Gambling
+        Gambling,
+        FenceSale
     }
 
     public enum TimeBlock
@@ -81,7 +82,9 @@ namespace Cuidacoches.Core.Types
         Gear,
         Weapon,
         Vehicle,
-        CampUpgrade
+        CampUpgrade,
+        StolenLoot,
+        Tool
     }
 
     public enum GearSlot

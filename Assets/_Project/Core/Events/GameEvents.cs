@@ -530,4 +530,46 @@ namespace Cuidacoches.Core.Events
             Volume = volume;
         }
     }
+
+    public readonly struct HotbarSelectionChangedEvent
+    {
+        public readonly int SelectedSlotIndex;
+        public readonly string ItemId;
+
+        public HotbarSelectionChangedEvent(int selectedSlotIndex, string itemId)
+        {
+            SelectedSlotIndex = selectedSlotIndex;
+            ItemId = itemId;
+        }
+    }
+
+    public readonly struct EquipmentChangedEvent
+    {
+        public readonly GearSlot Slot;
+        public readonly string ItemId;
+        public readonly bool Equipped;
+
+        public EquipmentChangedEvent(GearSlot slot, string itemId, bool equipped)
+        {
+            Slot = slot;
+            ItemId = itemId;
+            Equipped = equipped;
+        }
+    }
+
+    public readonly struct ItemSoldEvent
+    {
+        public readonly string ShopId;
+        public readonly string ItemId;
+        public readonly int Quantity;
+        public readonly int TotalRevenue;
+
+        public ItemSoldEvent(string shopId, string itemId, int quantity, int totalRevenue)
+        {
+            ShopId = shopId;
+            ItemId = itemId;
+            Quantity = quantity;
+            TotalRevenue = totalRevenue;
+        }
+    }
 }

@@ -16,5 +16,10 @@ namespace Cuidacoches.Data.Economy
         public GameObject WorldPrefab;
         public bool IsIllegal;
         [Min(1)] public int MaxStack = 5;
+        [Min(0)] public int SellValue;
+        public bool IsStolenGoods;
+        [Min(0f)] public float WeaponDamage;
+        [Min(0f)] public float WeaponRange = 2.1f;
+        public string DescriptionKey;
     }
 }
