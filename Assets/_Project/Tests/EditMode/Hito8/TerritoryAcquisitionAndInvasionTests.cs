@@ -183,6 +183,7 @@ namespace Cuidacoches.Tests.EditMode.Hito8
                 scheduler.Configure(new[] { zone }, 60f);
 
                 Assert.IsFalse(scheduler.IsZoneVulnerable(zone, false, true, true));
+                Assert.IsFalse(scheduler.IsZoneVulnerable(zone, false, true, false));
                 Assert.IsFalse(scheduler.TryStartInvasion(zone, "rival_invader", hasWorkingWorker: true, hasToughWorker: true));
                 scheduler.Tick(120f);
 

@@ -77,6 +77,36 @@ namespace Cuidacoches.Tests.EditMode.Hito8
         }
 
         [Test]
+        public void AmbientParkedCar_TimerPausesWhileBeingLooted()
+        {
+            var spawnerGo = new GameObject("AmbientSpawnerPause");
+            var slotGo = new GameObject("AmbientSlotPause");
+            try
+            {
+                var spawner = spawnerGo.AddComponent<AmbientParkedCarSpawner>();
+                spawner.Configure("urbano", new[] { slotGo.transform }, null, null, 10f);
+                var car = spawner.SpawnAmbientAtSlot(slotGo.transform);
+                Assert.IsNotNull(car);
+                Assert.AreEqual(1, spawner.SpawnedCount);
+
+                car.IsBeingLooted = true;
+                spawner.TickAmbient(20f);
+                Assert.AreEqual(1, spawner.SpawnedCount);
+
+                car.IsBeingLooted = false;
+                spawner.TickAmbient(4f);
+                Assert.AreEqual(1, spawner.SpawnedCount);
+                spawner.TickAmbient(7f);
+                Assert.AreEqual(0, spawner.SpawnedCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(slotGo);
+                Object.DestroyImmediate(spawnerGo);
+            }
+        }
+
+        [Test]
         public void AmbientParkedCar_TargetCountStaysWithin2To4ForEveryBarrio()
         {
             var spawnerGo = new GameObject("AmbientSpawner");

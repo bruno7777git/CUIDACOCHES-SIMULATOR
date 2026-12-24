@@ -161,6 +161,7 @@ namespace Cuidacoches.Tests.EditMode.Hito8
 
                 Assert.IsTrue(controller.TryStrike(false, false));
                 Assert.Less(damageable.State.Health, 45f);
+                Assert.IsTrue(thief.IsDefenseTarget, "El ladrón sigue siendo blanco de defensa legítima tras el primer golpe");
                 Assert.IsTrue(crimes.Count == 0, "Defender un auto robado no debe publicar CivilianAssault");
                 EventBus.Unsubscribe<CrimeCommittedEvent>(crimes.Add);
             }

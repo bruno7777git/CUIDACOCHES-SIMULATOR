@@ -29,6 +29,7 @@ namespace Cuidacoches.Gameplay.AI
         private Transform _player;
 
         public bool IsActivelyRobbing { get; private set; }
+        public bool IsDefenseTarget { get; private set; }
         public CarAIController TargetCar => _targetCar;
         public StreetZone TargetZone => _targetZone;
         public float RobDurationSeconds => Mathf.Clamp(robDurationSeconds, 10f, 14f);
@@ -95,6 +96,7 @@ namespace Cuidacoches.Gameplay.AI
                 started = true;
             }
             IsActivelyRobbing = started;
+            if (started) IsDefenseTarget = true;
             if (_brain != null) _brain.SetState(NpcBrainState.WorkStreet);
             return started;
         }
@@ -117,6 +119,7 @@ namespace Cuidacoches.Gameplay.AI
         private void HandleKnockedOut(string attackerId)
         {
             IsActivelyRobbing = false;
+            IsDefenseTarget = false;
             if (_brain != null) _brain.SetState(NpcBrainState.KnockedOut);
         }
 

@@ -43,7 +43,7 @@ namespace Cuidacoches.Gameplay.World
             if (zone == null || zone.OwnerId != "Player") return false;
             if (zone.ZoneId == "cuadra_1") return false;
             if (playerInBarrio) return false;
-            if (hasWorkingWorker && hasToughWorker) return false;
+            if (hasWorkingWorker) return false;
             return true;
         }
 

@@ -104,10 +104,12 @@ namespace Cuidacoches.Gameplay.Vehicles
                     _spawned.RemoveAt(i);
                     continue;
                 }
+                if (!CanDespawn(entry.Car)) continue;
                 entry.RemainingSeconds -= Mathf.Max(0f, deltaTime);
-                if (entry.RemainingSeconds <= 0f && CanDespawn(entry.Car))
+                if (entry.RemainingSeconds <= 0f)
                 {
-                    Destroy(entry.Car.gameObject);
+                    if (Application.isPlaying) Destroy(entry.Car.gameObject);
+                    else DestroyImmediate(entry.Car.gameObject);
                     _spawned.RemoveAt(i);
                 }
             }

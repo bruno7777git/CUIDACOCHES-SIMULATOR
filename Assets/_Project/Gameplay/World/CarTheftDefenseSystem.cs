@@ -130,7 +130,7 @@ namespace Cuidacoches.Gameplay.World
         {
             if (npc == null) return false;
             var thief = npc.GetComponent<CarThiefAI>();
-            return thief != null && thief.IsActivelyRobbing;
+            return thief != null && (thief.IsDefenseTarget || thief.IsActivelyRobbing);
         }
 
         private void ResolveExpired(CarTheftDefenseSession session)

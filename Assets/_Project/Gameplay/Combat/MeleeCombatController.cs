@@ -194,7 +194,7 @@ namespace Cuidacoches.Gameplay.Combat
 
             bool legitimateDefense = false;
             var activeThief = target.GetComponent<CarThiefAI>();
-            if (activeThief != null && activeThief.IsActivelyRobbing) legitimateDefense = true;
+            if (activeThief != null && (activeThief.IsDefenseTarget || activeThief.IsActivelyRobbing)) legitimateDefense = true;
             if (!legitimateDefense)
             {
                 var defenseSystem = FindFirstObjectByType<CarTheftDefenseSystem>();

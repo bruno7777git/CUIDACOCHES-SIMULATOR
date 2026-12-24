@@ -51,6 +51,12 @@ namespace Cuidacoches.Gameplay.World
             trafficSpawners = spawners;
         }
 
+        private void OnValidate()
+        {
+            activateRadius = Mathf.Max(1f, activateRadius);
+            deactivateRadius = Mathf.Max(activateRadius, deactivateRadius);
+        }
+
         public void EvaluateDistance(float distanceMeters)
         {
             DistanceToPlayerMeters = distanceMeters;
