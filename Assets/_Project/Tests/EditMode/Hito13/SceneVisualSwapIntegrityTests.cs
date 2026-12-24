@@ -31,6 +31,27 @@ namespace Cuidacoches.Tests.EditMode.Hito13
             Assert.IsNotNull(left0, "Building_Left_0 root should still exist for collider stability.");
             var mr = left0.GetComponent<MeshRenderer>();
             Assert.IsTrue(mr == null || !mr.enabled, "Greybox MeshRenderer on Building_Left_0 should be disabled after 3D swap.");
+
+            // Every placed 3D building under Environment_Buildings3D must have an enabled solid BoxCollider (no walk-through)
+            int checked3DBuildings = 0;
+            for (int i = 0; i < swapRoot.transform.childCount; i++)
+            {
+                var child = swapRoot.transform.GetChild(i);
+                if (!child.name.StartsWith("Bld3D_")) continue;
+                var boxes = child.GetComponentsInChildren<BoxCollider>(false);
+                bool hasEnabledSolid = false;
+                foreach (var bc in boxes)
+                {
+                    if (bc.enabled && !bc.isTrigger && bc.size.sqrMagnitude > 0.5f)
+                    {
+                        hasEnabledSolid = true;
+                        break;
+                    }
+                }
+                Assert.IsTrue(hasEnabledSolid, $"Placed 3D building '{child.name}' is missing an enabled solid BoxCollider (walk-through bug).");
+                checked3DBuildings++;
+            }
+            Assert.GreaterOrEqual(checked3DBuildings, 25, "Expected >= 25 solid Bld3D_* buildings checked.");
         }
     }
 }
