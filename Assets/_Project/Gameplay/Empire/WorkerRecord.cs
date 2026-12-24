@@ -17,6 +17,7 @@ namespace Cuidacoches.Gameplay.Empire
         public int DeclaredCash { get; set; }
         public int SkimmedCash { get; set; }
         public int ExpectedCarsToday { get; set; }
+        public int ExpectedCashToday { get; set; }
         public int ParkedCarsToday { get; set; }
         public int Loyalty { get; set; } = DefaultLoyalty;
         public WorkerWorkState WorkState { get; set; } = WorkerWorkState.Idle;
