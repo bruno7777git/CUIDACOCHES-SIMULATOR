@@ -89,10 +89,13 @@ namespace Cuidacoches.Gameplay.Crime
                 return new InteriorLootResult(false, 0, GloveboxItemId, GloveboxLooted, RadioLooted);
             }
 
+            if (item != null && bag != null && !bag.TryAdd(item, 1))
+            {
+                return new InteriorLootResult(false, 0, GloveboxItemId, GloveboxLooted, RadioLooted);
+            }
             GloveboxLooted = true;
             int cash = Mathf.Max(0, GloveboxCash);
             if (cash > 0 && wallet != null) wallet.AddMoney(cash, TransactionSource.Scavenge);
-            if (item != null && bag != null) bag.TryAdd(item, 1);
             EventBus.Publish(new CarLootedEvent(CarId ?? string.Empty, true, false, cash));
             return new InteriorLootResult(true, cash, item != null ? item.Id : GloveboxItemId, true, false);
         }
@@ -108,8 +111,11 @@ namespace Cuidacoches.Gameplay.Crime
                 return new InteriorLootResult(false, 0, RadioItemId, GloveboxLooted, RadioLooted);
             }
 
+            if (item != null && bag != null && !bag.TryAdd(item, 1))
+            {
+                return new InteriorLootResult(false, 0, RadioItemId, GloveboxLooted, RadioLooted);
+            }
             RadioLooted = true;
-            if (item != null && bag != null) bag.TryAdd(item, 1);
             EventBus.Publish(new CarLootedEvent(CarId ?? string.Empty, false, true, 0));
             return new InteriorLootResult(true, 0, item != null ? item.Id : RadioItemId, false, true);
         }

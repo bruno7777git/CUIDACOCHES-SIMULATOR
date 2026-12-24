@@ -31,16 +31,20 @@ namespace Cuidacoches.Gameplay.Crime
         public int EvaluateCrime(CrimeCommittedEvent evt)
         {
             int notified = 0;
+            int visualWitnesses = 0;
             for (int i = 0; i < _witnesses.Count; i++)
             {
                 var w = _witnesses[i];
-                if (w != null && w.CanPerceiveEvent(evt.Position, evt.VisibilityRadius))
+                if (w == null) continue;
+                bool sees = w.CanSeeEvent(evt.Position, evt.VisibilityRadius);
+                if (w.CanPerceiveEvent(evt.Position, evt.VisibilityRadius))
                 {
                     w.OnCrimeWitnessed(evt);
                     notified++;
                 }
+                if (sees) visualWitnesses++;
             }
-            RecognitionState.RegisterWitnessedCrime(evt, notified);
+            RecognitionState.RegisterWitnessedCrime(evt, visualWitnesses);
             return notified;
         }
 
@@ -50,6 +54,16 @@ namespace Cuidacoches.Gameplay.Crime
             {
                 var w = _witnesses[i];
                 if (w != null && w.CanPerceiveEvent(position, radius)) return true;
+            }
+            return false;
+        }
+
+        public bool AnyWitnessCanSee(Vector3 position, float radius)
+        {
+            for (int i = 0; i < _witnesses.Count; i++)
+            {
+                var w = _witnesses[i];
+                if (w != null && w.CanSeeEvent(position, radius)) return true;
             }
             return false;
         }
@@ -128,7 +142,7 @@ namespace Cuidacoches.Gameplay.Crime
             var player = GameObject.FindWithTag("Player");
             if (player != null)
             {
-                seen = Router.AnyWitnessCanPerceive(player.transform.position, 6f);
+                seen = Router.AnyWitnessCanSee(player.transform.position, 6f);
             }
             Router.RecognitionState.OnMaskToggled(evt.Equipped, seen);
         }

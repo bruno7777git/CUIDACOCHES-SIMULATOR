@@ -42,23 +42,13 @@ namespace Cuidacoches.Gameplay.Crime
 
         public void OnMaskToggled(bool nowMasked, bool seenByWitness)
         {
-            if (!nowMasked)
-            {
-                if (seenByWitness && HasPendingMaskedExposure)
-                {
-                    IsRecognized = true;
-                    AddStars(1, false);
-                }
-                HasPendingMaskedExposure = false;
-                return;
-            }
-
+            if (nowMasked) return;
             if (seenByWitness && HasPendingMaskedExposure)
             {
                 IsRecognized = true;
-                AddStars(1, true);
-                HasPendingMaskedExposure = false;
+                AddStars(1, false);
             }
+            HasPendingMaskedExposure = false;
         }
 
         public void DecayOnBlockOrSleep(int starsToRemove)

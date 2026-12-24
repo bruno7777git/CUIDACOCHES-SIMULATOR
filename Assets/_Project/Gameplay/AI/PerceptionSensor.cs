@@ -8,6 +8,7 @@ namespace Cuidacoches.Gameplay.AI
         string WitnessId { get; }
         Vector3 Position { get; }
         bool CanPerceiveEvent(Vector3 eventPosition, float visibilityRadius);
+        bool CanSeeEvent(Vector3 eventPosition, float visibilityRadius);
         void OnCrimeWitnessed(CrimeCommittedEvent crimeEvent);
     }
 
@@ -69,6 +70,11 @@ namespace Cuidacoches.Gameplay.AI
         public bool CanPerceiveEvent(Vector3 eventPosition, float visibilityRadius)
         {
             return CanSeePoint(eventPosition, visibilityRadius) || CanHearPoint(eventPosition, visibilityRadius);
+        }
+
+        public bool CanSeeEvent(Vector3 eventPosition, float visibilityRadius)
+        {
+            return CanSeePoint(eventPosition, visibilityRadius);
         }
 
         public void OnCrimeWitnessed(CrimeCommittedEvent crimeEvent)

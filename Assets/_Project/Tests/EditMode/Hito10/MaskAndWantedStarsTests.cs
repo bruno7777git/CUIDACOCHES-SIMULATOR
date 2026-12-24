@@ -16,8 +16,10 @@ namespace Cuidacoches.Tests.EditMode.Hito10
             public string WitnessId { get; }
             public Vector3 Position { get; }
             public bool Sees { get; set; }
+            public bool Hears { get; set; }
             public int NotifiedCount { get; private set; }
-            public bool CanPerceiveEvent(Vector3 eventPosition, float visibilityRadius) => Sees;
+            public bool CanPerceiveEvent(Vector3 eventPosition, float visibilityRadius) => Sees || Hears;
+            public bool CanSeeEvent(Vector3 eventPosition, float visibilityRadius) => Sees;
             public void OnCrimeWitnessed(CrimeCommittedEvent crimeEvent) => NotifiedCount++;
 
             public FakeWitness(string id, Vector3 pos, bool sees)
@@ -42,6 +44,27 @@ namespace Cuidacoches.Tests.EditMode.Hito10
             Assert.AreEqual(0, notified);
             Assert.AreEqual(0, router.RecognitionState.WantedStars);
             Assert.IsFalse(router.RecognitionState.IsRecognized);
+        }
+
+        [Test]
+        public void WitnessRouter_HearingOnlyWitness_AlertsButDoesNotMarkPlayer()
+        {
+            var router = new CrimeWitnessRouter();
+            var earWitness = new FakeWitness("ear_witness", new Vector3(0f, 0f, 2f), sees: false) { Hears = true };
+            router.RegisterWitness(earWitness);
+
+            int notified = router.EvaluateCrime(new CrimeCommittedEvent(
+                CrimeType.CarTheft, Vector3.zero, "Player", 14f, culpritMasked: false));
+
+            Assert.AreEqual(1, notified, "El ruido sigue alertando al testigo");
+            Assert.AreEqual(1, earWitness.NotifiedCount);
+            Assert.AreEqual(0, router.RecognitionState.WantedStars, "Solo la percepcion visual marca al jugador");
+            Assert.IsFalse(router.RecognitionState.IsRecognized);
+            Assert.IsFalse(router.AnyWitnessCanSee(Vector3.zero, 6f));
+
+            var eyeWitness = new FakeWitness("eye_witness", new Vector3(0f, 0f, 2f), sees: true);
+            router.RegisterWitness(eyeWitness);
+            Assert.IsTrue(router.AnyWitnessCanSee(Vector3.zero, 6f));
         }
 
         [Test]

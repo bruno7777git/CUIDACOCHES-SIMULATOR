@@ -31,6 +31,11 @@ namespace Cuidacoches.Tests.EditMode.AI
                 return CanSee || CanHear;
             }
 
+            public bool CanSeeEvent(Vector3 eventPosition, float visibilityRadius)
+            {
+                return CanSee;
+            }
+
             public void OnCrimeWitnessed(CrimeCommittedEvent crimeEvent)
             {
                 NotifiedCount++;
