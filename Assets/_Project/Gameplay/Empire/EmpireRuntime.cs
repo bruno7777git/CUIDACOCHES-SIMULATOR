@@ -39,6 +39,8 @@ namespace Cuidacoches.Gameplay.Empire
         public HomelessRecruitmentEvaluator Recruitment => _recruitment;
         public IReadOnlyDictionary<string, HiredWorkerAI> SpawnedWorkers => _spawned;
         public float ActiveRadiusMeters => activeRadiusMeters;
+        public bool RemoteSimulationPaused { get; set; }
+        public bool IsRemoteSimulationPaused => RemoteSimulationPaused || _pausedForTimeSkip;
 
         /// <summary>Hora absoluta monotona desde el inicio de la partida, usada para cooldowns y supresion.</summary>
         public float CurrentGameTimeHours
@@ -168,10 +170,17 @@ namespace Cuidacoches.Gameplay.Empire
 
         private void Update()
         {
-            bool paused = _pausedForTimeSkip;
+            TickRuntime(Time.deltaTime);
+        }
+
+        /// <summary>Avanza simulacion remota y presencia fisica; en carcel o salto de tiempo queda pausado.</summary>
+        public void TickRuntime(float deltaTime)
+        {
+            bool skipPaused = _pausedForTimeSkip;
             _pausedForTimeSkip = false;
-            if (_simulator != null) _simulator.TickRemoteSimulation(Time.deltaTime, paused);
-            SyncPhysicalWorkers();
+            bool paused = skipPaused || RemoteSimulationPaused;
+            if (_simulator != null) _simulator.TickRemoteSimulation(deltaTime, paused);
+            if (!RemoteSimulationPaused) SyncPhysicalWorkers();
         }
 
         private void SyncPhysicalWorkers()

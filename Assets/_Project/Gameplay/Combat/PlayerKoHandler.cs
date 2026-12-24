@@ -82,7 +82,9 @@ namespace Cuidacoches.Gameplay.Combat
                 _lastPoliceReleaseTime = Time.time;
                 survivalRuntime.Survival.Hunger = Mathf.Max(0f, survivalRuntime.Survival.Hunger - 20f);
                 survivalRuntime.Survival.Thirst = Mathf.Max(0f, survivalRuntime.Survival.Thirst - 25f);
-                if (policeStationSpawn != null)
+                bool handledByPrison = _jailHandler is Cuidacoches.Gameplay.Prison.PrisonSceneJailHandler prison &&
+                                       prison.IsPlayerInPrison;
+                if (policeStationSpawn != null && !handledByPrison)
                 {
                     transform.position = policeStationSpawn.position;
                 }

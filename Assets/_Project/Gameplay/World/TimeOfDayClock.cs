@@ -78,6 +78,28 @@ namespace Cuidacoches.Gameplay.World
             DayEndedThisTick = false;
         }
 
+        /// <summary>Avanza el reloj horas exactas (usado por salidas de la carcel).</summary>
+        public void AdvanceHours(float hours)
+        {
+            if (hours <= 0f || float.IsNaN(hours) || float.IsInfinity(hours)) return;
+            double span = _dayEnd - _morningStart;
+            double relative = (CurrentHour - _morningStart) + hours;
+            int daysPassed = (int)Math.Floor(relative / span);
+            relative -= daysPassed * span;
+            if (daysPassed > 0)
+            {
+                DayNumber += daysPassed;
+                DayEndedThisTick = true;
+            }
+            CurrentHour = _morningStart + (float)relative;
+            if (CurrentHour >= _dayEnd)
+            {
+                CurrentHour = _morningStart;
+                DayNumber++;
+                DayEndedThisTick = true;
+            }
+        }
+
         public void SyncToMorning(int dayNumber)
         {
             if (dayNumber > 0) DayNumber = dayNumber;

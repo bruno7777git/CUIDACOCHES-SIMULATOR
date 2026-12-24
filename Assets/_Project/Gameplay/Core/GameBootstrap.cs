@@ -68,7 +68,26 @@ namespace Cuidacoches.Gameplay.Core
             var playerKo = FindFirstObjectByType<PlayerKoHandler>();
             if (playerKo != null)
             {
-                playerKo.Configure(survivalRuntime, Wallet, new QuickFineJailHandler(Wallet, survivalRuntime != null ? survivalRuntime.Inventory : null));
+                var prisonHandler = new Cuidacoches.Gameplay.Prison.PrisonSceneJailHandler(
+                    Wallet,
+                    survivalRuntime != null ? survivalRuntime.Inventory : null)
+                {
+                    Player = playerKo.transform,
+                    CityWorldRoot = GameObject.Find("CityWorldRoot"),
+                    EmpireRuntime = FindFirstObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>(),
+                    PlayerZones = FindObjectsByType<Cuidacoches.Gameplay.Parking.StreetZone>(FindObjectsSortMode.None)
+                };
+                var exitSpawn = GameObject.Find("ComisariaExitSpawn");
+                prisonHandler.ComisariaExitSpawn = exitSpawn != null ? exitSpawn.transform : null;
+                var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+                prisonHandler.Recognition = witnessSystem != null && witnessSystem.Router != null
+                    ? witnessSystem.Router.RecognitionState
+                    : null;
+                if (timeOfDaySystem != null)
+                {
+                    prisonHandler.AdvanceHours = hours => timeOfDaySystem.AdvanceHours(hours);
+                }
+                playerKo.Configure(survivalRuntime, Wallet, prisonHandler);
             }
         }
 

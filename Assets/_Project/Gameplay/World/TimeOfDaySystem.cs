@@ -83,6 +83,19 @@ namespace Cuidacoches.Gameplay.World
             return changed;
         }
 
+        /// <summary>Avanza el reloj una cantidad exacta de horas y refresca luz/tienda/dia.</summary>
+        public void AdvanceHours(float hours)
+        {
+            if (hours <= 0f) return;
+            EnsureClock();
+            TimeBlock previous = Clock.CurrentBlock;
+            Clock.AdvanceHours(hours);
+            SyncDay();
+            ApplyLighting();
+            if (Clock.CurrentBlock != previous) HandleBlockChanged();
+            UpdateShops(reopen: false);
+        }
+
         public void SetBlock(TimeBlock block)
         {
             EnsureClock();
