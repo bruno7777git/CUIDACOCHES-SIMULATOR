@@ -19,6 +19,7 @@ namespace Cuidacoches.Gameplay.Survival
 
         private FirstPersonController _fps;
         private InputAction[] _hotbarActions = new InputAction[6];
+        private InputAction _toggleMaskAction;
         private float _publishTimer;
         private bool _hotbarSuppressed;
         private float _weatherThirstMultiplier = 1f;
@@ -28,6 +29,7 @@ namespace Cuidacoches.Gameplay.Survival
         public AddictionState Addiction { get; private set; }
         public StatusEffectRunner Effects { get; private set; }
         public InventoryBag Inventory { get; private set; }
+        public PlayerEquipmentState Equipment { get; private set; }
         public int CurrentDay { get; set; } = 1;
         public bool IsHotbarSuppressed => _hotbarSuppressed;
         public float WeatherThirstMultiplier => _weatherThirstMultiplier;
@@ -48,6 +50,7 @@ namespace Cuidacoches.Gameplay.Survival
                 expanded.Slots[i].Count = oldSlots[i].Count;
             }
             Inventory = expanded;
+            if (Equipment != null) Equipment.ReconcileWithInventory(Inventory);
             EventBus.Publish(new InventoryChangedEvent(Inventory.OccupiedSlots, Inventory.TotalSlots));
         }
 
@@ -82,6 +85,9 @@ namespace Cuidacoches.Gameplay.Survival
                 : new AddictionState();
             Effects = new StatusEffectRunner();
             Inventory = new InventoryBag(hotbarSlots);
+            Equipment = new PlayerEquipmentState(Inventory);
+            var melee = GetComponent<Cuidacoches.Gameplay.Combat.MeleeCombatController>();
+            if (melee != null) melee.BindEquipment(Equipment);
         }
 
         private void BindHotbar()
@@ -93,6 +99,7 @@ namespace Cuidacoches.Gameplay.Survival
             {
                 _hotbarActions[i] = map.FindAction($"Hotbar{i + 1}", false);
             }
+            _toggleMaskAction = map.FindAction("ToggleMask", false);
         }
 
         private void Start()
@@ -129,6 +136,10 @@ namespace Cuidacoches.Gameplay.Survival
                         UseHotbarSlot(i);
                     }
                 }
+                if (_toggleMaskAction != null && _toggleMaskAction.WasPressedThisFrame())
+                {
+                    Equipment?.ToggleMask();
+                }
             }
 
             _publishTimer += Time.deltaTime;
@@ -143,7 +154,12 @@ namespace Cuidacoches.Gameplay.Survival
         {
             if (Inventory == null) return false;
             var slot = slotIndex >= 0 && slotIndex < Inventory.Slots.Count ? Inventory.Slots[slotIndex] : null;
-            if (slot == null || !(slot.Item is ConsumableItemSO)) return false;
+            if (slot == null) return false;
+            if (!(slot.Item is ConsumableItemSO))
+            {
+                Equipment?.SelectHotbarSlot(slotIndex);
+                return slot.Item != null;
+            }
 
             var consumed = Inventory.ConsumeAtSlot(slotIndex) as ConsumableItemSO;
             if (consumed == null) return false;

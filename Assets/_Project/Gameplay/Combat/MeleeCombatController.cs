@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Combat;
+using Cuidacoches.Data.Economy;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Progression;
@@ -30,9 +31,53 @@ namespace Cuidacoches.Gameplay.Combat
         private float _holdTimer;
         private bool _isHoldingPrimary;
         private int _weaponDurability;
+        private PlayerEquipmentState _equipment;
+        private ItemSO _trackedWeaponItem;
 
         public bool IsBlocking { get; private set; }
         public WeaponSO EquippedWeapon => equippedWeapon;
+        public PlayerEquipmentState Equipment => _equipment;
+
+        public void BindEquipment(PlayerEquipmentState equipment)
+        {
+            _equipment = equipment;
+            _trackedWeaponItem = null;
+        }
+
+        public float GetCurrentDamage(bool isHeavy)
+        {
+            ItemSO item = ResolveWeaponItem();
+            if (item is WeaponSO weapon)
+            {
+                return isHeavy ? weapon.DamageHeavy : weapon.DamageLight;
+            }
+            if (item != null && item.Category == ItemCategory.Weapon)
+            {
+                float baseDamage = item.WeaponDamage > 0f ? item.WeaponDamage : 8f;
+                return isHeavy ? baseDamage * 1.6f : baseDamage;
+            }
+            return isHeavy ? 18f : 8f;
+        }
+
+        public float GetCurrentRange()
+        {
+            ItemSO item = ResolveWeaponItem();
+            if (item is WeaponSO weapon) return weapon.RangeMeters;
+            if (item != null && item.Category == ItemCategory.Weapon)
+            {
+                return item.WeaponRange > 0f ? item.WeaponRange : 2.1f;
+            }
+            return 2.1f;
+        }
+
+        private ItemSO ResolveWeaponItem()
+        {
+            if (_equipment != null && _equipment.HasWeaponEquipped)
+            {
+                return _equipment.GetEquippedWeapon();
+            }
+            return equippedWeapon;
+        }
 
         private void Awake()
         {
@@ -116,7 +161,7 @@ namespace Cuidacoches.Gameplay.Combat
         public bool TryStrike(bool isHeavy, bool isShove)
         {
             if (_cooldownTimer > 0f || playerCamera == null) return false;
-            float range = equippedWeapon != null ? equippedWeapon.RangeMeters : 2.1f;
+            float range = GetCurrentRange();
             if (isShove) range = 1.9f;
 
             Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
@@ -139,7 +184,7 @@ namespace Cuidacoches.Gameplay.Combat
 
             MeleeHitResult result = isShove
                 ? new MeleeHitResult(2f, 6.5f, _weaponDurability, false, 0.6f)
-                : MeleeCombatLogic.ComputeHit(equippedWeapon, isHeavy, target.IsBlocking, _weaponDurability);
+                : ComputeEquippedHit(isHeavy, target.IsBlocking);
 
             _weaponDurability = result.NextDurability;
             Vector3 pushDir = (target.transform.position - transform.position).normalized;
@@ -159,9 +204,36 @@ namespace Cuidacoches.Gameplay.Combat
             {
                 equippedWeapon = null;
                 _weaponDurability = 0;
+                _trackedWeaponItem = null;
             }
 
             return true;
+        }
+
+        private MeleeHitResult ComputeEquippedHit(bool isHeavy, bool targetBlocking)
+        {
+            ItemSO item = ResolveWeaponItem();
+            if (!ReferenceEquals(_trackedWeaponItem, item))
+            {
+                _trackedWeaponItem = item;
+                _weaponDurability = item is WeaponSO w ? w.MaxDurability : 0;
+            }
+
+            if (item is WeaponSO weapon)
+            {
+                return MeleeCombatLogic.ComputeHit(weapon, isHeavy, targetBlocking, _weaponDurability);
+            }
+            if (item != null && item.Category == ItemCategory.Weapon)
+            {
+                float damage = GetCurrentDamage(isHeavy);
+                if (targetBlocking)
+                {
+                    damage *= isHeavy ? MeleeCombatLogic.HeavyBlockPierceMultiplier : MeleeCombatLogic.BlockDamageMultiplier;
+                }
+                float knockback = 3f * (isHeavy ? 1.45f : 1f);
+                return new MeleeHitResult(damage, knockback, _weaponDurability, false, 0f);
+            }
+            return MeleeCombatLogic.ComputeHit(null, isHeavy, targetBlocking, _weaponDurability);
         }
     }
 }

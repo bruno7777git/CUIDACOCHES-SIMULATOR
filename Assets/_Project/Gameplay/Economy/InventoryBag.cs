@@ -102,6 +102,74 @@ namespace Cuidacoches.Gameplay.Economy
             return item;
         }
 
+        public int RemoveAtSlot(int slotIndex, int quantity)
+        {
+            if (slotIndex < 0 || slotIndex >= _slots.Count || quantity <= 0) return 0;
+            var s = _slots[slotIndex];
+            if (s.Item == null || s.Count <= 0) return 0;
+
+            int removed = Math.Min(quantity, s.Count);
+            s.Count -= removed;
+            if (s.Count <= 0)
+            {
+                s.Item = null;
+                s.Count = 0;
+            }
+            EventBus.Publish(new InventoryChangedEvent(OccupiedSlots, TotalSlots));
+            return removed;
+        }
+
+        public bool MoveOrSwapSlots(int fromIndex, int toIndex)
+        {
+            if (fromIndex < 0 || fromIndex >= _slots.Count || toIndex < 0 || toIndex >= _slots.Count) return false;
+            if (fromIndex == toIndex) return false;
+            var from = _slots[fromIndex];
+            if (from.Item == null || from.Count <= 0) return false;
+            var to = _slots[toIndex];
+
+            if (to.Item == null || to.Count <= 0)
+            {
+                to.Item = from.Item;
+                to.Count = from.Count;
+                from.Item = null;
+                from.Count = 0;
+            }
+            else if (to.Item == from.Item && to.Count < from.Item.MaxStack)
+            {
+                int capacity = from.Item.MaxStack - to.Count;
+                int moved = Math.Min(capacity, from.Count);
+                to.Count += moved;
+                from.Count -= moved;
+                if (from.Count <= 0)
+                {
+                    from.Item = null;
+                    from.Count = 0;
+                }
+            }
+            else
+            {
+                var tmpItem = to.Item;
+                int tmpCount = to.Count;
+                to.Item = from.Item;
+                to.Count = from.Count;
+                from.Item = tmpItem;
+                from.Count = tmpCount;
+            }
+
+            EventBus.Publish(new InventoryChangedEvent(OccupiedSlots, TotalSlots));
+            return true;
+        }
+
+        public int FindItemSlot(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId)) return -1;
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                if (_slots[i].Item != null && _slots[i].Count > 0 && _slots[i].Item.Id == itemId) return i;
+            }
+            return -1;
+        }
+
         public int GetCount(string itemId)
         {
             int total = 0;
