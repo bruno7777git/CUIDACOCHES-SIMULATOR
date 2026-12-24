@@ -763,6 +763,22 @@ MonoBehaviour:
     m_Key: action_close
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000082
+    m_Key: prompt_force_door_lockpick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000083
+    m_Key: prompt_loot_glovebox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000084
+    m_Key: prompt_loot_radio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000085
+    m_Key: prompt_exit_car_interior
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

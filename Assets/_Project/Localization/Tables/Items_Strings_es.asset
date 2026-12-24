@@ -126,6 +126,38 @@ MonoBehaviour:
     m_Localized: Motito 50cc destartalada
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000201
+    m_Localized: "Ganzúa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000202
+    m_Localized: "Pasamontañas croto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000203
+    m_Localized: "Pañuelo de cara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000204
+    m_Localized: "Radio común"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000205
+    m_Localized: "Estéreo premium"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000206
+    m_Localized: "Reloj barato"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000207
+    m_Localized: "Celular viejo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000208
+    m_Localized: "Billetera"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

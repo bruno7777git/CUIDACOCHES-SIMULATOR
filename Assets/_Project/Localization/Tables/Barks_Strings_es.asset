@@ -134,6 +134,22 @@ MonoBehaviour:
     m_Localized: "Ya te dije que no, dejame piola"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000108
+    m_Localized: "¡Quietito, dame todo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000109
+    m_Localized: "Tomá, tomá, no me hagas nada..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000110
+    m_Localized: "¿A quién le venís a robar, gil?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000111
+    m_Localized: "¡POLICÍA! ¡ME QUIEREN ROBAR!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

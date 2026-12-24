@@ -123,6 +123,38 @@ MonoBehaviour:
     m_Key: poor_vehicle_moto
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000201
+    m_Key: item_lockpick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000202
+    m_Key: item_mask_balaclava
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000203
+    m_Key: item_mask_bandana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000204
+    m_Key: item_loot_radio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000205
+    m_Key: item_loot_stereo_premium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000206
+    m_Key: item_loot_watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000207
+    m_Key: item_loot_phone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000208
+    m_Key: item_loot_wallet
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -126,6 +126,38 @@ MonoBehaviour:
     m_Localized: Beat-up 50cc moped
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000201
+    m_Localized: "Lockpick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000202
+    m_Localized: "Scruffy Balaclava"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000203
+    m_Localized: "Face Bandana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000204
+    m_Localized: "Common Radio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000205
+    m_Localized: "Premium Stereo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000206
+    m_Localized: "Cheap Watch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000207
+    m_Localized: "Old Phone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000208
+    m_Localized: "Wallet"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

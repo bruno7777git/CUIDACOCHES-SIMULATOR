@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c659c78a4b6fcd04d993156605f30ac5, type: 3}
+  m_Name: Item_Loot_Watch
+  m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.Economy.ItemSO
+  Id: item_loot_watch
+  DisplayName:
+    m_TableReference:
+      m_TableCollectionName: Items_Strings
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: item_loot_watch
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  Category: 7
+  GearSlot: 0
+  Price: 0
+  Icon: {fileID: 0}
+  WorldPrefab: {fileID: 0}
+  IsIllegal: 1
+  MaxStack: 1
+  SellValue: 35
+  IsStolenGoods: 1
+  WeaponDamage: 0
+  WeaponRange: 2.1
+  DescriptionKey: 
+  references:
+    version: 2
+    RefIds: []

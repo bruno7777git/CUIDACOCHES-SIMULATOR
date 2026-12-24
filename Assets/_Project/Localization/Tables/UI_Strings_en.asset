@@ -766,6 +766,22 @@ MonoBehaviour:
     m_Localized: "CLOSE"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000082
+    m_Localized: "Pick lock (Lockpick)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000083
+    m_Localized: "Search glovebox"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000084
+    m_Localized: "Take radio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000085
+    m_Localized: "Leave car"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

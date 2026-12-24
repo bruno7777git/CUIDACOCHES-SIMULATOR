@@ -131,6 +131,22 @@ MonoBehaviour:
     m_Key: bark_homeless_cooldown
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000108
+    m_Key: bark_mugging_demand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000109
+    m_Key: bark_mugging_surrender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000110
+    m_Key: bark_mugging_fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000111
+    m_Key: bark_mugging_flee
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

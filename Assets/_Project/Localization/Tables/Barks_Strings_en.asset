@@ -134,6 +134,22 @@ MonoBehaviour:
     m_Localized: "I already said no, leave me alone"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000108
+    m_Localized: "Easy now, give me everything!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000109
+    m_Localized: "Here, take it, don't hurt me..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000110
+    m_Localized: "You think you can rob me, punk?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000111
+    m_Localized: "POLICE! I'M BEING ROBBED!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

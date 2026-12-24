@@ -766,6 +766,22 @@ MonoBehaviour:
     m_Localized: "CERRAR"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000082
+    m_Localized: "Forzar puerta (Ganzúa)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000083
+    m_Localized: "Revisar guantera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000084
+    m_Localized: "Robar radio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000085
+    m_Localized: "Salir del auto"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
