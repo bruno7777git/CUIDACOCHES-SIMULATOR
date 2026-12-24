@@ -21,6 +21,12 @@ namespace Cuidacoches.Gameplay.AI
         private Transform _player;
         private PlayerKoHandler _playerKo;
         private float _attackTimer;
+        private Transform[] _idlePoints;
+        private int _idleWaypointIndex;
+        private float _idlePauseTimer;
+        private float _idlePauseMinSeconds = 3f;
+        private float _idlePauseMaxSeconds = 6f;
+        private float _idleFallbackRadius = 4f;
 
         public CuidacochesBrainState Logic { get; private set; }
         public string PromptTable => "UI_Strings";
@@ -65,6 +71,14 @@ namespace Cuidacoches.Gameplay.AI
             {
                 _damageable.OnDamaged -= HandleDamaged;
                 _damageable.OnKnockedOut -= HandleKnockedOut;
+            }
+            if (_idlePoints != null)
+            {
+                for (int i = 0; i < _idlePoints.Length; i++)
+                {
+                    if (_idlePoints[i] != null) Destroy(_idlePoints[i].gameObject);
+                }
+                _idlePoints = null;
             }
         }
 
@@ -136,7 +150,75 @@ namespace Cuidacoches.Gameplay.AI
                 return;
             }
 
-            _brain.TickPatrol();
+            TickIdleWorkPatrol(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Live idle routine: walks around local block waypoints and pauses in WorkStreet/Hangout
+        /// states so the street NPC never freezes when out of combat.
+        /// </summary>
+        public void TickIdleWorkPatrol(float deltaTime)
+        {
+            EnsureInitialized();
+            if (_brain == null || Logic == null || _damageable == null) return;
+            if (deltaTime <= 0f) return;
+            if (_damageable.State.IsKnockedOut || _damageable.State.IsStunned) return;
+            if (Logic.IsInCombat) return;
+
+            if (_idlePoints == null || _idlePoints.Length == 0)
+            {
+                EnsureIdleWaypoints(transform.position, _idleFallbackRadius);
+            }
+            if (_idlePoints == null || _idlePoints.Length == 0) return;
+
+            NpcBrainState pauseState = Logic.RelationTier == CuidacochesRelationTier.Friend
+                ? NpcBrainState.Hangout
+                : NpcBrainState.WorkStreet;
+
+            if (_idlePauseTimer > 0f)
+            {
+                _idlePauseTimer -= deltaTime;
+                _brain.SetState(pauseState);
+                return;
+            }
+
+            Transform target = _idlePoints[_idleWaypointIndex % _idlePoints.Length];
+            if (target == null)
+            {
+                _idleWaypointIndex = (_idleWaypointIndex + 1) % _idlePoints.Length;
+                return;
+            }
+
+            _brain.SetState(NpcBrainState.Patrol);
+            _brain.MoveTowards(target.position, 0.75f, deltaTime);
+
+            Vector3 delta = target.position - transform.position;
+            delta.y = 0f;
+            if (delta.magnitude <= 0.6f)
+            {
+                _idleWaypointIndex = (_idleWaypointIndex + 1) % _idlePoints.Length;
+                _idlePauseTimer = Random.Range(_idlePauseMinSeconds, _idlePauseMaxSeconds);
+                _brain.SetState(pauseState);
+            }
+        }
+
+        private void EnsureIdleWaypoints(Vector3 origin, float radius)
+        {
+            float r = Mathf.Max(1f, radius);
+            Vector3[] offsets =
+            {
+                new Vector3(r, 0f, 0f),
+                new Vector3(0f, 0f, r),
+                new Vector3(-r, 0f, 0f),
+                new Vector3(0f, 0f, -r)
+            };
+            _idlePoints = new Transform[offsets.Length];
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                var go = new GameObject($"CuidacochesWaypoint_{i}");
+                go.transform.position = origin + offsets[i];
+                _idlePoints[i] = go.transform;
+            }
         }
     }
 }
