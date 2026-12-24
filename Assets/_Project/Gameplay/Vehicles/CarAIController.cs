@@ -54,7 +54,19 @@ namespace Cuidacoches.Gameplay.Vehicles
         public bool IsScratched { get; private set; }
         public bool AshtrayLooted { get; set; }
         public bool AtTrafficLight { get; set; }
+        public bool IsBeingLooted { get; set; }
+        public bool IsUnderTheftAttack { get; set; }
+        public bool IsAmbient { get; private set; }
+        public bool SuppressAutoDespawn => IsBeingLooted || IsUnderTheftAttack;
         public StreetZone Zone => _zone;
+
+        /// <summary>Marks the car as an ambient parked vehicle managed by AmbientParkedCarSpawner.</summary>
+        public void MarkAmbientParked()
+        {
+            IsAmbient = true;
+            State = CarState.Parked;
+            _stayTimer = 0f;
+        }
 
         public event Action<CarAIController> OnReadyForGuidedReverse;
         public event Action<CarAIController> OnDespawned;
@@ -73,6 +85,9 @@ namespace Cuidacoches.Gameplay.Vehicles
             _hasReservation = false;
             IsScratched = false;
             AshtrayLooted = false;
+            IsBeingLooted = false;
+            IsUnderTheftAttack = false;
+            IsAmbient = false;
             IsValetOffered = offerValet ?? (driver != null && UnityEngine.Random.value < Mathf.Clamp01(driver.ValetOfferChance + CityEventSystem.GlobalValetChanceBonus));
 
             if (_zone != null)
@@ -306,10 +321,13 @@ namespace Cuidacoches.Gameplay.Vehicles
                 }
                 case CarState.Parked:
                 {
-                    _stayTimer += Time.deltaTime;
-                    if (_stayTimer >= parkedStaySeconds)
+                    if (!SuppressAutoDespawn)
                     {
-                        CancelAndDepart();
+                        _stayTimer += Time.deltaTime;
+                        if (_stayTimer >= parkedStaySeconds)
+                        {
+                            CancelAndDepart();
+                        }
                     }
                     break;
                 }
