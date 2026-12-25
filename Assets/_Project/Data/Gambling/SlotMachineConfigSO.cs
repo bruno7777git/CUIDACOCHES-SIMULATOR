@@ -12,7 +12,7 @@ namespace Cuidacoches.Data.Gambling
         public string GameId = "slots";
         [Min(1)] public int MinBet = 5;
         [Min(1)] public int MaxBet = 50;
-        public int[] SymbolWeights = { 28, 24, 20, 12, 8, 5, 3 };
+        public int[] SymbolWeights = { 28, 22, 5, 5, 7, 2, 2 };
         public float[] TwoMatchPayouts = { 1f, 1f, 1f, 1.25f, 1.5f, 1.5f, 1.5f };
         public float[] ThreeMatchPayouts = { 4f, 4f, 5f, 6f, 8f, 15f, 40f };
     }

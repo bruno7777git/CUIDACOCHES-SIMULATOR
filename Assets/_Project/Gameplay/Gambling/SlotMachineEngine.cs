@@ -50,7 +50,7 @@ namespace Cuidacoches.Gameplay.Gambling
     /// </summary>
     public sealed class SlotMachineEngine : IGamblingGame
     {
-        private static readonly int[] DefaultWeights = { 28, 24, 20, 12, 8, 5, 3 };
+        private static readonly int[] DefaultWeights = { 28, 22, 5, 5, 7, 2, 2 };
         private static readonly float[] DefaultTwoMatch = { 1f, 1f, 1f, 1.25f, 1.5f, 1.5f, 1.5f };
         private static readonly float[] DefaultThreeMatch = { 4f, 4f, 5f, 6f, 8f, 15f, 40f };
         private const int SymbolCount = 7;

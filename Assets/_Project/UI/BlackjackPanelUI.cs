@@ -164,6 +164,18 @@ namespace Cuidacoches.UI
             return ok;
         }
 
+        public bool StartAllIn()
+        {
+            if (_wallet == null) return false;
+            int amount = Mathf.Clamp(_wallet.Balance, BlackjackEngine.MinBetValue, BlackjackEngine.MaxBetValue);
+            return StartBet(amount);
+        }
+
+        private void BetAll()
+        {
+            StartAllIn();
+        }
+
         public bool Hit()
         {
             if (!_isOpen || _engine == null || !_engine.IsRoundActive) return false;
@@ -287,10 +299,12 @@ namespace Cuidacoches.UI
             _betText = CreateText(panelGo.transform, "Bet", string.Empty, new Vector2(0f, 45f), new Vector2(480f, 24f), 14, font, new Color(0.85f, 0.9f, 0.75f));
             _resultText = CreateText(panelGo.transform, "Result", string.Empty, new Vector2(0f, 5f), new Vector2(480f, 28f), 16, font, new Color(1f, 0.72f, 0.3f));
 
-            CreateButton(panelGo.transform, "Bet10", "$10", new Vector2(-180f, -45f), new Vector2(90f, 32f), () => StartBet(10), font);
-            CreateButton(panelGo.transform, "Bet25", "$25", new Vector2(-60f, -45f), new Vector2(90f, 32f), () => StartBet(25), font);
-            CreateButton(panelGo.transform, "Bet50", "$50", new Vector2(60f, -45f), new Vector2(90f, 32f), () => StartBet(50), font);
-            CreateButton(panelGo.transform, "Bet100", "$100", new Vector2(180f, -45f), new Vector2(90f, 32f), () => StartBet(100), font);
+            CreateButton(panelGo.transform, "Bet10", "$10", new Vector2(-225f, -45f), new Vector2(82f, 32f), () => StartBet(10), font);
+            CreateButton(panelGo.transform, "Bet25", "$25", new Vector2(-135f, -45f), new Vector2(82f, 32f), () => StartBet(25), font);
+            CreateButton(panelGo.transform, "Bet50", "$50", new Vector2(-45f, -45f), new Vector2(82f, 32f), () => StartBet(50), font);
+            CreateButton(panelGo.transform, "Bet100", "$100", new Vector2(45f, -45f), new Vector2(82f, 32f), () => StartBet(100), font);
+            CreateButton(panelGo.transform, "Bet250", "$250", new Vector2(135f, -45f), new Vector2(82f, 32f), () => StartBet(250), font);
+            CreateButton(panelGo.transform, "BetAll", "TODO", new Vector2(225f, -45f), new Vector2(82f, 32f), BetAll, font);
 
             CreateButton(panelGo.transform, "Hit", "PEDIR", new Vector2(-180f, -105f), new Vector2(110f, 36f), () => Hit(), font);
             CreateButton(panelGo.transform, "Stand", "PLANTARSE", new Vector2(-60f, -105f), new Vector2(110f, 36f), () => Stand(), font);

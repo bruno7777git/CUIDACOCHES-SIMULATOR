@@ -194,7 +194,7 @@ namespace Cuidacoches.Gameplay.Gambling
         {
             if (!IsRoundActive) return LastResult;
             var activeWallet = wallet ?? _wallet;
-            bool playerNatural = _playerHand.Count == 2 && PlayerScore == 21;
+            bool playerNatural = IsNaturalBlackjack;
             bool dealerNatural = _dealerHand.Count == 2 && DealerScore == 21;
 
             if (playerNatural && dealerNatural)
@@ -261,6 +261,7 @@ namespace Cuidacoches.Gameplay.Gambling
             LastResult = new BlackjackRoundResult(BlackjackOutcome.Push, bet, bet, PlayerScore, DealerScore);
             IsRoundActive = false;
             _currentBet = 0;
+            _customDeck = false;
             EventBus.Publish(new GamblingRoundResolvedEvent(GameIdValue, bet, bet));
         }
 
