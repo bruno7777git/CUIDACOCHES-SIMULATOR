@@ -826,6 +826,18 @@ MonoBehaviour:
     m_Localized: "No"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000097
+    m_Localized: "Jugar Blackjack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000098
+    m_Localized: "Tirar palanca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000099
+    m_Localized: "¡REDACCIÓN! ¡CORRÉ A LA PUERTA TRASERA!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

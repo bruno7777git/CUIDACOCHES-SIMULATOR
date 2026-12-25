@@ -41,6 +41,7 @@ namespace Cuidacoches.Gameplay.Core
         public StartingTraitId StartingTrait => startingTrait;
 
         private UnityLocalizationLookup _unityLookup;
+        private int _totalGamblingNetProfit;
 
         private void EnsureCoreState()
         {
@@ -109,16 +110,23 @@ namespace Cuidacoches.Gameplay.Core
         private void OnEnable()
         {
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Subscribe<GamblingRoundResolvedEvent>(HandleGamblingRoundResolved);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Unsubscribe<GamblingRoundResolvedEvent>(HandleGamblingRoundResolved);
         }
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
         {
             SaveCurrentState();
+        }
+
+        private void HandleGamblingRoundResolved(GamblingRoundResolvedEvent evt)
+        {
+            _totalGamblingNetProfit += evt.PayoutAmount - evt.BetAmount;
         }
 
         public bool SaveCurrentState()
@@ -187,6 +195,7 @@ namespace Cuidacoches.Gameplay.Core
             data.wantedStars = witnessSystem != null && witnessSystem.Router != null
                 ? witnessSystem.Router.RecognitionState.WantedStars
                 : 0;
+            data.totalGamblingNetProfit = _totalGamblingNetProfit;
             if (TentStash != null && TentStash.Items != null)
             {
                 var stashSlots = TentStash.Items.Slots;
@@ -417,6 +426,7 @@ namespace Cuidacoches.Gameplay.Core
             {
                 witnessSystem.Router.RecognitionState.RestoreWantedStars(data.wantedStars);
             }
+            _totalGamblingNetProfit = data.totalGamblingNetProfit;
             return true;
         }
 

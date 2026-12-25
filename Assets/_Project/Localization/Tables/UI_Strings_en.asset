@@ -826,6 +826,18 @@ MonoBehaviour:
     m_Localized: "No"
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000097
+    m_Localized: "Play Blackjack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000098
+    m_Localized: "Pull lever"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000099
+    m_Localized: "RAID! RUN TO THE BACK DOOR!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

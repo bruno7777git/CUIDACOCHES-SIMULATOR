@@ -823,6 +823,18 @@ MonoBehaviour:
     m_Key: prison_tool_no
     m_Metadata:
       m_Items: []
+  - m_Id: 390000000000097
+    m_Key: prompt_play_blackjack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000098
+    m_Key: prompt_play_slots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390000000000099
+    m_Key: prompt_garito_raid
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
