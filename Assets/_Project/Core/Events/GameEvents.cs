@@ -776,4 +776,18 @@ namespace Cuidacoches.Core.Events
             WantedStarsOnExit = wantedStarsOnExit;
         }
     }
+
+    public readonly struct GamblingRoundResolvedEvent
+    {
+        public readonly string GameId;
+        public readonly int BetAmount;
+        public readonly int PayoutAmount;
+
+        public GamblingRoundResolvedEvent(string gameId, int betAmount, int payoutAmount)
+        {
+            GameId = gameId;
+            BetAmount = betAmount;
+            PayoutAmount = payoutAmount;
+        }
+    }
 }
