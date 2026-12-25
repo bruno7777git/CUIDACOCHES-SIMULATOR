@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e93ea301e4d7e6a4eb5f74529640bf46, type: 3}
   m_Name: Npc_Homeless
   m_EditorClassIdentifier: Cuidacoches.Data::Cuidacoches.Data.AI.NpcArchetypeSO
-  Id: 
+  Id: npc_homeless
   DisplayName:
     m_TableReference:
       m_TableCollectionName: 

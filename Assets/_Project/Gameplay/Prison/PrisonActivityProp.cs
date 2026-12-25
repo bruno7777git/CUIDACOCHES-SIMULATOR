@@ -16,7 +16,8 @@ namespace Cuidacoches.Gameplay.Prison
         public string KeyHint => "E";
         public bool CanInteract => PrisonSceneJailHandler.ActiveInstance != null &&
                                    PrisonSceneJailHandler.ActiveInstance.Session != null &&
-                                   !PrisonSceneJailHandler.ActiveInstance.Session.IsSentenceServed;
+                                   !PrisonSceneJailHandler.ActiveInstance.Session.IsSentenceServed &&
+                                   !PrisonSceneJailHandler.ActiveInstance.Session.HasCompletedActivity(activityId);
 
         public void Configure(string id, float reduction, int xp)
         {
@@ -29,7 +30,7 @@ namespace Cuidacoches.Gameplay.Prison
         {
             var handler = PrisonSceneJailHandler.ActiveInstance;
             if (handler == null || handler.Session == null) return;
-            handler.Session.PerformActivity(reductionSeconds, xpReward);
+            if (!handler.Session.TryPerformActivity(activityId, reductionSeconds, xpReward, out _)) return;
             if (xpReward > 0)
             {
                 var progression = FindFirstObjectByType<ProgressionRuntime>();

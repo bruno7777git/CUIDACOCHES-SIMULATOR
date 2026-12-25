@@ -39,6 +39,7 @@ namespace Cuidacoches.Gameplay.Parking
             atTrafficLight = isAtTrafficLight;
             baseTip = tipAmount;
             dirtOverlayRenderer = dirtRenderer;
+            if (dirtOverlayRenderer != null) dirtOverlayRenderer.enabled = true;
             _grid = new WindshieldDirtGrid(8, 4, 1f);
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
             UpdateVisualDirt();

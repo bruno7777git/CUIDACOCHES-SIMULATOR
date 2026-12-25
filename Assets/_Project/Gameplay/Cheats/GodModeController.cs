@@ -176,8 +176,8 @@ namespace Cuidacoches.Gameplay.Cheats
                 {
                     officer.enabled = false;
                     if (!_disabledPolice.Contains(officer)) _disabledPolice.Add(officer);
+                    if (officer.Logic != null) officer.Logic.ClearAlert();
                 }
-                if (officer.Logic != null) officer.Logic.ClearAlert();
             }
         }
 
@@ -186,7 +186,6 @@ namespace Cuidacoches.Gameplay.Cheats
             if (_wallet == null) return;
             int diff = GodModeState.GodMoney - _wallet.Balance;
             if (diff > 0) _wallet.AddMoney(diff, TransactionSource.Scavenge);
-            else if (diff < 0) _wallet.TrySpend(-diff, TransactionSource.ShopPurchase);
         }
 
         public void GiveLevelMax()

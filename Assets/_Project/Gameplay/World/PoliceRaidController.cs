@@ -15,6 +15,7 @@ namespace Cuidacoches.Gameplay.World
         [SerializeField] private int extraOfficers = 2;
 
         private readonly List<GameObject> _spawned = new List<GameObject>();
+        private readonly List<GameObject> _spawnedWaypoints = new List<GameObject>();
         private bool _subscribed;
 
         public int ActiveSpawnedCount => _spawned.Count;
@@ -67,6 +68,11 @@ namespace Cuidacoches.Gameplay.World
         {
             if (_spawned.Count > 0) return _spawned.Count;
             Vector3 basePos = spawnPoint != null ? spawnPoint.position : transform.position;
+            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            float visMult = WeatherSystem.Instance != null && WeatherSystem.Instance.State != null
+                ? WeatherSystem.Instance.State.GetNpcVisionMultiplier()
+                : 1f;
+
             for (int i = 0; i < extraOfficers; i++)
             {
                 Vector3 pos = basePos + new Vector3((i - (extraOfficers - 1) * 0.5f) * 1.6f, 1f, 0f);
@@ -75,8 +81,20 @@ namespace Cuidacoches.Gameplay.World
                 go.transform.position = pos;
                 var brain = go.AddComponent<NpcBrain>();
                 if (policeArchetype != null) brain.SetArchetype(policeArchetype);
+
+                var wpA = new GameObject("RaidPatrolA_" + i);
+                wpA.transform.position = pos + new Vector3(4f, 0f, 3f);
+                var wpB = new GameObject("RaidPatrolB_" + i);
+                wpB.transform.position = pos + new Vector3(-4f, 0f, -3f);
+                _spawnedWaypoints.Add(wpA);
+                _spawnedWaypoints.Add(wpB);
+                brain.SetPatrolPoints(new[] { wpA.transform, wpB.transform });
+
                 var sensor = go.AddComponent<PerceptionSensor>();
                 if (policeArchetype != null) sensor.Configure(policeArchetype.VisionRange, policeArchetype.VisionAngle, policeArchetype.HearingRadius);
+                sensor.VisibilityMultiplier = visMult;
+                if (witnessSystem != null) witnessSystem.RegisterSensor(sensor);
+
                 var damageable = go.AddComponent<Damageable>();
                 damageable.Configure("raid_cop_" + i, NpcRole.Police, policeArchetype != null ? policeArchetype.MaxHealth : 80f);
                 go.AddComponent<PoliceAI>();
@@ -87,14 +105,29 @@ namespace Cuidacoches.Gameplay.World
 
         public void Despawn()
         {
+            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
             for (int i = _spawned.Count - 1; i >= 0; i--)
             {
                 var go = _spawned[i];
                 if (go == null) continue;
+                if (witnessSystem != null)
+                {
+                    var sensor = go.GetComponent<PerceptionSensor>();
+                    if (sensor != null) witnessSystem.UnregisterSensor(sensor);
+                }
                 if (Application.isPlaying) Destroy(go);
                 else DestroyImmediate(go);
             }
             _spawned.Clear();
+
+            for (int i = _spawnedWaypoints.Count - 1; i >= 0; i--)
+            {
+                var wp = _spawnedWaypoints[i];
+                if (wp == null) continue;
+                if (Application.isPlaying) Destroy(wp);
+                else DestroyImmediate(wp);
+            }
+            _spawnedWaypoints.Clear();
         }
     }
 }

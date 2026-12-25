@@ -25,7 +25,7 @@ namespace Cuidacoches.Gameplay.World
 
         public bool Tick(float deltaTime)
         {
-            if (deltaTime <= 0f) return false;
+            if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime <= 0f) return false;
 
             bool changed = false;
             RemainingSeconds -= deltaTime;

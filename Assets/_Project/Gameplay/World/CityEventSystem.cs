@@ -26,6 +26,12 @@ namespace Cuidacoches.Gameplay.World
         private TimeBlock _trackedBlock;
 
         public static CityEventSystem Instance { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
         public static float GlobalTipMultiplier => Instance != null ? Instance.TipMultiplier : 1f;
         public static float GlobalValetChanceBonus => Instance != null ? Instance.ValetChanceBonus : 0f;
 
@@ -117,6 +123,7 @@ namespace Cuidacoches.Gameplay.World
         {
             _trackedDay = evt.DayNumber;
             _trackedBlock = evt.TimeBlock;
+            _recentCrimeCount = 0;
             _scheduledTriggeredThisBlock.Clear();
             TriggerScheduledEventsForBlock(evt.TimeBlock);
         }
@@ -208,7 +215,10 @@ namespace Cuidacoches.Gameplay.World
                 && Scheduler.FindActive("event_police_raid") == null
                 && _emergentRng.NextDouble() < 0.5)
             {
-                TryStartPoliceRaid(block, true);
+                if (TryStartPoliceRaid(block, true))
+                {
+                    _recentCrimeCount = 0;
+                }
             }
         }
 
@@ -273,7 +283,12 @@ namespace Cuidacoches.Gameplay.World
                 almacenShop.ApplyTemporaryDiscount(resolution.ShopDiscountMultiplier, StoreRobberyLogic.HelpDiscountDurationSeconds);
             }
 
+            bool wasActive = Scheduler.FindActive("event_store_robbery") != null;
             Scheduler.Cancel("event_store_robbery");
+            if (wasActive)
+            {
+                EventBus.Publish(new CityEventEndedEvent("event_store_robbery", "cuadra_1"));
+            }
             EventBus.Publish(new StoreRobberyResolvedEvent(
                 resolution.Action,
                 resolution.CommittedCrime,

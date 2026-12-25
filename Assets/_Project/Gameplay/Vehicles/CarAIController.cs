@@ -181,6 +181,8 @@ namespace Cuidacoches.Gameplay.Vehicles
             _stayTimer = 0f;
 
             float simulatedGap = _assignedSpot.ClearanceMeters < 0.5f ? 0.25f : 0.60f;
+            var playerSurvival = FindFirstObjectByType<Cuidacoches.Gameplay.Survival.SurvivalRuntime>();
+            bool playerHasVest = playerSurvival != null && playerSurvival.Equipment != null && playerSurvival.Equipment.IsGearEquipped(GearSlot.Vest);
             var rawEval = ParkingEvaluator.Evaluate(
                 gapMeters: simulatedGap,
                 collided: false,
@@ -190,7 +192,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                 driverTipMult: Driver != null ? Driver.TipMultiplier : 1f,
                 refusePayChance: Driver != null ? Driver.RefusePayChance : 0.05f,
                 insultChance: Driver != null ? Driver.InsultChance : 0.1f,
-                vestEquipped: false,
+                vestEquipped: playerHasVest,
                 rngRoll01Pay: UnityEngine.Random.value,
                 rngRoll01Insult: UnityEngine.Random.value);
             var eval = new ParkingEvaluationResult(
@@ -220,6 +222,8 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 return false;
             }
+
+            IsValetOffered = false;
 
             _assignedSpot = spot;
             _hasReservation = true;

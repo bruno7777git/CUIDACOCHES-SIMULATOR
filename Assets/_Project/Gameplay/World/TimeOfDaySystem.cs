@@ -42,6 +42,8 @@ namespace Cuidacoches.Gameplay.World
             if (_subscribed) return;
             _subscribed = true;
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Subscribe<PlayerKnockedOutEvent>(HandlePlayerKnockedOut);
+            EventBus.Subscribe<PlayerArrestedEvent>(HandlePlayerArrested);
         }
 
         private void UnsubscribeEvents()
@@ -49,6 +51,8 @@ namespace Cuidacoches.Gameplay.World
             if (!_subscribed) return;
             _subscribed = false;
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Unsubscribe<PlayerKnockedOutEvent>(HandlePlayerKnockedOut);
+            EventBus.Unsubscribe<PlayerArrestedEvent>(HandlePlayerArrested);
         }
 
         private void Update()
@@ -77,6 +81,16 @@ namespace Cuidacoches.Gameplay.World
         {
             EnsureClock();
             bool changed = Clock.Tick(deltaTime);
+            if (Clock.DayEndedThisTick && Application.isPlaying)
+            {
+                var ko = survivalRuntime != null
+                    ? survivalRuntime.GetComponent<Cuidacoches.Gameplay.Combat.PlayerKoHandler>()
+                    : FindFirstObjectByType<Cuidacoches.Gameplay.Combat.PlayerKoHandler>();
+                if (ko != null && !ko.IsInvulnerable)
+                {
+                    ko.TriggerEnvironmentalKo("LateNightExhaustion");
+                }
+            }
             SyncDay();
             ApplyLighting();
             if (changed) HandleBlockChanged();
@@ -123,6 +137,19 @@ namespace Cuidacoches.Gameplay.World
             ApplyLighting();
             EventBus.Publish(new TimeBlockChangedEvent(Clock.DayNumber, Clock.CurrentBlock));
             UpdateShops(reopen: true);
+        }
+
+        private void HandlePlayerKnockedOut(PlayerKnockedOutEvent evt)
+        {
+            AdvanceHours(1f);
+        }
+
+        private void HandlePlayerArrested(PlayerArrestedEvent evt)
+        {
+            if (evt.HoursLost > 0)
+            {
+                AdvanceHours(evt.HoursLost);
+            }
         }
 
         private void UpdateShops(bool reopen)

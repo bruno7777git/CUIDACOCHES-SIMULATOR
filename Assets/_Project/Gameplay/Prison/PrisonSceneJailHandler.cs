@@ -42,6 +42,12 @@ namespace Cuidacoches.Gameplay.Prison
         public PrisonExitOutcome LastExitOutcome { get; private set; }
         public static PrisonSceneJailHandler ActiveInstance { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            ActiveInstance = null;
+        }
+
         public PrisonSceneJailHandler(WalletSystem wallet, InventoryBag inventory)
         {
             _wallet = wallet;
@@ -50,6 +56,10 @@ namespace Cuidacoches.Gameplay.Prison
 
         public ArrestResult HandleArrest(ArrestContext context)
         {
+            if (IsPlayerInPrison && Session != null)
+            {
+                return new ArrestResult(0, 0, 0);
+            }
             int confiscated = context.ConfiscateContraband
                 ? PrisonSessionState.ConfiscateContraband(_inventory)
                 : 0;
@@ -61,6 +71,8 @@ namespace Cuidacoches.Gameplay.Prison
             if (CityWorldRoot != null) CityWorldRoot.SetActive(false);
             if (EmpireRuntime != null) EmpireRuntime.RemoteSimulationPaused = true;
 
+            (LoadPrisonScene ?? DefaultLoadPrisonScene)(PrisonSceneName);
+
             if (Player != null)
             {
                 _previousPlayerPosition = Player.position;
@@ -70,7 +82,6 @@ namespace Cuidacoches.Gameplay.Prison
                 Player.position = target;
             }
 
-            (LoadPrisonScene ?? DefaultLoadPrisonScene)(PrisonSceneName);
             EventBus.Publish(new PlayerArrestedEvent(0, confiscated, 0, context.Reason));
             EventBus.Publish(new PrisonEnteredEvent(context.Reason, Session.BailCost, Session.RemainingSentenceSeconds));
             return new ArrestResult(0, confiscated, 0);
@@ -78,6 +89,7 @@ namespace Cuidacoches.Gameplay.Prison
 
         public void CompletePrisonExit(PrisonExitOutcome outcome)
         {
+            if (!outcome.Success || !IsPlayerInPrison) return;
             LastExitOutcome = outcome;
             (UnloadPrisonScene ?? DefaultUnloadPrisonScene)(PrisonSceneName);
 

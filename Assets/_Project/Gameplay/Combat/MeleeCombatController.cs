@@ -185,6 +185,7 @@ namespace Cuidacoches.Gameplay.Combat
         public bool TryStrike(bool isHeavy, bool isShove)
         {
             if (_cooldownTimer > 0f || playerCamera == null) return false;
+            if (_survival != null && _survival.Survival != null && _survival.Survival.Stamina <= 0.1f) return false;
             float range = GetCurrentRange();
             if (isShove) range = 1.9f;
 
@@ -196,7 +197,7 @@ namespace Cuidacoches.Gameplay.Combat
             }
 
             var target = hit.collider.GetComponentInParent<Damageable>();
-            if (target == null || target.gameObject == gameObject) return false;
+            if (target == null || target.gameObject == gameObject || target.State.IsKnockedOut) return false;
 
             _cooldownTimer = isHeavy ? attackCooldown * 1.4f : attackCooldown;
 
@@ -214,7 +215,7 @@ namespace Cuidacoches.Gameplay.Combat
             Vector3 pushDir = (target.transform.position - transform.position).normalized;
             float traitMultiplier = StartingTraitApplier.AppliedMeleeMultiplier;
 
-            bool legitimateDefense = false;
+            bool legitimateDefense = target.EntityId == "robber_store";
             var activeThief = target.GetComponent<CarThiefAI>();
             if (activeThief != null && (activeThief.IsDefenseTarget || activeThief.IsActivelyRobbing)) legitimateDefense = true;
             if (!legitimateDefense)
@@ -224,7 +225,14 @@ namespace Cuidacoches.Gameplay.Combat
                 if (defenseSystem != null && defenseSystem.IsLegitimateDefenseTarget(brain)) legitimateDefense = true;
             }
 
-            target.TakeDamage(result.Damage * ProgressionRuntime.GlobalMeleeDamageMultiplier * traitMultiplier, "Player", pushDir, result.Knockback, result.StunSeconds);
+            float effectMeleeMult = _survival != null && _survival.Effects != null ? _survival.Effects.MeleeDamageMultiplier : 1f;
+            target.TakeDamage(
+                result.Damage * ProgressionRuntime.GlobalMeleeDamageMultiplier * traitMultiplier * effectMeleeMult,
+                "Player",
+                pushDir,
+                result.Knockback,
+                result.StunSeconds,
+                ignoreBlockReduction: !isShove);
 
             if (!legitimateDefense)
             {
@@ -241,6 +249,21 @@ namespace Cuidacoches.Gameplay.Combat
 
             if (result.WeaponBroken)
             {
+                if (_equipment != null && _equipment.HasWeaponEquipped && _equipment.Bag != null)
+                {
+                    int idx = _equipment.SelectedSlotIndex;
+                    if (idx >= 0 && idx < _equipment.Bag.Slots.Count)
+                    {
+                        var slot = _equipment.Bag.Slots[idx];
+                        if (slot != null && slot.Count > 0)
+                        {
+                            slot.Count--;
+                            if (slot.Count <= 0) slot.Item = null;
+                        }
+                    }
+                    _equipment.ReconcileWithInventory(_equipment.Bag);
+                    EventBus.Publish(new InventoryChangedEvent(_equipment.Bag.OccupiedSlots, _equipment.Bag.TotalSlots));
+                }
                 equippedWeapon = null;
                 _weaponDurability = 0;
                 _trackedWeaponItem = null;

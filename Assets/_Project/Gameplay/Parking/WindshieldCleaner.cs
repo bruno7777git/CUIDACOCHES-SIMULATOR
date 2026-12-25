@@ -22,11 +22,12 @@ namespace Cuidacoches.Gameplay.Parking
         private InputAction _exitCleanAction;
 
         private WindshieldZone _activeZone;
+        private bool _cleaningSessionActive;
         private float _cursorU = 0.5f;
         private float _cursorV = 0.5f;
         private bool _subscribed;
 
-        public bool IsCleaning => _activeZone != null;
+        public bool IsCleaning => _cleaningSessionActive || _activeZone != null;
 
         private void Awake()
         {
@@ -61,6 +62,7 @@ namespace Cuidacoches.Gameplay.Parking
             if (IsCleaning || zone == null || zone.IsCleaned) return;
 
             _activeZone = zone;
+            _cleaningSessionActive = true;
             _cursorU = 0.5f;
             _cursorV = 0.5f;
             _onFootMap?.Disable();
@@ -74,9 +76,10 @@ namespace Cuidacoches.Gameplay.Parking
         public void ForceCancel(bool honk)
         {
             var zone = _activeZone;
-            if (zone == null) return;
+            if (!_cleaningSessionActive && zone == null) return;
 
             _activeZone = null;
+            _cleaningSessionActive = false;
             _cleanMap?.Disable();
             _onFootMap?.Enable();
             if (playerController != null)
@@ -86,7 +89,7 @@ namespace Cuidacoches.Gameplay.Parking
             }
 
             EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
-            if (honk)
+            if (honk && zone != null)
             {
                 EventBus.Publish(new DriverBarkEvent(zone.transform.position + Vector3.up * 2f, "Barks_Strings", "bark_green_light_honk", 2.4f));
             }
@@ -112,8 +115,9 @@ namespace Cuidacoches.Gameplay.Parking
                 Vector2 delta = _scrubMoveAction.ReadValue<Vector2>();
                 if (delta.sqrMagnitude > 0.01f)
                 {
-                    _cursorU = Mathf.Clamp01(_cursorU + delta.x * scrubSensitivity);
-                    _cursorV = Mathf.Clamp01(_cursorV + delta.y * scrubSensitivity);
+                    float speedMult = ProgressionRuntime.GlobalWindshieldScrubMultiplier;
+                    _cursorU = Mathf.Clamp01(_cursorU + delta.x * scrubSensitivity * speedMult);
+                    _cursorV = Mathf.Clamp01(_cursorV + delta.y * scrubSensitivity * speedMult);
                     _activeZone.Scrub(_cursorU, _cursorV);
 
                     if (_activeZone.IsCleaned)
@@ -128,6 +132,7 @@ namespace Cuidacoches.Gameplay.Parking
         {
             var zone = _activeZone;
             _activeZone = null;
+            _cleaningSessionActive = false;
             _cleanMap?.Disable();
             _onFootMap?.Enable();
             if (playerController != null)
@@ -139,8 +144,11 @@ namespace Cuidacoches.Gameplay.Parking
 
             if (zone == null) return;
 
-            bool insulted = Random.value < insultChance;
-            int tip = insulted ? 0 : ProgressionRuntime.ApplyTipModifiers(zone.BaseTip + (zone.AtTrafficLight ? 8 : 0));
+            bool insulted = Random.value < (insultChance * ProgressionRuntime.GlobalWindshieldInsultMultiplier);
+            int cornerBonus = ProgressionRuntime.Instance != null && ProgressionRuntime.Instance.SkillTree != null
+                ? ProgressionRuntime.Instance.SkillTree.Modifiers.TrafficLightTipBonus
+                : 0;
+            int tip = insulted ? 0 : ProgressionRuntime.ApplyTipModifiers(zone.BaseTip + (zone.AtTrafficLight ? 8 + cornerBonus : 0));
 
             if (tip > 0 && _wallet != null)
             {

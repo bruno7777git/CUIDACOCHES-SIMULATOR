@@ -23,6 +23,9 @@ namespace Cuidacoches.UI
         private Text _noticeText;
         private bool _built;
         private bool _isOpen;
+        private bool _savedMovementLocked;
+        private bool _savedPauseSuppressed;
+        private Cuidacoches.Gameplay.Player.FirstPersonController _fps;
         private WorkerRecord _record;
         private HiredWorkerAI _workerAi;
         private WorkerSupervisionService _service;
@@ -64,6 +67,16 @@ namespace Cuidacoches.UI
             if (_locale == null) _locale = CoreServices.LocaleService;
         }
 
+        private void Update()
+        {
+            if (!_isOpen) return;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            {
+                Close();
+            }
+        }
+
         public void Open(WorkerRecord record, HiredWorkerAI workerAi = null)
         {
             EnsureBuilt();
@@ -71,6 +84,14 @@ namespace Cuidacoches.UI
             _workerAi = workerAi;
             ResolveDependencies();
             _isOpen = true;
+            if (Application.isPlaying && _fps == null) _fps = FindFirstObjectByType<Cuidacoches.Gameplay.Player.FirstPersonController>();
+            if (_fps != null)
+            {
+                _savedMovementLocked = _fps.IsMovementLocked;
+                _savedPauseSuppressed = _fps.IsPauseSuppressed;
+                _fps.SetMovementLocked(true);
+                _fps.SetPauseSuppressed(true);
+            }
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             if (_noticeText != null) _noticeText.text = string.Empty;
             RefreshReport();
@@ -78,8 +99,14 @@ namespace Cuidacoches.UI
 
         public void Close()
         {
+            if (!_isOpen) return;
             _isOpen = false;
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
+            if (_fps != null)
+            {
+                _fps.SetPauseSuppressed(_savedPauseSuppressed);
+                _fps.SetMovementLocked(_savedMovementLocked);
+            }
         }
 
         public void Collect()

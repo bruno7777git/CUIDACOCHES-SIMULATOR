@@ -40,9 +40,11 @@ namespace Cuidacoches.UI
         private bool _subscribed;
         private bool _savedMovementLocked;
         private bool _savedPauseSuppressed;
+        private int _selectedSkillIndex;
 
         public BurnerPhoneState State { get; private set; } = new BurnerPhoneState();
         public Text ContentText => contentText;
+        public int SelectedSkillIndex => _selectedSkillIndex;
 
         private void OnEnable()
         {
@@ -76,7 +78,7 @@ namespace Cuidacoches.UI
             if (unlockButton != null)
             {
                 unlockButton.onClick.RemoveAllListeners();
-                unlockButton.onClick.AddListener(() => UnlockFirstAvailableSkill());
+                unlockButton.onClick.AddListener(() => UnlockSelectedSkill());
             }
         }
 
@@ -143,6 +145,13 @@ namespace Cuidacoches.UI
             else if (kb.digit3Key.wasPressedThisFrame) SelectTab(PhoneAppTab.Skills);
             else if (kb.digit4Key.wasPressedThisFrame) SelectTab(PhoneAppTab.Stats);
             else if (kb.digit5Key.wasPressedThisFrame) SelectTab(PhoneAppTab.Crew);
+
+            if (State.ActiveTab == PhoneAppTab.Skills)
+            {
+                if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) MoveSkillSelection(-1);
+                else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) MoveSkillSelection(1);
+                else if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) UnlockSelectedSkill();
+            }
         }
 
         public bool TogglePhone()
@@ -152,6 +161,8 @@ namespace Cuidacoches.UI
                 ClosePhone();
                 return false;
             }
+            if (valetController == null && Application.isPlaying) valetController = FindFirstObjectByType<ValetDriveController>();
+            if (cleaner == null && Application.isPlaying) cleaner = FindFirstObjectByType<WindshieldCleaner>();
             bool isValet = valetController != null && valetController.IsDriving;
             bool isCleaning = cleaner != null && cleaner.IsCleaning;
             bool isPaused = playerController != null && playerController.IsMovementLocked;
@@ -197,7 +208,60 @@ namespace Cuidacoches.UI
         public void SelectTab(PhoneAppTab tab)
         {
             State.SelectTab(tab);
+            if (State.IsOpen)
+            {
+                EventBus.Publish(new PhoneToggledEvent(true, State.ActiveTab));
+            }
             RefreshView();
+        }
+
+        public void MoveSkillSelection(int delta)
+        {
+            var ordered = GetOrderedSkillNodes();
+            if (ordered.Count == 0) return;
+            _selectedSkillIndex = ((_selectedSkillIndex + delta) % ordered.Count + ordered.Count) % ordered.Count;
+            RefreshView();
+        }
+
+        public void SelectSkillById(string skillId)
+        {
+            var ordered = GetOrderedSkillNodes();
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                if (ordered[i].SkillId == skillId)
+                {
+                    _selectedSkillIndex = i;
+                    RefreshView();
+                    return;
+                }
+            }
+        }
+
+        public string GetSelectedSkillId()
+        {
+            var ordered = GetOrderedSkillNodes();
+            if (ordered.Count == 0) return string.Empty;
+            _selectedSkillIndex = Mathf.Clamp(_selectedSkillIndex, 0, ordered.Count - 1);
+            return ordered[_selectedSkillIndex].SkillId;
+        }
+
+        public bool UnlockSelectedSkill()
+        {
+            string selectedId = GetSelectedSkillId();
+            if (!string.IsNullOrEmpty(selectedId) && UnlockSkill(selectedId)) return true;
+            return false;
+        }
+
+        private List<SkillNodeSO> GetOrderedSkillNodes()
+        {
+            var list = new List<SkillNodeSO>();
+            if (progressionRuntime == null || progressionRuntime.SkillTree == null) return list;
+            foreach (var node in progressionRuntime.SkillTree.Nodes)
+            {
+                if (node != null) list.Add(node);
+            }
+            list.Sort(CompareSkillOrder);
+            return list;
         }
 
         public bool UnlockSkill(string skillId)
@@ -479,24 +543,26 @@ namespace Cuidacoches.UI
 
         private void RefreshSkillsContent()
         {
-            if (progressionRuntime == null || progressionRuntime.SkillTree == null)
+            var ordered = GetOrderedSkillNodes();
+            if (ordered.Count == 0)
             {
                 contentText.text = L("UI_Strings", "phone_no_skills");
                 return;
             }
+            _selectedSkillIndex = Mathf.Clamp(_selectedSkillIndex, 0, ordered.Count - 1);
             var sb = new StringBuilder();
-            bool any = false;
-            foreach (var node in progressionRuntime.SkillTree.Nodes)
+            for (int i = 0; i < ordered.Count; i++)
             {
-                if (node == null) continue;
-                any = true;
+                var node = ordered[i];
                 bool unlocked = progressionRuntime.SkillTree.IsUnlocked(node.SkillId);
                 bool canUnlock = progressionRuntime.SkillTree.CanUnlock(node.SkillId);
                 string mark = unlocked ? "[OK]" : (canUnlock ? "[+]" : "[ ]");
+                string cursor = i == _selectedSkillIndex ? "> " : "  ";
                 if (sb.Length > 0) sb.Append('\n');
-                sb.Append(mark).Append(' ').Append(L("Skills_Strings", node.DisplayNameKey)).Append(" (Nv ").Append(node.RequiredLevel).Append(" · ").Append(node.CostPoints).Append(" pts)");
+                sb.Append(cursor).Append(mark).Append(' ').Append(L("Skills_Strings", node.DisplayNameKey))
+                  .Append(" (Nv ").Append(node.RequiredLevel).Append(" · ").Append(node.CostPoints).Append(" pts)");
             }
-            contentText.text = any ? sb.ToString() : L("UI_Strings", "phone_no_skills");
+            contentText.text = sb.ToString();
         }
 
         private void RefreshStatsContent()
@@ -508,9 +574,12 @@ namespace Cuidacoches.UI
             }
             string pattern = L("UI_Strings", "phone_stats_hint");
             var state = progressionRuntime.State;
-            contentText.text = pattern.StartsWith("[")
+            string baseLine = pattern.StartsWith("[")
                 ? $"Nv {state.Level} · {state.Xp} XP · {state.SkillPoints}"
                 : string.Format(pattern, state.Level, state.Xp, state.SkillPoints);
+            var bootstrap = FindFirstObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
+            int stashCash = bootstrap != null && bootstrap.TentStash != null ? bootstrap.TentStash.StoredCash : 0;
+            contentText.text = $"{baseLine}\nCarpa: ${stashCash}";
         }
 
         private string TabLabel(PhoneAppTab tab)

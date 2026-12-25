@@ -12,6 +12,11 @@ namespace Cuidacoches.Gameplay.Economy
             Balance = initialBalance > 0 ? initialBalance : 0;
         }
 
+        public void RestoreBalance(int balance)
+        {
+            Balance = balance > 0 ? balance : 0;
+        }
+
         public void AddMoney(int amount, TransactionSource source)
         {
             if (amount <= 0) return;

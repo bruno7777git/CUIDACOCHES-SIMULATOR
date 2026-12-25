@@ -21,6 +21,9 @@ namespace Cuidacoches.Gameplay.Survival
             _config = config;
         }
 
+        public const float BaseStaminaRegenPerSec = 14f;
+        public const float LowEnergyStaminaRegenPerSec = 6f;
+
         public void Tick(float deltaTime, float thirstMult, out bool bladderAccident, out bool bowelAccident, float energyMult = 1f)
         {
             bladderAccident = false;
@@ -32,6 +35,9 @@ namespace Cuidacoches.Gameplay.Survival
             Energy = Clamp100(Energy - _config.EnergyDrainPerSec * Math.Max(0.05f, energyMult) * deltaTime);
             Bladder = Clamp100(Bladder + _config.BladderFillPerSec * deltaTime);
             Bowel = Clamp100(Bowel + _config.BowelFillPerSec * deltaTime);
+
+            float staminaRegen = Energy < 20f ? LowEnergyStaminaRegenPerSec : BaseStaminaRegenPerSec;
+            Stamina = Clamp100(Stamina + staminaRegen * deltaTime);
 
             if (Hunger <= 0f || Thirst <= 0f)
             {
@@ -63,6 +69,7 @@ namespace Cuidacoches.Gameplay.Survival
         public void Sleep(float energyTarget)
         {
             Energy = Math.Max(Energy, Clamp100(energyTarget));
+            Stamina = 100f;
             Bladder = Math.Min(Bladder, 85f);
             Bowel = Math.Min(Bowel, 85f);
         }

@@ -74,14 +74,18 @@ namespace Cuidacoches.Gameplay.Survival
 
         public void SetBlocked(bool blocked) => _blocked = blocked;
 
+        private bool IsActionBlocked()
+        {
+            return _blocked ||
+                   (_fps != null && _fps.IsMovementLocked) ||
+                   (_valet != null && _valet.IsDriving) ||
+                   (_cleaner != null && _cleaner.IsCleaning);
+        }
+
         private void Update()
         {
             if (_survival == null) return;
-            bool cannotAct = _blocked ||
-                             (_fps != null && _fps.IsMovementLocked) ||
-                             (_valet != null && _valet.IsDriving) ||
-                             (_cleaner != null && _cleaner.IsCleaning);
-            if (cannotAct)
+            if (IsActionBlocked())
             {
                 _poopElapsed = 0f;
                 return;
@@ -98,7 +102,7 @@ namespace Cuidacoches.Gameplay.Survival
 
         public bool PerformPee(bool inPublicView)
         {
-            if (_blocked || _survival == null) return false;
+            if (IsActionBlocked() || _survival == null) return false;
             _survival.Bladder = 0f;
             EmitExcretion(isPoop: false, inPublicView: inPublicView);
             return true;
@@ -106,7 +110,7 @@ namespace Cuidacoches.Gameplay.Survival
 
         public void TickPoopHold(bool held, float deltaTime, bool inPublicView)
         {
-            if (_blocked || _survival == null)
+            if (IsActionBlocked() || _survival == null)
             {
                 _poopElapsed = 0f;
                 return;
@@ -181,7 +185,11 @@ namespace Cuidacoches.Gameplay.Survival
 
         private bool IsInPublicView()
         {
-            // Hidden only inside the plaza/baldío (x < -6.2); visible on sidewalk, Almacén front, and road
+            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            if (witnessSystem != null && witnessSystem.Router != null)
+            {
+                return witnessSystem.Router.AnyWitnessCanSee(transform.position, publicDetectionRadius);
+            }
             return transform.position.x > -6.2f;
         }
     }

@@ -46,6 +46,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         private Transform _savedCameraParent;
         private Vector3 _savedCameraLocalPos;
         private Quaternion _savedCameraLocalRot;
+        private bool _cameraCaptured;
 
         public bool IsDriving => _activeCar != null && _session != null;
 
@@ -128,6 +129,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                 _savedCameraParent = playerCamera.transform.parent;
                 _savedCameraLocalPos = playerCamera.transform.localPosition;
                 _savedCameraLocalRot = playerCamera.transform.localRotation;
+                _cameraCaptured = true;
 
                 playerCamera.transform.SetParent(car.transform, false);
                 playerCamera.transform.localPosition = new Vector3(-0.38f, 1.18f, 0.12f);
@@ -214,10 +216,11 @@ namespace Cuidacoches.Gameplay.Vehicles
             // Distance-based CarTheft check
             if (_session.EvaluateDistanceAndTriggerTheft(_activeCar.transform.position))
             {
-                EventBus.Publish(new CrimeCommittedEvent(CrimeType.CarTheft, _activeCar.transform.position, "Player", 22f, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
-                EventBus.Publish(new DriverBarkEvent(_activeCar.transform.position + Vector3.up * 2.1f, "Barks_Strings", "bark_car_stolen", 3.5f));
+                Vector3 theftPos = _activeCar.transform.position;
+                EventBus.Publish(new CrimeCommittedEvent(CrimeType.CarTheft, theftPos, "Player", 22f, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
+                EventBus.Publish(new DriverBarkEvent(theftPos + Vector3.up * 2.1f, "Barks_Strings", "bark_car_stolen", 3.5f));
+                ExitValet(deliver: false, clearPrompt: false);
                 EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "valet_theft_alert", string.Empty));
-                ExitValet(deliver: false);
                 return;
             }
 
@@ -234,6 +237,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                     }
                     if (caught)
                     {
+                        EventBus.Publish(new CrimeCommittedEvent(CrimeType.CarTheft, _activeCar.transform.position, "Player", 14f, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
                         EventBus.Publish(new DriverBarkEvent(_activeCar.transform.position + Vector3.up * 2.1f, "Barks_Strings", "bark_valet_caught_stealing", 3.0f));
                     }
                 }
@@ -245,7 +249,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
         }
 
-        private void ExitValet(bool deliver)
+        private void ExitValet(bool deliver, bool clearPrompt = true)
         {
             var car = _activeCar;
             var session = _session;
@@ -254,11 +258,15 @@ namespace Cuidacoches.Gameplay.Vehicles
 
             _drivingMap?.Disable();
             dispatchController?.SetValetDrivingActive(false);
-            EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+            if (clearPrompt)
+            {
+                EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+            }
 
             // Restore camera and player right beside the driver door
-            if (playerCamera != null && _savedCameraParent != null)
+            if (playerCamera != null && _cameraCaptured)
             {
+                _cameraCaptured = false;
                 playerCamera.transform.SetParent(_savedCameraParent, false);
                 playerCamera.transform.localPosition = _savedCameraLocalPos;
                 playerCamera.transform.localRotation = _savedCameraLocalRot;

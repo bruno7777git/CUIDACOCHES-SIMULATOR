@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.AI;
 
@@ -11,6 +12,8 @@ namespace Cuidacoches.Gameplay.AI
         [SerializeField] private float waypointReachDistance = 0.6f;
 
         private int _patrolIndex;
+        private NavMeshAgent _navAgent;
+        private bool _navAgentChecked;
 
         public NpcArchetypeSO Archetype => archetype;
         public NpcBrainState CurrentState { get; private set; } = NpcBrainState.Idle;
@@ -29,6 +32,18 @@ namespace Cuidacoches.Gameplay.AI
             Vector3 flatTarget = new Vector3(target.x, transform.position.y, target.z);
             Vector3 delta = flatTarget - transform.position;
             if (delta.sqrMagnitude < 0.0001f || deltaTime <= 0f) return;
+
+            if (!_navAgentChecked)
+            {
+                _navAgentChecked = true;
+                _navAgent = GetComponent<NavMeshAgent>();
+            }
+            if (_navAgent != null && _navAgent.enabled && _navAgent.isOnNavMesh)
+            {
+                _navAgent.speed = MoveSpeed * speedMultiplier;
+                _navAgent.SetDestination(flatTarget);
+                return;
+            }
 
             Vector3 dir = delta.normalized;
             transform.position += dir * (MoveSpeed * speedMultiplier * deltaTime);

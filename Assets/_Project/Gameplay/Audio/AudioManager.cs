@@ -95,7 +95,10 @@ namespace Cuidacoches.Gameplay.Audio
             var clip = GetOrCreateClip(cueId);
             if (sfxSource != null && clip != null)
             {
-                sfxSource.transform.position = position;
+                if (sfxSource.gameObject != gameObject)
+                {
+                    sfxSource.transform.position = position;
+                }
                 sfxSource.PlayOneShot(clip, LastVolume);
             }
         }

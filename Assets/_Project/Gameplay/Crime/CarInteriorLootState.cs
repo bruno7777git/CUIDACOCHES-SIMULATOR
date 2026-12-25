@@ -97,7 +97,7 @@ namespace Cuidacoches.Gameplay.Crime
             int cash = Mathf.Max(0, GloveboxCash);
             if (cash > 0 && wallet != null) wallet.AddMoney(cash, TransactionSource.Scavenge);
             EventBus.Publish(new CarLootedEvent(CarId ?? string.Empty, true, false, cash));
-            return new InteriorLootResult(true, cash, item != null ? item.Id : GloveboxItemId, true, false);
+            return new InteriorLootResult(true, cash, item != null ? item.Id : GloveboxItemId, GloveboxLooted, RadioLooted);
         }
 
         public InteriorLootResult TryLootRadio(InventoryBag bag, ItemSO item = null)
@@ -117,7 +117,7 @@ namespace Cuidacoches.Gameplay.Crime
             }
             RadioLooted = true;
             EventBus.Publish(new CarLootedEvent(CarId ?? string.Empty, false, true, 0));
-            return new InteriorLootResult(true, 0, item != null ? item.Id : RadioItemId, false, true);
+            return new InteriorLootResult(true, 0, item != null ? item.Id : RadioItemId, GloveboxLooted, RadioLooted);
         }
     }
 }

@@ -33,13 +33,15 @@ namespace Cuidacoches.Gameplay.Player
         private float _pitch;
         private float _verticalVelocity;
         private bool _movementLocked;
+        private bool _isPaused;
         private bool _lookWhileMovementLocked;
         private bool _jumpSuppressed;
         private bool _pauseSuppressed;
         private float _speedMultiplier = 1f;
 
         public Transform CameraRoot => cameraRoot;
-        public bool IsMovementLocked => _movementLocked;
+        public bool IsMovementLocked => _movementLocked || _isPaused;
+        public bool IsPaused => _isPaused;
         public bool IsLookWhileLockedEnabled => _lookWhileMovementLocked;
         public bool IsJumpSuppressed => _jumpSuppressed;
         public bool IsPauseSuppressed => _pauseSuppressed;
@@ -53,13 +55,18 @@ namespace Cuidacoches.Gameplay.Player
         private void OnEnable()
         {
             _onFootMap?.Enable();
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            if (!IsMovementLocked)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
         }
 
         private void OnDisable()
         {
             _onFootMap?.Disable();
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         public void ConfigureForSetup(Transform camRoot, InputActionAsset actions)
@@ -72,7 +79,13 @@ namespace Cuidacoches.Gameplay.Player
         public void SetMovementLocked(bool locked)
         {
             _movementLocked = locked;
-            if (locked)
+            if (!locked) _isPaused = false;
+            ApplyCursorState();
+        }
+
+        private void ApplyCursorState()
+        {
+            if (IsMovementLocked && !_lookWhileMovementLocked)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
@@ -126,14 +139,17 @@ namespace Cuidacoches.Gameplay.Player
         {
             if (!_pauseSuppressed && _pauseAction != null && _pauseAction.WasPressedThisFrame())
             {
-                bool nextPaused = !_movementLocked;
-                SetMovementLocked(nextPaused);
-                EventBus.Publish(new PauseToggledEvent(nextPaused));
+                if (!_movementLocked || _isPaused)
+                {
+                    _isPaused = !_isPaused;
+                    ApplyCursorState();
+                    EventBus.Publish(new PauseToggledEvent(_isPaused));
+                }
             }
 
-            if (_movementLocked)
+            if (IsMovementLocked)
             {
-                if (_lookWhileMovementLocked) HandleLook();
+                if (_lookWhileMovementLocked && !_isPaused) HandleLook();
                 return;
             }
 

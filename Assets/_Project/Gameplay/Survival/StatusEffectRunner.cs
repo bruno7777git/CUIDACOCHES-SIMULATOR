@@ -21,6 +21,7 @@ namespace Cuidacoches.Gameplay.Survival
         public float MeleeDamageMultiplier { get; private set; } = 1f;
         public float ThirstDrainMultiplier { get; private set; } = 1f;
         public float ParkingShakeAmount { get; private set; } = 0f;
+        public float ColdResist { get; private set; } = 0f;
 
         public void Apply(StatusEffectSO effect)
         {
@@ -86,7 +87,7 @@ namespace Cuidacoches.Gameplay.Survival
                     toApply.Add(def.AftermathEffect);
                     _active.RemoveAt(i);
                 }
-                else if (def.IsSmellDebuff)
+                else if (def.IsSmellDebuff || def.IsHangover)
                 {
                     _active.RemoveAt(i);
                 }
@@ -101,6 +102,7 @@ namespace Cuidacoches.Gameplay.Survival
             float dmg = 1f;
             float thirst = 1f;
             float shake = 0f;
+            float coldResist = 0f;
             bool hangover = false;
             bool smell = false;
 
@@ -111,6 +113,7 @@ namespace Cuidacoches.Gameplay.Survival
                 dmg *= d.MeleeDamageMult;
                 thirst *= d.ThirstDrainMult;
                 shake = Math.Max(shake, d.ParkingShakeAmount);
+                coldResist = Math.Min(1f, coldResist + Math.Max(0f, d.ColdResist));
                 if (d.IsHangover) hangover = true;
                 if (d.IsSmellDebuff) smell = true;
             }
@@ -119,6 +122,7 @@ namespace Cuidacoches.Gameplay.Survival
             MeleeDamageMultiplier = dmg;
             ThirstDrainMultiplier = thirst;
             ParkingShakeAmount = shake;
+            ColdResist = coldResist;
             HasHangover = hangover;
             HasSmellDebuff = smell;
         }

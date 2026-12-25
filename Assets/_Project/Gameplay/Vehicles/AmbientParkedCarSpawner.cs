@@ -61,7 +61,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         public CarAIController SpawnAmbientAtSlot(Transform slot)
         {
-            if (slot == null) return null;
+            if (slot == null || IsSlotInUse(slot)) return null;
 
             GameObject instance;
             if (carPrefabs != null && carPrefabs.Length > 0)

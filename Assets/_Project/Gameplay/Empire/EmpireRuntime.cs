@@ -33,6 +33,12 @@ namespace Cuidacoches.Gameplay.Empire
         private bool _pausedForTimeSkip;
 
         public static EmpireRuntime Instance { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
         public WorkerRosterState Roster => _roster;
         public StreetIncomeSimulator IncomeSimulator => _simulator;
         public WorkerSupervisionService Supervision => _supervision;

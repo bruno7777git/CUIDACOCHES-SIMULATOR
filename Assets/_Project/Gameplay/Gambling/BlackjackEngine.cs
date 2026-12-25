@@ -181,6 +181,7 @@ namespace Cuidacoches.Gameplay.Gambling
         public BlackjackRoundState Hit()
         {
             if (!IsRoundActive) return BlackjackRoundState.Inactive;
+            if (IsNaturalBlackjack) return BlackjackRoundState.PlayerTurn;
             _playerHand.Add(DrawCard());
             if (PlayerScore > 21)
             {
@@ -193,7 +194,7 @@ namespace Cuidacoches.Gameplay.Gambling
         public BlackjackRoundResult Stand(WalletSystem wallet)
         {
             if (!IsRoundActive) return LastResult;
-            var activeWallet = wallet ?? _wallet;
+            var activeWallet = _wallet ?? wallet;
             bool playerNatural = IsNaturalBlackjack;
             bool dealerNatural = _dealerHand.Count == 2 && DealerScore == 21;
 
@@ -230,8 +231,8 @@ namespace Cuidacoches.Gameplay.Gambling
 
         public bool TryDouble(WalletSystem wallet)
         {
-            if (!IsRoundActive || _playerHand.Count != 2) return false;
-            var activeWallet = wallet ?? _wallet;
+            if (!IsRoundActive || _playerHand.Count != 2 || IsNaturalBlackjack) return false;
+            var activeWallet = _wallet ?? wallet;
             if (activeWallet == null) return false;
             int extraBet = _currentBet;
             if (activeWallet.Balance < extraBet) return false;

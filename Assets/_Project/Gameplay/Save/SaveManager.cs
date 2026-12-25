@@ -31,9 +31,24 @@ namespace Cuidacoches.Gameplay.Save
 
                 string json = JsonUtility.ToJson(data, true);
                 string tempPath = FilePath + ".tmp";
+                string backupPath = FilePath + ".bak";
                 File.WriteAllText(tempPath, json);
-                if (File.Exists(FilePath)) File.Delete(FilePath);
-                File.Move(tempPath, FilePath);
+                if (File.Exists(FilePath))
+                {
+                    try
+                    {
+                        File.Replace(tempPath, FilePath, backupPath, ignoreMetadataErrors: true);
+                    }
+                    catch
+                    {
+                        File.Copy(tempPath, FilePath, overwrite: true);
+                        if (File.Exists(tempPath)) File.Delete(tempPath);
+                    }
+                }
+                else
+                {
+                    File.Move(tempPath, FilePath);
+                }
                 return true;
             }
             catch (Exception ex)
@@ -46,11 +61,19 @@ namespace Cuidacoches.Gameplay.Save
         public bool TryLoad(out GameSaveData data)
         {
             data = null;
-            if (!File.Exists(FilePath)) return false;
+            string pathToRead = FilePath;
+            if (!File.Exists(pathToRead))
+            {
+                string tmpPath = FilePath + ".tmp";
+                string bakPath = FilePath + ".bak";
+                if (File.Exists(tmpPath)) pathToRead = tmpPath;
+                else if (File.Exists(bakPath)) pathToRead = bakPath;
+                else return false;
+            }
 
             try
             {
-                string json = File.ReadAllText(FilePath);
+                string json = File.ReadAllText(pathToRead);
                 if (string.IsNullOrWhiteSpace(json)) return false;
 
                 var parsed = JsonUtility.FromJson<GameSaveData>(json);

@@ -618,7 +618,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8b711c7dedb2ff648adcb01313cf0fa1, type: 2}
   - {fileID: 11400000, guid: 37d499db3446a7441b9899c03b83654b, type: 2}
   parkingDispatch: {fileID: 211628877}
-  survivalRuntime: {fileID: 0}
+  survivalRuntime: {fileID: 211628879}
 --- !u!4 &18594782
 Transform:
   m_ObjectHideFlags: 0
@@ -1246,6 +1246,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 46554676}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &47419432
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 47419433}
+  m_Layer: 0
+  m_Name: DismountPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &47419433
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 47419432}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4, y: 0.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 622181849}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &53784011
 GameObject:
   m_ObjectHideFlags: 0
@@ -5140,7 +5171,9 @@ Transform:
   m_LocalPosition: {x: -15.5, y: 0.25, z: 19}
   m_LocalScale: {x: 0.8, y: 0.12, z: 1.8}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 722855709}
+  - {fileID: 1621865936}
   m_Father: {fileID: 13610304}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &185075838
@@ -5156,8 +5189,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Vehicles.PlayerPoorVehicleController
   vehicleData: {fileID: 11400000, guid: 9c1336d4db027f34b88765d225d6c3da, type: 2}
-  seatPoint: {fileID: 0}
-  dismountPoint: {fileID: 0}
+  seatPoint: {fileID: 722855709}
+  dismountPoint: {fileID: 1621865936}
   turnSpeed: 90
   isOwned: 1
 --- !u!23 &185075839
@@ -5804,7 +5837,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Combat.PlayerKoHandler
   survivalRuntime: {fileID: 211628879}
-  policeStationSpawn: {fileID: 0}
+  policeStationSpawn: {fileID: 332653253}
 --- !u!114 &211628883
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8894,6 +8927,37 @@ Transform:
   - {fileID: 971695570}
   - {fileID: 1282367603}
   m_Father: {fileID: 1635115079}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &353583696
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 353583697}
+  m_Layer: 0
+  m_Name: SeatPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &353583697
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353583696}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1985215096}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &355339764
 PrefabInstance:
@@ -15247,7 +15311,9 @@ Transform:
   m_LocalPosition: {x: -14, y: 0.6, z: 19}
   m_LocalScale: {x: 0.5, y: 1, z: 1.6}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2119943732}
+  - {fileID: 47419433}
   m_Father: {fileID: 13610304}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &622181850
@@ -15263,8 +15329,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Vehicles.PlayerPoorVehicleController
   vehicleData: {fileID: 11400000, guid: 82a3db9ddd8cf8d4fadba252cdaf323a, type: 2}
-  seatPoint: {fileID: 0}
-  dismountPoint: {fileID: 0}
+  seatPoint: {fileID: 2119943732}
+  dismountPoint: {fileID: 47419433}
   turnSpeed: 90
   isOwned: 1
 --- !u!23 &622181851
@@ -16934,6 +17000,37 @@ Transform:
   m_Children:
   - {fileID: 844709660}
   m_Father: {fileID: 923096218}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &722855708
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 722855709}
+  m_Layer: 0
+  m_Name: SeatPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &722855709
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 722855708}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 185075837}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &723256074
 GameObject:
@@ -20104,7 +20201,9 @@ Transform:
   m_LocalPosition: {x: -12.5, y: 0.6, z: 19}
   m_LocalScale: {x: 0.7, y: 0.9, z: 1.7}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 963531646}
+  - {fileID: 1740585510}
   m_Father: {fileID: 13610304}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &855029117
@@ -20120,8 +20219,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Vehicles.PlayerPoorVehicleController
   vehicleData: {fileID: 11400000, guid: f56059db3234904458bbebb806cbbbca, type: 2}
-  seatPoint: {fileID: 0}
-  dismountPoint: {fileID: 0}
+  seatPoint: {fileID: 963531646}
+  dismountPoint: {fileID: 1740585510}
   turnSpeed: 90
   isOwned: 1
 --- !u!23 &855029118
@@ -21101,6 +21200,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Cuidacoches.UI::Cuidacoches.UI.LockpickHudUI
   minigame: {fileID: 211628884}
   uiFont: {fileID: 0}
+--- !u!1 &903442566
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 903442567}
+  m_Layer: 0
+  m_Name: DismountPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &903442567
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 903442566}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4, y: 0.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1985215096}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &905526438
 GameObject:
   m_ObjectHideFlags: 0
@@ -22535,6 +22665,37 @@ Transform:
   m_Children:
   - {fileID: 1925537366}
   m_Father: {fileID: 1804244803}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &963531645
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 963531646}
+  m_Layer: 0
+  m_Name: SeatPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &963531646
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963531645}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 855029116}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &970189103
 GameObject:
@@ -37331,6 +37492,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1877625767679473159, guid: 8422967bb4f6fde4cb90a414427450ea, type: 3}
   m_PrefabInstance: {fileID: 1617633992}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1621865935
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1621865936}
+  m_Layer: 0
+  m_Name: DismountPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1621865936
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621865935}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4, y: 0.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 185075837}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1621907992
 GameObject:
   m_ObjectHideFlags: 0
@@ -40518,6 +40710,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1740585509
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1740585510}
+  m_Layer: 0
+  m_Name: DismountPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1740585510
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1740585509}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4, y: 0.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 855029116}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1746704463
 GameObject:
@@ -44339,7 +44562,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.CuidacochesAI
   initialRelationshipScore: -40
-  defendedZone: {fileID: 0}
+  defendedZone: {fileID: 930607037}
   meleeDamage: 9
   attackCooldown: 1.15
 --- !u!114 &1903824164
@@ -47850,7 +48073,9 @@ Transform:
   m_LocalPosition: {x: -17, y: 0.6, z: 19}
   m_LocalScale: {x: 1, y: 0.9, z: 1.4}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 353583697}
+  - {fileID: 903442567}
   m_Father: {fileID: 13610304}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1985215097
@@ -47866,8 +48091,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.Vehicles.PlayerPoorVehicleController
   vehicleData: {fileID: 11400000, guid: 6703873e2ac6ef348bc7fa4004dc6584, type: 2}
-  seatPoint: {fileID: 0}
-  dismountPoint: {fileID: 0}
+  seatPoint: {fileID: 353583697}
+  dismountPoint: {fileID: 903442567}
   turnSpeed: 90
   isOwned: 1
 --- !u!23 &1985215098
@@ -50818,6 +51043,37 @@ MonoBehaviour:
   spawnIntervalSeconds: 8
   maxWaitingCars: 2
   maxActiveCars: 8
+--- !u!1 &2119943731
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2119943732}
+  m_Layer: 0
+  m_Name: SeatPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2119943732
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2119943731}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 622181849}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2122865564
 GameObject:
   m_ObjectHideFlags: 0
@@ -51404,7 +51660,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Cuidacoches.Gameplay::Cuidacoches.Gameplay.AI.CuidacochesAI
   initialRelationshipScore: 45
-  defendedZone: {fileID: 0}
+  defendedZone: {fileID: 102444899}
   meleeDamage: 9
   attackCooldown: 1.15
 --- !u!114 &2137106759

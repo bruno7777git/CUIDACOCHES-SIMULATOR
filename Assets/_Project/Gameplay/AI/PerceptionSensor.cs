@@ -40,7 +40,8 @@ namespace Cuidacoches.Gameplay.AI
         public bool CanSeePoint(Vector3 targetPosition, float eventVisibilityRadius)
         {
             Vector3 eyePos = transform.position + Vector3.up * eyeHeight;
-            float maxRange = Mathf.Min(visionRange * Mathf.Max(0f, VisibilityMultiplier), Mathf.Max(visionRange, eventVisibilityRadius));
+            float baseRange = eventVisibilityRadius > 0f ? Mathf.Min(visionRange, eventVisibilityRadius) : visionRange;
+            float maxRange = baseRange * Mathf.Max(0f, VisibilityMultiplier);
             if (!PerceptionMath.IsInVisionCone(eyePos, transform.forward, targetPosition, maxRange, visionAngle, 1f))
             {
                 return false;

@@ -14,7 +14,18 @@ namespace Cuidacoches.Gameplay.Progression
 
     public static class StartingTraitApplier
     {
+        private static readonly System.Collections.Generic.HashSet<int> AppliedRuntimeIds = new System.Collections.Generic.HashSet<int>();
+
         public static float AppliedMeleeMultiplier { get; private set; } = 1f;
+        public static float AppliedMaxHealthBonus { get; private set; } = 0f;
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            AppliedRuntimeIds.Clear();
+            AppliedMeleeMultiplier = 1f;
+            AppliedMaxHealthBonus = 0f;
+        }
 
         public static StartingTraitEffects GetEffects(StartingTraitId traitId)
         {
@@ -63,12 +74,14 @@ namespace Cuidacoches.Gameplay.Progression
         {
             var effects = GetEffects(traitId);
             AppliedMeleeMultiplier = effects.MeleeDamageMultiplier;
-            if (runtime != null && runtime.Addiction != null && effects.AlcoholAddictionBonus > 0f)
+            AppliedMaxHealthBonus = effects.MaxHealthBonus;
+            bool shouldApplyStats = runtime != null && AppliedRuntimeIds.Add(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(runtime));
+            if (shouldApplyStats && runtime.Addiction != null && effects.AlcoholAddictionBonus > 0f)
             {
                 float alcohol = runtime.Addiction.GetLevel(AddictionAxis.Alcohol) + effects.AlcoholAddictionBonus;
                 runtime.Addiction.SetRaw(AddictionAxis.Alcohol, alcohol, runtime.Addiction.GetCraving(AddictionAxis.Alcohol));
             }
-            if (runtime != null && runtime.Survival != null && effects.MaxHealthBonus > 0f)
+            if (shouldApplyStats && runtime.Survival != null && effects.MaxHealthBonus > 0f)
             {
                 runtime.Survival.MaxHealth += effects.MaxHealthBonus;
                 runtime.Survival.Health += effects.MaxHealthBonus;

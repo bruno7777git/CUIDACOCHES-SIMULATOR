@@ -27,6 +27,8 @@ namespace Cuidacoches.Gameplay.AI
         private bool _initialized;
         private float _attackTimer;
         private Transform _player;
+        private PlayerKoHandler _playerKo;
+        private MeleeCombatController _playerCombat;
 
         public bool IsActivelyRobbing { get; private set; }
         public bool IsDefenseTarget { get; private set; }
@@ -59,10 +61,38 @@ namespace Cuidacoches.Gameplay.AI
             }
         }
 
+        private void OnEnable()
+        {
+            EventBus.Subscribe<CarTheftAttemptResolvedEvent>(HandleTheftResolved);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<CarTheftAttemptResolvedEvent>(HandleTheftResolved);
+        }
+
         private void Start()
         {
             var playerObject = GameObject.FindWithTag("Player");
-            if (playerObject != null) _player = playerObject.transform;
+            if (playerObject != null)
+            {
+                _player = playerObject.transform;
+                _playerKo = playerObject.GetComponent<PlayerKoHandler>();
+                _playerCombat = playerObject.GetComponent<MeleeCombatController>();
+            }
+        }
+
+        private void HandleTheftResolved(CarTheftAttemptResolvedEvent evt)
+        {
+            if (_targetCar != null && evt.CarId == _targetCar.CarId)
+            {
+                IsActivelyRobbing = false;
+                if (evt.PreventedByWorker || !evt.PreventedByPlayer)
+                {
+                    IsDefenseTarget = false;
+                    if (_brain != null) _brain.SetState(NpcBrainState.Flee);
+                }
+            }
         }
 
         private void OnDestroy()
@@ -127,16 +157,32 @@ namespace Cuidacoches.Gameplay.AI
         {
             EnsureInitialized();
             if (_damageable != null && (_damageable.State.IsKnockedOut || _damageable.State.IsStunned)) return;
-            if (!IsActivelyRobbing) return;
             if (_attackTimer > 0f) _attackTimer -= Time.deltaTime;
-            if (_targetCar == null) return;
+            if (_brain == null) return;
 
-            if (_damageable != null && _brain != null && _player != null)
+            if (IsActivelyRobbing)
+            {
+                if (_targetCar == null) return;
+                float distToCar = Vector3.Distance(transform.position, _targetCar.transform.position);
+                if (distToCar > 1.8f)
+                {
+                    _brain.MoveTowards(_targetCar.transform.position, 1.0f);
+                }
+                return;
+            }
+
+            if (_brain.CurrentState == NpcBrainState.Combat && _player != null)
             {
                 float dist = Vector3.Distance(transform.position, _player.position);
                 if (dist > 1.8f)
                 {
-                    _brain.MoveTowards(_player.position, 1.0f);
+                    _brain.MoveTowards(_player.position, 1.05f);
+                }
+                else if (_attackTimer <= 0f && _playerKo != null)
+                {
+                    _attackTimer = 1.2f;
+                    bool blocking = _playerCombat != null && _playerCombat.IsBlocking;
+                    _playerKo.ApplyIncomingDamage(meleeDamage, fromPolice: false, _brain.NpcId, isBlocking: blocking);
                 }
             }
         }

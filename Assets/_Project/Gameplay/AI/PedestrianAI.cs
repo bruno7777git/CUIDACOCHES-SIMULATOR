@@ -22,10 +22,15 @@ namespace Cuidacoches.Gameplay.AI
 
         private NpcBrain _brain;
         private Damageable _damageable;
+        private PerceptionSensor _sensor;
+        private Transform _player;
+        private PlayerKoHandler _playerKo;
+        private MeleeCombatController _playerCombat;
         private Transform[] _fallbackPoints;
         private int _waypointIndex;
         private float _pauseTimer;
         private float _fleeTimer;
+        private float _attackTimer;
         private Vector3 _fleeFrom;
         private bool _initialized;
 
@@ -45,6 +50,10 @@ namespace Cuidacoches.Gameplay.AI
             {
                 _damageable.OnDamaged -= HandleDamaged;
             }
+            if (_sensor != null)
+            {
+                _sensor.OnCrimeDetected -= HandleCrimeDetected;
+            }
             DestroyFallbackWaypoints();
         }
 
@@ -62,12 +71,25 @@ namespace Cuidacoches.Gameplay.AI
         {
             if (_brain == null) _brain = GetComponent<NpcBrain>();
             if (_damageable == null) _damageable = GetComponent<Damageable>();
+            if (_sensor == null) _sensor = GetComponent<PerceptionSensor>();
             if (_initialized) return;
             _initialized = true;
             if (_damageable != null)
             {
                 _damageable.OnDamaged += HandleDamaged;
             }
+            if (_sensor != null)
+            {
+                _sensor.OnCrimeDetected += HandleCrimeDetected;
+            }
+        }
+
+        private void HandleCrimeDetected(Cuidacoches.Core.Events.CrimeCommittedEvent evt)
+        {
+            if (_brain == null || _damageable == null || _damageable.State.IsKnockedOut) return;
+            _fleeTimer = Mathf.Max(0.5f, fleeDurationSeconds);
+            _fleeFrom = evt.Position;
+            _brain.SetState(NpcBrainState.Flee);
         }
 
         /// <summary>Builds a small loop of local waypoints around origin and assigns them to the NPC.</summary>
@@ -101,6 +123,20 @@ namespace Cuidacoches.Gameplay.AI
             }
         }
 
+        public void ApplyReaction(NpcBrainState state, Vector3 threatOrigin, float durationSeconds = 4f)
+        {
+            EnsureInitialized();
+            if (_brain == null) return;
+            if (_damageable != null && _damageable.State.IsKnockedOut)
+            {
+                _brain.SetState(NpcBrainState.KnockedOut);
+                return;
+            }
+            _fleeTimer = Mathf.Max(0.5f, durationSeconds);
+            _fleeFrom = threatOrigin;
+            _brain.SetState(state);
+        }
+
         public void TickRoutine(float deltaTime)
         {
             EnsureInitialized();
@@ -114,7 +150,11 @@ namespace Cuidacoches.Gameplay.AI
             }
             if (_damageable.State.IsStunned) return;
 
-            if (_brain.CurrentState == NpcBrainState.Flee || _brain.CurrentState == NpcBrainState.Combat)
+            if (_attackTimer > 0f) _attackTimer -= deltaTime;
+
+            if (_brain.CurrentState == NpcBrainState.Flee ||
+                _brain.CurrentState == NpcBrainState.Combat ||
+                _brain.CurrentState == NpcBrainState.ReactToPlayer)
             {
                 if (_fleeTimer > 0f)
                 {
@@ -125,6 +165,33 @@ namespace Cuidacoches.Gameplay.AI
                         dir.y = 0f;
                         if (dir.sqrMagnitude < 0.01f) dir = -transform.forward;
                         _brain.MoveTowards(transform.position + dir.normalized * 3f, 1.25f, deltaTime);
+                    }
+                    else if (_brain.CurrentState == NpcBrainState.Combat)
+                    {
+                        if (_player == null)
+                        {
+                            var playerObj = GameObject.FindWithTag("Player");
+                            if (playerObj != null)
+                            {
+                                _player = playerObj.transform;
+                                _playerKo = playerObj.GetComponent<PlayerKoHandler>();
+                                _playerCombat = playerObj.GetComponent<MeleeCombatController>();
+                            }
+                        }
+                        if (_player != null)
+                        {
+                            float dist = Vector3.Distance(transform.position, _player.position);
+                            if (dist > 1.7f)
+                            {
+                                _brain.MoveTowards(_player.position, 1.0f, deltaTime);
+                            }
+                            else if (_attackTimer <= 0f && _playerKo != null)
+                            {
+                                _attackTimer = 1.25f;
+                                bool blocking = _playerCombat != null && _playerCombat.IsBlocking;
+                                _playerKo.ApplyIncomingDamage(6f, fromPolice: false, _brain.NpcId, isBlocking: blocking);
+                            }
+                        }
                     }
                     return;
                 }
@@ -178,9 +245,13 @@ namespace Cuidacoches.Gameplay.AI
                 _brain.SetState(NpcBrainState.KnockedOut);
                 return;
             }
-            _fleeTimer = Mathf.Max(0.5f, fleeDurationSeconds);
-            _fleeFrom = transform.position - Vector3.forward;
-            _brain.SetState(aggressiveWhenAttacked ? NpcBrainState.Combat : NpcBrainState.Flee);
+            if (_player == null)
+            {
+                var playerObj = GameObject.FindWithTag("Player");
+                if (playerObj != null) _player = playerObj.transform;
+            }
+            Vector3 threatOrigin = _player != null ? _player.position : (transform.position + transform.forward);
+            ApplyReaction(aggressiveWhenAttacked ? NpcBrainState.Combat : NpcBrainState.Flee, threatOrigin, fleeDurationSeconds);
         }
     }
 }

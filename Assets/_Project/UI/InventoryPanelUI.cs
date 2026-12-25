@@ -44,6 +44,8 @@ namespace Cuidacoches.UI
         private InputAction _pauseAction;
         private FirstPersonController _fps;
         private bool _subscribed;
+        private bool _savedMovementLocked;
+        private bool _savedPauseSuppressed;
 
         public bool IsOpen => _isOpen;
         public bool IsTentMode => _isTentMode;
@@ -93,14 +95,41 @@ namespace Cuidacoches.UI
         {
             if (_toggleAction != null && _toggleAction.WasPressedThisFrame())
             {
-                if (_isOpen) Close();
-                else Open(false);
+                if (_isOpen)
+                {
+                    Close();
+                }
+                else
+                {
+                    if (Application.isPlaying && _fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
+                    if (_fps != null && _fps.IsMovementLocked) return;
+                    Open(IsNearPitchedTent());
+                }
             }
             if (_isOpen && ((_closeAction != null && _closeAction.WasPressedThisFrame()) ||
-                            (_pauseAction != null && _pauseAction.WasPressedThisFrame())))
+                            (_pauseAction != null && _pauseAction.WasPressedThisFrame()) ||
+                            (_isTentMode && Application.isPlaying && !IsNearPitchedTent(6f))))
             {
                 Close();
             }
+        }
+
+        public bool IsNearPitchedTent(float maxDistance = 3.5f)
+        {
+            if (_stash == null) return false;
+            Transform anchor = _fps != null ? _fps.transform : (_survival != null ? _survival.transform : null);
+            if (anchor == null) return false;
+            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var spot = spots[i];
+                if (spot == null || spot.IsCardboardFallback || spot.CurrentTentState != TentState.Pitched) continue;
+                if (Vector3.Distance(anchor.position, spot.transform.position) <= maxDistance)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void Open(bool includeTentStash)
@@ -117,6 +146,8 @@ namespace Cuidacoches.UI
             if (Application.isPlaying && _fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
             if (_fps != null)
             {
+                _savedMovementLocked = _fps.IsMovementLocked;
+                _savedPauseSuppressed = _fps.IsPauseSuppressed;
                 _fps.SetMovementLocked(true);
                 _fps.SetPauseSuppressed(true);
             }
@@ -131,8 +162,8 @@ namespace Cuidacoches.UI
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
-                _fps.SetMovementLocked(false);
-                _fps.SetPauseSuppressed(false);
+                _fps.SetPauseSuppressed(_savedPauseSuppressed);
+                _fps.SetMovementLocked(_savedMovementLocked);
             }
         }
 
@@ -213,16 +244,17 @@ namespace Cuidacoches.UI
             if (slot == null || slot.Item == null || slot.Count <= 0) return false;
             var item = slot.Item;
 
-            if (item is ConsumableItemSO && _survival != null)
+            if (item is ConsumableItemSO)
             {
+                if (_survival == null) return false;
                 bool consumed = _survival.UseHotbarSlot(bagSlotIndex);
                 if (_isOpen) RefreshUi();
                 return consumed;
             }
-            if (item.GearSlot == GearSlot.FaceMask)
+            if (item.GearSlot != GearSlot.None)
             {
                 _equipment?.SelectHotbarSlot(bagSlotIndex);
-                bool toggled = _equipment != null && _equipment.ToggleMask();
+                bool toggled = _equipment != null && _equipment.ToggleGear(item.GearSlot);
                 if (_isOpen) RefreshUi();
                 return toggled;
             }
@@ -341,6 +373,10 @@ namespace Cuidacoches.UI
 
             if (_isTentMode)
             {
+                if (_stashTitleText != null && _stash != null && _wallet != null)
+                {
+                    _stashTitleText.text = $"CARPA · ${_stash.StoredCash}  |  MANO · ${_wallet.Balance}";
+                }
                 ClearChildren(_stashContainer);
                 int stashRow = 0;
                 if (_stash != null)
@@ -381,15 +417,16 @@ namespace Cuidacoches.UI
         {
             var rowGo = CreateRowRoot(_bagContainer, $"BagRow_{slotIndex}", y, 320f);
             var label = CreateRowText(rowGo.transform, $"{slotIndex + 1}. {slot.Item.Id} x{slot.Count}", 0f);
-            label.rectTransform.sizeDelta = new Vector2(160f, 26f);
+            label.rectTransform.anchoredPosition = new Vector2(-82f, 0f);
+            label.rectTransform.sizeDelta = new Vector2(150f, 26f);
             label.alignment = TextAnchor.MiddleLeft;
 
             int captured = slotIndex;
-            CreateActionButton(rowGo.transform, "Use", Loc("inventory_use"), new Vector2(-70f, 0f), new Vector2(64f, 24f), () => UseSlot(captured));
-            CreateActionButton(rowGo.transform, "Drop", Loc("inventory_drop"), new Vector2(0f, 0f), new Vector2(64f, 24f), () => DropSlot(captured));
+            CreateActionButton(rowGo.transform, "Use", Loc("inventory_use"), new Vector2(22f, 0f), new Vector2(48f, 24f), () => UseSlot(captured));
+            CreateActionButton(rowGo.transform, "Drop", Loc("inventory_drop"), new Vector2(74f, 0f), new Vector2(48f, 24f), () => DropSlot(captured));
             if (_isTentMode)
             {
-                CreateActionButton(rowGo.transform, "Store", Loc("inventory_move_to_tent"), new Vector2(80f, 0f), new Vector2(110f, 24f), () => MoveToTent(captured));
+                CreateActionButton(rowGo.transform, "Store", Loc("inventory_move_to_tent"), new Vector2(132f, 0f), new Vector2(56f, 24f), () => MoveToTent(captured));
             }
         }
 

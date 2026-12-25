@@ -14,6 +14,15 @@ namespace Cuidacoches.Gameplay.Progression
         public float StealthDetectionMultiplier = 1f;
         public float LossReduction = 0f;
         public bool AutoParkUnlocked = false;
+        public float WindshieldScrubMultiplier = 1f;
+        public float WindshieldInsultMultiplier = 1f;
+        public float FoodPoisonMultiplier = 1f;
+        public float HangoverResist = 0f;
+        public int ScavengeBonus = 0;
+        public int SocialShareBonus = 0;
+        public int TrafficLightTipBonus = 0;
+        public float KeyingSpeedMultiplier = 1f;
+        public bool ClinicalEyeUnlocked = false;
     }
 
     public sealed class SkillTreeState
@@ -114,6 +123,37 @@ namespace Cuidacoches.Gameplay.Progression
                 modifiers.StealthDetectionMultiplier *= Mathf.Clamp(node.StealthDetectionMultiplier, 0.1f, 2f);
                 modifiers.LossReduction = Mathf.Clamp01(modifiers.LossReduction + node.LossReductionBonus);
                 modifiers.AutoParkUnlocked |= node.UnlocksAutoPark;
+
+                switch (skillId)
+                {
+                    case "skill_fast_rag":
+                        modifiers.WindshieldScrubMultiplier += 0.35f;
+                        break;
+                    case "skill_good_face":
+                        modifiers.WindshieldInsultMultiplier *= 0.60f;
+                        break;
+                    case "skill_street_labia":
+                        modifiers.SocialShareBonus += 10;
+                        break;
+                    case "skill_corner_shakedown":
+                        modifiers.TrafficLightTipBonus += 8;
+                        break;
+                    case "skill_clinical_eye":
+                        modifiers.ClinicalEyeUnlocked = true;
+                        break;
+                    case "skill_butt_hunter":
+                        modifiers.ScavengeBonus += 1;
+                        break;
+                    case "skill_lead_stomach":
+                        modifiers.FoodPoisonMultiplier *= 0.50f;
+                        break;
+                    case "skill_trained_liver":
+                        modifiers.HangoverResist = Mathf.Clamp01(modifiers.HangoverResist + 0.35f);
+                        break;
+                    case "skill_surgeon_key":
+                        modifiers.KeyingSpeedMultiplier += 0.35f;
+                        break;
+                }
             }
             Modifiers = modifiers;
         }

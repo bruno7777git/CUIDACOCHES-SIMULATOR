@@ -268,7 +268,13 @@ namespace Cuidacoches.UI
 
         private void HandleSurvivalUpdated(SurvivalUpdatedEvent evt)
         {
-            UpdateBar(hpBarFill, evt.Health / 100f, evt.Health < 30f, new Color(0.15f, 0.79f, 0.39f));
+            float maxHp = 100f + Cuidacoches.Gameplay.Progression.StartingTraitApplier.AppliedMaxHealthBonus;
+            if (Cuidacoches.Gameplay.Progression.ProgressionRuntime.Instance != null &&
+                Cuidacoches.Gameplay.Progression.ProgressionRuntime.Instance.SkillTree != null)
+            {
+                maxHp += Cuidacoches.Gameplay.Progression.ProgressionRuntime.Instance.SkillTree.Modifiers.MaxHealthBonus;
+            }
+            UpdateBar(hpBarFill, evt.Health / Mathf.Max(1f, maxHp), evt.Health < maxHp * 0.30f, new Color(0.15f, 0.79f, 0.39f));
             UpdateBar(stBarFill, evt.Stamina / 100f, evt.Stamina < 25f, new Color(0.85f, 0.90f, 0.09f));
             UpdateRing(hungerRingFill, evt.Hunger / 100f, evt.Hunger < 25f, new Color(0.96f, 0.62f, 0.04f));
             UpdateRing(thirstRingFill, evt.Thirst / 100f, evt.Thirst < 25f, new Color(0.22f, 0.74f, 0.97f));
@@ -609,9 +615,7 @@ namespace Cuidacoches.UI
                 _ => "grade_crashed"
             };
             string label = _locale != null ? _locale.GetString("UI_Strings", key) : key;
-            gradeToastText.text = evt.TipAmount > 0 ? $"{label} +${evt.TipAmount}" : label;
-            gradeToastText.gameObject.SetActive(true);
-            _toastTimer = toastDurationSeconds;
+            ShowToastText(evt.TipAmount > 0 ? $"{label} +${evt.TipAmount}" : label);
         }
 
         private void HandleLocaleChanged(string _)

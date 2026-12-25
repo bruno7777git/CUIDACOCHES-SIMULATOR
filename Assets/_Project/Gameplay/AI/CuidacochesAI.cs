@@ -20,6 +20,7 @@ namespace Cuidacoches.Gameplay.AI
         private Damageable _damageable;
         private Transform _player;
         private PlayerKoHandler _playerKo;
+        private MeleeCombatController _playerCombat;
         private float _attackTimer;
         private Transform[] _idlePoints;
         private bool _ownsIdlePoints;
@@ -33,7 +34,7 @@ namespace Cuidacoches.Gameplay.AI
         public string PromptTable => "UI_Strings";
         public string PromptKey => "prompt_share_vice";
         public string KeyHint => "E";
-        public bool CanInteract => _damageable != null && !_damageable.State.IsKnockedOut && Logic != null && Logic.RelationTier != CuidacochesRelationTier.Rival && !Logic.IsInCombat;
+        public bool CanInteract => _damageable != null && !_damageable.State.IsKnockedOut && Logic != null && !Logic.IsInCombat;
 
         private void Awake()
         {
@@ -63,6 +64,7 @@ namespace Cuidacoches.Gameplay.AI
             {
                 _player = playerObj.transform;
                 _playerKo = playerObj.GetComponent<PlayerKoHandler>();
+                _playerCombat = playerObj.GetComponent<MeleeCombatController>();
             }
         }
 
@@ -92,10 +94,54 @@ namespace Cuidacoches.Gameplay.AI
             else Logic.SetRelationshipScoreRaw(relationScore);
         }
 
+        private void OnEnable()
+        {
+            EventBus.Subscribe<PlayerKnockedOutEvent>(HandlePlayerDown);
+            EventBus.Subscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<PlayerKnockedOutEvent>(HandlePlayerDown);
+            EventBus.Unsubscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+        }
+
+        private void HandlePlayerDown(PlayerKnockedOutEvent evt)
+        {
+            if (Logic != null && Logic.IsInCombat) Logic.SetInCombat(false);
+        }
+
+        private void HandlePlayerArrested(PlayerArrestedEvent evt)
+        {
+            if (Logic != null && Logic.IsInCombat) Logic.SetInCombat(false);
+        }
+
         public void Interact(GameObject interactor)
         {
             if (!CanInteract) return;
-            if (Logic.TryShareVice(20))
+            var survival = interactor != null ? interactor.GetComponent<Cuidacoches.Gameplay.Survival.SurvivalRuntime>() : null;
+            if (survival != null && survival.Inventory != null)
+            {
+                bool consumedVice = false;
+                var slots = survival.Inventory.Slots;
+                for (int i = 0; i < slots.Count; i++)
+                {
+                    if (slots[i] != null && slots[i].Count > 0 &&
+                        slots[i].Item is Cuidacoches.Data.Economy.ConsumableItemSO c &&
+                        c.AddictionAxis != AddictionAxis.None)
+                    {
+                        survival.Inventory.RemoveAtSlot(i, 1);
+                        consumedVice = true;
+                        break;
+                    }
+                }
+                if (!consumedVice && Logic.RelationTier == CuidacochesRelationTier.Rival) return;
+            }
+            int bonus = Cuidacoches.Gameplay.Progression.ProgressionRuntime.Instance != null &&
+                        Cuidacoches.Gameplay.Progression.ProgressionRuntime.Instance.SkillTree != null
+                ? Cuidacoches.Gameplay.Progression.ProgressionRuntime.Instance.SkillTree.Modifiers.SocialShareBonus
+                : 0;
+            if (Logic.TryShareVice(20 + bonus))
             {
                 EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", "bark_friend_share", 2.4f));
             }
@@ -145,7 +191,8 @@ namespace Cuidacoches.Gameplay.AI
                     _attackTimer = attackCooldown;
                     if (_playerKo != null)
                     {
-                        _playerKo.ApplyIncomingDamage(meleeDamage, fromPolice: false, _brain.NpcId);
+                        bool playerBlocking = _playerCombat != null && _playerCombat.IsBlocking;
+                        _playerKo.ApplyIncomingDamage(meleeDamage, fromPolice: false, _brain.NpcId, isBlocking: playerBlocking);
                     }
                 }
                 return;

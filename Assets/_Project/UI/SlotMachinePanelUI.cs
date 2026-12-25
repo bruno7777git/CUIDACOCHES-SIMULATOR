@@ -28,6 +28,8 @@ namespace Cuidacoches.UI
         private bool _raidSubscribed;
         private bool _built;
         private bool _isOpen;
+        private bool _savedMovementLocked;
+        private bool _savedPauseSuppressed;
         private int _bet = 5;
 
         private RectTransform _panelRoot;
@@ -134,6 +136,8 @@ namespace Cuidacoches.UI
             _isOpen = true;
             if (_fps != null)
             {
+                _savedMovementLocked = _fps.IsMovementLocked;
+                _savedPauseSuppressed = _fps.IsPauseSuppressed;
                 _fps.SetMovementLocked(true);
                 _fps.SetPauseSuppressed(true);
             }
@@ -149,8 +153,8 @@ namespace Cuidacoches.UI
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
-                _fps.SetMovementLocked(false);
-                _fps.SetPauseSuppressed(false);
+                _fps.SetPauseSuppressed(_savedPauseSuppressed);
+                _fps.SetMovementLocked(_savedMovementLocked);
             }
             _overlayMap?.Disable();
         }

@@ -33,15 +33,30 @@ namespace Cuidacoches.Gameplay.Core
         [SerializeField] private ItemSO[] itemCatalog;
         [SerializeField] private StartingTraitId startingTrait = StartingTraitId.None;
         [SerializeField] private int startingCash = 0;
+        [SerializeField] private bool autoLoadOnStart = true;
 
         public WalletSystem Wallet { get; private set; }
         public LocaleService LocaleService { get; private set; }
         public TentStash TentStash { get; private set; }
         public SaveManager SaveManager { get; private set; }
         public StartingTraitId StartingTrait => startingTrait;
+        public int TimesArrested => _timesArrested;
+        public int CarsSavedCount => _carsSavedCount;
+        public int CarsLootedCount => _carsLootedCount;
 
         private UnityLocalizationLookup _unityLookup;
+        private bool _eventsSubscribed;
         private int _totalGamblingNetProfit;
+        private int _timesArrested;
+        private int _carsSavedCount;
+        private int _carsLootedCount;
+
+        public void SetSaveManager(SaveManager manager)
+        {
+            EnsureCoreState();
+            EnsureEventSubscriptions();
+            if (manager != null) SaveManager = manager;
+        }
 
         private void EnsureCoreState()
         {
@@ -94,6 +109,10 @@ namespace Cuidacoches.Gameplay.Core
 
         private void Start()
         {
+            if (autoLoadOnStart && Application.isPlaying && LoadCurrentState())
+            {
+                return;
+            }
             if (startingTrait == StartingTraitId.None) return;
             var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
             SleepSpotInteractable tentSpot = null;
@@ -109,14 +128,29 @@ namespace Cuidacoches.Gameplay.Core
 
         private void OnEnable()
         {
+            EnsureEventSubscriptions();
+        }
+
+        private void EnsureEventSubscriptions()
+        {
+            if (_eventsSubscribed) return;
+            _eventsSubscribed = true;
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Subscribe<GamblingRoundResolvedEvent>(HandleGamblingRoundResolved);
+            EventBus.Subscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            EventBus.Subscribe<CarTheftAttemptResolvedEvent>(HandleCarTheftResolved);
+            EventBus.Subscribe<CarLootedEvent>(HandleCarLooted);
         }
 
         private void OnDisable()
         {
+            if (!_eventsSubscribed) return;
+            _eventsSubscribed = false;
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Unsubscribe<GamblingRoundResolvedEvent>(HandleGamblingRoundResolved);
+            EventBus.Unsubscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            EventBus.Unsubscribe<CarTheftAttemptResolvedEvent>(HandleCarTheftResolved);
+            EventBus.Unsubscribe<CarLootedEvent>(HandleCarLooted);
         }
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
@@ -127,6 +161,21 @@ namespace Cuidacoches.Gameplay.Core
         private void HandleGamblingRoundResolved(GamblingRoundResolvedEvent evt)
         {
             _totalGamblingNetProfit += evt.PayoutAmount - evt.BetAmount;
+        }
+
+        private void HandlePlayerArrested(PlayerArrestedEvent evt)
+        {
+            _timesArrested++;
+        }
+
+        private void HandleCarTheftResolved(CarTheftAttemptResolvedEvent evt)
+        {
+            if (evt.PreventedByPlayer || evt.PreventedByWorker) _carsSavedCount++;
+        }
+
+        private void HandleCarLooted(CarLootedEvent evt)
+        {
+            _carsLootedCount++;
         }
 
         public bool SaveCurrentState()
@@ -196,6 +245,9 @@ namespace Cuidacoches.Gameplay.Core
                 ? witnessSystem.Router.RecognitionState.WantedStars
                 : 0;
             data.totalGamblingNetProfit = _totalGamblingNetProfit;
+            data.timesArrested = _timesArrested;
+            data.carsSavedCount = _carsSavedCount;
+            data.carsLootedCount = _carsLootedCount;
             if (TentStash != null && TentStash.Items != null)
             {
                 var stashSlots = TentStash.Items.Slots;
@@ -207,10 +259,14 @@ namespace Cuidacoches.Gameplay.Core
                     }
                 }
             }
-            var tentSpot = FindFirstObjectByType<SleepSpotInteractable>();
-            if (tentSpot != null && !tentSpot.IsCardboardFallback)
+            var sleepSpots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            for (int i = 0; i < sleepSpots.Length; i++)
             {
-                data.tentState = tentSpot.CurrentTentState;
+                if (sleepSpots[i] != null && !sleepSpots[i].IsCardboardFallback)
+                {
+                    data.tentState = sleepSpots[i].CurrentTentState;
+                    break;
+                }
             }
             var cuidacochesList = FindObjectsByType<CuidacochesAI>(FindObjectsSortMode.None);
             for (int i = 0; i < cuidacochesList.Length; i++)
@@ -362,9 +418,7 @@ namespace Cuidacoches.Gameplay.Core
 
             if (Wallet != null)
             {
-                int diff = data.walletCash - Wallet.Balance;
-                if (diff > 0) Wallet.AddMoney(diff, TransactionSource.Scavenge);
-                else if (diff < 0) Wallet.TrySpend(-diff, TransactionSource.ShopPurchase);
+                Wallet.RestoreBalance(data.walletCash);
             }
             if (TentStash != null)
             {
@@ -398,7 +452,8 @@ namespace Cuidacoches.Gameplay.Core
                         survivalRuntime.Equipment.RestoreEquipmentState(
                             survivalRuntime.Inventory,
                             data.activeWeaponHotbarIndex,
-                            data.equippedMaskItemId);
+                            data.equippedMaskItemId,
+                            data.equippedGearIds);
                     }
                 }
                 survivalRuntime.PublishVitals();
@@ -427,6 +482,9 @@ namespace Cuidacoches.Gameplay.Core
                 witnessSystem.Router.RecognitionState.RestoreWantedStars(data.wantedStars);
             }
             _totalGamblingNetProfit = data.totalGamblingNetProfit;
+            _timesArrested = data.timesArrested;
+            _carsSavedCount = data.carsSavedCount;
+            _carsLootedCount = data.carsLootedCount;
             return true;
         }
 

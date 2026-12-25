@@ -146,7 +146,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         public bool RefillWithFuelCan(InventoryBag bag, ItemSO fuelCanItem)
         {
-            if (!UsesFuel || bag == null || fuelCanItem == null) return false;
+            if (!UsesFuel || bag == null || fuelCanItem == null || Fuel01 >= 0.999f) return false;
             var slots = bag.Slots;
             for (int i = 0; i < slots.Count; i++)
             {

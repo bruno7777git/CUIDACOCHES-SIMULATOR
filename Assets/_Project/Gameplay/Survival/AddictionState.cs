@@ -6,6 +6,13 @@ namespace Cuidacoches.Gameplay.Survival
 {
     public sealed class AddictionState
     {
+        private static readonly AddictionAxis[] AllAxes =
+        {
+            AddictionAxis.Nicotine,
+            AddictionAxis.Alcohol,
+            AddictionAxis.Substances
+        };
+
         private readonly Dictionary<AddictionAxis, float> _levels = new Dictionary<AddictionAxis, float>();
         private readonly Dictionary<AddictionAxis, float> _cravings = new Dictionary<AddictionAxis, float>();
 
@@ -56,10 +63,9 @@ namespace Cuidacoches.Gameplay.Survival
         {
             if (deltaTime <= 0f) return;
 
-            var axes = new[] { AddictionAxis.Nicotine, AddictionAxis.Alcohol, AddictionAxis.Substances };
-            for (int i = 0; i < axes.Length; i++)
+            for (int i = 0; i < AllAxes.Length; i++)
             {
-                var axis = axes[i];
+                var axis = AllAxes[i];
                 float level = GetLevel(axis);
                 if (level <= 0f) continue;
 

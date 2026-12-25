@@ -101,6 +101,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         public bool CanStartBreakIn(CarAIController car, PlayerEquipmentState equipment)
         {
+            if (_phase != BreakInPhase.None) return false;
             if (car == null || equipment == null) return false;
             if (car.State != CarState.Parked) return false;
             if (!equipment.IsLockpickActive) return false;

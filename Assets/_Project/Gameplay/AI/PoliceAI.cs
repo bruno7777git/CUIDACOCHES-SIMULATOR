@@ -23,10 +23,16 @@ namespace Cuidacoches.Gameplay.AI
         private Damageable _damageable;
         private Transform _player;
         private PlayerKoHandler _playerKo;
+        private MeleeCombatController _playerCombat;
         private SurvivalRuntime _playerSurvival;
         private PlayerRecognitionState _recognition;
         private float _attackTimer;
         private float _barkTimer;
+        private Vector3 _lastKnownPlayerPos;
+        private bool _hasLastKnownPlayerPos;
+        private bool _lastPublishedAlerted;
+        private int _lastPublishedWanted;
+        private bool _lastPublishedSearching;
 
         public PoliceBrainState Logic { get; } = new PoliceBrainState();
 
@@ -45,6 +51,7 @@ namespace Cuidacoches.Gameplay.AI
             {
                 _player = playerObj.transform;
                 _playerKo = playerObj.GetComponent<PlayerKoHandler>();
+                _playerCombat = playerObj.GetComponent<MeleeCombatController>();
                 _playerSurvival = playerObj.GetComponent<SurvivalRuntime>();
             }
         }
@@ -77,12 +84,23 @@ namespace Cuidacoches.Gameplay.AI
             if (recognition != null) _recognition = recognition;
         }
 
+        private void PublishAlertIfChanged(bool alerted, int wanted, bool searching)
+        {
+            if (_lastPublishedAlerted == alerted && _lastPublishedWanted == wanted && _lastPublishedSearching == searching) return;
+            _lastPublishedAlerted = alerted;
+            _lastPublishedWanted = wanted;
+            _lastPublishedSearching = searching;
+            EventBus.Publish(new PoliceAlertChangedEvent(alerted, wanted, searching));
+        }
+
         private void HandleCrimeDetected(CrimeCommittedEvent evt)
         {
             if (_damageable.State.IsKnockedOut || _damageable.State.IsStunned) return;
             Logic.RegisterCrime(evt.CrimeType);
             _brain.SetState(Logic.State);
-            EventBus.Publish(new PoliceAlertChangedEvent(true, Logic.WantedLevel, false));
+            _lastKnownPlayerPos = evt.Position;
+            _hasLastKnownPlayerPos = true;
+            PublishAlertIfChanged(true, Logic.WantedLevel, false);
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", "bark_police_chase", 2.2f));
         }
 
@@ -92,7 +110,12 @@ namespace Cuidacoches.Gameplay.AI
             {
                 Logic.RegisterCrime(CrimeType.PoliceAssault);
                 _brain.SetState(Logic.State);
-                EventBus.Publish(new PoliceAlertChangedEvent(true, Logic.WantedLevel, false));
+                if (_player != null)
+                {
+                    _lastKnownPlayerPos = _player.position;
+                    _hasLastKnownPlayerPos = true;
+                }
+                PublishAlertIfChanged(true, Logic.WantedLevel, false);
             }
         }
 
@@ -151,29 +174,45 @@ namespace Cuidacoches.Gameplay.AI
                 return;
             }
 
+            if (canSee)
+            {
+                _lastKnownPlayerPos = _player.position;
+                _hasLastKnownPlayerPos = true;
+            }
+
             if (Logic.State == NpcBrainState.Chase || Logic.State == NpcBrainState.InvestigateCrime)
             {
                 Logic.TickSearch(deltaTime, canSee);
                 _brain.SetState(Logic.State);
                 if (Logic.WantedLevel == 0)
                 {
-                    EventBus.Publish(new PoliceAlertChangedEvent(false, 0, false));
+                    _hasLastKnownPlayerPos = false;
+                    PublishAlertIfChanged(false, 0, false);
                     return;
                 }
 
-                EventBus.Publish(new PoliceAlertChangedEvent(true, Logic.WantedLevel, Logic.State == NpcBrainState.InvestigateCrime));
+                PublishAlertIfChanged(true, Logic.WantedLevel, Logic.State == NpcBrainState.InvestigateCrime);
                 if (Logic.State == NpcBrainState.Chase)
                 {
-                    _brain.MoveTowards(_player.position, 1.15f);
+                    _brain.MoveTowards(_player.position, 1.15f, deltaTime);
                     if (dist <= arrestDistance && _attackTimer <= 0f)
                     {
                         _attackTimer = attackCooldown;
                         if (_playerKo != null)
                         {
-                            var ko = _playerKo.ApplyIncomingDamage(batonDamage, fromPolice: true, _brain.NpcId);
-                            if (ko.HandledByPolice) Logic.ClearAlert();
+                            bool playerBlocking = _playerCombat != null && _playerCombat.IsBlocking;
+                            var ko = _playerKo.ApplyIncomingDamage(batonDamage, fromPolice: true, _brain.NpcId, isBlocking: playerBlocking);
+                            if (ko.HandledByPolice)
+                            {
+                                Logic.ClearAlert();
+                                PublishAlertIfChanged(false, 0, false);
+                            }
                         }
                     }
+                }
+                else if (Logic.State == NpcBrainState.InvestigateCrime && _hasLastKnownPlayerPos)
+                {
+                    _brain.MoveTowards(_lastKnownPlayerPos, 0.85f, deltaTime);
                 }
                 return;
             }
@@ -190,10 +229,10 @@ namespace Cuidacoches.Gameplay.AI
         {
             if (_playerKo != null)
             {
-                _playerKo.ApplyIncomingDamage(999f, fromPolice: true, _brain.NpcId);
+                _playerKo.TriggerDirectArrest(reason, crimeType, _brain.NpcId);
             }
             Logic.ClearAlert();
-            EventBus.Publish(new PoliceAlertChangedEvent(false, 0, false));
+            PublishAlertIfChanged(false, 0, false);
         }
     }
 }

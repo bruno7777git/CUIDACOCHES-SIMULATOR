@@ -10,6 +10,7 @@ namespace Cuidacoches.UI
     public class PrisonHudOverlay : MonoBehaviour
     {
         [SerializeField] private Font uiFont;
+        private RectTransform _panelRoot;
         private Text _text;
         private bool _built;
 
@@ -28,6 +29,7 @@ namespace Cuidacoches.UI
             panelGo.layer = gameObject.layer;
             panelGo.transform.SetParent(transform, false);
             var rt = panelGo.GetComponent<RectTransform>();
+            _panelRoot = rt;
             rt.anchorMin = new Vector2(0.5f, 1f);
             rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
@@ -58,10 +60,13 @@ namespace Cuidacoches.UI
             var handler = PrisonSceneJailHandler.ActiveInstance;
             if (handler == null || handler.Session == null)
             {
+                if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
                 if (_text != null) _text.text = string.Empty;
                 return;
             }
+            if (_panelRoot != null && !_panelRoot.gameObject.activeSelf) _panelRoot.gameObject.SetActive(true);
             var session = handler.Session;
+            session.Tick(Time.deltaTime);
             LocaleService locale = CoreServices.LocaleService;
             string pattern = locale != null ? locale.GetString("UI_Strings", "prison_hud_line") : "[UI_Strings:prison_hud_line]";
             string toolYes = locale != null ? locale.GetString("UI_Strings", "prison_tool_yes") : "SI";

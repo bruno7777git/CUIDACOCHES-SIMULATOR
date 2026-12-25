@@ -125,7 +125,7 @@ namespace Cuidacoches.Gameplay.Crime
                         var bag = ResolveBag();
                         if (item != null && bag != null) bag.TryAdd(item, 1);
                     }
-                    if (brain != null) brain.SetState(NpcBrainState.ReactToPlayer);
+                    target.ApplyReaction(NpcBrainState.ReactToPlayer, transform.position, 4f);
                     EventBus.Publish(new DriverBarkEvent(
                         target.transform.position + Vector3.up * 2f,
                         "Barks_Strings",
@@ -134,7 +134,7 @@ namespace Cuidacoches.Gameplay.Crime
                     break;
                 }
                 case MuggingOutcome.FoughtBack:
-                    if (brain != null) brain.SetState(NpcBrainState.Combat);
+                    target.ApplyReaction(NpcBrainState.Combat, transform.position, 8f);
                     EventBus.Publish(new DriverBarkEvent(
                         target.transform.position + Vector3.up * 2f,
                         "Barks_Strings",
@@ -142,7 +142,7 @@ namespace Cuidacoches.Gameplay.Crime
                         2.4f));
                     break;
                 case MuggingOutcome.Fled:
-                    if (brain != null) brain.SetState(NpcBrainState.Flee);
+                    target.ApplyReaction(NpcBrainState.Flee, transform.position, 6f);
                     EventBus.Publish(new DriverBarkEvent(
                         target.transform.position + Vector3.up * 2f,
                         "Barks_Strings",

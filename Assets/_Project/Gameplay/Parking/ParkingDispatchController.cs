@@ -107,7 +107,12 @@ namespace Cuidacoches.Gameplay.Parking
                 car.CancelAndDepart();
                 return false;
             }
-            return DispatchNonValetCar(car, fallbackSpot);
+            if (!DispatchNonValetCar(car, fallbackSpot))
+            {
+                car.CancelAndDepart();
+                return false;
+            }
+            return true;
         }
 
         public bool AcceptValetOffer(CarAIController car)

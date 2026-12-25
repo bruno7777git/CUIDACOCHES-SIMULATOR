@@ -26,6 +26,7 @@ namespace Cuidacoches.Gameplay.Parking
         private float _pauseTimer;
         private float _brakeDelayRemaining;
         private float _reversingElapsed;
+        private bool _waitingFreshBeckonAfterPause;
 
         public ParkingGuideState State { get; private set; } = ParkingGuideState.WaitingBeckon;
         public float CurrentPositionMeters { get; private set; }
@@ -68,7 +69,8 @@ namespace Cuidacoches.Gameplay.Parking
 
             if (held)
             {
-                if (State == ParkingGuideState.WaitingBeckon || State == ParkingGuideState.PausedByDriver)
+                if (State == ParkingGuideState.WaitingBeckon ||
+                    (State == ParkingGuideState.PausedByDriver && !_waitingFreshBeckonAfterPause))
                 {
                     State = ParkingGuideState.Reversing;
                     CurrentSpeedMps = _reverseSpeed;
@@ -77,7 +79,11 @@ namespace Cuidacoches.Gameplay.Parking
             }
             else
             {
-                if (State == ParkingGuideState.Reversing)
+                if (State == ParkingGuideState.PausedByDriver)
+                {
+                    _waitingFreshBeckonAfterPause = false;
+                }
+                else if (State == ParkingGuideState.Reversing)
                 {
                     TriggerStopSignal();
                 }
@@ -122,6 +128,7 @@ namespace Cuidacoches.Gameplay.Parking
                     {
                         CurrentSpeedMps = 0f;
                         State = ParkingGuideState.PausedByDriver;
+                        _waitingFreshBeckonAfterPause = true;
                     }
                 }
             }

@@ -17,6 +17,12 @@ namespace Cuidacoches.Gameplay.World
 
         public static ZoneAcquisitionService Shared { get; } = new ZoneAcquisitionService();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Shared.ClearPurchasedZones();
+        }
+
         public IReadOnlyCollection<string> PurchasedZoneIds => _purchasedZoneIds;
 
         public bool HasPurchasedBefore(string zoneId)
@@ -40,7 +46,7 @@ namespace Cuidacoches.Gameplay.World
             if (zone.OwnerId == "Player") return false;
             if (zone.Config.AcquisitionMode != ZoneAcquisitionMode.CashPurchase) return false;
 
-            int price = Mathf.Max(0, zone.Config.PurchasePrice);
+            int price = HasPurchasedBefore(zone.ZoneId) ? 0 : Mathf.Max(0, zone.Config.PurchasePrice);
             if (price > 0 && !wallet.TrySpend(price, TransactionSource.ZonePurchase)) return false;
 
             string previous = zone.OwnerId;

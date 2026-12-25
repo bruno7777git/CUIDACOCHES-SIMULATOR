@@ -24,6 +24,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         private SurvivalRuntime _riderSurvival;
         private Transform _rider;
         private bool _fuelEmptyNotified;
+        private int _mountedFrame = -1;
 
         public PoorVehicleState State { get; private set; }
         public bool IsMounted { get; private set; }
@@ -91,6 +92,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             rider.SetParent(transform);
             rider.position = seatPoint != null ? seatPoint.position : transform.position + Vector3.up * 0.5f;
             IsMounted = true;
+            _mountedFrame = Time.frameCount;
 
             if (State.UsesFuel)
             {
@@ -207,6 +209,20 @@ namespace Cuidacoches.Gameplay.Vehicles
             float steer = 0f;
             if (kb != null)
             {
+                if (Time.frameCount > _mountedFrame && (kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+                {
+                    Dismount();
+                    return;
+                }
+                if (State.UsesFuel && !State.IsEngineRunning && kb.spaceKey.wasPressedThisFrame)
+                {
+                    bool started = State.TryStartKick(new System.Random());
+                    if (!started)
+                    {
+                        string key = State.Fuel01 <= 0f ? "toast_vehicle_no_fuel" : null;
+                        EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, key));
+                    }
+                }
                 throttle = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
                 steer = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
                 if (kb.rKey.wasPressedThisFrame && _riderSurvival != null)
@@ -223,11 +239,11 @@ namespace Cuidacoches.Gameplay.Vehicles
             TickMovement(throttle, steer, Time.deltaTime);
         }
 
-        public void TickMovement(float throttle, float steer, float deltaTime)
+        public void TickMovement(float throttle, float steer, float deltaTime, bool? overrideRoughTerrain = null)
         {
             if (State == null || State.Data == null || deltaTime <= 0f) return;
 
-            bool rough = vehicleData.VehicleType == PoorVehicleType.Skateboard;
+            bool rough = overrideRoughTerrain ?? (vehicleData.VehicleType == PoorVehicleType.Skateboard && IsOnRoughTerrain());
             float speed = State.Step(deltaTime, throttle, rough);
             if (State.UsesFuel && throttle != 0f && State.Fuel01 <= 0f && !_fuelEmptyNotified)
             {
@@ -265,6 +281,30 @@ namespace Cuidacoches.Gameplay.Vehicles
                 return true;
             }
             return false;
+        }
+
+        private bool IsOnRoughTerrain()
+        {
+            Vector3 origin = transform.position + Vector3.up * 0.5f;
+            var hits = Physics.RaycastAll(origin, Vector3.down, 2.0f, ~0, QueryTriggerInteraction.Ignore);
+            bool foundGround = false;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var hit = hits[i];
+                if (hit.collider == null) continue;
+                if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+                if (_rider != null && (hit.transform == _rider || hit.transform.IsChildOf(_rider))) continue;
+                foundGround = true;
+                string nameLower = hit.collider.gameObject.name.ToLowerInvariant();
+                if (nameLower.Contains("rough") || nameLower.Contains("dirt") || nameLower.Contains("grass") ||
+                    nameLower.Contains("cobble") || nameLower.Contains("gravel") || nameLower.Contains("park") ||
+                    nameLower.Contains("terrain") || nameLower.Contains("tierra") || nameLower.Contains("pasto"))
+                {
+                    return true;
+                }
+            }
+            // If no ground collider exists (e.g. off-road or isolated test), treat as rough terrain
+            return !foundGround;
         }
     }
 }

@@ -9,9 +9,6 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Neighborhood_01.unity
     guid: c74d9e13ffb9e644aa53ddb034daec2c
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
     path: Assets/_Project/Scenes/Prison_01.unity
     guid: 96cf345af019b1c4eb951a222c0a696b
   m_configObjects:

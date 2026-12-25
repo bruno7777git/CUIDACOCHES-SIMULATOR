@@ -12,6 +12,8 @@ namespace Cuidacoches.Gameplay.Audio
         [SerializeField] private float maxDistance = 18f;
         [SerializeField] private float volume = 0.22f;
 
+        private float _clipFrequencyHz = -1f;
+
         public AudioSource Source => source;
         public float FrequencyHz => frequencyHz;
 
@@ -40,7 +42,11 @@ namespace Cuidacoches.Gameplay.Audio
             source.maxDistance = maxDistance;
             source.rolloffMode = AudioRolloffMode.Linear;
             source.volume = volume;
-            if (source.clip == null) source.clip = GenerateLoopClip();
+            if (source.clip == null || !Mathf.Approximately(_clipFrequencyHz, frequencyHz))
+            {
+                _clipFrequencyHz = frequencyHz;
+                source.clip = GenerateLoopClip();
+            }
         }
 
         public void PlayRadio()

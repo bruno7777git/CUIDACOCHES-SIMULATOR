@@ -69,14 +69,23 @@ namespace Cuidacoches.Gameplay.Player
             Ray ray = targetCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             IInteractable hitInteractable = null;
             var hits = Physics.RaycastAll(ray, maxDistance, interactMask, QueryTriggerInteraction.Collide);
-            float bestDist = float.MaxValue;
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             for (int i = 0; i < hits.Length; i++)
             {
-                var candidate = hits[i].collider.GetComponentInParent<IInteractable>();
-                if (candidate != null && candidate.CanInteract && hits[i].distance < bestDist)
+                var col = hits[i].collider;
+                if (col == null) continue;
+                if (col.transform == transform || col.transform.IsChildOf(transform)) continue;
+
+                var candidate = col.GetComponentInParent<IInteractable>();
+                if (candidate != null && candidate.CanInteract)
                 {
-                    bestDist = hits[i].distance;
                     hitInteractable = candidate;
+                    break;
+                }
+                if (!col.isTrigger)
+                {
+                    // Solid obstacle occludes anything behind it
+                    break;
                 }
             }
             EvaluateTarget(hitInteractable);

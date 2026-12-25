@@ -17,13 +17,25 @@ namespace Cuidacoches.Gameplay.Progression
         [SerializeField] private SurvivalRuntime survivalRuntime;
 
         private bool _subscribed;
+        private bool _wasPoliceAlerted;
+        private bool _arrestedDuringAlert;
+        private int _matchDayEarnings;
 
         public static ProgressionRuntime Instance { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
         public static float GlobalTipMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.TipMultiplier : 1f;
         public static float GlobalMeleeDamageMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.MeleeDamageMultiplier : 1f;
         public static float GlobalMoveSpeedMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.MoveSpeedMultiplier : 1f;
         public static float GlobalStealthDetectionMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.StealthDetectionMultiplier : 1f;
         public static float GlobalLossReduction => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.LossReduction : 0f;
+        public static float GlobalWindshieldScrubMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.WindshieldScrubMultiplier : 1f;
+        public static float GlobalWindshieldInsultMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.WindshieldInsultMultiplier : 1f;
+        public static float GlobalFoodPoisonMultiplier => Instance != null && Instance.SkillTree != null ? Instance.SkillTree.Modifiers.FoodPoisonMultiplier : 1f;
 
         public ProgressionState State { get; private set; }
         public SkillTreeState SkillTree { get; private set; }
@@ -138,11 +150,15 @@ namespace Cuidacoches.Gameplay.Progression
             if (survivalRuntime == null) survivalRuntime = FindFirstObjectByType<SurvivalRuntime>();
             if (survivalRuntime != null && survivalRuntime.Survival != null)
             {
-                float targetMax = 100f + SkillTree.Modifiers.MaxHealthBonus;
+                float targetMax = 100f + StartingTraitApplier.AppliedMaxHealthBonus + SkillTree.Modifiers.MaxHealthBonus;
                 if (targetMax > survivalRuntime.Survival.MaxHealth)
                 {
                     float delta = targetMax - survivalRuntime.Survival.MaxHealth;
                     survivalRuntime.Survival.Health = Mathf.Min(targetMax, survivalRuntime.Survival.Health + delta);
+                }
+                else if (survivalRuntime.Survival.Health > targetMax)
+                {
+                    survivalRuntime.Survival.Health = targetMax;
                 }
                 survivalRuntime.Survival.MaxHealth = targetMax;
             }
@@ -159,6 +175,11 @@ namespace Cuidacoches.Gameplay.Progression
             EventBus.Subscribe<NpcDamagedEvent>(HandleNpcDamaged);
             EventBus.Subscribe<CityEventEndedEvent>(HandleCityEventEnded);
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Subscribe<PoliceAlertChangedEvent>(HandlePoliceAlertChanged);
+            EventBus.Subscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            EventBus.Subscribe<SocialShareEvent>(HandleSocialShare);
+            EventBus.Subscribe<PoorVehicleStateEvent>(HandlePoorVehicleState);
+            EventBus.Subscribe<MoneyChangedEvent>(HandleMoneyChanged);
         }
 
         private void UnsubscribeEvents()
@@ -172,6 +193,11 @@ namespace Cuidacoches.Gameplay.Progression
             EventBus.Unsubscribe<NpcDamagedEvent>(HandleNpcDamaged);
             EventBus.Unsubscribe<CityEventEndedEvent>(HandleCityEventEnded);
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
+            EventBus.Unsubscribe<PoliceAlertChangedEvent>(HandlePoliceAlertChanged);
+            EventBus.Unsubscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            EventBus.Unsubscribe<SocialShareEvent>(HandleSocialShare);
+            EventBus.Unsubscribe<PoorVehicleStateEvent>(HandlePoorVehicleState);
+            EventBus.Unsubscribe<MoneyChangedEvent>(HandleMoneyChanged);
         }
 
         public int AwardXp(int amount)
@@ -240,8 +266,78 @@ namespace Cuidacoches.Gameplay.Progression
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
         {
+            _matchDayEarnings = 0;
             EnsureMilestones();
             Milestones.SetProgress("milestone_survive_week", evt.DayNumber);
+        }
+
+        private void HandlePoliceAlertChanged(PoliceAlertChangedEvent evt)
+        {
+            if (evt.IsAlerted)
+            {
+                _wasPoliceAlerted = true;
+                _arrestedDuringAlert = false;
+            }
+            else if (_wasPoliceAlerted)
+            {
+                _wasPoliceAlerted = false;
+                if (!_arrestedDuringAlert)
+                {
+                    AwardXp(config != null ? config.XpEscapePolice : 30);
+                }
+                _arrestedDuringAlert = false;
+            }
+        }
+
+        private void HandlePlayerArrested(PlayerArrestedEvent evt)
+        {
+            _arrestedDuringAlert = true;
+        }
+
+        private void HandleSocialShare(SocialShareEvent evt)
+        {
+            EnsureMilestones();
+            var npcs = FindObjectsByType<Cuidacoches.Gameplay.AI.CuidacochesAI>(FindObjectsSortMode.None);
+            int friendCount = 0;
+            for (int i = 0; i < npcs.Length; i++)
+            {
+                if (npcs[i] != null && npcs[i].Logic != null && npcs[i].Logic.RelationTier == CuidacochesRelationTier.Friend)
+                {
+                    friendCount++;
+                }
+            }
+            if (friendCount == 0 && evt.NewTier == CuidacochesRelationTier.Friend) friendCount = 1;
+            Milestones.SetProgress("milestone_three_friends", friendCount);
+        }
+
+        private void HandlePoorVehicleState(PoorVehicleStateEvent evt)
+        {
+            if (evt.VehicleType == PoorVehicleType.Moped)
+            {
+                EnsureMilestones();
+                Milestones.SetProgress("milestone_buy_moped", 1);
+            }
+        }
+
+        private void HandleMoneyChanged(MoneyChangedEvent evt)
+        {
+            if (evt.Delta <= 0) return;
+            var events = Cuidacoches.Gameplay.World.CityEventSystem.Instance;
+            if (events == null || events.Scheduler == null) return;
+            bool matchActive = false;
+            var active = events.Scheduler.ActiveEvents;
+            for (int i = 0; i < active.Count; i++)
+            {
+                if (active[i].Definition != null && active[i].Definition.EventId == "event_match_day")
+                {
+                    matchActive = true;
+                    break;
+                }
+            }
+            if (!matchActive) return;
+            _matchDayEarnings += evt.Delta;
+            EnsureMilestones();
+            Milestones.SetProgress("milestone_match_day_5000", _matchDayEarnings);
         }
     }
 }

@@ -1,13 +1,80 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using Cuidacoches.Data.AI;
+using Cuidacoches.Data.Economy;
 using Cuidacoches.Data.Parking;
+using Cuidacoches.Data.Progression;
 using Cuidacoches.Data.World;
 
 namespace Cuidacoches.Tests.EditMode.Data
 {
     public class DataAssetsValidationTests
     {
+        [Test]
+        public void AllProjectScriptableObjects_HaveValidUniqueIdsAndNoNullEntries()
+        {
+            var itemGuids = AssetDatabase.FindAssets("t:ItemSO", new[] { "Assets/_Project/ScriptableObjects" });
+            Assert.Greater(itemGuids.Length, 0, "Expected ItemSO assets");
+            var itemIds = new HashSet<string>();
+            foreach (var guid in itemGuids)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var item = AssetDatabase.LoadAssetAtPath<ItemSO>(path);
+                Assert.IsNotNull(item, path);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(item.Id), $"Empty ItemSO.Id at {path}");
+                Assert.IsTrue(itemIds.Add(item.Id), $"Duplicate ItemSO.Id '{item.Id}' at {path}");
+            }
+
+            var skillGuids = AssetDatabase.FindAssets("t:SkillNodeSO", new[] { "Assets/_Project/ScriptableObjects" });
+            Assert.GreaterOrEqual(skillGuids.Length, 19);
+            var skillIds = new HashSet<string>();
+            foreach (var guid in skillGuids)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var skill = AssetDatabase.LoadAssetAtPath<SkillNodeSO>(path);
+                Assert.IsNotNull(skill, path);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(skill.SkillId), $"Empty SkillId at {path}");
+                Assert.IsTrue(skillIds.Add(skill.SkillId), $"Duplicate SkillId '{skill.SkillId}' at {path}");
+            }
+
+            var zoneGuids = AssetDatabase.FindAssets("t:StreetZoneConfigSO", new[] { "Assets/_Project/ScriptableObjects" });
+            Assert.Greater(zoneGuids.Length, 0);
+            var zoneIds = new HashSet<string>();
+            foreach (var guid in zoneGuids)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var zone = AssetDatabase.LoadAssetAtPath<StreetZoneConfigSO>(path);
+                Assert.IsNotNull(zone, path);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(zone.ZoneId), $"Empty ZoneId at {path}");
+                Assert.IsTrue(zoneIds.Add(zone.ZoneId), $"Duplicate ZoneId '{zone.ZoneId}' at {path}");
+            }
+
+            var shopGuids = AssetDatabase.FindAssets("t:ShopInventorySO", new[] { "Assets/_Project/ScriptableObjects" });
+            Assert.Greater(shopGuids.Length, 0);
+            foreach (var guid in shopGuids)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var shop = AssetDatabase.LoadAssetAtPath<ShopInventorySO>(path);
+                Assert.IsNotNull(shop, path);
+                Assert.IsNotNull(shop.Items, $"Null Items array in {path}");
+                Assert.IsTrue(shop.Items.All(i => i != null), $"Null item entry in {path}");
+            }
+
+            var npcGuids = AssetDatabase.FindAssets("t:NpcArchetypeSO", new[] { "Assets/_Project/ScriptableObjects" });
+            Assert.Greater(npcGuids.Length, 0);
+            var npcIds = new HashSet<string>();
+            foreach (var guid in npcGuids)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var npc = AssetDatabase.LoadAssetAtPath<NpcArchetypeSO>(path);
+                Assert.IsNotNull(npc, path);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(npc.Id), $"Empty NpcArchetypeSO.Id at {path}");
+                Assert.IsTrue(npcIds.Add(npc.Id), $"Duplicate NpcArchetypeSO.Id '{npc.Id}' at {path}");
+            }
+        }
+
         [Test]
         public void VehicleArchetypeAssets_ExistWithIncreasingLengthsAndValidTips()
         {

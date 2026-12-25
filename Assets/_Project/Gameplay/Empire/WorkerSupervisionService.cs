@@ -43,12 +43,12 @@ namespace Cuidacoches.Gameplay.Empire
 
         public int CollectDeclaredCash(WorkerRecord worker, WalletSystem wallet)
         {
-            if (worker == null) return 0;
+            if (worker == null || wallet == null) return 0;
             int declared = Mathf.Max(0, worker.DeclaredCash);
             worker.DeclaredCash = 0;
             if (declared > 0)
             {
-                if (wallet != null) wallet.AddMoney(declared, TransactionSource.WorkerIncome);
+                wallet.AddMoney(declared, TransactionSource.WorkerIncome);
                 EventBus.Publish(new WorkerCollectedEvent(worker.WorkerId, declared, 0));
             }
             return declared;
@@ -86,7 +86,7 @@ namespace Cuidacoches.Gameplay.Empire
                     if (roster != null)
                     {
                         if (zone == null && worker.IsAssigned) zone = FindZoneById(worker.AssignedZoneId);
-                        if (zone != null || !worker.IsAssigned) roster.FireWorker(worker.WorkerId, zone);
+                        roster.FireWorker(worker.WorkerId, zone);
                     }
                 }
                 return new SkimmingConfrontationResult(SkimmingConfrontationOutcome.FalseAccusation, 0, quit);
@@ -121,12 +121,12 @@ namespace Cuidacoches.Gameplay.Empire
         /// <summary>Recupera la plata afanada tras ganarle la pelea al empleado que se retobo.</summary>
         public int RecoverSkimmedAfterFight(WorkerRecord worker, WalletSystem wallet)
         {
-            if (worker == null) return 0;
+            if (worker == null || wallet == null) return 0;
             int recovered = Mathf.Max(0, worker.SkimmedCash);
             worker.SkimmedCash = 0;
             if (recovered > 0)
             {
-                if (wallet != null) wallet.AddMoney(recovered, TransactionSource.WorkerIncome);
+                wallet.AddMoney(recovered, TransactionSource.WorkerIncome);
                 EventBus.Publish(new WorkerCollectedEvent(worker.WorkerId, 0, recovered));
             }
             return recovered;

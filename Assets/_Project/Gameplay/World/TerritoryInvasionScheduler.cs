@@ -18,6 +18,7 @@ namespace Cuidacoches.Gameplay.World
             public StreetZone Zone;
             public string InvaderId;
             public float RemainingSeconds;
+            public GameObject InvaderObject;
         }
 
         [SerializeField] private StreetZone[] trackedZones;
@@ -89,14 +90,45 @@ namespace Cuidacoches.Gameplay.World
                 if (_activeInvasions[i].Zone == zone) return false;
             }
             if (string.IsNullOrEmpty(invaderId)) invaderId = "rival_invader";
-            _activeInvasions.Add(new ActiveInvasion
+            var inv = new ActiveInvasion
             {
                 Zone = zone,
                 InvaderId = invaderId,
-                RemainingSeconds = defenseWindowSeconds
-            });
+                RemainingSeconds = defenseWindowSeconds,
+                InvaderObject = SpawnInvaderForZone(zone, invaderId)
+            };
+            _activeInvasions.Add(inv);
+            _exposedTime[zone.ZoneId] = 0f;
             EventBus.Publish(new TerritoryInvasionStartedEvent(zone.ZoneId, invaderId, defenseWindowSeconds));
             return true;
+        }
+
+        private GameObject SpawnInvaderForZone(StreetZone zone, string invaderId)
+        {
+            if (zone == null) return null;
+            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = "Invader_" + zone.ZoneId;
+            Vector3 spawnPos = zone.CurbOrigin != null
+                ? zone.CurbMetersToWorld(Mathf.Min(4f, zone.CurbLengthMeters * 0.5f), -1.5f)
+                : zone.transform.position + Vector3.up;
+            go.transform.position = spawnPos;
+            var brain = go.AddComponent<Cuidacoches.Gameplay.AI.NpcBrain>();
+            var dmg = go.AddComponent<Cuidacoches.Gameplay.Combat.Damageable>();
+            dmg.Configure(invaderId, NpcRole.Cuidacoches, 75f);
+            var ai = go.AddComponent<Cuidacoches.Gameplay.AI.CuidacochesAI>();
+            ai.Configure(-60, zone);
+            ai.Logic.SetInCombat(true);
+            string capturedZoneId = zone.ZoneId;
+            dmg.OnKnockedOut += _ => ResolvePlayerDefense(capturedZoneId, true);
+            return go;
+        }
+
+        private static void CleanupInvader(ActiveInvasion inv)
+        {
+            if (inv == null || inv.InvaderObject == null) return;
+            if (Application.isPlaying) Destroy(inv.InvaderObject);
+            else DestroyImmediate(inv.InvaderObject);
+            inv.InvaderObject = null;
         }
 
         public void Tick(float deltaTime)
@@ -113,6 +145,7 @@ namespace Cuidacoches.Gameplay.World
                 inv.RemainingSeconds -= deltaTime;
                 if (inv.RemainingSeconds <= 0f)
                 {
+                    CleanupInvader(inv);
                     LoseZone(inv.Zone, inv.InvaderId);
                     _activeInvasions.RemoveAt(i);
                 }
@@ -125,6 +158,8 @@ namespace Cuidacoches.Gameplay.World
             {
                 var inv = _activeInvasions[i];
                 if (inv.Zone == null || inv.Zone.ZoneId != zoneId) continue;
+                CleanupInvader(inv);
+                _exposedTime[zoneId] = 0f;
                 if (playerWon)
                 {
                     inv.Zone.AddReputation(10f);
@@ -141,6 +176,7 @@ namespace Cuidacoches.Gameplay.World
 
         private void LoseZone(StreetZone zone, string invaderId)
         {
+            _exposedTime[zone.ZoneId] = 0f;
             string previous = zone.OwnerId;
             zone.SetOwner(invaderId);
             EventBus.Publish(new StreetZoneOwnerChangedEvent(zone.ZoneId, previous, zone.OwnerId));

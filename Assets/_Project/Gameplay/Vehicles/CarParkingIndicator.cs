@@ -37,6 +37,17 @@ namespace Cuidacoches.Gameplay.Vehicles
         private void OnEnable()
         {
             EnsureCar();
+            if (CoreServices.LocaleService != null) CoreServices.LocaleService.OnLocaleChanged += HandleLocaleChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (CoreServices.LocaleService != null) CoreServices.LocaleService.OnLocaleChanged -= HandleLocaleChanged;
+        }
+
+        private void HandleLocaleChanged(string _)
+        {
+            _lastLabelKey = null;
         }
 
         public bool ShouldShow(CarState state, bool atTrafficLight)
@@ -128,6 +139,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                 var child = new GameObject("ParkingIndicatorVisual");
                 child.transform.SetParent(transform, false);
                 child.transform.localPosition = new Vector3(0f, 2.1f, 0f);
+                child.SetActive(false);
                 visualRoot = child;
             }
             if (label == null)

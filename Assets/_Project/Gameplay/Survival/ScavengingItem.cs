@@ -19,6 +19,7 @@ namespace Cuidacoches.Gameplay.Survival
         {
             item = itemToGive;
             _picked = false;
+            gameObject.SetActive(true);
         }
 
         public bool TryPickup(InventoryBag bag)

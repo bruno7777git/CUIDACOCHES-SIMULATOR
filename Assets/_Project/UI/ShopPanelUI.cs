@@ -47,6 +47,8 @@ namespace Cuidacoches.UI
         private InputAction _closeAction;
         private InputAction _pauseAction;
         private FirstPersonController _fps;
+        private bool _savedMovementLocked;
+        private bool _savedPauseSuppressed;
         private WalletSystem _depWallet;
         private InventoryBag _depBag;
         private SurvivalRuntime _depSurvival;
@@ -171,6 +173,8 @@ namespace Cuidacoches.UI
             if (Application.isPlaying && _fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
             if (_fps != null)
             {
+                _savedMovementLocked = _fps.IsMovementLocked;
+                _savedPauseSuppressed = _fps.IsPauseSuppressed;
                 _fps.SetMovementLocked(true);
                 _fps.SetPauseSuppressed(true);
             }
@@ -185,8 +189,8 @@ namespace Cuidacoches.UI
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
-                _fps.SetMovementLocked(false);
-                _fps.SetPauseSuppressed(false);
+                _fps.SetPauseSuppressed(_savedPauseSuppressed);
+                _fps.SetMovementLocked(_savedMovementLocked);
             }
             EventBus.Publish(new ShopToggledEvent(false, _shop != null ? _shop.ShopId : string.Empty));
         }

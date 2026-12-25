@@ -151,7 +151,11 @@ namespace Cuidacoches.Gameplay.World
             string uid = System.Guid.NewGuid().ToString("N").Substring(0, 8);
             go.name = $"TrafficCar_{prefab.name}_{uid}";
             var ai = go.GetComponent<Cuidacoches.Gameplay.Vehicles.CarAIController>();
-            if (ai != null) DestroyImmediate(ai);
+            if (ai != null)
+            {
+                if (Application.isPlaying) Destroy(ai);
+                else DestroyImmediate(ai);
+            }
 
             var ws = go.GetComponentInChildren<Cuidacoches.Gameplay.Parking.WindshieldZone>();
             if (ws != null)

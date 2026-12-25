@@ -17,6 +17,8 @@ namespace Cuidacoches.Gameplay.Prison
         public const float EscapeCatchAddedSeconds = 15f;
         public const int EscapeCatchAddedBail = 40;
 
+        private readonly System.Collections.Generic.HashSet<string> _completedActivities = new System.Collections.Generic.HashSet<string>();
+
         public ArrestContext Context { get; }
         public int ConfiscatedCount { get; }
         public int BailCost { get; private set; }
@@ -44,6 +46,26 @@ namespace Cuidacoches.Gameplay.Prison
         public void GrantEscapeTool()
         {
             HasEscapeTool = true;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (deltaTime <= 0f || IsSentenceServed) return;
+            RemainingSentenceSeconds = Mathf.Max(0f, RemainingSentenceSeconds - deltaTime);
+        }
+
+        public bool HasCompletedActivity(string activityId)
+        {
+            return !string.IsNullOrEmpty(activityId) && _completedActivities.Contains(activityId);
+        }
+
+        public bool TryPerformActivity(string activityId, float reductionSeconds, int xpReward, out int remainingSeconds)
+        {
+            remainingSeconds = Mathf.RoundToInt(RemainingSentenceSeconds);
+            if (IsSentenceServed) return false;
+            if (!string.IsNullOrEmpty(activityId) && !_completedActivities.Add(activityId)) return false;
+            remainingSeconds = PerformActivity(reductionSeconds, xpReward);
+            return true;
         }
 
         /// <summary>Descuenta condena y acumula XP; devuelve los segundos restantes redondeados.</summary>

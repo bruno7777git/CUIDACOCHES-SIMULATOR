@@ -104,10 +104,12 @@ namespace Cuidacoches.Gameplay.Economy
         public void CloseShop()
         {
             if (!_isOpen) return;
+            string closedShopId = _activeShop != null ? _activeShop.ShopId : string.Empty;
             _isOpen = false;
             _fps?.SetPauseSuppressed(false);
             _survival?.SetHotbarSuppressed(false);
             EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+            EventBus.Publish(new ShopToggledEvent(false, closedShopId));
         }
 
         private void BindInput()
@@ -154,6 +156,7 @@ namespace Cuidacoches.Gameplay.Economy
             }
 
             var items = shop.Inventory.Items;
+            if (items == null) return;
             for (int i = 0; i < _buyActions.Length && i < items.Length; i++)
             {
                 if (_buyActions[i] != null && _buyActions[i].WasPressedThisFrame())

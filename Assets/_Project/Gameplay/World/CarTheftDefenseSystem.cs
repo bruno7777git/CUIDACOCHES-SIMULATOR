@@ -137,14 +137,19 @@ namespace Cuidacoches.Gameplay.World
         public bool InterruptEarliestByWorkerInZone(string zoneId)
         {
             if (string.IsNullOrEmpty(zoneId)) return false;
-            var ids = new List<string>(_sessions.Keys);
-            for (int i = 0; i < ids.Count; i++)
+            string earliestCarId = null;
+            float maxElapsed = float.MinValue;
+            foreach (var kv in _sessions)
             {
-                if (!_sessions.TryGetValue(ids[i], out var session) || session == null || !session.IsActive) continue;
-                if (session.ZoneId != zoneId) continue;
-                return InterruptByWorker(ids[i]);
+                var session = kv.Value;
+                if (session == null || !session.IsActive || session.ZoneId != zoneId) continue;
+                if (session.ElapsedSeconds > maxElapsed)
+                {
+                    maxElapsed = session.ElapsedSeconds;
+                    earliestCarId = kv.Key;
+                }
             }
-            return false;
+            return earliestCarId != null && InterruptByWorker(earliestCarId);
         }
 
         private void ResolveExpired(CarTheftDefenseSession session)

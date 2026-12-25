@@ -7,6 +7,12 @@ namespace Cuidacoches.Core.Events
     {
         private static readonly Dictionary<Type, List<Delegate>> Subscribers = new Dictionary<Type, List<Delegate>>();
 
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Subscribers.Clear();
+        }
+
         public static void Subscribe<T>(Action<T> handler) where T : struct
         {
             if (handler == null) return;
@@ -46,7 +52,14 @@ namespace Cuidacoches.Core.Events
             {
                 if (snapshot[i] is Action<T> action)
                 {
-                    action(evt);
+                    try
+                    {
+                        action(evt);
+                    }
+                    catch (Exception ex)
+                    {
+                        UnityEngine.Debug.LogException(ex);
+                    }
                 }
             }
         }

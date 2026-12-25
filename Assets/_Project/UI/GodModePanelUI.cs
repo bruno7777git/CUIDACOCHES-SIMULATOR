@@ -53,6 +53,7 @@ namespace Cuidacoches.UI
             pausePanelRoot = pauseRoot;
             if (font != null) uiFont = font;
             Subscribe();
+            BuildUi();
         }
 
         private void Subscribe()
@@ -83,8 +84,8 @@ namespace Cuidacoches.UI
         public void BuildUi()
         {
             if (_built) return;
-            _built = true;
             if (pausePanelRoot == null) return;
+            _built = true;
 
             Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var center = new Vector2(0.5f, 0.5f);

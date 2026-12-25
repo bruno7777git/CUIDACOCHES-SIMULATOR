@@ -18,6 +18,12 @@ namespace Cuidacoches.Gameplay.World
         private bool _subscribed;
 
         public static WeatherSystem Instance { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
         public WeatherState State { get; private set; }
         public WeatherType CurrentWeather => State != null ? State.CurrentType : WeatherType.Clear;
         public float CurrentTipMultiplier => State != null ? State.GetTipMultiplier() : 1f;
@@ -118,12 +124,15 @@ namespace Cuidacoches.Gameplay.World
             bool hasCoat = survivalRuntime != null
                 && survivalRuntime.Inventory != null
                 && survivalRuntime.Inventory.GetCount("coat") > 0;
+            bool hasColdResist = survivalRuntime != null
+                && survivalRuntime.Effects != null
+                && survivalRuntime.Effects.ColdResist >= 0.5f;
 
             if (survivalRuntime != null)
             {
                 survivalRuntime.SetWeatherModifiers(
                     State.GetThirstMultiplier(),
-                    State.GetEnergyDrainMultiplier(hasCoat));
+                    State.GetEnergyDrainMultiplier(hasCoat || hasColdResist));
             }
 
             if (_sensors == null) _sensors = FindObjectsByType<PerceptionSensor>(FindObjectsSortMode.None);

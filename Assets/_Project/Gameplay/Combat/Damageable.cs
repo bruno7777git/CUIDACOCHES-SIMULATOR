@@ -55,7 +55,7 @@ namespace Cuidacoches.Gameplay.Combat
             if (shop != null) linkedShop = shop;
         }
 
-        public bool TakeDamage(float rawAmount, string attackerId, Vector3 knockbackDir, float knockbackForce, float stunSeconds = 0f)
+        public bool TakeDamage(float rawAmount, string attackerId, Vector3 knockbackDir, float knockbackForce, float stunSeconds = 0f, bool ignoreBlockReduction = false)
         {
             if (State.IsKnockedOut) return false;
 
@@ -64,7 +64,7 @@ namespace Cuidacoches.Gameplay.Combat
                 State.ApplyStun(stunSeconds);
             }
 
-            bool knockedOutNow = State.ApplyDamage(rawAmount, IsBlocking, out float applied);
+            bool knockedOutNow = State.ApplyDamage(rawAmount, !ignoreBlockReduction && IsBlocking, out float applied);
             if (knockbackForce > 0f && knockbackDir.sqrMagnitude > 0.001f)
             {
                 Vector3 flat = new Vector3(knockbackDir.x, 0f, knockbackDir.z).normalized;

@@ -80,18 +80,19 @@ namespace Cuidacoches.Gameplay.AI
             LastBarkKey = result.BarkKey;
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", result.BarkKey, 2.6f));
             if (!result.Accepted || result.Worker == null) return;
-
-            HasBeenRecruited = true;
-            if (_brain != null) _brain.SetState(NpcBrainState.Idle);
-            var marker = transform.Find("RecruitMarker");
-            if (marker != null) marker.gameObject.SetActive(false);
             if (runtime == null) return;
 
             var zone = FindAssignableZone();
             bool hired = zone != null
                 ? runtime.Roster.TryHireAndAssign(result.Worker, zone)
                 : runtime.Roster.TryAddWorker(result.Worker);
-            if (!hired && zone != null) runtime.Roster.TryAddWorker(result.Worker);
+            if (!hired && zone != null) hired = runtime.Roster.TryAddWorker(result.Worker);
+            if (!hired) return;
+
+            HasBeenRecruited = true;
+            if (_brain != null) _brain.SetState(NpcBrainState.Idle);
+            var marker = transform.Find("RecruitMarker");
+            if (marker != null) marker.gameObject.SetActive(false);
         }
 
         private StreetZone FindAssignableZone()

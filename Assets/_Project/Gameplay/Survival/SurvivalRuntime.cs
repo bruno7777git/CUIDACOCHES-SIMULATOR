@@ -18,10 +18,12 @@ namespace Cuidacoches.Gameplay.Survival
         [SerializeField] private int hotbarSlots = 6;
 
         private FirstPersonController _fps;
+        private Cuidacoches.Gameplay.Combat.PlayerKoHandler _koHandler;
         private InputAction[] _hotbarActions = new InputAction[6];
         private InputAction _toggleMaskAction;
         private float _publishTimer;
         private bool _hotbarSuppressed;
+        private bool _wasInWithdrawal;
         private float _weatherThirstMultiplier = 1f;
         private float _weatherEnergyMultiplier = 1f;
 
@@ -60,6 +62,11 @@ namespace Cuidacoches.Gameplay.Survival
             config = cfg;
             smellDebuff = smell;
             inputActions = actions;
+            if (cfg != null)
+            {
+                Survival = new SurvivalState(cfg);
+                Addiction = new AddictionState(cfg.InitialNicotineAddiction, cfg.InitialAlcoholAddiction, cfg.InitialSubstancesAddiction);
+            }
             EnsureInitialized();
             BindHotbar();
         }
@@ -67,22 +74,28 @@ namespace Cuidacoches.Gameplay.Survival
         private void Awake()
         {
             _fps = GetComponent<FirstPersonController>();
+            _koHandler = GetComponent<Cuidacoches.Gameplay.Combat.PlayerKoHandler>();
             EnsureInitialized();
             BindHotbar();
         }
 
         private void EnsureInitialized()
         {
-            if (Survival != null) return;
-            Survival = new SurvivalState(config);
-            Addiction = config != null
-                ? new AddictionState(config.InitialNicotineAddiction, config.InitialAlcoholAddiction, config.InitialSubstancesAddiction)
-                : new AddictionState();
-            Effects = new StatusEffectRunner();
-            Inventory = new InventoryBag(hotbarSlots);
-            Equipment = new PlayerEquipmentState(Inventory);
-            var melee = GetComponent<Cuidacoches.Gameplay.Combat.MeleeCombatController>();
-            if (melee != null) melee.BindEquipment(Equipment);
+            if (Survival == null) Survival = new SurvivalState(config);
+            if (Addiction == null)
+            {
+                Addiction = config != null
+                    ? new AddictionState(config.InitialNicotineAddiction, config.InitialAlcoholAddiction, config.InitialSubstancesAddiction)
+                    : new AddictionState();
+            }
+            if (Effects == null) Effects = new StatusEffectRunner();
+            if (Inventory == null) Inventory = new InventoryBag(hotbarSlots);
+            if (Equipment == null)
+            {
+                Equipment = new PlayerEquipmentState(Inventory);
+                var melee = GetComponent<Cuidacoches.Gameplay.Combat.MeleeCombatController>();
+                if (melee != null) melee.BindEquipment(Equipment);
+            }
         }
 
         private void BindHotbar()
@@ -107,19 +120,50 @@ namespace Cuidacoches.Gameplay.Survival
             if (_fps != null && _fps.IsMovementLocked) return;
             EnsureInitialized();
 
-            Effects.Tick(Time.deltaTime);
-            if (_fps != null) _fps.SetSpeedMultiplier(Effects.MoveSpeedMultiplier * ProgressionRuntime.GlobalMoveSpeedMultiplier);
+            bool effectsChanged = Effects.Tick(Time.deltaTime);
+            float energySpeedMult = Survival.Energy < 20f ? 0.78f : 1f;
+            if (_fps != null) _fps.SetSpeedMultiplier(Effects.MoveSpeedMultiplier * ProgressionRuntime.GlobalMoveSpeedMultiplier * energySpeedMult);
             Survival.Tick(Time.deltaTime, Effects.ThirstDrainMultiplier * _weatherThirstMultiplier, out bool bladderAcc, out bool bowelAcc, _weatherEnergyMultiplier);
             float wThreshold = config != null ? config.WithdrawalThreshold : 70f;
             if (bladderAcc || bowelAcc)
             {
                 if (smellDebuff != null) Effects.Apply(smellDebuff);
+                effectsChanged = true;
+            }
+            if (effectsChanged)
+            {
                 EventBus.Publish(new StatusEffectsChangedEvent(Effects.ActiveCount, Effects.HasHangover, Addiction.IsInWithdrawal(wThreshold), Effects.HasSmellDebuff));
+            }
+
+            if (Survival.Health <= 0f || Survival.Energy <= 0f)
+            {
+                bool starved = Survival.Health <= 0f;
+                if (_koHandler == null) _koHandler = GetComponent<Cuidacoches.Gameplay.Combat.PlayerKoHandler>();
+                if (_koHandler != null && !_koHandler.IsInvulnerable)
+                {
+                    _koHandler.TriggerEnvironmentalKo(starved ? "Starvation" : "Exhaustion");
+                    if (starved)
+                    {
+                        Survival.Hunger = Mathf.Max(Survival.Hunger, 15f);
+                        Survival.Thirst = Mathf.Max(Survival.Thirst, 15f);
+                    }
+                    else
+                    {
+                        Survival.Energy = Mathf.Max(Survival.Energy, 30f);
+                    }
+                    PublishVitals();
+                }
             }
 
             if (config != null)
             {
                 Addiction.Tick(Time.deltaTime, config.BaseCravingFillPerSec, wThreshold);
+                bool nowInWithdrawal = Addiction.IsInWithdrawal(wThreshold);
+                if (nowInWithdrawal != _wasInWithdrawal)
+                {
+                    _wasInWithdrawal = nowInWithdrawal;
+                    EventBus.Publish(new StatusEffectsChangedEvent(Effects.ActiveCount, Effects.HasHangover, nowInWithdrawal, Effects.HasSmellDebuff));
+                }
             }
 
             if (!_hotbarSuppressed)
@@ -160,7 +204,7 @@ namespace Cuidacoches.Gameplay.Survival
             if (consumed == null) return false;
 
             Survival.ApplyDeltas(consumed.HungerDelta, consumed.ThirstDelta, consumed.HealthDelta, consumed.EnergyDelta, consumed.BladderDelta, consumed.BowelDelta);
-            if (consumed.FoodPoisonChance > 0f && Random.value < consumed.FoodPoisonChance)
+            if (consumed.FoodPoisonChance > 0f && Random.value < consumed.FoodPoisonChance * ProgressionRuntime.GlobalFoodPoisonMultiplier)
             {
                 Survival.ApplyDeltas(-5f, -8f, -6f, -5f, 0f, 35f);
                 if (smellDebuff != null) Effects.Apply(smellDebuff);

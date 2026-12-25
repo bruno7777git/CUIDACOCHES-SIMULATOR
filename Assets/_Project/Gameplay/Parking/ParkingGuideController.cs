@@ -92,7 +92,8 @@ namespace Cuidacoches.Gameplay.Parking
         public void BeginGuiding(CarAIController car)
         {
             if (IsGuiding) return;
-            if (car == null || car.State != CarState.GuidedReversing || car.Archetype == null || car.Driver == null || streetZone == null) return;
+            StreetZone activeZone = car != null && car.Zone != null ? car.Zone : streetZone;
+            if (car == null || car.State != CarState.GuidedReversing || car.Archetype == null || car.Driver == null || activeZone == null) return;
 
             if (_pendingAlignCar == car)
             {
@@ -106,6 +107,10 @@ namespace Cuidacoches.Gameplay.Parking
             float obstacleRearMeters = car.AssignedSpot.RearLimitMeters;
 
             if (_weatherSystem == null) _weatherSystem = FindFirstObjectByType<WeatherSystem>();
+            var timeSystem = FindFirstObjectByType<TimeOfDaySystem>();
+            var survival = GetComponent<Cuidacoches.Gameplay.Survival.SurvivalRuntime>();
+            bool isNight = timeSystem != null && timeSystem.Clock != null && timeSystem.Clock.CurrentBlock == TimeBlock.Night;
+            bool hasFlashlight = survival != null && survival.Equipment != null && survival.Equipment.IsGearEquipped(GearSlot.Flashlight);
             _session = new ParkingGuideSession(
                 startPosMeters: startRearMeters,
                 obstacleLimitMeters: obstacleRearMeters,
@@ -114,6 +119,7 @@ namespace Cuidacoches.Gameplay.Parking
                 spontaneousPauseEnabled: car.Driver.SpontaneousPauseEnabled,
                 pauseIntervalSeconds: car.Driver.PauseIntervalSeconds,
                 weatherBrakeMult: _weatherSystem != null ? _weatherSystem.BrakeDistanceMultiplier : 1f,
+                isNightWithoutFlashlight: isNight && !hasFlashlight,
                 hasPhysicalObstacleBehind: car.AssignedSpot.HasObstacleBehind,
                 speedSurgeVariance: car.Driver.SpeedSurgeVariance);
 
@@ -124,7 +130,7 @@ namespace Cuidacoches.Gameplay.Parking
             }
             else
             {
-                ghostPreview?.Show(streetZone, car.AssignedSpot, car.Archetype.WidthMeters);
+                ghostPreview?.Show(activeZone, car.AssignedSpot, car.Archetype.WidthMeters);
             }
 
             firstPersonController?.SetJumpSuppressed(true);
@@ -142,6 +148,10 @@ namespace Cuidacoches.Gameplay.Parking
             if (_activeCar != null)
             {
                 _activeCar.OnReadyForGuidedReverse -= BeginGuiding;
+                if (_activeCar.State == CarState.GuidedReversing || _activeCar.State == CarState.Aligning)
+                {
+                    _activeCar.CancelAndDepart();
+                }
                 _activeCar = null;
             }
             if (_pendingAlignCar != null)
@@ -149,8 +159,8 @@ namespace Cuidacoches.Gameplay.Parking
                 _pendingAlignCar.OnReadyForGuidedReverse -= BeginGuiding;
                 _pendingAlignCar = null;
             }
-            firstPersonController?.SetJumpSuppressed(false);
-            ghostPreview?.Hide();
+            if (firstPersonController != null) firstPersonController.SetJumpSuppressed(false);
+            if (ghostPreview != null) ghostPreview.Hide();
             _guideMap?.Disable();
             ClearGuidePrompt();
         }
@@ -280,20 +290,27 @@ namespace Cuidacoches.Gameplay.Parking
             var session = _session;
             _activeCar = null;
             _session = null;
-            firstPersonController?.SetJumpSuppressed(false);
-            ghostPreview?.Hide();
+            if (firstPersonController != null) firstPersonController.SetJumpSuppressed(false);
+            if (ghostPreview != null) ghostPreview.Hide();
             _guideMap?.Disable();
             ClearGuidePrompt();
 
-            if (car == null || car.State != CarState.GuidedReversing || session == null || streetZone == null) return;
+            StreetZone activeZone = car != null && car.Zone != null ? car.Zone : streetZone;
+            if (car == null || car.State != CarState.GuidedReversing || session == null || activeZone == null) return;
             car.OnReadyForGuidedReverse -= BeginGuiding;
 
-            float rawGap = streetZone.CurbSolver.ComputeRearGapMeters(
+            float rawGap = activeZone.CurbSolver.ComputeRearGapMeters(
                 car.CarId,
                 session.CurrentPositionMeters,
                 car.AssignedSpot.RearLimitMeters);
             float gap = car.AssignedSpot.HasObstacleBehind ? rawGap : Mathf.Abs(rawGap);
 
+            bool hasVest = vestEquipped;
+            var survival = GetComponent<Cuidacoches.Gameplay.Survival.SurvivalRuntime>();
+            if (survival != null && survival.Equipment != null && survival.Equipment.IsGearEquipped(GearSlot.Vest))
+            {
+                hasVest = true;
+            }
             ParkingEvaluationResult rawEval = ParkingEvaluator.Evaluate(
                 gapMeters: gap,
                 collided: session.Collided,
@@ -303,7 +320,7 @@ namespace Cuidacoches.Gameplay.Parking
                 driverTipMult: car.Driver.TipMultiplier,
                 refusePayChance: car.Driver.RefusePayChance,
                 insultChance: car.Driver.InsultChance,
-                vestEquipped: vestEquipped,
+                vestEquipped: hasVest,
                 rngRoll01Pay: Random.value,
                 rngRoll01Insult: Random.value);
             ParkingEvaluationResult eval = new ParkingEvaluationResult(
@@ -323,7 +340,7 @@ namespace Cuidacoches.Gameplay.Parking
             }
 
             EventBus.Publish(new ParkingCompletedEvent(
-                streetZone.ZoneId,
+                activeZone.ZoneId,
                 eval.Grade,
                 eval.TipAmount,
                 eval.XpAwarded,

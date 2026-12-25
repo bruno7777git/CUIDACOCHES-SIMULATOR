@@ -93,7 +93,6 @@ namespace Cuidacoches.Gameplay.Empire
             if (_roster == null) return;
             int day = DayProvider != null ? DayProvider() : 1;
             TimeBlock block = TimeBlockProvider != null ? TimeBlockProvider() : TimeBlock.Morning;
-            float slackRoll = RngProvider != null ? RngProvider() : UnityEngine.Random.value;
             var workers = _roster.Workers;
             for (int i = 0; i < workers.Count; i++)
             {
@@ -108,6 +107,7 @@ namespace Cuidacoches.Gameplay.Empire
                 }
                 float trafficMult = StadiumEventCalendar.GetEffectiveTrafficMultiplier(neighborhood, day, block);
                 float tipMult = StadiumEventCalendar.GetEffectiveTipMultiplier(neighborhood, day);
+                float slackRoll = RngProvider != null ? RngProvider() : UnityEngine.Random.value;
                 SimulateWorkerStep(worker, trafficMult, tipMult, slackRoll);
             }
         }

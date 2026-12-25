@@ -30,6 +30,10 @@ namespace Cuidacoches.Gameplay.Player
         public string EquippedMaskItemId => IsMasked ? _equippedGearIds[GearSlot.FaceMask] : string.Empty;
         public int ActiveWeaponHotbarIndex => _equippedWeapon != null ? _selectedSlotIndex : -1;
 
+        public bool IsGearEquipped(GearSlot slot) => slot != GearSlot.None && _equippedGearIds.ContainsKey(slot);
+
+        public string GetEquippedGearId(GearSlot slot) => _equippedGearIds.TryGetValue(slot, out var id) ? id : string.Empty;
+
         public IReadOnlyList<string> EquippedGearIds
         {
             get
@@ -65,23 +69,42 @@ namespace Cuidacoches.Gameplay.Player
             EventBus.Publish(new HotbarSelectionChangedEvent(index, item != null ? item.Id : string.Empty));
         }
 
-        public bool ToggleMask()
-        {
-            if (_bag == null) return false;
+        public bool ToggleMask() => ToggleGear(GearSlot.FaceMask);
 
-            if (IsMasked)
+        public bool ToggleGear(GearSlot gearSlot)
+        {
+            if (_bag == null || gearSlot == GearSlot.None) return false;
+
+            if (_equippedGearIds.TryGetValue(gearSlot, out string previousId))
             {
-                string previousId = _equippedGearIds[GearSlot.FaceMask];
-                _equippedGearIds.Remove(GearSlot.FaceMask);
-                EventBus.Publish(new EquipmentChangedEvent(GearSlot.FaceMask, previousId, false));
+                _equippedGearIds.Remove(gearSlot);
+                EventBus.Publish(new EquipmentChangedEvent(gearSlot, previousId, false));
                 return true;
             }
 
-            ItemSO mask = FindGearItem(GearSlot.FaceMask);
-            if (mask == null) return false;
-            _equippedGearIds[GearSlot.FaceMask] = mask.Id;
-            EventBus.Publish(new EquipmentChangedEvent(GearSlot.FaceMask, mask.Id, true));
+            ItemSO gear = FindGearItem(gearSlot);
+            if (gear == null) return false;
+            _equippedGearIds[gearSlot] = gear.Id;
+            EventBus.Publish(new EquipmentChangedEvent(gearSlot, gear.Id, true));
             return true;
+        }
+
+        public bool EquipGearById(string itemId)
+        {
+            if (_bag == null || string.IsNullOrEmpty(itemId)) return false;
+            var slots = _bag.Slots;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var slot = slots[i];
+                if (slot != null && slot.Item != null && slot.Count > 0 &&
+                    slot.Item.GearSlot != GearSlot.None && slot.Item.Id == itemId)
+                {
+                    _equippedGearIds[slot.Item.GearSlot] = itemId;
+                    EventBus.Publish(new EquipmentChangedEvent(slot.Item.GearSlot, itemId, true));
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>
@@ -138,19 +161,25 @@ namespace Cuidacoches.Gameplay.Player
         }
 
         /// <summary>
-        /// Restores the selected weapon slot and worn mask from a save after the bag has been
+        /// Restores the selected weapon slot, worn mask and equipped gear from a save after the bag has been
         /// repopulated. Invalid indices or missing items resolve to safe un-equipped state.
         /// </summary>
-        public void RestoreEquipmentState(InventoryBag bag, int weaponHotbarIndex, string maskItemId)
+        public void RestoreEquipmentState(
+            InventoryBag bag,
+            int weaponHotbarIndex,
+            string maskItemId,
+            IEnumerable<string> equippedGearIds = null)
         {
             ReconcileWithInventory(bag);
-            if (_bag != null && weaponHotbarIndex >= 0 && weaponHotbarIndex < _bag.TotalSlots)
+            if (_bag != null && weaponHotbarIndex >= 0 && weaponHotbarIndex < _bag.TotalSlots &&
+                IsWeaponItem(_bag.Slots[weaponHotbarIndex].Item))
             {
-                ItemSO slotItem = _bag.Slots[weaponHotbarIndex].Item;
-                if (IsWeaponItem(slotItem))
-                {
-                    SelectHotbarSlot(weaponHotbarIndex);
-                }
+                SelectHotbarSlot(weaponHotbarIndex);
+            }
+            else
+            {
+                _selectedSlotIndex = -1;
+                _equippedWeapon = null;
             }
 
             if (IsMasked && EquippedMaskItemId != maskItemId)
@@ -159,10 +188,17 @@ namespace Cuidacoches.Gameplay.Player
             }
             if (!IsMasked && !string.IsNullOrEmpty(maskItemId))
             {
-                ItemSO mask = FindGearItem(GearSlot.FaceMask);
-                if (mask != null && mask.Id == maskItemId)
+                EquipGearById(maskItemId);
+            }
+
+            if (equippedGearIds != null)
+            {
+                foreach (var gearId in equippedGearIds)
                 {
-                    ToggleMask();
+                    if (!string.IsNullOrEmpty(gearId) && gearId != EquippedMaskItemId)
+                    {
+                        EquipGearById(gearId);
+                    }
                 }
             }
         }
