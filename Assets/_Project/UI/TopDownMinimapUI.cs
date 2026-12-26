@@ -4,23 +4,24 @@ using UnityEngine;
 using UnityEngine.UI;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Gameplay.Parking;
+using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.UI
 {
     /// <summary>
     /// Minimapa cenital (vista desde arriba) en la esquina superior izquierda del HUD.
-    /// Muestra la red vial de Neighborhood_01, la posición/orientación en vivo del jugador
-    /// y resalta en VERDE brillante todas las calles (StreetZone) controladas por el jugador.
+    /// Muestra la red vial paramétrica derivada de CityLayoutSpec, la posición/orientación
+    /// en vivo del jugador y resalta en VERDE brillante todas las calles (StreetZone) controladas.
     /// </summary>
     public class TopDownMinimapUI : MonoBehaviour
     {
         public const string PlayerOwnerId = "Player";
 
-        // Límites del mundo correspondientes a la red vial Opción A v2
-        [SerializeField] private float worldMinX = -114f;
-        [SerializeField] private float worldMaxX = 121f;
-        [SerializeField] private float worldMinZ = -52f;
-        [SerializeField] private float worldMaxZ = 180f;
+        // Límites del mundo sincronizados con CityLayoutSpec
+        [SerializeField] private float worldMinX = CityLayoutSpec.WorldMinX;
+        [SerializeField] private float worldMaxX = CityLayoutSpec.WorldMaxX;
+        [SerializeField] private float worldMinZ = CityLayoutSpec.WorldMinZ;
+        [SerializeField] private float worldMaxZ = CityLayoutSpec.WorldMaxZ;
         [SerializeField] private int textureSize = 256;
 
         [Header("UI References (auto-created if null)")]
@@ -64,8 +65,17 @@ namespace Cuidacoches.UI
 
         private void Awake()
         {
+            ApplyLayoutBounds();
             EnsureUiBuilt();
             EnsureTextureBuilt();
+        }
+
+        private void ApplyLayoutBounds()
+        {
+            worldMinX = CityLayoutSpec.WorldMinX;
+            worldMaxX = CityLayoutSpec.WorldMaxX;
+            worldMinZ = CityLayoutSpec.WorldMinZ;
+            worldMaxZ = CityLayoutSpec.WorldMaxZ;
         }
 
         private void OnEnable()
@@ -303,6 +313,7 @@ namespace Cuidacoches.UI
 
         private void EnsureTextureBuilt()
         {
+            ApplyLayoutBounds();
             if (_mapTexture != null) return;
 
             int s = Mathf.Clamp(textureSize, 128, 512);
@@ -340,55 +351,66 @@ namespace Cuidacoches.UI
 
             for (int i = 0; i < pixels.Length; i++) pixels[i] = colOuter;
 
-            // Cuadrantes de barrios dentro del anillo (x=-101.5..108.5, z=-40..168)
-            FillWorldRect(pixels, -96f, -3f, 70f, 162f, colUrbano);     // NO: Urbano
-            FillWorldRect(pixels, 10f, 103f, 70f, 162f, colRicos);      // NE: Ricos
-            FillWorldRect(pixels, -96f, -3f, -34f, 58f, colPeligroso);  // SO: Peligroso
-            FillWorldRect(pixels, 10f, 103f, -34f, 58f, colEstadio);    // SE: Estadio
+            // Cuadrantes de barrios desde CityLayoutSpec
+            var districts = CityLayoutSpec.GetAllDistricts();
+            for (int i = 0; i < districts.Count; i++)
+            {
+                var d = districts[i];
+                Color32 col = colUrbano;
+                if (d.NeighborhoodId == "ricos") col = colRicos;
+                else if (d.NeighborhoodId == "peligroso") col = colPeligroso;
+                else if (d.NeighborhoodId == "estadio") col = colEstadio;
+                FillWorldRect(pixels, d.BoundsXZ.xMin, d.BoundsXZ.xMax, d.BoundsXZ.yMin, d.BoundsXZ.yMax, col);
+            }
 
-            // Calles internas locales
-            FillWorldRect(pixels, -36.8f, -28.2f, 64f, 168f, colAsphalt); // Urbano NS1
-            FillWorldRect(pixels, -70.8f, -62.2f, 64f, 168f, colAsphalt); // Urbano NS2
-            FillWorldRect(pixels, -101f, 3.5f, 111.7f, 120.3f, colAsphalt); // Urbano EW
-            FillWorldRect(pixels, 37.2f, 45.8f, 64f, 168f, colAsphalt);   // Ricos NS1
-            FillWorldRect(pixels, 73.2f, 81.8f, 64f, 168f, colAsphalt);   // Ricos NS2
-            FillWorldRect(pixels, 3.5f, 108f, 111.7f, 120.3f, colAsphalt); // Ricos EW
-            FillWorldRect(pixels, -42.8f, -34.2f, -40f, 64f, colAsphalt); // Peligroso NS1
-            FillWorldRect(pixels, -74.8f, -66.2f, 12f, 64f, colAsphalt);  // Peligroso NS2 N
-            FillWorldRect(pixels, -62.8f, -54.2f, -40f, 12f, colAsphalt); // Peligroso NS2 S
-            FillWorldRect(pixels, -101f, -15f, 7.7f, 16.3f, colAsphalt);  // Peligroso EW
+            // Todas las vías (avenidas, anillo, calles internas, accesos, playa y dársena VIP)
+            var roads = CityLayoutSpec.GetAllRoads();
+            for (int i = 0; i < roads.Count; i++)
+            {
+                var r = roads[i];
+                FillWorldRect(pixels, r.MinX, r.MaxX, r.MinZ, r.MaxZ, colAsphalt);
+            }
 
-            // Dársena VIP (Ricos) + Plaza Barrial (Urbano)
-            FillWorldRect(pixels, 46.5f, 72.5f, 138f, 154f, colAsphalt);
-            FillWorldRect(pixels, 46.5f, 72.5f, 137f, 139f, colVip);
-            FillWorldRect(pixels, -92f, -81f, 78f, 108f, colGrass);
+            // Manzanas (para dibujar veredas/lotes con nitidez sobre el asfalto si corresponde)
+            var blocks = CityLayoutSpec.GetAllBlocks();
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                var b = blocks[i];
+                Color32 col = colUrbano;
+                if (b.NeighborhoodId == "ricos") col = colRicos;
+                else if (b.NeighborhoodId == "peligroso") col = colPeligroso;
+                else if (b.NeighborhoodId == "estadio") col = colEstadio;
+                FillWorldRect(pixels, b.MinX, b.MaxX, b.MinZ, b.MaxZ, col);
+            }
 
-            // Playa de Parking + Estadio con cancha verde (SE)
-            FillWorldRect(pixels, 20.5f, 62.5f, -20f, 44f, colAsphalt);
-            FillWorldRect(pixels, 37.2f, 45.8f, -40f, 64f, colAsphalt);
-            FillWorldRect(pixels, 69.5f, 98.5f, -19f, 41f, colStadiumWall);
-            FillWorldRect(pixels, 75.5f, 92.5f, -13f, 35f, colGrass);
+            // Dársena VIP (Ricos) + borde verde
+            var vip = CityLayoutSpec.VipBayRect;
+            FillWorldRect(pixels, vip.xMin, vip.xMax, vip.yMin, vip.yMax, colAsphalt);
+            FillWorldRect(pixels, vip.xMin, vip.xMax, vip.yMin - 1.0f, vip.yMin + 0.6f, colVip);
 
-            // Anillo Perimetral 2 carriles
-            FillWorldRect(pixels, -107f, 114f, 162.5f, 173.5f, colAsphalt);
-            FillWorldRect(pixels, -107f, 114f, -45.5f, -34.5f, colAsphalt);
-            FillWorldRect(pixels, -107f, -96f, -45.5f, 173.5f, colAsphalt);
-            FillWorldRect(pixels, 103f, 114f, -45.5f, 173.5f, colAsphalt);
+            // Plaza Barrial (Urbano U_SW)
+            var plaza = CityLayoutSpec.PlazaUrbanoRect;
+            FillWorldRect(pixels, plaza.xMin, plaza.xMax, plaza.yMin, plaza.yMax, colGrass);
 
-            // Cruz de Avenidas principales 2 carriles
-            FillWorldRect(pixels, -107f, 114f, 58f, 70f, colAsphalt);
-            FillWorldRect(pixels, -2.5f, 9.5f, -45.5f, 173.5f, colAsphalt);
+            // Complejo Estadio + Cancha verde (SE)
+            var stad = CityLayoutSpec.StadiumComplexRect;
+            FillWorldRect(pixels, stad.xMin + 4f, stad.xMax - 2f, stad.yMin + 12f, stad.yMax - 12f, colStadiumWall);
+            var pitch = CityLayoutSpec.StadiumPitchRect;
+            FillWorldRect(pixels, pitch.xMin, pitch.xMax, pitch.yMin, pitch.yMax, colGrass);
 
-            // Líneas amarillas centrales
-            FillWorldRect(pixels, -96f, -16f, 63.4f, 64.6f, colYellow);
-            FillWorldRect(pixels, 23f, 103f, 63.4f, 64.6f, colYellow);
-            FillWorldRect(pixels, 2.9f, 4.1f, -34f, 44f, colYellow);
-            FillWorldRect(pixels, 2.9f, 4.1f, 84f, 162f, colYellow);
+            // Doble línea amarilla central en la cruz de avenidas
+            float ro = CityLayoutSpec.RoundaboutOuterRadius + 1.5f;
+            float ix = CityLayoutSpec.InnerBoundX;
+            float iz = CityLayoutSpec.InnerBoundZ;
+            FillWorldRect(pixels, -ix, -ro, -0.5f, 0.5f, colYellow);
+            FillWorldRect(pixels, ro, ix, -0.5f, 0.5f, colYellow);
+            FillWorldRect(pixels, -0.5f, 0.5f, -iz, -ro, colYellow);
+            FillWorldRect(pixels, -0.5f, 0.5f, ro, iz, colYellow);
 
-            // Rotonda Central + Plaza Verde
-            FillWorldCircle(pixels, 3.5f, 64f, 18.5f, colAsphalt);
-            FillWorldCircle(pixels, 3.5f, 64f, 9.5f, colYellow);
-            FillWorldCircle(pixels, 3.5f, 64f, 8.2f, colGrass);
+            // Rotonda Central + Cordón Amarillo + Plaza Verde
+            FillWorldCircle(pixels, CityLayoutSpec.Center.x, CityLayoutSpec.Center.y, CityLayoutSpec.RoundaboutOuterRadius, colAsphalt);
+            FillWorldCircle(pixels, CityLayoutSpec.Center.x, CityLayoutSpec.Center.y, CityLayoutSpec.RoundaboutCurbOuterRadius, colYellow);
+            FillWorldCircle(pixels, CityLayoutSpec.Center.x, CityLayoutSpec.Center.y, CityLayoutSpec.RoundaboutInnerRadius, colGrass);
         }
 
         private void FillWorldRect(Color32[] pixels, float minX, float maxX, float minZ, float maxZ, Color32 color)

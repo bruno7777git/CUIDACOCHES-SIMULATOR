@@ -140,37 +140,79 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
         }
 
+        private static CarAIController[] _cachedParkCars;
+        private static float _lastParkCacheTime = -10f;
+        private const float ParkCacheRefreshInterval = 0.5f;
+
+        private static bool IsManeuveringState(CarState state)
+        {
+            return state == CarState.Approaching
+                || state == CarState.WaitingForSpot
+                || state == CarState.Aligning
+                || state == CarState.AutoParking
+                || state == CarState.GuidedReversing
+                || state == CarState.Leaving;
+        }
+
+        private static CarAIController[] GetCachedParkingCars()
+        {
+            float now = Time.time;
+            if (_cachedParkCars == null || now - _lastParkCacheTime >= ParkCacheRefreshInterval)
+            {
+                _lastParkCacheTime = now;
+                _cachedParkCars = FindObjectsByType<CarAIController>();
+            }
+            return _cachedParkCars;
+        }
+
         private bool HasBlockingVehicleAhead(out float nearestDist)
         {
             nearestDist = float.MaxValue;
-            if (_peerAgents == null || _peerAgents.Count == 0) return false;
             Vector3 myPos = transform.position;
             Vector3 myFwd = transform.forward;
             myFwd.y = 0f;
             if (myFwd.sqrMagnitude < 0.001f) return false;
             myFwd.Normalize();
+            Vector3 myRight = Vector3.Cross(Vector3.up, myFwd);
 
-            for (int i = 0; i < _peerAgents.Count; i++)
+            if (_peerAgents != null && _peerAgents.Count > 0)
             {
-                var other = _peerAgents[i];
-                if (other == null || other == this) continue;
+                for (int i = 0; i < _peerAgents.Count; i++)
+                {
+                    var other = _peerAgents[i];
+                    if (other == null || other == this) continue;
+                    EvaluateBlockerCandidate(other.transform.position, myPos, myFwd, myRight, ref nearestDist);
+                }
+            }
 
-                Vector3 delta = other.transform.position - myPos;
-                delta.y = 0f;
-                float dist = delta.magnitude;
-                if (dist > safeFollowDistance || dist < 0.01f) continue;
-
-                Vector3 dirToOther = delta / dist;
-                float forwardDot = Vector3.Dot(myFwd, dirToOther);
-                if (forwardDot < 0.72f) continue;
-
-                float lateral = Mathf.Abs(Vector3.Dot(Vector3.Cross(Vector3.up, myFwd), delta));
-                if (lateral > 2.1f) continue;
-
-                if (dist < nearestDist) nearestDist = dist;
+            var parkCars = GetCachedParkingCars();
+            if (parkCars != null)
+            {
+                for (int i = 0; i < parkCars.Length; i++)
+                {
+                    var car = parkCars[i];
+                    if (car == null || !IsManeuveringState(car.State)) continue;
+                    EvaluateBlockerCandidate(car.transform.position, myPos, myFwd, myRight, ref nearestDist);
+                }
             }
 
             return nearestDist < float.MaxValue;
+        }
+
+        private void EvaluateBlockerCandidate(Vector3 otherPos, Vector3 myPos, Vector3 myFwd, Vector3 myRight, ref float nearestDist)
+        {
+            Vector3 delta = otherPos - myPos;
+            delta.y = 0f;
+            float dist = delta.magnitude;
+            if (dist > safeFollowDistance || dist < 0.01f) return;
+
+            float forwardDot = Vector3.Dot(myFwd, delta / dist);
+            if (forwardDot < 0.72f) return;
+
+            float lateral = Mathf.Abs(Vector3.Dot(myRight, delta));
+            if (lateral > 2.1f) return;
+
+            if (dist < nearestDist) nearestDist = dist;
         }
 
         private bool HasPlayerAhead()

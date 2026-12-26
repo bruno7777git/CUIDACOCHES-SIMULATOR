@@ -9,24 +9,60 @@ namespace Cuidacoches.Gameplay.Vehicles
     public class TrafficSpawner : MonoBehaviour
     {
         [SerializeField] private StreetZone streetZone;
-        [SerializeField] private float spawnIntervalSeconds = 8f;
+        [SerializeField] private float spawnIntervalSeconds = 4.5f;
         [SerializeField] private int maxWaitingCars = 2;
         [SerializeField] private int maxActiveCars = 8;
 
         private readonly List<CarAIController> _activeCars = new List<CarAIController>();
+        private TimeOfDaySystem _timeOfDay;
         private float _spawnTimer;
 
         public IReadOnlyList<CarAIController> ActiveCars => _activeCars;
         public StreetZone Zone => streetZone;
+        public float FallbackSpawnIntervalSeconds => spawnIntervalSeconds;
+        public int MaxWaitingCars => maxWaitingCars;
 
         public void ConfigureForSetup(StreetZone zone)
         {
             streetZone = zone;
         }
 
+        public static float ComputeBaseIntervalFromRate(float carsPerMinute, float fallbackInterval = 4.5f)
+        {
+            if (carsPerMinute <= 0f || float.IsNaN(carsPerMinute) || float.IsInfinity(carsPerMinute))
+            {
+                return Mathf.Clamp(fallbackInterval, 2.5f, 8.0f);
+            }
+            return Mathf.Clamp(60f / carsPerMinute, 2.5f, 8.0f);
+        }
+
+        private float ResolveBaseIntervalSeconds()
+        {
+            if (streetZone != null && streetZone.Config != null)
+            {
+                var rates = streetZone.Config.BaseTrafficRateByBlock;
+                if (rates != null && rates.Length > 0)
+                {
+                    if (_timeOfDay == null)
+                    {
+                        _timeOfDay = FindAnyObjectByType<TimeOfDaySystem>();
+                    }
+                    int idx = 0;
+                    if (_timeOfDay != null && _timeOfDay.Clock != null)
+                    {
+                        idx = (int)_timeOfDay.Clock.CurrentBlock;
+                    }
+                    idx = Mathf.Clamp(idx, 0, rates.Length - 1);
+                    return ComputeBaseIntervalFromRate(rates[idx], spawnIntervalSeconds);
+                }
+            }
+            return Mathf.Clamp(spawnIntervalSeconds, 2.5f, 8.0f);
+        }
+
         private void Start()
         {
-            _spawnTimer = spawnIntervalSeconds * 0.75f;
+            _timeOfDay = FindAnyObjectByType<TimeOfDaySystem>();
+            _spawnTimer = ResolveBaseIntervalSeconds() * 0.85f;
         }
 
         private void Update()
@@ -37,7 +73,8 @@ namespace Cuidacoches.Gameplay.Vehicles
             if (CountWaitingCars() >= maxWaitingCars) return;
 
             float trafficMult = CityEventSystem.GetTrafficMultiplierForZone(streetZone.ZoneId);
-            float effectiveInterval = spawnIntervalSeconds / Mathf.Max(0.1f, trafficMult);
+            float baseInterval = ResolveBaseIntervalSeconds();
+            float effectiveInterval = baseInterval / Mathf.Max(0.1f, trafficMult);
             _spawnTimer += Time.deltaTime;
             if (_spawnTimer >= effectiveInterval)
             {

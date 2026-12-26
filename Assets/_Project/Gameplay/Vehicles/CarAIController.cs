@@ -114,11 +114,18 @@ namespace Cuidacoches.Gameplay.Vehicles
 
             if (_zone != null)
             {
-                float waitZ = 6f - Mathf.Max(0, waitQueueIndex) * 6.5f;
+                float waitZ = ComputeWaitQueueOffsetMeters(_zone.CurbLengthMeters, waitQueueIndex);
                 _waitTargetPos = _zone.CurbMetersToWorld(waitZ, _zone.LaneOffsetX);
-                transform.position = _zone.CurbMetersToWorld(waitZ - 12f, _zone.LaneOffsetX);
+                float spawnZ = Mathf.Max(0f, waitZ - 12f);
+                transform.position = _zone.CurbMetersToWorld(spawnZ, _zone.LaneOffsetX);
                 transform.rotation = _zone.CurbOrigin.rotation;
             }
+        }
+
+        public static float ComputeWaitQueueOffsetMeters(float curbLengthMeters, int waitQueueIndex)
+        {
+            float maxWaitZ = Mathf.Max(3.0f, curbLengthMeters - 4.0f);
+            return Mathf.Clamp(14f - Mathf.Max(0, waitQueueIndex) * 6.5f, 3.0f, maxWaitZ);
         }
 
         public bool StartAutoPark(CurbSpotQueryResult spot, WalletSystem wallet)
