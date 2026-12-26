@@ -24,7 +24,7 @@ namespace Cuidacoches.Gameplay.Parking
         public string PromptTable => "UI_Strings";
         public string PromptKey => "prompt_clean_windshield";
         public string KeyHint => "E";
-        public bool CanInteract => !IsCleaned;
+        public bool CanInteract => !IsCleaned && atTrafficLight;
 
         private void Awake()
         {

@@ -1730,6 +1730,17 @@ namespace Cuidacoches.EditorTools
 
             // Tiendas y POIs del Barrio Comercial (NO)
             moved += MoveIfExists("Shop_AlmacenMalaFama", new Vector3(-41.2f, SidewalkTopY + 0.1f, 13.5f), 270f);
+            var almacenShop = FindAnywhere("Shop_AlmacenMalaFama");
+            if (almacenShop != null)
+            {
+                var box = almacenShop.GetComponent<BoxCollider>();
+                if (box != null)
+                {
+                    Undo.RecordObject(box, "Tighten Shop_AlmacenMalaFama collider");
+                    box.size = new Vector3(1.8f, 2.2f, 0.8f);
+                    box.center = new Vector3(0f, 1.1f, 0f);
+                }
+            }
             moved += MoveIfExists("Shop_Contacto", new Vector3(-41.2f, SidewalkTopY + 0.1f, 37.5f), 270f);
             moved += MoveIfExists("Shop_Feria", new Vector3(-84.0f, SidewalkTopY + 0.1f, 25.5f), 270f);
 
