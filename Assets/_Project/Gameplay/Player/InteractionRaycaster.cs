@@ -13,6 +13,7 @@ namespace Cuidacoches.Gameplay.Player
         [SerializeField] private LayerMask interactMask = ~0;
 
         private InputAction _interactAction;
+        private FirstPersonController _fps;
         private bool _promptVisible;
         private string _lastTable;
         private string _lastKey;
@@ -22,6 +23,7 @@ namespace Cuidacoches.Gameplay.Player
 
         private void Awake()
         {
+            _fps = GetComponent<FirstPersonController>();
             BindInput();
         }
 
@@ -52,6 +54,17 @@ namespace Cuidacoches.Gameplay.Player
 
         private void Update()
         {
+            if (_fps == null) _fps = GetComponent<FirstPersonController>();
+            if (_fps != null && _fps.IsMovementLocked)
+            {
+                CurrentTarget = null;
+                _promptVisible = false;
+                _lastTable = null;
+                _lastKey = null;
+                _lastHint = null;
+                return;
+            }
+
             RefreshTargetNow();
             if (CurrentTarget != null && _interactAction != null && _interactAction.WasPressedThisFrame())
             {

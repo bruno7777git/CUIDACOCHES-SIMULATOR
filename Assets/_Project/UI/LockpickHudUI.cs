@@ -8,6 +8,7 @@ namespace Cuidacoches.UI
     public class LockpickHudUI : MonoBehaviour
     {
         private const float FlashDuration = 0.25f;
+        private const float LookupIntervalSeconds = 0.5f;
 
         private static readonly Color PanelBaseColor = new Color(0.07f, 0.08f, 0.11f, 0.94f);
         private static readonly Color PanelBorderBaseColor = new Color(0.88f, 0.66f, 0.18f, 0.72f);
@@ -36,12 +37,13 @@ namespace Cuidacoches.UI
         private Image _pointerImg;
         private float _flashTimer;
         private Color _flashColor;
+        private float _nextLookupTime;
         private bool _built;
 
         public void Configure(SimpleLockpickMinigame game)
         {
             minigame = game;
-            SyncSubscription();
+            SyncSubscription(ResolveActiveMinigame());
         }
 
         private void Awake()
@@ -60,14 +62,28 @@ namespace Cuidacoches.UI
             Unsubscribe();
         }
 
-        private void SyncSubscription()
+        private SimpleLockpickMinigame ResolveActiveMinigame()
         {
-            if (_subscribedMinigame == minigame) return;
+            var active = SimpleLockpickMinigame.ActiveInstance;
+            if (active != null && active.IsActive) return active;
+
+            if (minigame == null && Time.unscaledTime >= _nextLookupTime)
+            {
+                _nextLookupTime = Time.unscaledTime + LookupIntervalSeconds;
+                minigame = FindAnyObjectByType<SimpleLockpickMinigame>();
+            }
+            return minigame;
+        }
+
+        private void SyncSubscription(SimpleLockpickMinigame target)
+        {
+            if (_subscribedMinigame == target) return;
             Unsubscribe();
-            _subscribedMinigame = minigame;
+            _subscribedMinigame = target;
             if (_subscribedMinigame != null)
             {
                 _subscribedMinigame.OnStrikeResolved += HandleStrikeResolved;
+                _subscribedMinigame.OnCancelled += HandleCancelled;
             }
         }
 
@@ -76,8 +92,14 @@ namespace Cuidacoches.UI
             if (_subscribedMinigame != null)
             {
                 _subscribedMinigame.OnStrikeResolved -= HandleStrikeResolved;
+                _subscribedMinigame.OnCancelled -= HandleCancelled;
                 _subscribedMinigame = null;
             }
+        }
+
+        private void HandleCancelled()
+        {
+            _flashTimer = 0f;
         }
 
         private void HandleStrikeResolved(LockpickStrikeResult result)
@@ -133,16 +155,26 @@ namespace Cuidacoches.UI
             _panelBg.type = Image.Type.Sliced;
             _panelBg.color = PanelBaseColor;
 
-            // Header left: GANZUA title
+            // Header row with disjoint anchor bands to prevent overlap
+            var headerGo = new GameObject("Header", typeof(RectTransform));
+            headerGo.layer = gameObject.layer;
+            headerGo.transform.SetParent(innerGo.transform, false);
+            var headerRt = headerGo.GetComponent<RectTransform>();
+            headerRt.anchorMin = new Vector2(0f, 1f);
+            headerRt.anchorMax = new Vector2(1f, 1f);
+            headerRt.pivot = new Vector2(0.5f, 1f);
+            headerRt.anchoredPosition = new Vector2(0f, -8f);
+            headerRt.sizeDelta = new Vector2(0f, 24f);
+
+            // Header left: GANZUA title [0.04..0.34]
             var titleGo = new GameObject("Title", typeof(RectTransform));
             titleGo.layer = gameObject.layer;
-            titleGo.transform.SetParent(innerGo.transform, false);
+            titleGo.transform.SetParent(headerGo.transform, false);
             var titleRt = titleGo.GetComponent<RectTransform>();
-            titleRt.anchorMin = new Vector2(0f, 1f);
-            titleRt.anchorMax = new Vector2(0.42f, 1f);
-            titleRt.pivot = new Vector2(0f, 1f);
-            titleRt.anchoredPosition = new Vector2(16f, -8f);
-            titleRt.sizeDelta = new Vector2(0f, 24f);
+            titleRt.anchorMin = new Vector2(0.04f, 0f);
+            titleRt.anchorMax = new Vector2(0.34f, 1f);
+            titleRt.offsetMin = Vector2.zero;
+            titleRt.offsetMax = Vector2.zero;
             var title = titleGo.AddComponent<Text>();
             title.font = font;
             title.fontSize = 15;
@@ -151,16 +183,15 @@ namespace Cuidacoches.UI
             title.color = AmberTextColor;
             title.text = "GANZÚA";
 
-            // Header center: Pin counter
+            // Header center: Pin counter [0.35..0.65]
             var pinGo = new GameObject("PinCounter", typeof(RectTransform));
             pinGo.layer = gameObject.layer;
-            pinGo.transform.SetParent(innerGo.transform, false);
+            pinGo.transform.SetParent(headerGo.transform, false);
             var pinRt = pinGo.GetComponent<RectTransform>();
-            pinRt.anchorMin = new Vector2(0.35f, 1f);
+            pinRt.anchorMin = new Vector2(0.35f, 0f);
             pinRt.anchorMax = new Vector2(0.65f, 1f);
-            pinRt.pivot = new Vector2(0.5f, 1f);
-            pinRt.anchoredPosition = new Vector2(0f, -8f);
-            pinRt.sizeDelta = new Vector2(0f, 24f);
+            pinRt.offsetMin = Vector2.zero;
+            pinRt.offsetMax = Vector2.zero;
             _pinLabel = pinGo.AddComponent<Text>();
             _pinLabel.font = font;
             _pinLabel.fontSize = 13;
@@ -169,16 +200,15 @@ namespace Cuidacoches.UI
             _pinLabel.color = Color.white;
             _pinLabel.text = "Pin 1/2";
 
-            // Header right: Attempts label + circular dots
+            // Header right: Attempts label + circular dots [0.66..0.96]
             var attemptsGo = new GameObject("AttemptsGroup", typeof(RectTransform));
             attemptsGo.layer = gameObject.layer;
-            attemptsGo.transform.SetParent(innerGo.transform, false);
+            attemptsGo.transform.SetParent(headerGo.transform, false);
             var attemptsRt = attemptsGo.GetComponent<RectTransform>();
-            attemptsRt.anchorMin = new Vector2(0.66f, 1f);
-            attemptsRt.anchorMax = new Vector2(1f, 1f);
-            attemptsRt.pivot = new Vector2(1f, 1f);
-            attemptsRt.anchoredPosition = new Vector2(-16f, -8f);
-            attemptsRt.sizeDelta = new Vector2(0f, 24f);
+            attemptsRt.anchorMin = new Vector2(0.66f, 0f);
+            attemptsRt.anchorMax = new Vector2(0.96f, 1f);
+            attemptsRt.offsetMin = Vector2.zero;
+            attemptsRt.offsetMax = Vector2.zero;
 
             var attTextGo = new GameObject("Label", typeof(RectTransform));
             attTextGo.layer = gameObject.layer;
@@ -299,15 +329,15 @@ namespace Cuidacoches.UI
 
         private void Update()
         {
-            if (minigame == null) minigame = FindAnyObjectByType<SimpleLockpickMinigame>();
-            SyncSubscription();
+            var currentMinigame = ResolveActiveMinigame();
+            SyncSubscription(currentMinigame);
 
             if (_flashTimer > 0f)
             {
                 _flashTimer = Mathf.Max(0f, _flashTimer - Time.unscaledDeltaTime);
             }
 
-            bool active = minigame != null && minigame.IsActive && minigame.Logic != null;
+            bool active = currentMinigame != null && currentMinigame.IsActive && currentMinigame.Logic != null;
             bool showPanel = active || _flashTimer > 0f;
             if (_panel != null && _panel.gameObject.activeSelf != showPanel)
             {
@@ -319,7 +349,7 @@ namespace Cuidacoches.UI
             ApplyFlashColors();
             if (!active) return;
 
-            var logic = minigame.Logic;
+            var logic = currentMinigame.Logic;
             int currentPin = Mathf.Min(logic.PinsCompleted + 1, logic.PinsRequired);
             _pinLabel.text = $"Pin {currentPin}/{logic.PinsRequired}";
 

@@ -111,7 +111,6 @@ namespace Cuidacoches.Gameplay.Crime
                 "bark_mugging_demand",
                 2.2f));
 
-            bool targetStillValid = target != null && target.gameObject.activeInHierarchy;
             switch (resolution.Outcome)
             {
                 case MuggingOutcome.Surrendered:
@@ -127,7 +126,10 @@ namespace Cuidacoches.Gameplay.Crime
                         var bag = ResolveBag();
                         if (item != null && bag != null) bag.TryAdd(item, 1);
                     }
-                    if (targetStillValid) target.ApplyReaction(NpcBrainState.ReactToPlayer, transform.position, 4f);
+                    if (target != null && target.gameObject.activeInHierarchy)
+                    {
+                        target.ApplyReaction(NpcBrainState.ReactToPlayer, transform.position, 4f);
+                    }
                     EventBus.Publish(new DriverBarkEvent(
                         targetPos + Vector3.up * 2f,
                         "Barks_Strings",
@@ -136,7 +138,10 @@ namespace Cuidacoches.Gameplay.Crime
                     break;
                 }
                 case MuggingOutcome.FoughtBack:
-                    if (targetStillValid) target.ApplyReaction(NpcBrainState.Combat, transform.position, 8f);
+                    if (target != null && target.gameObject.activeInHierarchy)
+                    {
+                        target.ApplyReaction(NpcBrainState.Combat, transform.position, 8f);
+                    }
                     EventBus.Publish(new DriverBarkEvent(
                         targetPos + Vector3.up * 2f,
                         "Barks_Strings",
@@ -144,7 +149,10 @@ namespace Cuidacoches.Gameplay.Crime
                         2.4f));
                     break;
                 case MuggingOutcome.Fled:
-                    if (targetStillValid) target.ApplyReaction(NpcBrainState.Flee, transform.position, 6f);
+                    if (target != null && target.gameObject.activeInHierarchy)
+                    {
+                        target.ApplyReaction(NpcBrainState.Flee, transform.position, 6f);
+                    }
                     EventBus.Publish(new DriverBarkEvent(
                         targetPos + Vector3.up * 2f,
                         "Barks_Strings",

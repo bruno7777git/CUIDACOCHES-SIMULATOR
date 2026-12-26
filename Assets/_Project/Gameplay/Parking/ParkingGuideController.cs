@@ -38,9 +38,11 @@ namespace Cuidacoches.Gameplay.Parking
         private bool _hasValidAimSpot;
         private CurbSpotQueryResult _lastAimSpot;
         private bool _showingGuidePrompt;
+        private bool _savedJumpSuppressed;
         private bool _savedPauseSuppressed;
-        private bool _pauseStateCaptured;
+        private bool _controllerFlagsCaptured;
         private int _guideStartedFrame = -1;
+        private bool _prisonEventSubscribed;
         private WeatherSystem _weatherSystem;
         private InteractionRaycaster _raycaster;
 
@@ -50,19 +52,46 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Awake()
         {
+            if (firstPersonController == null) firstPersonController = GetComponent<FirstPersonController>();
             _raycaster = GetComponent<InteractionRaycaster>();
             BindInput();
         }
 
+        private void OnEnable()
+        {
+            SubscribePrisonEvent();
+        }
+
         private void OnDisable()
         {
+            UnsubscribePrisonEvent();
             AbortGuiding();
             _guideMap?.Disable();
         }
 
         private void OnDestroy()
         {
+            UnsubscribePrisonEvent();
             AbortGuiding();
+        }
+
+        private void SubscribePrisonEvent()
+        {
+            if (_prisonEventSubscribed) return;
+            _prisonEventSubscribed = true;
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void UnsubscribePrisonEvent()
+        {
+            if (!_prisonEventSubscribed) return;
+            _prisonEventSubscribed = false;
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
+        {
+            if (IsBusy) AbortGuiding();
         }
 
         public void ConfigureRuntime(
@@ -141,11 +170,12 @@ namespace Cuidacoches.Gameplay.Parking
                 ghostPreview?.Show(activeZone, car.AssignedSpot, car.Archetype.WidthMeters);
             }
 
-            firstPersonController?.SetJumpSuppressed(true);
-            if (firstPersonController != null && !_pauseStateCaptured)
+            if (firstPersonController != null && !_controllerFlagsCaptured)
             {
+                _savedJumpSuppressed = firstPersonController.IsJumpSuppressed;
                 _savedPauseSuppressed = firstPersonController.IsPauseSuppressed;
-                _pauseStateCaptured = true;
+                _controllerFlagsCaptured = true;
+                firstPersonController.SetJumpSuppressed(true);
                 firstPersonController.SetPauseSuppressed(true);
             }
             _guideStartedFrame = Time.frameCount;
@@ -182,14 +212,11 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void RestoreControllerFlags()
         {
-            if (firstPersonController != null)
+            if (firstPersonController != null && _controllerFlagsCaptured)
             {
-                firstPersonController.SetJumpSuppressed(false);
-                if (_pauseStateCaptured)
-                {
-                    firstPersonController.SetPauseSuppressed(_savedPauseSuppressed);
-                    _pauseStateCaptured = false;
-                }
+                firstPersonController.SetJumpSuppressed(_savedJumpSuppressed);
+                firstPersonController.SetPauseSuppressed(_savedPauseSuppressed);
+                _controllerFlagsCaptured = false;
             }
         }
 
@@ -197,7 +224,7 @@ namespace Cuidacoches.Gameplay.Parking
         {
             if (_session == null) return;
 
-            if (_activeCar == null || _activeCar.State != CarState.GuidedReversing)
+            if (_activeCar == null || !_activeCar.gameObject.activeInHierarchy || _activeCar.State != CarState.GuidedReversing)
             {
                 AbortGuiding();
                 return;
@@ -207,10 +234,11 @@ namespace Cuidacoches.Gameplay.Parking
             var mouse = Mouse.current;
             if (Time.frameCount > _guideStartedFrame)
             {
-                bool cancelPressed = (kb != null && kb.escapeKey.wasPressedThisFrame)
-                                     || (mouse != null && mouse.rightButton.wasPressedThisFrame);
+                bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
+                bool cancelPressed = escPressed || (mouse != null && mouse.rightButton.wasPressedThisFrame);
                 if (cancelPressed)
                 {
+                    if (escPressed) firstPersonController?.SuppressPauseForCurrentFrame();
                     AbortGuiding();
                     return;
                 }
@@ -252,7 +280,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Update()
         {
-            if (_pendingAlignCar != null && _pendingAlignCar.State != CarState.Aligning)
+            if (_pendingAlignCar != null && (!_pendingAlignCar.gameObject.activeInHierarchy || _pendingAlignCar.State != CarState.Aligning))
             {
                 _pendingAlignCar.OnReadyForGuidedReverse -= BeginGuiding;
                 _pendingAlignCar = null;

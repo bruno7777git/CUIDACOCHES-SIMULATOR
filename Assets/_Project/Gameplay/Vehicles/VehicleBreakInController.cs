@@ -52,6 +52,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         private SimpleLockpickMinigame _subscribedLockpick;
         private bool _movementCaptured;
         private int _interiorEnteredFrame = -1;
+        private bool _prisonEventSubscribed;
 
         public bool IsInInterior => _phase == BreakInPhase.Interior;
         public bool IsLockpicking => _phase == BreakInPhase.Lockpicking;
@@ -79,14 +80,43 @@ namespace Cuidacoches.Gameplay.Vehicles
             BindInput();
         }
 
+        private void OnEnable()
+        {
+            SubscribePrisonEvent();
+        }
+
         private void OnDisable()
         {
+            UnsubscribePrisonEvent();
             ResetBreakInState(cancelLockpick: true);
         }
 
         private void OnDestroy()
         {
+            UnsubscribePrisonEvent();
             ResetBreakInState(cancelLockpick: true);
+        }
+
+        private void SubscribePrisonEvent()
+        {
+            if (_prisonEventSubscribed) return;
+            _prisonEventSubscribed = true;
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void UnsubscribePrisonEvent()
+        {
+            if (!_prisonEventSubscribed) return;
+            _prisonEventSubscribed = false;
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
+        {
+            if (_phase != BreakInPhase.None || _activeCar != null)
+            {
+                ResetBreakInState(cancelLockpick: true);
+            }
         }
 
         private void SubscribeLockpick()
@@ -130,6 +160,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             if (lockpickMinigame == null) lockpickMinigame = gameObject.AddComponent<SimpleLockpickMinigame>();
             if (valetDriveController == null) valetDriveController = GetComponent<ValetDriveController>();
             if (firstPersonController == null) firstPersonController = GetComponent<FirstPersonController>();
+            if (firstPersonController == null) firstPersonController = FindAnyObjectByType<FirstPersonController>();
             if (playerCamera == null) playerCamera = GetComponentInChildren<Camera>();
             if (_survival == null) _survival = GetComponent<SurvivalRuntime>();
             if (_bootstrap == null) _bootstrap = FindAnyObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
@@ -298,15 +329,17 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void Update()
         {
+            if (_activeCar != null && !_activeCar.gameObject.activeInHierarchy)
+            {
+                ResetBreakInState(cancelLockpick: _phase == BreakInPhase.Lockpicking);
+                return;
+            }
+
             if (_phase == BreakInPhase.Lockpicking)
             {
                 if (lockpickMinigame == null || !lockpickMinigame.IsActive)
                 {
-                    if (_activeCar != null) _activeCar.IsBeingLooted = false;
-                    _activeCar = null;
-                    _loot = null;
-                    _phase = BreakInPhase.None;
-                    ClearPrompt();
+                    ResetBreakInState(cancelLockpick: false);
                 }
                 return;
             }
@@ -356,17 +389,19 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void TickInterior()
         {
-            if (_loot == null || _activeCar == null)
+            if (_loot == null || _activeCar == null || !_activeCar.gameObject.activeInHierarchy)
             {
                 ExitInterior();
                 return;
             }
 
             var kb = Keyboard.current;
-            bool exitPressed = kb != null && (kb.escapeKey.wasPressedThisFrame
-                || (Time.frameCount > _interiorEnteredFrame && kb.fKey.wasPressedThisFrame));
+            bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
+            bool exitPressed = escPressed
+                || (kb != null && Time.frameCount > _interiorEnteredFrame && kb.fKey.wasPressedThisFrame);
             if (exitPressed)
             {
+                if (escPressed) firstPersonController?.SuppressPauseForCurrentFrame();
                 ExitInterior();
                 return;
             }

@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Interfaces;
 using Cuidacoches.Gameplay.Player;
 
@@ -30,6 +31,9 @@ namespace Cuidacoches.Gameplay.Crime
         private bool _fpsStateCaptured;
         private int _openedFrame = -1;
         private int _lastHandledInputFrame = -1;
+        private bool _prisonEventSubscribed;
+
+        public static SimpleLockpickMinigame ActiveInstance { get; private set; }
 
         public LockpickMinigameLogic Logic { get; private set; }
         public bool IsActive { get; private set; }
@@ -37,6 +41,36 @@ namespace Cuidacoches.Gameplay.Crime
         public LockpickStrikeResult LastResult { get; private set; }
         public event Action<LockpickStrikeResult> OnStrikeResolved;
         public event Action OnCancelled;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            ActiveInstance = null;
+        }
+
+        private void ClearActiveInstanceIfSelf()
+        {
+            if (ActiveInstance == this) ActiveInstance = null;
+        }
+
+        private void SubscribePrisonEvent()
+        {
+            if (_prisonEventSubscribed) return;
+            _prisonEventSubscribed = true;
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void UnsubscribePrisonEvent()
+        {
+            if (!_prisonEventSubscribed) return;
+            _prisonEventSubscribed = false;
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
+        {
+            if (IsActive) CancelLockpick();
+        }
 
         public void Configure(InputActionAsset actions)
         {
@@ -64,13 +98,20 @@ namespace Cuidacoches.Gameplay.Crime
             BindInput();
         }
 
+        private void OnEnable()
+        {
+            SubscribePrisonEvent();
+        }
+
         private void OnDisable()
         {
+            UnsubscribePrisonEvent();
             CleanupWithoutCallbacks();
         }
 
         private void OnDestroy()
         {
+            UnsubscribePrisonEvent();
             CleanupWithoutCallbacks();
         }
 
@@ -117,6 +158,7 @@ namespace Cuidacoches.Gameplay.Crime
         private void CleanupWithoutCallbacks()
         {
             IsActive = false;
+            ClearActiveInstanceIfSelf();
             Logic = null;
             _onSuccess = null;
             _onFail = null;
@@ -131,6 +173,11 @@ namespace Cuidacoches.Gameplay.Crime
 
         public void StartLockpickForNeighborhood(string carId, string id, Action onSuccess, Action onFail)
         {
+            if (IsActive)
+            {
+                CancelLockpick();
+            }
+
             neighborhoodId = string.IsNullOrEmpty(id) ? "urbano" : id;
             ActiveCarId = carId ?? string.Empty;
             _onSuccess = onSuccess;
@@ -148,6 +195,8 @@ namespace Cuidacoches.Gameplay.Crime
             _openedFrame = Time.frameCount;
             _lastHandledInputFrame = -1;
             IsActive = true;
+            ActiveInstance = this;
+            SubscribePrisonEvent();
             CaptureAndLockPlayer();
             _actionMap?.Enable();
         }
@@ -160,30 +209,23 @@ namespace Cuidacoches.Gameplay.Crime
 
             if (result.Success && !result.Completed)
             {
-                Logic.RandomizeNextPinZone(UnityEngine.Random.value);
+                Logic.RandomizeNextPinZoneAhead(UnityEngine.Random.value);
+            }
+
+            Action cb = null;
+            if (result.Completed || result.Failed)
+            {
+                cb = result.Completed ? _onSuccess : _onFail;
+                _onSuccess = null;
+                _onFail = null;
+                IsActive = false;
+                ClearActiveInstanceIfSelf();
+                _actionMap?.Disable();
+                RestorePlayer();
             }
 
             OnStrikeResolved?.Invoke(result);
-            if (result.Completed)
-            {
-                IsActive = false;
-                _actionMap?.Disable();
-                RestorePlayer();
-                var cb = _onSuccess;
-                _onSuccess = null;
-                _onFail = null;
-                cb?.Invoke();
-            }
-            else if (result.Failed)
-            {
-                IsActive = false;
-                _actionMap?.Disable();
-                RestorePlayer();
-                var cb = _onFail;
-                _onSuccess = null;
-                _onFail = null;
-                cb?.Invoke();
-            }
+            cb?.Invoke();
             return result;
         }
 
@@ -191,6 +233,7 @@ namespace Cuidacoches.Gameplay.Crime
         {
             bool wasActive = IsActive;
             IsActive = false;
+            ClearActiveInstanceIfSelf();
             Logic = null;
             _onSuccess = null;
             _onFail = null;
@@ -222,6 +265,10 @@ namespace Cuidacoches.Gameplay.Crime
             if (cancelPressed)
             {
                 _lastHandledInputFrame = currentFrame;
+                var fps = _lockedFps != null
+                    ? _lockedFps
+                    : (firstPersonController != null ? firstPersonController : GetComponent<FirstPersonController>());
+                fps?.SuppressPauseForCurrentFrame();
                 CancelLockpick();
                 return true;
             }

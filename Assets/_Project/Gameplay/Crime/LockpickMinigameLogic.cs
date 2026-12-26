@@ -100,6 +100,66 @@ namespace Cuidacoches.Gameplay.Crime
         }
 
         /// <summary>
+        /// Ubica la zona verde del proximo pin delante de la direccion actual del puntero
+        /// (o invierte la direccion hacia el nuevo centro si no entra adelante), evitando esperas largas.
+        /// </summary>
+        public void RandomizeNextPinZoneAhead(float roll01)
+        {
+            const float minEdgeClearance = 0.10f;
+            float half = GreenZoneWidth01 * 0.5f;
+            float minCenter = Mathf.Max(MinRandomZoneCenter01, half);
+            float maxCenter = Mathf.Min(MaxRandomZoneCenter01, 1f - half);
+            if (maxCenter < minCenter)
+            {
+                GreenZoneCenter01 = 0.5f;
+                return;
+            }
+
+            float clampedRoll = Mathf.Clamp01(roll01);
+            float offset = half + minEdgeClearance;
+
+            if (PointerDirection >= 0f)
+            {
+                float aheadMin = Pointer01 + offset;
+                if (aheadMin <= maxCenter)
+                {
+                    GreenZoneCenter01 = Mathf.Lerp(Mathf.Max(aheadMin, minCenter), maxCenter, clampedRoll);
+                    PointerDirection = 1f;
+                    return;
+                }
+
+                float behindMax = Pointer01 - offset;
+                if (behindMax >= minCenter)
+                {
+                    GreenZoneCenter01 = Mathf.Lerp(minCenter, Mathf.Min(behindMax, maxCenter), clampedRoll);
+                    PointerDirection = -1f;
+                    return;
+                }
+            }
+            else
+            {
+                float aheadMax = Pointer01 - offset;
+                if (aheadMax >= minCenter)
+                {
+                    GreenZoneCenter01 = Mathf.Lerp(minCenter, Mathf.Min(aheadMax, maxCenter), clampedRoll);
+                    PointerDirection = -1f;
+                    return;
+                }
+
+                float behindMin = Pointer01 + offset;
+                if (behindMin <= maxCenter)
+                {
+                    GreenZoneCenter01 = Mathf.Lerp(Mathf.Max(behindMin, minCenter), maxCenter, clampedRoll);
+                    PointerDirection = 1f;
+                    return;
+                }
+            }
+
+            RandomizeNextPinZone(clampedRoll);
+            PointerDirection = Pointer01 <= GreenZoneCenter01 ? 1f : -1f;
+        }
+
+        /// <summary>
         /// Permite iniciar el puntero cerca de la accion en gameplay sin afectar el constructor determinista.
         /// </summary>
         public void StartFromPosition(float pointer01)

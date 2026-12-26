@@ -53,6 +53,18 @@ namespace Cuidacoches.Gameplay.Parking
         private void OnDestroy()
         {
             UnsubscribeTrafficEvents();
+            bool shouldRestorePlayer = playerController != null
+                                       && playerController.gameObject.activeInHierarchy
+                                       && gameObject.scene.isLoaded;
+            if (!shouldRestorePlayer)
+            {
+                _activeZone = null;
+                _cleaningSessionActive = false;
+                _lastReportedPercent = -1;
+                _cleanMap?.Disable();
+                _onFootMap?.Enable();
+                return;
+            }
             ForceCancel(honk: false);
         }
 
@@ -176,6 +188,8 @@ namespace Cuidacoches.Gameplay.Parking
                 playerController.SetMovementLocked(false);
             }
             EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
+            float finalRatio = zone != null ? Mathf.Clamp01(zone.Grid.CleanRatio) : 1f;
+            OnProgressChanged?.Invoke(finalRatio);
 
             if (zone == null) return;
 
