@@ -421,6 +421,28 @@ namespace Cuidacoches.EditorTools
                 }
             }
 
+            // Desactivar geometría/colliders fantasma heredados en Environment_Hito6, World_Hito3 y TrafficLightIntersection_Corner
+            string[] legacySceneObjects =
+            {
+                "CityWorldRoot/Environment_Hito6/Boliche_Neon_Body",
+                "CityWorldRoot/Environment_Hito6/Boliche_Neon_Sign",
+                "CityWorldRoot/Environment_Hito6/Boliche_Neon_SignCyan",
+                "CityWorldRoot/Environment_Hito6/Comisaria_BeaconBlue",
+                "CityWorldRoot/Environment_Hito6/Comisaria_BeaconRed",
+                "CityWorldRoot/World_Hito3/Plaza_Ground",
+                "CityWorldRoot/TrafficLightIntersection_Corner"
+            };
+            foreach (var path in legacySceneObjects)
+            {
+                var legacyGo = GameObject.Find(path);
+                if (legacyGo != null && legacyGo.activeSelf)
+                {
+                    Undo.RecordObject(legacyGo, "Disable legacy ghost object");
+                    legacyGo.SetActive(false);
+                    count++;
+                }
+            }
+
             return count;
         }
 
@@ -537,7 +559,7 @@ namespace Cuidacoches.EditorTools
             CreateBox(grpRoundabout, "Monument_Base1", new Vector3(0f, 0.45f, 0f), new Vector3(3.8f, 0.5f, 3.8f), matStone, true);
             CreateBox(grpRoundabout, "Monument_Base2", new Vector3(0f, 0.90f, 0f), new Vector3(2.6f, 0.45f, 2.6f), matStone, true);
             CreateBox(grpRoundabout, "Monument_Obelisk", new Vector3(0f, 4.1f, 0f), new Vector3(1.1f, 6.0f, 1.1f), matMonument, true);
-            CreateBox(grpRoundabout, "Monument_Cap", new Vector3(0f, 7.3f, 0f), new Vector3(1.35f, 0.4f, 1.35f), matBronze, false);
+            CreateBox(grpRoundabout, "Monument_Cap", new Vector3(0f, 7.3f, 0f), new Vector3(1.35f, 0.4f, 1.35f), matBronze, true);
 
             var pfBench = AssetDatabase.LoadAssetAtPath<GameObject>($"{PropDir}/Prop_BancoParque.prefab");
             var pfLamp = AssetDatabase.LoadAssetAtPath<GameObject>($"{PropDir}/Prop_PosteLuz.prefab");
@@ -1624,9 +1646,9 @@ namespace Cuidacoches.EditorTools
             {
                 Vector3 tp = pos + new Vector3(0f, 0f, -1.6f + t * 3.2f);
                 CreateBox(parent, $"Cafe_TableTop_{t}", tp + Vector3.up * 0.78f, new Vector3(0.85f, 0.08f, 0.85f), matWood, true);
-                CreateBox(parent, $"Cafe_TableLeg_{t}", tp + Vector3.up * 0.39f, new Vector3(0.14f, 0.78f, 0.14f), matWood, false);
+                CreateBox(parent, $"Cafe_TableLeg_{t}", tp + Vector3.up * 0.39f, new Vector3(0.14f, 0.78f, 0.14f), matWood, true);
             }
-            var board = CreateBox(parent, "Cafe_Chalkboard", pos + new Vector3(0.55f, 0.55f, 0f), new Vector3(0.08f, 1.0f, 0.65f), matChalk, false);
+            var board = CreateBox(parent, "Cafe_Chalkboard", pos + new Vector3(0.55f, 0.55f, 0f), new Vector3(0.08f, 1.0f, 0.65f), matChalk, true);
             board.transform.rotation = Quaternion.Euler(0f, 10f, 0f);
         }
 
@@ -1728,21 +1750,10 @@ namespace Cuidacoches.EditorTools
                 moved++;
             }
 
-            // Tiendas y POIs del Barrio Comercial (NO)
-            moved += MoveIfExists("Shop_AlmacenMalaFama", new Vector3(-41.2f, SidewalkTopY + 0.1f, 13.5f), 270f);
-            var almacenShop = FindAnywhere("Shop_AlmacenMalaFama");
-            if (almacenShop != null)
-            {
-                var box = almacenShop.GetComponent<BoxCollider>();
-                if (box != null)
-                {
-                    Undo.RecordObject(box, "Tighten Shop_AlmacenMalaFama collider");
-                    box.size = new Vector3(1.8f, 2.2f, 0.8f);
-                    box.center = new Vector3(0f, 1.1f, 0f);
-                }
-            }
-            moved += MoveIfExists("Shop_Contacto", new Vector3(-41.2f, SidewalkTopY + 0.1f, 37.5f), 270f);
-            moved += MoveIfExists("Shop_Feria", new Vector3(-84.0f, SidewalkTopY + 0.1f, 25.5f), 270f);
+            // Tiendas y POIs del Barrio Comercial (NO) — zonas de interacción trigger al ras de la fachada (sin cajas invisibles sólidas)
+            moved += MoveShopTrigger("Shop_AlmacenMalaFama", new Vector3(-41.5f, SidewalkTopY, 13.25f), 270f, new Vector3(2.6f, 2.2f, 1.4f));
+            moved += MoveShopTrigger("Shop_Contacto", new Vector3(-41.5f, SidewalkTopY, 37.70f), 270f, new Vector3(2.4f, 2.2f, 1.4f));
+            moved += MoveShopTrigger("Shop_Feria", new Vector3(-84.5f, SidewalkTopY, 25.50f), 270f, new Vector3(3.0f, 2.2f, 1.6f));
 
             // Campamento y vehículos pobres en rincón libre de Plaza U_SW (sin tocar Bld3D_U_SW_Feria ni Bld3D_U_SW_E_*)
             var plaza = CityLayoutSpec.PlazaUrbanoRect;
@@ -1792,11 +1803,40 @@ namespace Cuidacoches.EditorTools
                 moved++;
             }
 
-            // Garito_Interior reubicado 1:1 (manteniendo offsets internos!) dentro de Bld_GaritoClandestino en P_SW
+            // Garito_Interior reubicado 1:1 (normalizando offsets heredados si los hijos estaban en coordenadas viejas) dentro de Bld_GaritoClandestino en P_SW
             var garitoInt = FindAnywhere("Garito_Interior");
             if (garitoInt != null)
             {
                 garitoInt.SetActive(true);
+                // Normalizar hijos si el centroide local XZ está desplazado (legacy coords ~88,96)
+                if (garitoInt.transform.childCount > 0)
+                {
+                    Vector3 sum = Vector3.zero;
+                    int cnt = 0;
+                    for (int i = 0; i < garitoInt.transform.childCount; i++)
+                    {
+                        var ch = garitoInt.transform.GetChild(i);
+                        if (ch.name.Contains("Techo") || ch.name.Contains("Pared"))
+                        {
+                            sum += ch.localPosition;
+                            cnt++;
+                        }
+                    }
+                    if (cnt > 0)
+                    {
+                        Vector3 avg = sum / cnt;
+                        if (new Vector2(avg.x, avg.z).magnitude > 5f)
+                        {
+                            Vector3 shift = new Vector3(avg.x, 0f, avg.z);
+                            for (int i = 0; i < garitoInt.transform.childCount; i++)
+                            {
+                                var ch = garitoInt.transform.GetChild(i);
+                                Undo.RecordObject(ch, "Normalize Garito_Interior child local offset");
+                                ch.localPosition -= shift;
+                            }
+                        }
+                    }
+                }
                 Vector3 garitoCenter = new Vector3(-78.5f, SidewalkTopY, -54.0f - CityLayoutSpec.SidewalkPeligroso - 5.36f);
                 Undo.RecordObject(garitoInt.transform, "Relocate Garito_Interior 1:1");
                 garitoInt.transform.position = garitoCenter;
@@ -2329,8 +2369,6 @@ namespace Cuidacoches.EditorTools
             pole.transform.localPosition = new Vector3(0f, 1.4f, 0f);
             pole.transform.localScale = new Vector3(0.09f, 1.4f, 0.09f);
             pole.GetComponent<Renderer>().sharedMaterial = poleMat;
-            var pc = pole.GetComponent<Collider>();
-            if (pc != null) UnityEngine.Object.DestroyImmediate(pc);
 
             var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
             board.name = "SignBoard";
@@ -2338,8 +2376,6 @@ namespace Cuidacoches.EditorTools
             board.transform.localPosition = new Vector3(0f, 2.75f, 0f);
             board.transform.localScale = new Vector3(0.88f, 0.88f, 0.05f);
             board.GetComponent<Renderer>().sharedMaterial = poleMat;
-            var bc = board.GetComponent<Collider>();
-            if (bc != null) UnityEngine.Object.DestroyImmediate(bc);
 
             CreateSignFace(go.transform, "FrontFace", new Vector3(0f, 2.75f, -0.027f), Quaternion.identity, boardMat);
             CreateSignFace(go.transform, "BackFace", new Vector3(0f, 2.75f, 0.027f), Quaternion.Euler(0f, 180f, 0f), boardMat);
@@ -2434,7 +2470,6 @@ namespace Cuidacoches.EditorTools
             trunk.transform.localPosition = new Vector3(0f, 1.35f, 0f);
             trunk.transform.localScale = new Vector3(0.42f, 1.35f, 0.42f);
             trunk.GetComponent<Renderer>().sharedMaterial = trunkMat;
-            UnityEngine.Object.DestroyImmediate(trunk.GetComponent<Collider>());
 
             var c1 = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             c1.name = "CrownMain";
@@ -2463,8 +2498,6 @@ namespace Cuidacoches.EditorTools
             h.transform.position = pos + Vector3.up * 0.42f;
             h.transform.localScale = new Vector3(0.30f, 0.42f, 0.30f);
             h.GetComponent<Renderer>().sharedMaterial = redMat;
-            var c = h.GetComponent<Collider>();
-            if (c != null) UnityEngine.Object.DestroyImmediate(c);
         }
 
         private static GameObject CreateBox(GameObject parent, string name, Vector3 pos, Vector3 scale, Material mat, bool hasCollider)
@@ -2512,6 +2545,25 @@ namespace Cuidacoches.EditorTools
             inst.name = name;
             inst.transform.position = pos;
             inst.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            return 1;
+        }
+
+        private static int MoveShopTrigger(string name, Vector3 pos, float yaw, Vector3 triggerSize)
+        {
+            var go = FindAnywhere(name);
+            if (go == null) return 0;
+            if (!go.activeSelf) go.SetActive(true);
+            Undo.RecordObject(go.transform, "Relocate shop trigger " + go.name);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            go.transform.localScale = Vector3.one;
+            var box = go.GetComponent<BoxCollider>();
+            if (box == null) box = go.AddComponent<BoxCollider>();
+            Undo.RecordObject(box, "Configure shop trigger collider " + go.name);
+            box.enabled = true;
+            box.isTrigger = true;
+            box.size = triggerSize;
+            box.center = new Vector3(0f, triggerSize.y * 0.5f, 0f);
             return 1;
         }
 
