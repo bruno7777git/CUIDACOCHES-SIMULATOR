@@ -11,11 +11,12 @@ namespace Cuidacoches.EditorTools
 {
     /// <summary>
     /// Genera el mapa de navegación vial completo (Hito22_RoadWaypointGraph)
-    /// sobre la red vial Opción A v2 en Neighborhood_01.unity:
-    /// - Rotonda central antihoraria (12 nodos circulares suaves)
-    /// - 4 ramas de avenidas doble mano (carril derecho) con nodos de semáforo
-    /// - Anillo perimetral exterior doble mano conectado en las 4 bocas cardinales
-    /// - RoadTrafficManager configurado con Car_Compact, Car_Sedan y Car_SUV
+    /// estrictamente sobre el asfalto de la red vial Opción A v2 en Neighborhood_01.unity:
+    /// - Mano derecha real en todas las avenidas (offset = 2.40 m, dejando el borde de 4.85 m libre para autos estacionados)
+    /// - Rotonda central antihoraria (12 nodos circulares a radio 13.5 m)
+    /// - 4 uniones en T sobre el anillo exterior SIN ningún atajo diagonal por manzanas
+    /// - Semáforos vinculados a las 4 líneas de detención de la rotonda
+    /// - RoadTrafficManager configurado con 18 autos circulando fluidamente
     /// </summary>
     public static class Hito22RoadGraphBuilder
     {
@@ -24,8 +25,8 @@ namespace Cuidacoches.EditorTools
         private static readonly Vector2 Center = new Vector2(3.5f, 64f);
         private const float HalfSpanX = 105f;
         private const float HalfSpanZ = 104f;
-        private const float LaneOffset = 3.0f;       // Mano derecha en avenidas de 12 m
-        private const float RingLaneOffset = 2.6f;   // Mano derecha en anillo de 11 m
+        private const float LaneOffset = 2.40f;      // Mano derecha en avenidas de 12 m (estacionados van a 4.85 m)
+        private const float RingLaneOffset = 2.40f;  // Mano derecha en anillo exterior de 11 m
         private const float RoundaboutR = 13.5f;     // Radio de circulación en la rotonda
 
         [MenuItem("Cuidacoches/Fase 4/Build Hito 22 Road Navigation Graph")]
@@ -50,6 +51,23 @@ namespace Cuidacoches.EditorTools
 
             var allNodes = new List<RoadWaypointNode>();
 
+            // Desactivar el spawner de tráfico heredado de TrafficLightIntersection_Corner que metía autos en el pasto de la rotonda
+            var legacyCorner = GameObject.Find("TrafficLightIntersection_Corner");
+            if (legacyCorner != null)
+            {
+                var legacyTl = legacyCorner.GetComponent<TrafficLightIntersection>();
+                if (legacyTl != null)
+                {
+                    var so = new SerializedObject(legacyTl);
+                    var prefabsProp = so.FindProperty("trafficCarPrefabs");
+                    if (prefabsProp != null)
+                    {
+                        prefabsProp.ClearArray();
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                }
+            }
+
             // Buscar los 4 semáforos de la rotonda
             var lightNW = FindLight("TrafficLight_Roundabout_NW");
             var lightNE = FindLight("TrafficLight_Roundabout_NE");
@@ -61,202 +79,202 @@ namespace Cuidacoches.EditorTools
             var rot = new RoadWaypointNode[12];
             for (int i = 0; i < 12; i++)
             {
-                float angleDeg = i * 30f;
-                float rad = angleDeg * Mathf.Deg2Rad;
+                float rad = (i * 30f) * Mathf.Deg2Rad;
                 Vector3 pos = new Vector3(
                     Center.x + Mathf.Cos(rad) * RoundaboutR,
                     0.05f,
                     Center.y + Mathf.Sin(rad) * RoundaboutR);
-                rot[i] = CreateNode(grpRot, $"Rot_{i:00}", pos, 7.2f, false, true, null, allNodes);
+                rot[i] = CreateNode(grpRot, $"Rot_{i:00}", pos, 6.8f, false, true, null, allNodes);
             }
             for (int i = 0; i < 12; i++)
             {
                 rot[i].AddNextNode(rot[(i + 1) % 12]);
             }
 
-            // Puntos de entrada/salida en la rotonda (antihorario):
-            // Oeste entra a rot[7] (210°), sale desde rot[5] (150°) hacia Oeste
-            // Sur entra a rot[10] (300°), sale desde rot[8] (240°) hacia Sur
-            // Este entra a rot[1] (30°), sale desde rot[11] (330°) hacia Este
-            // Norte entra a rot[4] (120°), sale desde rot[2] (60°) hacia Norte
+            float minX = Center.x - HalfSpanX; // -101.5
+            float maxX = Center.x + HalfSpanX; // 108.5
+            float minZ = Center.y - HalfSpanZ; // -40.0
+            float maxZ = Center.y + HalfSpanZ; // 168.0
 
-            float minX = Center.x - HalfSpanX;
-            float maxX = Center.x + HalfSpanX;
-            float minZ = Center.y - HalfSpanZ;
-            float maxZ = Center.y + HalfSpanZ;
+            float oMinX = minX - RingLaneOffset; // -103.9
+            float oMaxX = maxX + RingLaneOffset; // 110.9
+            float oMinZ = minZ - RingLaneOffset; // -42.4
+            float oMaxZ = maxZ + RingLaneOffset; // 170.4
 
-            // 2. AVENIDAS PRINCIPALES (4 ramas, ida y vuelta mano derecha)
+            float iMinX = minX + RingLaneOffset; // -99.1
+            float iMaxX = maxX - RingLaneOffset; // 106.1
+            float iMinZ = minZ + RingLaneOffset; // -37.6
+            float iMaxZ = maxZ - RingLaneOffset; // 165.6
+
+            // 2. AVENIDAS PRINCIPALES (4 ramas, mano derecha estricta en offset = 2.40 m)
             var grpAv = CreateGroup(root, "02_Avenues_2Lane");
 
-            // --- Rama OESTE ---
-            // Inbound (hacia Este, carril sur z = Center.y - LaneOffset)
+            // --- Rama OESTE (z_in = 61.60 hacia Este, z_out = 66.40 hacia Oeste) ---
             var avW_In = BuildChain(grpAv, "AvW_In", new Vector3[]
             {
-                new Vector3(minX + 12f, 0.05f, Center.y - LaneOffset),
-                new Vector3(Center.x - 62f, 0.05f, Center.y - LaneOffset),
-                new Vector3(Center.x - 36f, 0.05f, Center.y - LaneOffset),
-                new Vector3(Center.x - 23.5f, 0.05f, Center.y - LaneOffset) // StopLine Oeste
-            }, 9.5f, allNodes);
-            avW_In[avW_In.Length - 1].Configure("AvW_In_Stop", 8.0f, true, false, lightSW);
+                new Vector3(minX + 10.5f, 0.05f, Center.y - LaneOffset),
+                new Vector3(Center.x - 72f, 0.05f, Center.y - LaneOffset),
+                new Vector3(Center.x - 46f, 0.05f, Center.y - LaneOffset),
+                new Vector3(Center.x - 23.5f, 0.05f, Center.y - LaneOffset)
+            }, 9.0f, allNodes);
+            avW_In[avW_In.Length - 1].Configure("AvW_In_Stop", 7.5f, true, false, lightSW);
             avW_In[avW_In.Length - 1].AddNextNode(rot[7]);
 
-            // Outbound (hacia Oeste, carril norte z = Center.y + LaneOffset)
             var avW_Out = BuildChain(grpAv, "AvW_Out", new Vector3[]
             {
-                new Vector3(Center.x - 24f, 0.05f, Center.y + LaneOffset),
-                new Vector3(Center.x - 58f, 0.05f, Center.y + LaneOffset),
-                new Vector3(minX + 12f, 0.05f, Center.y + LaneOffset)
-            }, 9.5f, allNodes);
+                new Vector3(Center.x - 22f, 0.05f, Center.y + LaneOffset),
+                new Vector3(Center.x - 52f, 0.05f, Center.y + LaneOffset),
+                new Vector3(Center.x - 82f, 0.05f, Center.y + LaneOffset),
+                new Vector3(iMinX, 0.05f, Center.y + LaneOffset) // Exactamente sobre el anillo Oeste
+            }, 9.0f, allNodes);
             rot[5].AddNextNode(avW_Out[0]);
 
-            // --- Rama ESTE ---
-            // Inbound (hacia Oeste, carril norte z = Center.y + LaneOffset)
+            // --- Rama ESTE (z_in = 66.40 hacia Oeste, z_out = 61.60 hacia Este) ---
             var avE_In = BuildChain(grpAv, "AvE_In", new Vector3[]
             {
-                new Vector3(maxX - 12f, 0.05f, Center.y + LaneOffset),
-                new Vector3(Center.x + 62f, 0.05f, Center.y + LaneOffset),
-                new Vector3(Center.x + 36f, 0.05f, Center.y + LaneOffset),
-                new Vector3(Center.x + 23.5f, 0.05f, Center.y + LaneOffset) // StopLine Este
-            }, 9.5f, allNodes);
-            avE_In[avE_In.Length - 1].Configure("AvE_In_Stop", 8.0f, true, false, lightNE);
+                new Vector3(maxX - 10.5f, 0.05f, Center.y + LaneOffset),
+                new Vector3(Center.x + 72f, 0.05f, Center.y + LaneOffset),
+                new Vector3(Center.x + 46f, 0.05f, Center.y + LaneOffset),
+                new Vector3(Center.x + 23.5f, 0.05f, Center.y + LaneOffset)
+            }, 9.0f, allNodes);
+            avE_In[avE_In.Length - 1].Configure("AvE_In_Stop", 7.5f, true, false, lightNE);
             avE_In[avE_In.Length - 1].AddNextNode(rot[1]);
 
-            // Outbound (hacia Este, carril sur z = Center.y - LaneOffset)
             var avE_Out = BuildChain(grpAv, "AvE_Out", new Vector3[]
             {
-                new Vector3(Center.x + 24f, 0.05f, Center.y - LaneOffset),
-                new Vector3(Center.x + 58f, 0.05f, Center.y - LaneOffset),
-                new Vector3(maxX - 12f, 0.05f, Center.y - LaneOffset)
-            }, 9.5f, allNodes);
+                new Vector3(Center.x + 22f, 0.05f, Center.y - LaneOffset),
+                new Vector3(Center.x + 52f, 0.05f, Center.y - LaneOffset),
+                new Vector3(Center.x + 82f, 0.05f, Center.y - LaneOffset),
+                new Vector3(iMaxX, 0.05f, Center.y - LaneOffset) // Exactamente sobre el anillo Este
+            }, 9.0f, allNodes);
             rot[11].AddNextNode(avE_Out[0]);
 
-            // --- Rama SUR ---
-            // Inbound (hacia Norte, carril este x = Center.x + LaneOffset)
+            // --- Rama SUR (x_in = 5.90 hacia Norte, x_out = 1.10 hacia Sur) ---
             var avS_In = BuildChain(grpAv, "AvS_In", new Vector3[]
             {
-                new Vector3(Center.x + LaneOffset, 0.05f, minZ + 12f),
-                new Vector3(Center.x + LaneOffset, 0.05f, Center.y - 60f),
-                new Vector3(Center.x + LaneOffset, 0.05f, Center.y - 34f),
-                new Vector3(Center.x + LaneOffset, 0.05f, Center.y - 23.5f) // StopLine Sur
-            }, 9.5f, allNodes);
-            avS_In[avS_In.Length - 1].Configure("AvS_In_Stop", 8.0f, true, false, lightSE);
+                new Vector3(Center.x + LaneOffset, 0.05f, minZ + 10.5f),
+                new Vector3(Center.x + LaneOffset, 0.05f, Center.y - 72f),
+                new Vector3(Center.x + LaneOffset, 0.05f, Center.y - 46f),
+                new Vector3(Center.x + LaneOffset, 0.05f, Center.y - 23.5f)
+            }, 9.0f, allNodes);
+            avS_In[avS_In.Length - 1].Configure("AvS_In_Stop", 7.5f, true, false, lightSE);
             avS_In[avS_In.Length - 1].AddNextNode(rot[10]);
 
-            // Outbound (hacia Sur, carril oeste x = Center.x - LaneOffset)
             var avS_Out = BuildChain(grpAv, "AvS_Out", new Vector3[]
             {
-                new Vector3(Center.x - LaneOffset, 0.05f, Center.y - 24f),
-                new Vector3(Center.x - LaneOffset, 0.05f, Center.y - 58f),
-                new Vector3(Center.x - LaneOffset, 0.05f, minZ + 12f)
-            }, 9.5f, allNodes);
+                new Vector3(Center.x - LaneOffset, 0.05f, Center.y - 22f),
+                new Vector3(Center.x - LaneOffset, 0.05f, Center.y - 52f),
+                new Vector3(Center.x - LaneOffset, 0.05f, Center.y - 82f),
+                new Vector3(Center.x - LaneOffset, 0.05f, iMinZ) // Exactamente sobre el anillo Sur
+            }, 9.0f, allNodes);
             rot[8].AddNextNode(avS_Out[0]);
 
-            // --- Rama NORTE ---
-            // Inbound (hacia Sur, carril oeste x = Center.x - LaneOffset)
+            // --- Rama NORTE (x_in = 1.10 hacia Sur, x_out = 5.90 hacia Norte) ---
             var avN_In = BuildChain(grpAv, "AvN_In", new Vector3[]
             {
-                new Vector3(Center.x - LaneOffset, 0.05f, maxZ - 12f),
-                new Vector3(Center.x - LaneOffset, 0.05f, Center.y + 60f),
-                new Vector3(Center.x - LaneOffset, 0.05f, Center.y + 34f),
-                new Vector3(Center.x - LaneOffset, 0.05f, Center.y + 23.5f) // StopLine Norte
-            }, 9.5f, allNodes);
-            avN_In[avN_In.Length - 1].Configure("AvN_In_Stop", 8.0f, true, false, lightNW);
+                new Vector3(Center.x - LaneOffset, 0.05f, maxZ - 10.5f),
+                new Vector3(Center.x - LaneOffset, 0.05f, Center.y + 72f),
+                new Vector3(Center.x - LaneOffset, 0.05f, Center.y + 46f),
+                new Vector3(Center.x - LaneOffset, 0.05f, Center.y + 23.5f)
+            }, 9.0f, allNodes);
+            avN_In[avN_In.Length - 1].Configure("AvN_In_Stop", 7.5f, true, false, lightNW);
             avN_In[avN_In.Length - 1].AddNextNode(rot[4]);
 
-            // Outbound (hacia Norte, carril este x = Center.x + LaneOffset)
             var avN_Out = BuildChain(grpAv, "AvN_Out", new Vector3[]
             {
-                new Vector3(Center.x + LaneOffset, 0.05f, Center.y + 24f),
-                new Vector3(Center.x + LaneOffset, 0.05f, Center.y + 58f),
-                new Vector3(Center.x + LaneOffset, 0.05f, maxZ - 12f)
-            }, 9.5f, allNodes);
+                new Vector3(Center.x + LaneOffset, 0.05f, Center.y + 22f),
+                new Vector3(Center.x + LaneOffset, 0.05f, Center.y + 52f),
+                new Vector3(Center.x + LaneOffset, 0.05f, Center.y + 82f),
+                new Vector3(Center.x + LaneOffset, 0.05f, iMaxZ) // Exactamente sobre el anillo Norte
+            }, 9.0f, allNodes);
             rot[2].AddNextNode(avN_Out[0]);
 
-            // 3. ANILLO PERIMETRAL EXTERIOR (2 carriles: bucle exterior horario + bucle interior antihorario)
+            // 3. ANILLO PERIMETRAL EXTERIOR (2 manos con nodos exactos en cada boca en T — 0 diagonales!)
             var grpRing = CreateGroup(root, "03_OuterRing_2Lane");
 
-            // Bucle horario (carril derecho exterior): Norte va Este, Este va Sur, Sur va Oeste, Oeste va Norte
-            float oMinX = minX - RingLaneOffset;
-            float oMaxX = maxX + RingLaneOffset;
-            float oMinZ = minZ - RingLaneOffset;
-            float oMaxZ = maxZ + RingLaneOffset;
-
+            // Bucle HORARIO (carril exterior): Norte->Este, Este->Sur, Sur->Oeste, Oeste->Norte
             var ringCW = BuildChain(grpRing, "RingCW", new Vector3[]
             {
-                new Vector3(oMinX + 6f, 0.05f, oMaxZ),              // 0 NW
-                new Vector3(Center.x - 50f, 0.05f, oMaxZ),          // 1
-                new Vector3(Center.x - LaneOffset, 0.05f, oMaxZ),   // 2 N junction
-                new Vector3(Center.x + 50f, 0.05f, oMaxZ),          // 3
-                new Vector3(oMaxX - 6f, 0.05f, oMaxZ),              // 4 NE
-                new Vector3(oMaxX, 0.05f, oMaxZ - 6f),              // 5 NE turn
-                new Vector3(oMaxX, 0.05f, Center.y + 50f),          // 6
-                new Vector3(oMaxX, 0.05f, Center.y + LaneOffset),   // 7 E junction
-                new Vector3(oMaxX, 0.05f, Center.y - 50f),          // 8
-                new Vector3(oMaxX, 0.05f, oMinZ + 6f),              // 9 SE
-                new Vector3(oMaxX - 6f, 0.05f, oMinZ),              // 10 SE turn
-                new Vector3(Center.x + 50f, 0.05f, oMinZ),          // 11
-                new Vector3(Center.x + LaneOffset, 0.05f, oMinZ),   // 12 S junction
-                new Vector3(Center.x - 50f, 0.05f, oMinZ),          // 13
-                new Vector3(oMinX + 6f, 0.05f, oMinZ),              // 14 SW
-                new Vector3(oMinX, 0.05f, oMinZ + 6f),              // 15 SW turn
-                new Vector3(oMinX, 0.05f, Center.y - 50f),          // 16
-                new Vector3(oMinX, 0.05f, Center.y - LaneOffset),   // 17 W junction
-                new Vector3(oMinX, 0.05f, Center.y + 50f),          // 18
-                new Vector3(oMinX, 0.05f, oMaxZ - 6f)               // 19 NW turn
-            }, 10.0f, allNodes);
+                new Vector3(oMinX + 6f, 0.05f, oMaxZ),               // 0 NW
+                new Vector3(Center.x - 52f, 0.05f, oMaxZ),           // 1
+                new Vector3(Center.x - LaneOffset, 0.05f, oMaxZ),    // 2 N-T entrada avN_In
+                new Vector3(Center.x + 10f, 0.05f, oMaxZ),           // 3 N-T salida avN_Out -> Este
+                new Vector3(Center.x + 56f, 0.05f, oMaxZ),           // 4
+                new Vector3(oMaxX - 6f, 0.05f, oMaxZ),               // 5 NE
+                new Vector3(oMaxX, 0.05f, oMaxZ - 6f),               // 6 NE giro
+                new Vector3(oMaxX, 0.05f, Center.y + 52f),           // 7
+                new Vector3(oMaxX, 0.05f, Center.y + LaneOffset),    // 8 E-T entrada avE_In
+                new Vector3(oMaxX, 0.05f, Center.y - 10f),           // 9 E-T salida avE_Out -> Sur
+                new Vector3(oMaxX, 0.05f, Center.y - 56f),           // 10
+                new Vector3(oMaxX, 0.05f, oMinZ + 6f),               // 11 SE
+                new Vector3(oMaxX - 6f, 0.05f, oMinZ),               // 12 SE giro
+                new Vector3(Center.x + 52f, 0.05f, oMinZ),           // 13
+                new Vector3(Center.x + LaneOffset, 0.05f, oMinZ),    // 14 S-T entrada avS_In
+                new Vector3(Center.x - 10f, 0.05f, oMinZ),           // 15 S-T salida avS_Out -> Oeste
+                new Vector3(Center.x - 56f, 0.05f, oMinZ),           // 16
+                new Vector3(oMinX + 6f, 0.05f, oMinZ),               // 17 SW
+                new Vector3(oMinX, 0.05f, oMinZ + 6f),               // 18 SW giro
+                new Vector3(oMinX, 0.05f, Center.y - 52f),           // 19
+                new Vector3(oMinX, 0.05f, Center.y - LaneOffset),    // 20 W-T entrada avW_In
+                new Vector3(oMinX, 0.05f, Center.y + 10f),           // 21 W-T salida avW_Out -> Norte
+                new Vector3(oMinX, 0.05f, Center.y + 56f),           // 22
+                new Vector3(oMinX, 0.05f, oMaxZ - 6f)                // 23 NW giro
+            }, 9.5f, allNodes);
             ringCW[ringCW.Length - 1].AddNextNode(ringCW[0]);
 
-            // Conectar salidas de las 4 avenidas al Anillo y entradas desde el Anillo a las 4 avenidas
+            // Entradas desde RingCW a las 4 avenidas (giro limpio de 90° a la derecha)
             ringCW[2].AddNextNode(avN_In[0]);
-            ringCW[7].AddNextNode(avE_In[0]);
-            ringCW[12].AddNextNode(avS_In[0]);
-            ringCW[17].AddNextNode(avW_In[0]);
+            ringCW[8].AddNextNode(avE_In[0]);
+            ringCW[14].AddNextNode(avS_In[0]);
+            ringCW[20].AddNextNode(avW_In[0]);
 
+            // Salidas desde las 4 avenidas hacia RingCW (nodos a solo ~8 m en el cruce exacto!)
             avN_Out[avN_Out.Length - 1].AddNextNode(ringCW[3]);
-            avE_Out[avE_Out.Length - 1].AddNextNode(ringCW[8]);
-            avS_Out[avS_Out.Length - 1].AddNextNode(ringCW[13]);
-            avW_Out[avW_Out.Length - 1].AddNextNode(ringCW[18]);
+            avE_Out[avE_Out.Length - 1].AddNextNode(ringCW[9]);
+            avS_Out[avS_Out.Length - 1].AddNextNode(ringCW[15]);
+            avW_Out[avW_Out.Length - 1].AddNextNode(ringCW[21]);
 
-            // Bucle antihorario (carril interior): Norte va Oeste, Oeste va Sur, Sur va Este, Este va Norte
-            float iMinX = minX + RingLaneOffset;
-            float iMaxX = maxX - RingLaneOffset;
-            float iMinZ = minZ + RingLaneOffset;
-            float iMaxZ = maxZ - RingLaneOffset;
-
+            // Bucle ANTIHORARIO (carril interior): Norte->Oeste, Oeste->Sur, Sur->Este, Este->Norte
             var ringCCW = BuildChain(grpRing, "RingCCW", new Vector3[]
             {
-                new Vector3(iMaxX - 6f, 0.05f, iMaxZ),              // 0 NE
-                new Vector3(Center.x + 50f, 0.05f, iMaxZ),          // 1
-                new Vector3(Center.x - LaneOffset, 0.05f, iMaxZ),   // 2 N junction
-                new Vector3(Center.x - 50f, 0.05f, iMaxZ),          // 3
-                new Vector3(iMinX + 6f, 0.05f, iMaxZ),              // 4 NW
-                new Vector3(iMinX, 0.05f, iMaxZ - 6f),              // 5 NW turn
-                new Vector3(iMinX, 0.05f, Center.y + 50f),          // 6
-                new Vector3(iMinX, 0.05f, Center.y - LaneOffset),   // 7 W junction
-                new Vector3(iMinX, 0.05f, Center.y - 50f),          // 8
-                new Vector3(iMinX, 0.05f, iMinZ + 6f),              // 9 SW
-                new Vector3(iMinX + 6f, 0.05f, iMinZ),              // 10 SW turn
-                new Vector3(Center.x - 50f, 0.05f, iMinZ),          // 11
-                new Vector3(Center.x + LaneOffset, 0.05f, iMinZ),   // 12 S junction
-                new Vector3(Center.x + 50f, 0.05f, iMinZ),          // 13
-                new Vector3(iMaxX - 6f, 0.05f, iMinZ),              // 14 SE
-                new Vector3(iMaxX, 0.05f, iMinZ + 6f),              // 15 SE turn
-                new Vector3(iMaxX, 0.05f, Center.y - 50f),          // 16
-                new Vector3(iMaxX, 0.05f, Center.y + LaneOffset),   // 17 E junction
-                new Vector3(iMaxX, 0.05f, Center.y + 50f),          // 18
-                new Vector3(iMaxX, 0.05f, iMaxZ - 6f)               // 19 NE turn
-            }, 10.0f, allNodes);
+                new Vector3(iMaxX - 6f, 0.05f, iMaxZ),               // 0 NE
+                new Vector3(Center.x + 52f, 0.05f, iMaxZ),           // 1
+                new Vector3(Center.x - LaneOffset, 0.05f, iMaxZ),    // 2 N-T entrada avN_In
+                new Vector3(Center.x - 10f, 0.05f, iMaxZ),           // 3 N-T salida avN_Out -> Oeste
+                new Vector3(Center.x - 56f, 0.05f, iMaxZ),           // 4
+                new Vector3(iMinX + 6f, 0.05f, iMaxZ),               // 5 NW
+                new Vector3(iMinX, 0.05f, iMaxZ - 6f),               // 6 NW giro
+                new Vector3(iMinX, 0.05f, Center.y + 52f),           // 7
+                new Vector3(iMinX, 0.05f, Center.y - LaneOffset),    // 8 W-T entrada avW_In
+                new Vector3(iMinX, 0.05f, Center.y - 10f),           // 9 W-T salida avW_Out -> Sur
+                new Vector3(iMinX, 0.05f, Center.y - 56f),           // 10
+                new Vector3(iMinX, 0.05f, iMinZ + 6f),               // 11 SW
+                new Vector3(iMinX + 6f, 0.05f, iMinZ),               // 12 SW giro
+                new Vector3(Center.x - 52f, 0.05f, iMinZ),           // 13
+                new Vector3(Center.x + LaneOffset, 0.05f, iMinZ),    // 14 S-T entrada avS_In
+                new Vector3(Center.x + 10f, 0.05f, iMinZ),           // 15 S-T salida avS_Out -> Este
+                new Vector3(Center.x + 56f, 0.05f, iMinZ),           // 16
+                new Vector3(iMaxX - 6f, 0.05f, iMinZ),               // 17 SE
+                new Vector3(iMaxX, 0.05f, iMinZ + 6f),               // 18 SE giro
+                new Vector3(iMaxX, 0.05f, Center.y - 52f),           // 19
+                new Vector3(iMaxX, 0.05f, Center.y + LaneOffset),    // 20 E-T entrada avE_In
+                new Vector3(iMaxX, 0.05f, Center.y + 10f),           // 21 E-T salida avE_Out -> Norte
+                new Vector3(iMaxX, 0.05f, Center.y + 56f),           // 22
+                new Vector3(iMaxX, 0.05f, iMaxZ - 6f)                // 23 NE giro
+            }, 9.5f, allNodes);
             ringCCW[ringCCW.Length - 1].AddNextNode(ringCCW[0]);
 
+            // Entradas desde RingCCW a las 4 avenidas
             ringCCW[2].AddNextNode(avN_In[0]);
-            ringCCW[7].AddNextNode(avW_In[0]);
-            ringCCW[12].AddNextNode(avS_In[0]);
-            ringCCW[17].AddNextNode(avE_In[0]);
+            ringCCW[8].AddNextNode(avW_In[0]);
+            ringCCW[14].AddNextNode(avS_In[0]);
+            ringCCW[20].AddNextNode(avE_In[0]);
 
+            // Salidas desde las 4 avenidas hacia RingCCW (nodos a solo ~8 m en el cruce exacto!)
             avN_Out[avN_Out.Length - 1].AddNextNode(ringCCW[3]);
-            avW_Out[avW_Out.Length - 1].AddNextNode(ringCCW[8]);
-            avS_Out[avS_Out.Length - 1].AddNextNode(ringCCW[13]);
-            avE_Out[avE_Out.Length - 1].AddNextNode(ringCCW[18]);
+            avW_Out[avW_Out.Length - 1].AddNextNode(ringCCW[9]);
+            avS_Out[avS_Out.Length - 1].AddNextNode(ringCCW[15]);
+            avE_Out[avE_Out.Length - 1].AddNextNode(ringCCW[21]);
 
             // 4. Configurar RoadTrafficManager con prefabs reales de autos
             var manager = root.AddComponent<RoadTrafficManager>();
@@ -264,12 +282,12 @@ namespace Cuidacoches.EditorTools
             AddPrefabIfExists(prefabs, "Assets/_Project/Prefabs/Vehicles/Car_Compact.prefab");
             AddPrefabIfExists(prefabs, "Assets/_Project/Prefabs/Vehicles/Car_Sedan.prefab");
             AddPrefabIfExists(prefabs, "Assets/_Project/Prefabs/Vehicles/Car_SUV.prefab");
-            manager.Configure(prefabs.ToArray(), allNodes, 16);
+            manager.Configure(prefabs.ToArray(), allNodes, 18);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
 
-            return $"OK: {RootName} construido con {allNodes.Count} nodos (rotonda + cruz + anillo 2 manos) y {prefabs.Count} prefabs de autos (target=16).";
+            return $"OK: {RootName} reconstruido con {allNodes.Count} nodos (0 diagonales, mano derecha a 2.40 m, target=18 autos).";
         }
 
         private static RoadWaypointNode[] BuildChain(GameObject parent, string prefix, Vector3[] points, float speed, List<RoadWaypointNode> allNodes)

@@ -5,16 +5,17 @@ namespace Cuidacoches.Gameplay.Vehicles
 {
     /// <summary>
     /// Agente de tránsito IA que navega continuamente por el grafo RoadWaypointNode
-    /// con giros suaves, frenado ante semáforos en rojo, colas ordenadas detrás de
-    /// otros autos y respeto al jugador.
+    /// siguiendo estrictamente los carriles (mano derecha), con giros suaves sin cortar
+    /// esquinas, frenado ante semáforos en rojo, colas ordenadas detrás de otros autos
+    /// y respeto al jugador.
     /// </summary>
     public class RoadTrafficAgent : MonoBehaviour
     {
-        [SerializeField] private float acceleration = 4.8f;
-        [SerializeField] private float brakeDeceleration = 11.0f;
-        [SerializeField] private float turnSpeedDegrees = 125f;
-        [SerializeField] private float arriveDistance = 2.2f;
-        [SerializeField] private float safeFollowDistance = 7.8f;
+        [SerializeField] private float acceleration = 5.2f;
+        [SerializeField] private float brakeDeceleration = 12.5f;
+        [SerializeField] private float turnSpeedDegrees = 210f;
+        [SerializeField] private float arriveDistance = 1.8f;
+        [SerializeField] private float safeFollowDistance = 8.2f;
         [SerializeField] private float playerYieldDistance = 6.5f;
 
         private RoadWaypointNode _currentNode;
@@ -36,10 +37,11 @@ namespace Cuidacoches.Gameplay.Vehicles
 
             if (_currentNode != null)
             {
-                transform.position = _currentNode.transform.position;
+                Vector3 p = _currentNode.transform.position;
+                transform.position = new Vector3(p.x, 0.02f, p.z);
                 if (_targetNode != null)
                 {
-                    Vector3 flatDir = _targetNode.transform.position - _currentNode.transform.position;
+                    Vector3 flatDir = _targetNode.transform.position - p;
                     flatDir.y = 0f;
                     if (flatDir.sqrMagnitude > 0.01f)
                     {
@@ -62,27 +64,44 @@ namespace Cuidacoches.Gameplay.Vehicles
             toTarget.y = 0f;
             float distToTarget = toTarget.magnitude;
 
-            // Determinar velocidad deseada según semáforo, auto adelante y jugador
             float desiredSpeed = _targetNode.SpeedLimit;
 
-            if (_targetNode.IsStopLine && !_targetNode.CanProceed() && distToTarget < 11f)
+            // Reducir velocidad en curvas cerradas para mantenerse dentro del carril
+            if (distToTarget > 0.25f)
             {
-                if (distToTarget < 3.5f) desiredSpeed = 0f;
-                else desiredSpeed = Mathf.Min(desiredSpeed, (distToTarget - 3.0f) * 0.9f);
+                Vector3 curFwd = transform.forward;
+                curFwd.y = 0f;
+                if (curFwd.sqrMagnitude > 0.001f)
+                {
+                    float angle = Vector3.Angle(curFwd.normalized, toTarget / distToTarget);
+                    if (angle > 22f)
+                    {
+                        float cornerFactor = Mathf.Lerp(1f, 0.48f, Mathf.Clamp01((angle - 22f) / 65f));
+                        desiredSpeed *= cornerFactor;
+                    }
+                }
             }
 
+            // Frenado progresivo ante línea de detención en rojo/amarillo
+            if (_targetNode.IsStopLine && !_targetNode.CanProceed() && distToTarget < 12f)
+            {
+                if (distToTarget < 3.2f) desiredSpeed = 0f;
+                else desiredSpeed = Mathf.Min(desiredSpeed, (distToTarget - 2.8f) * 0.85f);
+            }
+
+            // Colas ordenadas detrás de otro vehículo en el mismo carril
             if (HasBlockingVehicleAhead(out float blockerDist))
             {
                 if (blockerDist <= safeFollowDistance * 0.72f) desiredSpeed = 0f;
                 else desiredSpeed = Mathf.Min(desiredSpeed, (blockerDist - safeFollowDistance * 0.65f) * 1.1f);
             }
 
+            // Ceder paso al jugador si cruza delante
             if (HasPlayerAhead())
             {
                 desiredSpeed = 0f;
             }
 
-            // Acelerar o frenar suavemente
             float rate = desiredSpeed < _currentSpeed ? brakeDeceleration : acceleration;
             _currentSpeed = Mathf.MoveTowards(_currentSpeed, Mathf.Max(0f, desiredSpeed), rate * deltaTime);
 
@@ -90,22 +109,24 @@ namespace Cuidacoches.Gameplay.Vehicles
             if (distToTarget > 0.15f)
             {
                 Quaternion desiredRot = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
-                float speedTurnFactor = Mathf.Clamp01(_currentSpeed / 3.5f);
+                float speedTurnFactor = Mathf.Clamp01(_currentSpeed / 3.0f);
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation,
                     desiredRot,
-                    turnSpeedDegrees * Mathf.Max(0.35f, speedTurnFactor) * deltaTime);
+                    turnSpeedDegrees * Mathf.Max(0.45f, speedTurnFactor) * deltaTime);
             }
 
-            // Avanzar en la dirección actual (curvas reales, nunca teletransporte)
+            // Avanzar sobre el asfalto (Y fija en 0.02)
             Vector3 forward = transform.forward;
             forward.y = 0f;
             if (forward.sqrMagnitude > 0.0001f)
             {
-                transform.position += forward.normalized * (_currentSpeed * deltaTime);
+                Vector3 nextPos = transform.position + forward.normalized * (_currentSpeed * deltaTime);
+                nextPos.y = 0.02f;
+                transform.position = nextPos;
             }
 
-            // Al llegar al nodo objetivo, pasar al siguiente
+            // Al llegar al nodo objetivo, elegir el siguiente tramo
             if (distToTarget <= arriveDistance)
             {
                 if (_targetNode.IsStopLine && !_targetNode.CanProceed())
@@ -141,10 +162,10 @@ namespace Cuidacoches.Gameplay.Vehicles
 
                 Vector3 dirToOther = delta / dist;
                 float forwardDot = Vector3.Dot(myFwd, dirToOther);
-                if (forwardDot < 0.72f) continue; // Solo autos en nuestro cono frontal
+                if (forwardDot < 0.72f) continue;
 
                 float lateral = Mathf.Abs(Vector3.Dot(Vector3.Cross(Vector3.up, myFwd), delta));
-                if (lateral > 2.3f) continue; // Ignorar autos del carril contrario
+                if (lateral > 2.1f) continue;
 
                 if (dist < nearestDist) nearestDist = dist;
             }
