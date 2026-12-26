@@ -24,6 +24,31 @@ namespace Cuidacoches.Gameplay.Vehicles
             streetZone = zone;
         }
 
+        public void ConfigureLimits(float intervalSeconds, int maxWaiting, int maxActive)
+        {
+            spawnIntervalSeconds = Mathf.Max(0.5f, intervalSeconds);
+            maxWaitingCars = Mathf.Max(1, maxWaiting);
+            maxActiveCars = Mathf.Max(1, maxActive);
+        }
+
+        public void GetEffectiveSpawnLimits(
+            float trafficMult,
+            out int effectiveMaxWaiting,
+            out int effectiveMaxActive,
+            out float effectiveInterval)
+        {
+            float scaleMult = Mathf.Max(1f, trafficMult);
+            effectiveMaxWaiting = Mathf.Clamp(
+                Mathf.RoundToInt(maxWaitingCars * Mathf.Sqrt(scaleMult)),
+                maxWaitingCars,
+                4);
+            effectiveMaxActive = Mathf.Clamp(
+                Mathf.RoundToInt(maxActiveCars * scaleMult),
+                maxActiveCars,
+                14);
+            effectiveInterval = Mathf.Max(2.0f, spawnIntervalSeconds / Mathf.Max(0.1f, trafficMult));
+        }
+
         private void Start()
         {
             _spawnTimer = spawnIntervalSeconds * 0.75f;
@@ -33,11 +58,17 @@ namespace Cuidacoches.Gameplay.Vehicles
         {
             PruneDestroyed();
             if (streetZone == null || streetZone.Config == null) return;
-            if (_activeCars.Count >= maxActiveCars) return;
-            if (CountWaitingCars() >= maxWaitingCars) return;
 
-            float trafficMult = CityEventSystem.GetTrafficMultiplierForZone(streetZone.ZoneId);
-            float effectiveInterval = spawnIntervalSeconds / Mathf.Max(0.1f, trafficMult);
+            string neighborhoodId = streetZone.Config.NeighborhoodId;
+            float trafficMult = !string.IsNullOrEmpty(neighborhoodId)
+                ? CityEventSystem.GetTrafficMultiplierForZone(streetZone.ZoneId, neighborhoodId)
+                : CityEventSystem.GetTrafficMultiplierForZone(streetZone.ZoneId);
+
+            GetEffectiveSpawnLimits(trafficMult, out int effectiveMaxWaiting, out int effectiveMaxActive, out float effectiveInterval);
+
+            if (_activeCars.Count >= effectiveMaxActive) return;
+            if (CountWaitingCars() >= effectiveMaxWaiting) return;
+
             _spawnTimer += Time.deltaTime;
             if (_spawnTimer >= effectiveInterval)
             {
