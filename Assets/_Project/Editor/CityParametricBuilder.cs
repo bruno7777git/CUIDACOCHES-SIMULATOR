@@ -20,6 +20,7 @@ namespace Cuidacoches.EditorTools
     /// Builder maestro 100% idempotente para reconstruir Neighborhood_01.unity a partir
     /// de la única fuente de verdad matemática CityLayoutSpec.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class CityParametricBuilder
     {
         private const string RootName = "CityParametric_Root";
@@ -1793,38 +1794,38 @@ namespace Cuidacoches.EditorTools
             }
 
             // Carteles existentes de locales/barrios
-            moved += MoveIfExists("Sign_CafeteriaUrbana", new Vector3(-40.8f, 4.0f, 21.5f), 270f);
+            moved += MoveIfExists("Sign_CafeteriaUrbana", new Vector3(-41.9f, 3.6f, 23.0f), 270f);
             moved += MoveIfExists("Sign_Comisaria", new Vector3(-7.6f, 4.5f, 66.0f), 270f);
             moved += MoveIfExists("Sign_Contacto", new Vector3(-40.8f, 4.0f, 37.5f), 270f);
             moved += MoveIfExists("Sign_Feria", new Vector3(-84.0f, 3.8f, 25.5f), 270f);
             moved += MoveIfExists("Sign_KioscoReducidor", new Vector3(-67.5f, 3.8f, -55.8f), 180f);
             moved += MoveIfExists("Sign_Garito", new Vector3(-78.5f, 3.8f, -55.8f), 180f);
-            moved += MoveIfExists("Sign_Boliche", new Vector3(-27.8f, 4.0f, -22.0f), 90f);
-            moved += MoveIfExists("Sign_Estadio", new Vector3(64.0f, 5.2f, -49.5f), 90f);
-            moved += MoveIfExists("Sign_Peligroso", new Vector3(-48.0f, 5.0f, -8.5f), 180f);
+            moved += MoveIfExists("Sign_Boliche", new Vector3(-27.2f, 4.2f, -22.0f), 90f);
+            moved += MoveIfExists("Sign_Estadio", new Vector3(60.8f, 8.2f, -49.5f), 90f);
+            moved += MoveIfExists("Sign_Peligroso", new Vector3(-48.0f, 4.5f, -7.2f), 180f);
             moved += MoveIfExists("Sign_Ricos", new Vector3(48.0f, 5.0f, 8.5f), 0f);
 
             // Defensores, Líderes, Brokers
-            moved += MoveIfExists("Defender_Cuadra2", new Vector3(-60.4f, SidewalkTopY + 0.1f, 25.5f), 90f);
+            moved += MoveNpcIfExists("Defender_Cuadra2", new Vector3(-60.4f, SidewalkTopY + 0.1f, 25.5f), 90f);
             moved += MoveIfExists("Defender_Cuadra2_Waypoints", new Vector3(-60.4f, SidewalkTopY + 0.1f, 25.5f), 0f);
-            moved += MoveIfExists("Defender_Cuadra3", new Vector3(-40.4f, SidewalkTopY + 0.1f, 73.5f), 270f);
+            moved += MoveNpcIfExists("Defender_Cuadra3", new Vector3(-40.4f, SidewalkTopY + 0.1f, 73.5f), 270f);
             moved += MoveIfExists("Defender_Cuadra3_Waypoints", new Vector3(-40.4f, SidewalkTopY + 0.1f, 73.5f), 0f);
-            moved += MoveIfExists("Lider_zone_peligroso_01", new Vector3(-28.0f, SidewalkTopY + 0.1f, -25.5f), 90f);
-            moved += MoveIfExists("Lider_zone_peligroso_02", new Vector3(-77.5f, SidewalkTopY + 0.1f, -55.8f), 180f);
-            moved += MoveIfExists("Lider_zone_estadio_01", new Vector3(45.0f, SidewalkTopY + 0.1f, -7.8f), 180f);
-            moved += MoveIfExists("Broker_zone_estadio_02", new Vector3(7.8f, SidewalkTopY + 0.1f, -37.0f), 90f);
-            moved += MoveIfExists("Broker_zone_ricos_01", new Vector3(40.5f, SidewalkTopY + 0.1f, 25.5f), 90f);
-            moved += MoveIfExists("Broker_zone_ricos_02", new Vector3(60.0f, SidewalkTopY + 0.1f, 73.5f), 270f);
+            moved += MoveNpcIfExists("Lider_zone_peligroso_01", new Vector3(-28.0f, SidewalkTopY + 0.1f, -25.5f), 90f);
+            moved += MoveNpcIfExists("Lider_zone_peligroso_02", new Vector3(-77.5f, SidewalkTopY + 0.1f, -55.8f), 180f);
+            moved += MoveNpcIfExists("Lider_zone_estadio_01", new Vector3(45.0f, SidewalkTopY + 0.1f, -7.8f), 180f);
+            moved += MoveNpcIfExists("Broker_zone_estadio_02", new Vector3(7.8f, SidewalkTopY + 0.1f, -37.0f), 90f);
+            moved += MoveNpcIfExists("Broker_zone_ricos_01", new Vector3(40.5f, SidewalkTopY + 0.1f, 25.5f), 90f);
+            moved += MoveNpcIfExists("Broker_zone_ricos_02", new Vector3(59.5f, SidewalkTopY + 0.1f, 70.5f), 270f);
 
             // Homeless
-            moved += MoveIfExists("Homeless_Urbano_1", new Vector3(-86.0f, SidewalkTopY + 0.1f, 16.0f), 90f);
-            moved += MoveIfExists("Homeless_Urbano_2", new Vector3(-40.4f, SidewalkTopY + 0.1f, 62.0f), 270f);
-            moved += MoveIfExists("Homeless_Ricos_1", new Vector3(40.5f, SidewalkTopY + 0.1f, 16.0f), 90f);
-            moved += MoveIfExists("Homeless_Ricos_2", new Vector3(60.0f, SidewalkTopY + 0.1f, 62.0f), 270f);
-            moved += MoveIfExists("Homeless_Peligroso_1", new Vector3(-28.0f, SidewalkTopY + 0.1f, -34.0f), 90f);
-            moved += MoveIfExists("Homeless_Peligroso_2", new Vector3(-68.0f, SidewalkTopY + 0.1f, -55.8f), 180f);
-            moved += MoveIfExists("Homeless_Estadio_1", new Vector3(36.0f, SidewalkTopY + 0.1f, -7.8f), 180f);
-            moved += MoveIfExists("Homeless_Estadio_2", new Vector3(7.8f, SidewalkTopY + 0.1f, -48.0f), 90f);
+            moved += MoveNpcIfExists("Homeless_Urbano_1", new Vector3(-86.0f, SidewalkTopY + 0.1f, 16.0f), 90f);
+            moved += MoveNpcIfExists("Homeless_Urbano_2", new Vector3(-40.4f, SidewalkTopY + 0.1f, 62.0f), 270f);
+            moved += MoveNpcIfExists("Homeless_Ricos_1", new Vector3(40.5f, SidewalkTopY + 0.1f, 16.0f), 90f);
+            moved += MoveNpcIfExists("Homeless_Ricos_2", new Vector3(60.0f, SidewalkTopY + 0.1f, 62.0f), 270f);
+            moved += MoveNpcIfExists("Homeless_Peligroso_1", new Vector3(-28.0f, SidewalkTopY + 0.1f, -34.0f), 90f);
+            moved += MoveNpcIfExists("Homeless_Peligroso_2", new Vector3(-68.0f, SidewalkTopY + 0.1f, -55.8f), 180f);
+            moved += MoveNpcIfExists("Homeless_Estadio_1", new Vector3(36.0f, SidewalkTopY + 0.1f, -7.8f), 180f);
+            moved += MoveNpcIfExists("Homeless_Estadio_2", new Vector3(7.8f, SidewalkTopY + 0.1f, -48.0f), 90f);
 
             // Peatones civiles sobre veredas válidas en los 4 barrios
             var pedRoot = GameObject.Find("Pedestrians_Civiles");
@@ -1848,6 +1849,7 @@ namespace Cuidacoches.EditorTools
                     var ch = pedRoot.transform.GetChild(i);
                     Undo.RecordObject(ch, "Place pedestrian on parametric sidewalk");
                     ch.position = spots[i % spots.Length];
+                    SnapStandingToSidewalk(ch, SidewalkTopY);
                     moved++;
                 }
             }
@@ -2323,10 +2325,26 @@ namespace Cuidacoches.EditorTools
             board.name = "SignBoard";
             board.transform.SetParent(go.transform, false);
             board.transform.localPosition = new Vector3(0f, 2.75f, 0f);
-            board.transform.localScale = new Vector3(0.88f, 0.88f, 0.06f);
-            board.GetComponent<Renderer>().sharedMaterial = boardMat;
+            board.transform.localScale = new Vector3(0.88f, 0.88f, 0.05f);
+            board.GetComponent<Renderer>().sharedMaterial = poleMat;
             var bc = board.GetComponent<Collider>();
             if (bc != null) UnityEngine.Object.DestroyImmediate(bc);
+
+            CreateSignFace(go.transform, "FrontFace", new Vector3(0f, 2.75f, -0.027f), Quaternion.identity, boardMat);
+            CreateSignFace(go.transform, "BackFace", new Vector3(0f, 2.75f, 0.027f), Quaternion.Euler(0f, 180f, 0f), boardMat);
+        }
+
+        private static void CreateSignFace(Transform parent, string name, Vector3 localPos, Quaternion localRot, Material boardMat)
+        {
+            var face = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            face.name = name;
+            face.transform.SetParent(parent, false);
+            face.transform.localPosition = localPos;
+            face.transform.localRotation = localRot;
+            face.transform.localScale = new Vector3(0.88f, 0.88f, 1f);
+            face.GetComponent<Renderer>().sharedMaterial = boardMat;
+            var fc = face.GetComponent<Collider>();
+            if (fc != null) UnityEngine.Object.DestroyImmediate(fc);
         }
 
         private static void CreateDoubleYellowX(GameObject parent, string name, float x0, float x1, float z, float offset, Material mat)
@@ -2495,6 +2513,60 @@ namespace Cuidacoches.EditorTools
             go.transform.position = pos;
             go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             return 1;
+        }
+
+        private static int MoveNpcIfExists(string name, Vector3 pos, float yaw)
+        {
+            var go = FindAnywhere(name);
+            if (go == null) return 0;
+            if (!go.activeSelf) go.SetActive(true);
+            Undo.RecordObject(go.transform, "Relocate NPC " + go.name);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            SnapStandingToSidewalk(go.transform, SidewalkTopY);
+            return 1;
+        }
+
+        private static void SnapStandingToSidewalk(Transform t, float sidewalkY)
+        {
+            bool found = false;
+            float minY = float.MaxValue;
+
+            var renderers = t.GetComponentsInChildren<Renderer>(false);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var r = renderers[i];
+                if (r == null || !r.enabled) continue;
+                float ry = r.bounds.min.y;
+                if (ry < minY)
+                {
+                    minY = ry;
+                    found = true;
+                }
+            }
+
+            if (!found)
+            {
+                var colliders = t.GetComponentsInChildren<Collider>(false);
+                for (int i = 0; i < colliders.Length; i++)
+                {
+                    var c = colliders[i];
+                    if (c == null || !c.enabled || c.isTrigger) continue;
+                    float cy = c.bounds.min.y;
+                    if (cy < minY)
+                    {
+                        minY = cy;
+                        found = true;
+                    }
+                }
+            }
+
+            if (found)
+            {
+                float dy = Mathf.Clamp(sidewalkY - minY, -0.5f, 1.5f);
+                if (Mathf.Abs(dy) > 0.001f)
+                    t.position += new Vector3(0f, dy, 0f);
+            }
         }
 
         private static GameObject FindAnywhere(string name)
