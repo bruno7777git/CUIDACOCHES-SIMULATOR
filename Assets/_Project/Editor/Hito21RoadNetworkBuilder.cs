@@ -139,29 +139,29 @@ namespace Cuidacoches.EditorTools
             CreateDashedLineZ(grpMarkings, "RingDash_W", minZ + 10f, maxZ - 10f, minX, matYellow, 4f, 4f);
             CreateDashedLineZ(grpMarkings, "RingDash_E", minZ + 10f, maxZ - 10f, maxX, matYellow, 4f, 4f);
 
-            // 3. Calles internas con identidad propia por cuadrante
-            // NO — Urbano (grilla comercial prolija)
-            CreateRoadSlab(grpLocal, "Urbano_NS_1", new Vector3(Center.x - 36f, RoadTopY - 0.11f, Center.y + 52f), new Vector3(LocalStreetWidth, 0.2f, 92f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Urbano_NS_2", new Vector3(Center.x - 70f, RoadTopY - 0.11f, Center.y + 52f), new Vector3(LocalStreetWidth, 0.2f, 92f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Urbano_EW_Mid", new Vector3(Center.x - 53f, RoadTopY - 0.11f, Center.y + 52f), new Vector3(92f, 0.2f, LocalStreetWidth), matAsphalt);
+            // 3. Calles internas conectadas SIN cortes a las avenidas y al anillo exterior (mismo nivel de asfalto)
+            // NO — Urbano (grilla comercial prolija: x=-32.5, x=-66.5, z=116)
+            CreateRoadSlab(grpLocal, "Urbano_NS_1", new Vector3(Center.x - 36f, RoadTopY - 0.102f, Center.y + 53f), new Vector3(LocalStreetWidth, 0.2f, 102f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Urbano_NS_2", new Vector3(Center.x - 70f, RoadTopY - 0.102f, Center.y + 53f), new Vector3(LocalStreetWidth, 0.2f, 102f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Urbano_EW_Mid", new Vector3(Center.x - 52f, RoadTopY - 0.102f, Center.y + 52f), new Vector3(104f, 0.2f, LocalStreetWidth), matAsphalt);
 
-            // NE — Ricos (avenida amplia + dársena VIP)
-            CreateRoadSlab(grpLocal, "Ricos_NS_1", new Vector3(Center.x + 38f, RoadTopY - 0.11f, Center.y + 52f), new Vector3(LocalStreetWidth, 0.2f, 92f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Ricos_NS_2", new Vector3(Center.x + 74f, RoadTopY - 0.11f, Center.y + 52f), new Vector3(LocalStreetWidth, 0.2f, 92f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Ricos_EW_Mid", new Vector3(Center.x + 56f, RoadTopY - 0.11f, Center.y + 52f), new Vector3(92f, 0.2f, LocalStreetWidth), matAsphalt);
-            CreateRoadSlab(grpLocal, "Ricos_VIP_Bay", new Vector3(Center.x + 56f, RoadTopY - 0.11f, Center.y + 82f), new Vector3(26f, 0.2f, 16f), matAsphalt);
+            // NE — Ricos (avenida amplia + dársena VIP: x=41.5, x=77.5, z=116)
+            CreateRoadSlab(grpLocal, "Ricos_NS_1", new Vector3(Center.x + 38f, RoadTopY - 0.102f, Center.y + 53f), new Vector3(LocalStreetWidth, 0.2f, 102f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Ricos_NS_2", new Vector3(Center.x + 74f, RoadTopY - 0.102f, Center.y + 53f), new Vector3(LocalStreetWidth, 0.2f, 102f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Ricos_EW_Mid", new Vector3(Center.x + 52f, RoadTopY - 0.102f, Center.y + 52f), new Vector3(104f, 0.2f, LocalStreetWidth), matAsphalt);
+            CreateRoadSlab(grpLocal, "Ricos_VIP_Bay", new Vector3(Center.x + 56f, RoadTopY - 0.102f, Center.y + 82f), new Vector3(26f, 0.2f, 16f), matAsphalt);
             CreateStrip(grpMarkings, "Ricos_VIP_Border", new Vector3(Center.x + 56f, PaintY, Center.y + 74.2f), new Vector3(26f, 0.02f, 0.45f), matCurbVip);
 
-            // SO — Peligroso (cuadras más cortas / quebradas)
-            CreateRoadSlab(grpLocal, "Peligroso_NS_1", new Vector3(Center.x - 42f, RoadTopY - 0.11f, Center.y - 52f), new Vector3(LocalStreetWidth, 0.2f, 92f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Peligroso_NS_2_N", new Vector3(Center.x - 74f, RoadTopY - 0.11f, Center.y - 30f), new Vector3(LocalStreetWidth, 0.2f, 48f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Peligroso_NS_2_S", new Vector3(Center.x - 62f, RoadTopY - 0.11f, Center.y - 76f), new Vector3(LocalStreetWidth, 0.2f, 48f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Peligroso_EW_Mid", new Vector3(Center.x - 53f, RoadTopY - 0.11f, Center.y - 52f), new Vector3(92f, 0.2f, LocalStreetWidth), matAsphalt);
+            // SO — Peligroso (cuadras quebradas conectadas a Av_EW_West y al anillo)
+            CreateRoadSlab(grpLocal, "Peligroso_NS_1", new Vector3(Center.x - 42f, RoadTopY - 0.102f, Center.y - 53f), new Vector3(LocalStreetWidth, 0.2f, 102f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Peligroso_NS_2_N", new Vector3(Center.x - 74f, RoadTopY - 0.102f, Center.y - 28f), new Vector3(LocalStreetWidth, 0.2f, 56f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Peligroso_NS_2_S", new Vector3(Center.x - 62f, RoadTopY - 0.102f, Center.y - 78f), new Vector3(LocalStreetWidth, 0.2f, 56f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Peligroso_EW_Mid", new Vector3(Center.x - 59f, RoadTopY - 0.102f, Center.y - 52f), new Vector3(88f, 0.2f, LocalStreetWidth), matAsphalt);
 
-            // SE — Estadio (playa de estacionamiento dedicada con plazas marcadas)
-            CreateRoadSlab(grpLocal, "Estadio_ParkingLot", new Vector3(Center.x + 38f, RoadTopY - 0.11f, Center.y - 52f), new Vector3(42f, 0.2f, 64f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Estadio_Access_N", new Vector3(Center.x + 38f, RoadTopY - 0.11f, Center.y - 16f), new Vector3(LocalStreetWidth, 0.2f, 26f), matAsphalt);
-            CreateRoadSlab(grpLocal, "Estadio_Access_S", new Vector3(Center.x + 38f, RoadTopY - 0.11f, Center.y - 88f), new Vector3(LocalStreetWidth, 0.2f, 26f), matAsphalt);
+            // SE — Estadio (playa de estacionamiento conectada directo a Av_EW_East y Ring_South)
+            CreateRoadSlab(grpLocal, "Estadio_ParkingLot", new Vector3(Center.x + 38f, RoadTopY - 0.102f, Center.y - 52f), new Vector3(42f, 0.2f, 64f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Estadio_Access_N", new Vector3(Center.x + 38f, RoadTopY - 0.102f, Center.y - 12f), new Vector3(LocalStreetWidth, 0.2f, 26f), matAsphalt);
+            CreateRoadSlab(grpLocal, "Estadio_Access_S", new Vector3(Center.x + 38f, RoadTopY - 0.102f, Center.y - 92f), new Vector3(LocalStreetWidth, 0.2f, 26f), matAsphalt);
             for (int r = -2; r <= 2; r++)
             {
                 CreateStrip(grpMarkings, $"Estadio_BayLine_{r}", new Vector3(Center.x + 38f, PaintY, Center.y - 52f + r * 11f), new Vector3(34f, 0.02f, 0.28f), matWhite);
@@ -204,44 +204,58 @@ namespace Cuidacoches.EditorTools
             CreateStrip(grpMarkings, "StopLine_N", new Vector3(Center.x - 3f, PaintY, Center.y + RoundaboutOuterR + 4.4f), new Vector3(5.4f, 0.02f, 0.45f), matWhite);
             CreateStrip(grpMarkings, "StopLine_S", new Vector3(Center.x + 3f, PaintY, Center.y - RoundaboutOuterR - 4.4f), new Vector3(5.4f, 0.02f, 0.45f), matWhite);
 
-            // 6. Cordones de color (rojo puntual: 1-2 autos = 7 m, NUNCA cuadra entera)
-            // Eje Este-Oeste lado Norte (Urbano + Ricos)
+            // 6. Cordones de color y veredas SEGMENTADOS por manzana (NUNCA tapan bocacalles de calles internas!)
             float curbZN = Center.y + AvenueWidth * 0.5f + CurbThickness * 0.5f;
             float curbZS = Center.y - AvenueWidth * 0.5f - CurbThickness * 0.5f;
+            float swZN = Center.y + AvenueWidth * 0.5f + SidewalkWidth * 0.5f;
+            float swZS = Center.y - AvenueWidth * 0.5f - SidewalkWidth * 0.5f;
 
-            // Urbano (Oeste, lado Norte) — rojo puntual en esquina y acceso, resto gris/amarillo
-            CreateCurbX(grpCurbs, "Curb_Urbano_Red1", minX + 10f, minX + 17f, curbZN, matCurbRed);
-            CreateCurbX(grpCurbs, "Curb_Urbano_Gray1", minX + 17f, Center.x - 58f, curbZN, matCurbGray);
-            CreateCurbX(grpCurbs, "Curb_Urbano_Yellow", Center.x - 58f, Center.x - 42f, curbZN, matCurbYellow);
-            CreateCurbX(grpCurbs, "Curb_Urbano_Gray2", Center.x - 42f, Center.x - 28f, curbZN, matCurbGray);
-            CreateCurbX(grpCurbs, "Curb_Urbano_Red2", Center.x - 28f, Center.x - 21f, curbZN, matCurbRed);
+            // --- Urbano (Av_EW_West lado Norte) — bocacalles abiertas en x=-66.5 (-70.8..-62.2) y x=-32.5 (-36.8..-28.2) ---
+            CreateSidewalkSegX(grpCurbs, "SW_Urbano_1", -93.8f, -70.8f, swZN, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Urbano_Red1", -93.8f, -86.8f, curbZN, matCurbRed);
+            CreateCurbX(grpCurbs, "Curb_Urbano_Gray1", -86.8f, -70.8f, curbZN, matCurbGray);
 
-            // Ricos (Este, lado Norte) — VIP + gris, rojo puntual en esquina
-            CreateCurbX(grpCurbs, "Curb_Ricos_Red1", Center.x + 21f, Center.x + 28f, curbZN, matCurbRed);
-            CreateCurbX(grpCurbs, "Curb_Ricos_Gray1", Center.x + 28f, Center.x + 42f, curbZN, matCurbGray);
-            CreateCurbX(grpCurbs, "Curb_Ricos_VIP1", Center.x + 42f, Center.x + 68f, curbZN, matCurbVip);
-            CreateCurbX(grpCurbs, "Curb_Ricos_VIP2", Center.x + 74f, maxX - 10f, curbZN, matCurbVip);
+            CreateSidewalkSegX(grpCurbs, "SW_Urbano_2", -62.2f, -36.8f, swZN, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Urbano_Yellow", -62.2f, -49.0f, curbZN, matCurbYellow);
+            CreateCurbX(grpCurbs, "Curb_Urbano_Gray2", -49.0f, -36.8f, curbZN, matCurbGray);
 
-            // Peligroso (Oeste, lado Sur) — 2 tramos cortos rojos (1-2 autos), resto gris/amarillo
-            CreateCurbX(grpCurbs, "Curb_Peligroso_Red1", minX + 10f, minX + 17f, curbZS, matCurbRed);
-            CreateCurbX(grpCurbs, "Curb_Peligroso_Gray1", minX + 17f, Center.x - 66f, curbZS, matCurbGray);
-            CreateCurbX(grpCurbs, "Curb_Peligroso_Red2", Center.x - 66f, Center.x - 59f, curbZS, matCurbRed);
-            CreateCurbX(grpCurbs, "Curb_Peligroso_Gray2", Center.x - 59f, Center.x - 40f, curbZS, matCurbGray);
-            CreateCurbX(grpCurbs, "Curb_Peligroso_Yellow", Center.x - 40f, Center.x - 26f, curbZS, matCurbYellow);
-            CreateCurbX(grpCurbs, "Curb_Peligroso_Gray3", Center.x - 26f, Center.x - 21f, curbZS, matCurbGray);
+            CreateSidewalkSegX(grpCurbs, "SW_Urbano_3", -28.2f, -17.5f, swZN, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Urbano_Gray3", -28.2f, -24.5f, curbZN, matCurbGray);
+            CreateCurbX(grpCurbs, "Curb_Urbano_Red2", -24.5f, -17.5f, curbZN, matCurbRed);
 
-            // Estadio (Este, lado Sur) — amarillo breve + gris, rojo solo en boca de acceso
-            CreateCurbX(grpCurbs, "Curb_Estadio_Yellow", Center.x + 21f, Center.x + 34f, curbZS, matCurbYellow);
-            CreateCurbX(grpCurbs, "Curb_Estadio_Gray1", Center.x + 34f, Center.x + 56f, curbZS, matCurbGray);
-            CreateCurbX(grpCurbs, "Curb_Estadio_Red1", Center.x + 56f, Center.x + 63f, curbZS, matCurbRed);
-            CreateCurbX(grpCurbs, "Curb_Estadio_Gray2", Center.x + 63f, maxX - 17f, curbZS, matCurbGray);
-            CreateCurbX(grpCurbs, "Curb_Estadio_Red2", maxX - 17f, maxX - 10f, curbZS, matCurbRed);
+            // --- Ricos (Av_EW_East lado Norte) — bocacalles abiertas en x=41.5 (37.2..45.8) y x=77.5 (73.2..81.8) ---
+            CreateSidewalkSegX(grpCurbs, "SW_Ricos_1", 24.5f, 37.2f, swZN, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Ricos_Red1", 24.5f, 31.0f, curbZN, matCurbRed);
+            CreateCurbX(grpCurbs, "Curb_Ricos_Gray1", 31.0f, 37.2f, curbZN, matCurbGray);
 
-            // Veredas angostas laterales sobre la cruz (solo donde no chocan con calles internas)
-            CreateSidewalkStrip(grpCurbs, "Sidewalk_AvW_N", new Vector3(Center.x - 62f, 0.08f, Center.y + AvenueWidth * 0.5f + SidewalkWidth * 0.5f), new Vector3(72f, 0.16f, SidewalkWidth), matSidewalk);
-            CreateSidewalkStrip(grpCurbs, "Sidewalk_AvE_N", new Vector3(Center.x + 62f, 0.08f, Center.y + AvenueWidth * 0.5f + SidewalkWidth * 0.5f), new Vector3(72f, 0.16f, SidewalkWidth), matSidewalk);
-            CreateSidewalkStrip(grpCurbs, "Sidewalk_AvW_S", new Vector3(Center.x - 62f, 0.08f, Center.y - AvenueWidth * 0.5f - SidewalkWidth * 0.5f), new Vector3(72f, 0.16f, SidewalkWidth), matSidewalk);
-            CreateSidewalkStrip(grpCurbs, "Sidewalk_AvE_S", new Vector3(Center.x + 62f, 0.08f, Center.y - AvenueWidth * 0.5f - SidewalkWidth * 0.5f), new Vector3(72f, 0.16f, SidewalkWidth), matSidewalk);
+            CreateSidewalkSegX(grpCurbs, "SW_Ricos_2", 45.8f, 73.2f, swZN, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Ricos_VIP1", 45.8f, 73.2f, curbZN, matCurbVip);
+
+            CreateSidewalkSegX(grpCurbs, "SW_Ricos_3", 81.8f, 100.8f, swZN, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Ricos_VIP2", 81.8f, 100.8f, curbZN, matCurbVip);
+
+            // --- Peligroso (Av_EW_West lado Sur) — bocacalles abiertas en x=-70.5 (-74.8..-66.2) y x=-38.5 (-42.8..-34.2) ---
+            CreateSidewalkSegX(grpCurbs, "SW_Peligroso_1", -93.8f, -74.8f, swZS, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Peligroso_Red1", -93.8f, -86.8f, curbZS, matCurbRed);
+            CreateCurbX(grpCurbs, "Curb_Peligroso_Gray1", -86.8f, -74.8f, curbZS, matCurbGray);
+
+            CreateSidewalkSegX(grpCurbs, "SW_Peligroso_2", -66.2f, -42.8f, swZS, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Peligroso_Red2", -66.2f, -59.2f, curbZS, matCurbRed);
+            CreateCurbX(grpCurbs, "Curb_Peligroso_Gray2", -59.2f, -42.8f, curbZS, matCurbGray);
+
+            CreateSidewalkSegX(grpCurbs, "SW_Peligroso_3", -34.2f, -17.5f, swZS, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Peligroso_Yellow", -34.2f, -24.0f, curbZS, matCurbYellow);
+            CreateCurbX(grpCurbs, "Curb_Peligroso_Gray3", -24.0f, -17.5f, curbZS, matCurbGray);
+
+            // --- Estadio (Av_EW_East lado Sur) — bocacalle de parking abierta en x=41.5 (37.2..45.8) ---
+            CreateSidewalkSegX(grpCurbs, "SW_Estadio_1", 24.5f, 37.2f, swZS, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Estadio_Yellow", 24.5f, 37.2f, curbZS, matCurbYellow);
+
+            CreateSidewalkSegX(grpCurbs, "SW_Estadio_2", 45.8f, 100.8f, swZS, matSidewalk);
+            CreateCurbX(grpCurbs, "Curb_Estadio_Gray1", 45.8f, 60.0f, curbZS, matCurbGray);
+            CreateCurbX(grpCurbs, "Curb_Estadio_Red1", 60.0f, 67.0f, curbZS, matCurbRed);
+            CreateCurbX(grpCurbs, "Curb_Estadio_Gray2", 67.0f, 93.8f, curbZS, matCurbGray);
+            CreateCurbX(grpCurbs, "Curb_Estadio_Red2", 93.8f, 100.8f, curbZS, matCurbRed);
 
             // 7. Semáforos sincronizados en las 4 bocas de la rotonda
             CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NW", new Vector3(Center.x - 16f, 0f, Center.y + 16f), 180f, matPole);
@@ -359,6 +373,14 @@ namespace Cuidacoches.EditorTools
                 float x = centerX - (width - 1.4f) * 0.5f + i * step;
                 CreateStrip(parent, $"{name}_{i}", new Vector3(x, PaintY, z), new Vector3(0.72f, 0.02f, 2.8f), mat);
             }
+        }
+
+        private static void CreateSidewalkSegX(GameObject parent, string name, float xStart, float xEnd, float z, Material mat)
+        {
+            float len = Mathf.Abs(xEnd - xStart);
+            if (len < 0.5f) return;
+            float cx = (xStart + xEnd) * 0.5f;
+            CreateRoadSlab(parent, name, new Vector3(cx, 0.08f, z), new Vector3(len, 0.16f, SidewalkWidth), mat);
         }
 
         private static void CreateCurbX(GameObject parent, string name, float xStart, float xEnd, float z, Material mat)

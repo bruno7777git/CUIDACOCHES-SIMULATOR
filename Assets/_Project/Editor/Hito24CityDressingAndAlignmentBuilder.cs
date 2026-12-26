@@ -254,13 +254,13 @@ namespace Cuidacoches.EditorTools
         {
             int moved = 0;
 
-            // Reposicionar carteles sueltos de barrios a las entradas reales de cada cuadrante
-            MoveIfExists("Distrito_Urbano/Sign_CafeteriaUrbana", new Vector3(-22f, 4.0f, 74f)); moved++;
-            MoveIfExists("Distrito_Estadio/Sign_Estadio", new Vector3(41.5f, 5.0f, 53f)); moved++;
-            MoveIfExists("Distrito_Peligroso/Sign_Peligroso", new Vector3(-34f, 5.0f, 53f)); moved++;
-            MoveIfExists("Distrito_Peligroso/Sign_KioscoReducidor", new Vector3(-54f, 3.8f, 18f)); moved++;
-            MoveIfExists("Distrito_Peligroso/Sign_Garito", new Vector3(-48.5f, 3.8f, 6f)); moved++;
-            MoveIfExists("Distrito_Ricos/Sign_Ricos", new Vector3(34f, 5.0f, 74f)); moved++;
+            // Reposicionar y orientar carteles de barrios (TextMeshPro lee de frente en -Z => 0° mira al Sur, 180° mira al Norte)
+            MoveAndRotateIfExists("Distrito_Urbano/Sign_CafeteriaUrbana", new Vector3(-22f, 4.0f, 75f), 0f); moved++;
+            MoveAndRotateIfExists("Distrito_Estadio/Sign_Estadio", new Vector3(54f, 5.0f, 52.5f), 180f); moved++;
+            MoveAndRotateIfExists("Distrito_Peligroso/Sign_Peligroso", new Vector3(-54f, 5.0f, 52.5f), 180f); moved++;
+            MoveAndRotateIfExists("Distrito_Peligroso/Sign_KioscoReducidor", new Vector3(-54f, 3.8f, 17.5f), 0f); moved++;
+            MoveAndRotateIfExists("Distrito_Peligroso/Sign_Garito", new Vector3(-48.5f, 3.8f, 6.2f), 180f); moved++;
+            MoveAndRotateIfExists("Distrito_Ricos/Sign_Ricos", new Vector3(56f, 5.0f, 75f), 0f); moved++;
 
             // Reposicionar Líderes y Brokers a veredas reales dentro de su barrio
             MoveIfExists("Distrito_Estadio/Lider_zone_estadio_01", new Vector3(34f, 0.2f, 55.5f)); moved++;
@@ -377,52 +377,63 @@ namespace Cuidacoches.EditorTools
             }
 
             // ==================== 2. FAROLES, TACHOS, PARADAS DE COLECTIVO E HIDRANTES ====================
-            // A lo largo de Av_EW_West y Av_EW_East (ambas veredas: z=71.2 Norte y z=56.8 Sur)
-            float[] ewX = { -86f, -66f, -46f, -26f, 28f, 48f, 68f, 88f };
-            for (int i = 0; i < ewX.Length; i++)
+            // Prop_PosteLuz y Prop_ParadaColectivo tienen el frente/brazo hacia -Z local:
+            // => Vereda Norte mirando Sur (calzada): yaw = 0°
+            // => Vereda Sur mirando Norte (calzada): yaw = 180°
+            // => Vereda Oeste mirando Este (calzada): yaw = 270°
+            // => Vereda Este mirando Oeste (calzada): yaw = 90°
+            // Posiciones X seguras sobre veredas (NUNCA dentro de bocacalles!)
+            float[] ewNorthX = { -84f, -74f, -58f, -40f, -24f, 28f, 50f, 68f, 88f };
+            for (int i = 0; i < ewNorthX.Length; i++)
             {
-                float x = ewX[i];
-                count += PlacePrefab(gProps, $"Lamp_EW_N_{i}", pfLamp, new Vector3(x, 0.16f, 71.2f), 180f);
-                count += PlacePrefab(gProps, $"Lamp_EW_S_{i}", pfLamp, new Vector3(x, 0.16f, 56.8f), 0f);
+                float x = ewNorthX[i];
+                count += PlacePrefab(gProps, $"Lamp_EW_N_{i}", pfLamp, new Vector3(x, 0.16f, 71.1f), 0f);
                 if (i % 2 == 0)
-                {
-                    count += PlacePrefab(gProps, $"Trash_EW_N_{i}", pfTrash, new Vector3(x + 3.2f, 0.16f, 71.4f), 0f);
-                    count += PlacePrefab(gProps, $"Trash_EW_S_{i}", pfTrash, new Vector3(x - 3.2f, 0.16f, 56.6f), 180f);
-                }
-                else
-                {
-                    // Árboles en vereda entre faroles
-                    Material leaf = x > 0f ? matLeafRich : matLeafUrbano;
-                    count += CreateStylizedTree(gTrees, $"Tree_EW_N_{i}", new Vector3(x + 8f, 0.16f, 72.0f), 0.92f, matTrunk, leaf, matLeafLight);
-                    if (x < 10f || x > 66f) // Dejar abierta la boca de la playa del Estadio
-                        count += CreateStylizedTree(gTrees, $"Tree_EW_S_{i}", new Vector3(x + 8f, 0.16f, 56.0f), 0.88f, matTrunk, matLeafUrbano, matLeafLight);
-                }
+                    count += PlacePrefab(gProps, $"Trash_EW_N_{i}", pfTrash, new Vector3(x + 2.4f, 0.16f, 71.5f), 0f);
             }
 
-            // A lo largo de Av_NS_North y Av_NS_South (veredas en x=-3.6 Oeste y x=10.6 Este)
-            float[] nsZ = { -26f, -4f, 16f, 34f, 94f, 114f, 134f, 154f };
+            float[] ewSouthX = { -84f, -78f, -62f, -46f, -24f, 28f, 50f, 68f, 88f };
+            for (int i = 0; i < ewSouthX.Length; i++)
+            {
+                float x = ewSouthX[i];
+                count += PlacePrefab(gProps, $"Lamp_EW_S_{i}", pfLamp, new Vector3(x, 0.16f, 56.9f), 180f);
+                if (i % 2 == 0)
+                    count += PlacePrefab(gProps, $"Trash_EW_S_{i}", pfTrash, new Vector3(x - 2.4f, 0.16f, 56.5f), 180f);
+            }
+
+            // Árboles en vereda garantizados en mitad de cuadra (lejos de todas las bocacalles)
+            float[] treeNorthX = { -80f, -55f, -43f, -21f, 32f, 53f, 65f, 92f };
+            for (int i = 0; i < treeNorthX.Length; i++)
+                count += CreateStylizedTree(gTrees, $"Tree_EW_N_{i}", new Vector3(treeNorthX[i], 0.16f, 72.1f), 0.90f, matTrunk, treeNorthX[i] > 0f ? matLeafRich : matLeafUrbano, matLeafLight);
+
+            float[] treeSouthX = { -81f, -58f, -49f, -21f, 32f, 53f, 76f, 92f };
+            for (int i = 0; i < treeSouthX.Length; i++)
+                count += CreateStylizedTree(gTrees, $"Tree_EW_S_{i}", new Vector3(treeSouthX[i], 0.16f, 55.9f), 0.88f, matTrunk, matLeafUrbano, matLeafLight);
+
+            // A lo largo de Av_NS_North y Av_NS_South (evitando la bocacalle z=111.7..120.3)
+            float[] nsZ = { -26f, -6f, 16f, 34f, 94f, 108f, 128f, 150f };
             for (int i = 0; i < nsZ.Length; i++)
             {
                 float z = nsZ[i];
-                count += PlacePrefab(gProps, $"Lamp_NS_W_{i}", pfLamp, new Vector3(-3.6f, 0.16f, z), 90f);
-                count += PlacePrefab(gProps, $"Lamp_NS_E_{i}", pfLamp, new Vector3(10.6f, 0.16f, z), 270f);
+                count += PlacePrefab(gProps, $"Lamp_NS_W_{i}", pfLamp, new Vector3(-3.6f, 0.16f, z), 270f);
+                count += PlacePrefab(gProps, $"Lamp_NS_E_{i}", pfLamp, new Vector3(10.6f, 0.16f, z), 90f);
                 if (i % 2 == 1)
                 {
-                    count += PlacePrefab(gProps, $"Trash_NS_W_{i}", pfTrash, new Vector3(-3.9f, 0.16f, z + 2.5f), 0f);
-                    count += PlacePrefab(gProps, $"Trash_NS_E_{i}", pfTrash, new Vector3(10.9f, 0.16f, z - 2.5f), 180f);
+                    count += PlacePrefab(gProps, $"Trash_NS_W_{i}", pfTrash, new Vector3(-4.0f, 0.16f, z + 2.2f), 0f);
+                    count += PlacePrefab(gProps, $"Trash_NS_E_{i}", pfTrash, new Vector3(11.0f, 0.16f, z - 2.2f), 180f);
                 }
-                if (z > 90f || z < -2f)
+                if (z == 94f || z == 128f || z == 150f || z == -26f)
                 {
-                    count += CreateStylizedTree(gTrees, $"Tree_NS_W_{i}", new Vector3(-4.6f, 0.16f, z + 7f), 0.88f, matTrunk, matLeafUrbano, matLeafLight);
-                    count += CreateStylizedTree(gTrees, $"Tree_NS_E_{i}", new Vector3(11.6f, 0.16f, z + 7f), 0.92f, matTrunk, z > 90f ? matLeafRich : matLeafUrbano, matLeafLight);
+                    count += CreateStylizedTree(gTrees, $"Tree_NS_W_{i}", new Vector3(-4.6f, 0.16f, z + 5.5f), 0.88f, matTrunk, matLeafUrbano, matLeafLight);
+                    count += CreateStylizedTree(gTrees, $"Tree_NS_E_{i}", new Vector3(11.6f, 0.16f, z + 5.5f), 0.92f, matTrunk, z > 90f ? matLeafRich : matLeafUrbano, matLeafLight);
                 }
             }
 
-            // 4 Paradas de colectivo (1 por barrio sobre la avenida principal)
-            count += PlacePrefab(gProps, "BusStop_Urbano", pfBusStop, new Vector3(-40f, 0.16f, 72.2f), 180f);
-            count += PlacePrefab(gProps, "BusStop_Ricos", pfBusStop, new Vector3(44f, 0.16f, 72.2f), 180f);
-            count += PlacePrefab(gProps, "BusStop_Peligroso", pfBusStop, new Vector3(-40f, 0.16f, 55.8f), 0f);
-            count += PlacePrefab(gProps, "BusStop_Estadio", pfBusStop, new Vector3(48f, 0.16f, 55.8f), 0f);
+            // 4 Paradas de colectivo ORIENTADAS HACIA LA CALLE (0° Norte mira al Sur, 180° Sur mira al Norte) sobre manzanas reales
+            count += PlacePrefab(gProps, "BusStop_Urbano", pfBusStop, new Vector3(-49f, 0.16f, 72.1f), 0f);
+            count += PlacePrefab(gProps, "BusStop_Ricos", pfBusStop, new Vector3(58f, 0.16f, 72.1f), 0f);
+            count += PlacePrefab(gProps, "BusStop_Peligroso", pfBusStop, new Vector3(-54f, 0.16f, 55.9f), 180f);
+            count += PlacePrefab(gProps, "BusStop_Estadio", pfBusStop, new Vector3(58f, 0.16f, 55.9f), 180f);
 
             // Hidrantes rojos junto a cada cordón rojo (explican visualmente por qué esos 1-2 lugares son prohibidos)
             Vector3[] hydrants =
@@ -462,14 +473,21 @@ namespace Cuidacoches.EditorTools
             for (int i = 0; i < ricosTrees.Length; i++)
                 count += CreateStylizedTree(gTrees, $"RicosGarden_Tree_{i}", ricosTrees[i], 1.15f, matTrunk, matLeafRich, matLeafLight);
 
-            // ==================== 4. VEREDAS N-S FALTANTES + FLECHAS DE SENTIDO EN EL ASFALTO ====================
-            CreateBox(gSidewalks, "Sidewalk_AvNS_North_W", new Vector3(-4.0f, 0.08f, 125f), new Vector3(3.0f, 0.16f, 74f), matSidewalk);
-            CreateBox(gSidewalks, "Sidewalk_AvNS_North_E", new Vector3(11.0f, 0.08f, 125f), new Vector3(3.0f, 0.16f, 74f), matSidewalk);
-            CreateBox(gSidewalks, "Curb_AvNS_North_W", new Vector3(-2.65f, 0.10f, 125f), new Vector3(0.32f, 0.18f, 74f), matCurbGray);
-            CreateBox(gSidewalks, "Curb_AvNS_North_E", new Vector3(9.65f, 0.10f, 125f), new Vector3(0.32f, 0.18f, 74f), matCurbGray);
+            // ==================== 4. VEREDAS N-S SEGMENTADAS (dejando abierta bocacalle z=111.7..120.3) + FLECHAS ====================
+            // Tramo Sur de Av_NS_North (z=86..111.7)
+            CreateBox(gSidewalks, "Sidewalk_AvNS_N1_W", new Vector3(-4.0f, 0.08f, 98.85f), new Vector3(3.0f, 0.16f, 25.7f), matSidewalk);
+            CreateBox(gSidewalks, "Sidewalk_AvNS_N1_E", new Vector3(11.0f, 0.08f, 98.85f), new Vector3(3.0f, 0.16f, 25.7f), matSidewalk);
+            CreateBox(gSidewalks, "Curb_AvNS_N1_W", new Vector3(-2.65f, 0.10f, 98.85f), new Vector3(0.32f, 0.18f, 25.7f), matCurbGray);
+            CreateBox(gSidewalks, "Curb_AvNS_N1_E", new Vector3(9.65f, 0.10f, 98.85f), new Vector3(0.32f, 0.18f, 25.7f), matCurbGray);
+            // Tramo Norte de Av_NS_North (z=120.3..160.5)
+            CreateBox(gSidewalks, "Sidewalk_AvNS_N2_W", new Vector3(-4.0f, 0.08f, 140.4f), new Vector3(3.0f, 0.16f, 40.2f), matSidewalk);
+            CreateBox(gSidewalks, "Sidewalk_AvNS_N2_E", new Vector3(11.0f, 0.08f, 140.4f), new Vector3(3.0f, 0.16f, 40.2f), matSidewalk);
+            CreateBox(gSidewalks, "Curb_AvNS_N2_W", new Vector3(-2.65f, 0.10f, 140.4f), new Vector3(0.32f, 0.18f, 40.2f), matCurbGray);
+            CreateBox(gSidewalks, "Curb_AvNS_N2_E", new Vector3(9.65f, 0.10f, 140.4f), new Vector3(0.32f, 0.18f, 40.2f), matCurbGray);
+
             CreateBox(gSidewalks, "Sidewalk_AvNS_SouthExt_W", new Vector3(-4.0f, 0.08f, -23f), new Vector3(3.0f, 0.16f, 22f), matSidewalk);
             CreateBox(gSidewalks, "Sidewalk_AvNS_SouthExt_E", new Vector3(11.0f, 0.08f, -23f), new Vector3(3.0f, 0.16f, 22f), matSidewalk);
-            count += 6;
+            count += 10;
 
             // Flechas blancas pintadas en los carriles (mano derecha!) para que el jugador lea de inmediato cada sentido
             count += CreateLaneArrow(gSidewalks, "Arrow_W_Eastbound", new Vector3(-42f, 0.035f, 61.60f), 90f, matWhite);
@@ -652,6 +670,15 @@ namespace Cuidacoches.EditorTools
             if (go == null) return;
             Undo.RecordObject(go.transform, "Relocate " + go.name);
             go.transform.position = pos;
+        }
+
+        private static void MoveAndRotateIfExists(string path, Vector3 pos, float yaw)
+        {
+            var go = GameObject.Find(path);
+            if (go == null) return;
+            Undo.RecordObject(go.transform, "Relocate and rotate " + go.name);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
         private static GameObject CreateGroup(GameObject parent, string name)
