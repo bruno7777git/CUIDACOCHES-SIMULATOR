@@ -14,25 +14,51 @@ using Cuidacoches.Gameplay.Survival;
 namespace Cuidacoches.UI
 {
     /// <summary>
-    /// Inventory and tent-stash overlay (opened with I or from the tent). Lists hotbar slots
-    /// with use/drop/store actions, shows equipped gear and transfers items/cash with the stash.
+    /// Inventory and tent-stash overlay styled like BurnerPhoneUI (#141923 slate, #F2B829 amber accents,
+    /// subtle duct-tape and corner crack). Uses 4-column grids of 78×78 square item slots plus a bottom
+    /// detail & action bar for clear use/equip, drop, store and take actions.
     /// </summary>
     public class InventoryPanelUI : MonoBehaviour
     {
+        private static readonly Color ChassisSlateColor = new Color(0.078f, 0.098f, 0.137f, 0.98f);
+        private static readonly Color RimSlateColor = new Color(0.20f, 0.24f, 0.32f, 0.70f);
+        private static readonly Color RecessedPanelColor = new Color(0.051f, 0.067f, 0.094f, 0.95f);
+        private static readonly Color AmberAccentColor = new Color(0.95f, 0.72f, 0.16f, 1f);
+        private static readonly Color SlotNormalFrameColor = new Color(0.18f, 0.22f, 0.30f, 0.96f);
+        private static readonly Color SlotEmptyFrameColor = new Color(0.12f, 0.15f, 0.20f, 0.58f);
+        private static readonly Color SlotEquippedFrameColor = new Color(0.86f, 0.66f, 0.22f, 0.98f);
+        private static readonly Color SlotStolenFrameColor = new Color(0.82f, 0.22f, 0.18f, 0.98f);
+
+        private const int GridColumns = 4;
+        private const float SlotSizePx = 78f;
+        private const float SlotSpacingPx = 8f;
+        private const float GridWidthPx = GridColumns * SlotSizePx + (GridColumns - 1) * SlotSpacingPx + 20f;
+
         [SerializeField] private Font uiFont;
         [SerializeField] private InputActionAsset inputActions;
 
         private RectTransform _panelRoot;
+        private RectTransform _bagScrollRt;
         private RectTransform _bagContainer;
+        private RectTransform _bagTitleRt;
+        private RectTransform _stashScrollRt;
         private RectTransform _stashContainer;
         private GameObject _stashColumn;
         private RectTransform _cashContainer;
         private Text _titleText;
         private Text _equipmentText;
         private Text _stashTitleText;
+
+        private Image _detailIconImage;
+        private Text _detailNameText;
+        private Text _detailMetaText;
+        private RectTransform _detailActionsRoot;
+
         private bool _built;
         private bool _isOpen;
         private bool _isTentMode;
+        private int _selectedBagSlotIndex = -1;
+        private int _selectedStashSlotIndex = -1;
         private InventoryBag _bag;
         private PlayerEquipmentState _equipment;
         private TentStash _stash;
@@ -51,6 +77,14 @@ namespace Cuidacoches.UI
         public bool IsTentMode => _isTentMode;
         public Text TitleText => _titleText;
         public Text EquipmentText => _equipmentText;
+        public int SelectedBagSlotIndex => _selectedBagSlotIndex;
+        public int SelectedStashSlotIndex => _selectedStashSlotIndex;
+        public int BagSlotCount => _bagContainer != null ? _bagContainer.childCount : 0;
+        public int StashSlotCount => _stashContainer != null ? _stashContainer.childCount : 0;
+        public RectTransform BagGridRoot => _bagContainer;
+        public RectTransform StashGridRoot => _stashContainer;
+        public Text DetailNameText => _detailNameText;
+        public Text DetailMetaText => _detailMetaText;
 
         public void Configure(
             InventoryBag bag,
@@ -89,6 +123,24 @@ namespace Cuidacoches.UI
             _pauseAction = onFoot != null ? onFoot.FindAction("Pause", false) : null;
             var overlay = actions.FindActionMap("OverlayUI", false);
             _closeAction = overlay != null ? overlay.FindAction("Close", false) : null;
+        }
+
+        public void SelectBagSlot(int bagSlotIndex)
+        {
+            _selectedStashSlotIndex = -1;
+            _selectedBagSlotIndex = (_bag != null && bagSlotIndex >= 0 && bagSlotIndex < _bag.Slots.Count)
+                ? bagSlotIndex
+                : -1;
+            if (_isOpen) RefreshUi();
+        }
+
+        public void SelectStashSlot(int stashSlotIndex)
+        {
+            _selectedBagSlotIndex = -1;
+            _selectedStashSlotIndex = (_stash != null && stashSlotIndex >= 0 && stashSlotIndex < _stash.Items.Slots.Count)
+                ? stashSlotIndex
+                : -1;
+            if (_isOpen) RefreshUi();
         }
 
         private void Update()
@@ -143,6 +195,9 @@ namespace Cuidacoches.UI
             }
             _isOpen = true;
             _isTentMode = includeTentStash;
+            if (!_isTentMode) _selectedStashSlotIndex = -1;
+            EnsureValidSelection();
+
             if (Application.isPlaying && _fps == null) _fps = FindAnyObjectByType<FirstPersonController>();
             if (_fps != null)
             {
@@ -169,7 +224,9 @@ namespace Cuidacoches.UI
 
         private void HandleInventoryChanged(InventoryChangedEvent evt)
         {
-            if (_isOpen) RefreshUi();
+            if (!_isOpen) return;
+            EnsureValidSelection();
+            RefreshUi();
         }
 
         private void OnDestroy()
@@ -199,6 +256,7 @@ namespace Cuidacoches.UI
                 return false;
             }
             _equipment?.ReconcileWithInventory(_bag);
+            EnsureValidSelection();
             if (_isOpen) RefreshUi();
             return true;
         }
@@ -221,6 +279,7 @@ namespace Cuidacoches.UI
                 return false;
             }
             _equipment?.ReconcileWithInventory(_bag);
+            EnsureValidSelection();
             if (_isOpen) RefreshUi();
             return true;
         }
@@ -233,6 +292,7 @@ namespace Cuidacoches.UI
             int removed = _bag.RemoveAtSlot(bagSlotIndex, slot.Count);
             if (removed <= 0) return false;
             _equipment?.ReconcileWithInventory(_bag);
+            EnsureValidSelection();
             if (_isOpen) RefreshUi();
             return true;
         }
@@ -248,6 +308,7 @@ namespace Cuidacoches.UI
             {
                 if (_survival == null) return false;
                 bool consumed = _survival.UseHotbarSlot(bagSlotIndex);
+                EnsureValidSelection();
                 if (_isOpen) RefreshUi();
                 return consumed;
             }
@@ -283,6 +344,50 @@ namespace Cuidacoches.UI
             return ok;
         }
 
+        private void EnsureValidSelection()
+        {
+            if (_selectedStashSlotIndex >= 0)
+            {
+                if (!_isTentMode || _stash == null || _selectedStashSlotIndex >= _stash.Items.Slots.Count ||
+                    IsSlotEmpty(_stash.Items.Slots[_selectedStashSlotIndex]))
+                {
+                    _selectedStashSlotIndex = -1;
+                }
+            }
+            if (_selectedBagSlotIndex >= 0)
+            {
+                if (_bag == null || _selectedBagSlotIndex >= _bag.Slots.Count || IsSlotEmpty(_bag.Slots[_selectedBagSlotIndex]))
+                {
+                    _selectedBagSlotIndex = -1;
+                }
+            }
+            if (_selectedBagSlotIndex < 0 && _selectedStashSlotIndex < 0 && _bag != null)
+            {
+                for (int i = 0; i < _bag.Slots.Count; i++)
+                {
+                    if (!IsSlotEmpty(_bag.Slots[i]))
+                    {
+                        _selectedBagSlotIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        private static bool IsSlotEmpty(InventorySlot slot)
+        {
+            return slot == null || slot.Item == null || slot.Count <= 0;
+        }
+
+        private bool IsBagSlotEquipped(int slotIndex, ItemSO item)
+        {
+            if (_equipment == null || item == null) return false;
+            if (item.Category == ItemCategory.Weapon && _equipment.HasWeaponEquipped && _equipment.SelectedSlotIndex == slotIndex) return true;
+            if (item.GearSlot == GearSlot.FaceMask && _equipment.IsMasked) return true;
+            if (item.GearSlot == GearSlot.Flashlight && _equipment.IsLockpickActive) return true;
+            return false;
+        }
+
         private void EnsureBuilt()
         {
             if (_built) return;
@@ -298,32 +403,83 @@ namespace Cuidacoches.UI
             _panelRoot.anchorMax = new Vector2(0.5f, 0.5f);
             _panelRoot.pivot = new Vector2(0.5f, 0.5f);
             _panelRoot.anchoredPosition = Vector2.zero;
-            _panelRoot.sizeDelta = new Vector2(800f, 500f);
+            _panelRoot.sizeDelta = new Vector2(820f, 548f);
+
             var bg = panelGo.AddComponent<Image>();
-            bg.sprite = ProceduralUiSprites.GetWetCardboardSprite();
+            bg.sprite = ProceduralUiSprites.GetRoundedRect(22);
             bg.type = Image.Type.Sliced;
-            bg.color = new Color(0.24f, 0.19f, 0.14f, 0.98f);
+            bg.color = ChassisSlateColor;
             var shadow = panelGo.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
-            shadow.effectDistance = new Vector2(0f, -8f);
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.72f);
+            shadow.effectDistance = new Vector2(0f, -10f);
 
-            // Duct-tape strips pinning top corners of cardboard/canvas inventory
-            CreateTapeStrip(panelGo.transform, "TapeTL", new Vector2(0f, 1f), new Vector2(22f, -10f), 28f, new Color(0.56f, 0.59f, 0.64f, 0.92f));
-            CreateTapeStrip(panelGo.transform, "TapeTR", new Vector2(1f, 1f), new Vector2(-22f, -10f), -28f, new Color(0.56f, 0.59f, 0.64f, 0.92f));
+            // Subtle inner metallic rim like BurnerPhoneUI
+            var rimGo = new GameObject("InnerRim", typeof(RectTransform));
+            rimGo.layer = panelGo.layer;
+            rimGo.transform.SetParent(panelGo.transform, false);
+            var rimRt = rimGo.GetComponent<RectTransform>();
+            rimRt.anchorMin = Vector2.zero;
+            rimRt.anchorMax = Vector2.one;
+            rimRt.offsetMin = new Vector2(3f, 3f);
+            rimRt.offsetMax = new Vector2(-3f, -3f);
+            var rimImg = rimGo.AddComponent<Image>();
+            rimImg.sprite = ProceduralUiSprites.GetRoundedRect(20);
+            rimImg.type = Image.Type.Sliced;
+            rimImg.color = RimSlateColor;
+            rimImg.raycastTarget = false;
 
+            var innerSurface = new GameObject("Surface", typeof(RectTransform));
+            innerSurface.layer = panelGo.layer;
+            innerSurface.transform.SetParent(panelGo.transform, false);
+            var surfRt = innerSurface.GetComponent<RectTransform>();
+            surfRt.anchorMin = Vector2.zero;
+            surfRt.anchorMax = Vector2.one;
+            surfRt.offsetMin = new Vector2(5f, 5f);
+            surfRt.offsetMax = new Vector2(-5f, -5f);
+            var surfImg = innerSurface.AddComponent<Image>();
+            surfImg.sprite = ProceduralUiSprites.GetRoundedRect(18);
+            surfImg.type = Image.Type.Sliced;
+            surfImg.color = ChassisSlateColor;
+            surfImg.raycastTarget = false;
+
+            // Amber top accent bar
             var topBar = new GameObject("TopAccent", typeof(RectTransform));
+            topBar.layer = panelGo.layer;
             topBar.transform.SetParent(panelGo.transform, false);
             var topRt = topBar.GetComponent<RectTransform>();
             topRt.anchorMin = new Vector2(0f, 1f);
             topRt.anchorMax = new Vector2(1f, 1f);
             topRt.pivot = new Vector2(0.5f, 1f);
-            topRt.anchoredPosition = Vector2.zero;
-            topRt.sizeDelta = new Vector2(0f, 5f);
-            topBar.AddComponent<Image>().color = new Color(0.95f, 0.72f, 0.16f, 1f);
+            topRt.anchoredPosition = new Vector2(0f, -4f);
+            topRt.sizeDelta = new Vector2(-48f, 4f);
+            var topImg = topBar.AddComponent<Image>();
+            topImg.color = AmberAccentColor;
+            topImg.raycastTarget = false;
 
-            _titleText = CreateText(panelGo.transform, "Title", string.Empty, new Vector2(-40f, 222f), new Vector2(560f, 32f), 22, font, new Color(1f, 0.86f, 0.28f));
-            CreateActionButton(panelGo.transform, "CloseBtn", "Cerrar [Esc]", new Vector2(325f, 222f), new Vector2(110f, 28f), Close, new Color(0.48f, 0.18f, 0.18f, 0.95f));
+            // Subtle corner screen crack matching BurnerPhoneUI
+            var crackGo = new GameObject("CornerCrackOverlay", typeof(RectTransform));
+            crackGo.layer = panelGo.layer;
+            crackGo.transform.SetParent(panelGo.transform, false);
+            var crackRt = crackGo.GetComponent<RectTransform>();
+            crackRt.anchorMin = new Vector2(1f, 1f);
+            crackRt.anchorMax = new Vector2(1f, 1f);
+            crackRt.pivot = new Vector2(1f, 1f);
+            crackRt.anchoredPosition = new Vector2(-6f, -6f);
+            crackRt.sizeDelta = new Vector2(128f, 128f);
+            var crackImg = crackGo.AddComponent<Image>();
+            crackImg.sprite = ProceduralUiSprites.GetScreenCrackOverlay();
+            crackImg.color = new Color(0.88f, 0.94f, 1f, 0.16f);
+            crackImg.raycastTarget = false;
 
+            // Discrete duct-tape strips pinning top corners
+            CreateTapeStrip(panelGo.transform, "TapeTL", new Vector2(0f, 1f), new Vector2(20f, -8f), 26f, new Color(0.32f, 0.36f, 0.43f, 0.82f));
+            CreateTapeStrip(panelGo.transform, "TapeTR", new Vector2(1f, 1f), new Vector2(-20f, -8f), -26f, new Color(0.14f, 0.15f, 0.19f, 0.90f));
+
+            // Header bar
+            _titleText = CreateText(panelGo.transform, "Title", string.Empty, new Vector2(-56f, 240f), new Vector2(620f, 34f), 21, font, AmberAccentColor, FontStyle.Bold, TextAnchor.MiddleLeft);
+            CreateActionButton(panelGo.transform, "CloseBtn", "Cerrar [Esc]", new Vector2(332f, 240f), new Vector2(114f, 30f), Close, new Color(0.46f, 0.16f, 0.18f, 0.96f), 12);
+
+            // Equipment status pill
             var eqCard = new GameObject("EquipmentCard", typeof(RectTransform));
             eqCard.layer = panelGo.layer;
             eqCard.transform.SetParent(panelGo.transform, false);
@@ -331,17 +487,20 @@ namespace Cuidacoches.UI
             eqRt.anchorMin = new Vector2(0.5f, 0.5f);
             eqRt.anchorMax = new Vector2(0.5f, 0.5f);
             eqRt.pivot = new Vector2(0.5f, 0.5f);
-            eqRt.anchoredPosition = new Vector2(0f, 182f);
-            eqRt.sizeDelta = new Vector2(760f, 32f);
+            eqRt.anchoredPosition = new Vector2(0f, 200f);
+            eqRt.sizeDelta = new Vector2(772f, 32f);
             var eqImg = eqCard.AddComponent<Image>();
             eqImg.sprite = ProceduralUiSprites.GetRoundedRect(10);
             eqImg.type = Image.Type.Sliced;
-            eqImg.color = new Color(0.11f, 0.13f, 0.17f, 0.94f);
-            _equipmentText = CreateText(eqCard.transform, "Equipment", string.Empty, Vector2.zero, new Vector2(740f, 26f), 13, font, new Color(0.88f, 0.94f, 0.99f));
+            eqImg.color = RecessedPanelColor;
+            _equipmentText = CreateText(eqCard.transform, "Equipment", string.Empty, Vector2.zero, new Vector2(744f, 24f), 12, font, new Color(0.86f, 0.92f, 0.98f), FontStyle.Normal, TextAnchor.MiddleCenter);
 
-            CreateText(panelGo.transform, "BagColumnTitle", "MOCHILA", new Vector2(-192f, 146f), new Vector2(360f, 24f), 15, font, new Color(0.95f, 0.72f, 0.16f));
-            _bagContainer = CreateScrollColumn(panelGo.transform, "BagScroll", new Vector2(-192f, 130f), new Vector2(366f, 290f));
+            // Mochila column header + 4-column GridLayoutGroup scroll view
+            var bagTitle = CreateText(panelGo.transform, "BagColumnTitle", "MOCHILA", new Vector2(-194f, 166f), new Vector2(GridWidthPx, 22f), 13, font, AmberAccentColor, FontStyle.Bold, TextAnchor.MiddleLeft);
+            _bagTitleRt = bagTitle.rectTransform;
+            _bagContainer = CreateGridScrollColumn(panelGo.transform, "BagScroll", new Vector2(-194f, 150f), new Vector2(GridWidthPx, 268f), out _bagScrollRt);
 
+            // Carpa column (only shown when _isTentMode)
             var stashGo = new GameObject("StashColumn", typeof(RectTransform));
             stashGo.layer = panelGo.layer;
             stashGo.transform.SetParent(panelGo.transform, false);
@@ -351,24 +510,82 @@ namespace Cuidacoches.UI
             stashRt.anchorMax = new Vector2(0.5f, 0.5f);
             stashRt.pivot = new Vector2(0.5f, 0.5f);
             stashRt.anchoredPosition = Vector2.zero;
-            stashRt.sizeDelta = new Vector2(800f, 500f);
-            _stashTitleText = CreateText(stashGo.transform, "StashTitle", "CARPA", new Vector2(192f, 146f), new Vector2(360f, 24f), 14, font, new Color(0.95f, 0.72f, 0.16f));
-            _stashContainer = CreateScrollColumn(stashGo.transform, "StashScroll", new Vector2(192f, 130f), new Vector2(366f, 290f));
+            stashRt.sizeDelta = new Vector2(820f, 548f);
+
+            _stashTitleText = CreateText(stashGo.transform, "StashTitle", "CARPA", new Vector2(194f, 166f), new Vector2(GridWidthPx, 22f), 13, font, AmberAccentColor, FontStyle.Bold, TextAnchor.MiddleLeft);
+            _stashContainer = CreateGridScrollColumn(stashGo.transform, "StashScroll", new Vector2(194f, 150f), new Vector2(GridWidthPx, 228f), out _stashScrollRt);
 
             var cashGo = new GameObject("CashButtons", typeof(RectTransform));
             cashGo.layer = panelGo.layer;
-            cashGo.transform.SetParent(panelGo.transform, false);
+            cashGo.transform.SetParent(stashGo.transform, false);
             _cashContainer = cashGo.GetComponent<RectTransform>();
             _cashContainer.anchorMin = new Vector2(0.5f, 0.5f);
             _cashContainer.anchorMax = new Vector2(0.5f, 0.5f);
-            _cashContainer.pivot = new Vector2(0.5f, 0f);
-            _cashContainer.anchoredPosition = new Vector2(192f, -218f);
-            _cashContainer.sizeDelta = new Vector2(366f, 34f);
+            _cashContainer.pivot = new Vector2(0.5f, 0.5f);
+            _cashContainer.anchoredPosition = new Vector2(194f, -100f);
+            _cashContainer.sizeDelta = new Vector2(GridWidthPx, 34f);
+
+            // Bottom Detail & Action Bar
+            var detailGo = new GameObject("DetailBar", typeof(RectTransform));
+            detailGo.layer = panelGo.layer;
+            detailGo.transform.SetParent(panelGo.transform, false);
+            var detailRt = detailGo.GetComponent<RectTransform>();
+            detailRt.anchorMin = new Vector2(0.5f, 0f);
+            detailRt.anchorMax = new Vector2(0.5f, 0f);
+            detailRt.pivot = new Vector2(0.5f, 0f);
+            detailRt.anchoredPosition = new Vector2(0f, 18f);
+            detailRt.sizeDelta = new Vector2(772f, 102f);
+            var detailImg = detailGo.AddComponent<Image>();
+            detailImg.sprite = ProceduralUiSprites.GetRoundedRect(14);
+            detailImg.type = Image.Type.Sliced;
+            detailImg.color = RecessedPanelColor;
+
+            // Detail icon frame
+            var iconFrame = new GameObject("DetailIconFrame", typeof(RectTransform));
+            iconFrame.layer = detailGo.layer;
+            iconFrame.transform.SetParent(detailGo.transform, false);
+            var ifrt = iconFrame.GetComponent<RectTransform>();
+            ifrt.anchorMin = new Vector2(0f, 0.5f);
+            ifrt.anchorMax = new Vector2(0f, 0.5f);
+            ifrt.pivot = new Vector2(0f, 0.5f);
+            ifrt.anchoredPosition = new Vector2(16f, 0f);
+            ifrt.sizeDelta = new Vector2(64f, 64f);
+            var ifImg = iconFrame.AddComponent<Image>();
+            ifImg.sprite = ProceduralUiSprites.GetSlotFrameSprite();
+            ifImg.type = Image.Type.Sliced;
+            ifImg.color = SlotNormalFrameColor;
+
+            var dIconGo = new GameObject("DetailIcon", typeof(RectTransform));
+            dIconGo.layer = iconFrame.layer;
+            dIconGo.transform.SetParent(iconFrame.transform, false);
+            var dirt = dIconGo.GetComponent<RectTransform>();
+            dirt.anchorMin = new Vector2(0.5f, 0.5f);
+            dirt.anchorMax = new Vector2(0.5f, 0.5f);
+            dirt.pivot = new Vector2(0.5f, 0.5f);
+            dirt.anchoredPosition = Vector2.zero;
+            dirt.sizeDelta = new Vector2(38f, 38f);
+            _detailIconImage = dIconGo.AddComponent<Image>();
+            _detailIconImage.preserveAspect = true;
+            _detailIconImage.raycastTarget = false;
+            _detailIconImage.enabled = false;
+
+            _detailNameText = CreateText(detailGo.transform, "DetailName", "Seleccioná un slot", new Vector2(-120f, 16f), new Vector2(360f, 28f), 16, font, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
+            _detailMetaText = CreateText(detailGo.transform, "DetailMeta", string.Empty, new Vector2(-120f, -14f), new Vector2(360f, 26f), 12, font, new Color(0.68f, 0.77f, 0.88f), FontStyle.Normal, TextAnchor.MiddleLeft);
+
+            var actionsGo = new GameObject("DetailActions", typeof(RectTransform));
+            actionsGo.layer = detailGo.layer;
+            actionsGo.transform.SetParent(detailGo.transform, false);
+            _detailActionsRoot = actionsGo.GetComponent<RectTransform>();
+            _detailActionsRoot.anchorMin = new Vector2(1f, 0.5f);
+            _detailActionsRoot.anchorMax = new Vector2(1f, 0.5f);
+            _detailActionsRoot.pivot = new Vector2(1f, 0.5f);
+            _detailActionsRoot.anchoredPosition = new Vector2(-16f, 0f);
+            _detailActionsRoot.sizeDelta = new Vector2(320f, 74f);
 
             _panelRoot.gameObject.SetActive(false);
         }
 
-        private static RectTransform CreateScrollColumn(Transform parent, string name, Vector2 topCenterPos, Vector2 size)
+        private static RectTransform CreateGridScrollColumn(Transform parent, string name, Vector2 topCenterPos, Vector2 size, out RectTransform scrollRt)
         {
             var vpGo = new GameObject(name, typeof(RectTransform));
             vpGo.layer = parent.gameObject.layer;
@@ -379,10 +596,12 @@ namespace Cuidacoches.UI
             vpRt.pivot = new Vector2(0.5f, 1f);
             vpRt.anchoredPosition = topCenterPos;
             vpRt.sizeDelta = size;
+            scrollRt = vpRt;
+
             var vpImg = vpGo.AddComponent<Image>();
-            vpImg.sprite = ProceduralUiSprites.GetRoundedRect(12);
+            vpImg.sprite = ProceduralUiSprites.GetRoundedRect(14);
             vpImg.type = Image.Type.Sliced;
-            vpImg.color = new Color(0.07f, 0.08f, 0.10f, 0.90f);
+            vpImg.color = RecessedPanelColor;
             vpGo.AddComponent<RectMask2D>();
             var scroll = vpGo.AddComponent<ScrollRect>();
             scroll.horizontal = false;
@@ -394,11 +613,22 @@ namespace Cuidacoches.UI
             contentGo.layer = vpGo.layer;
             contentGo.transform.SetParent(vpGo.transform, false);
             var contentRt = contentGo.GetComponent<RectTransform>();
-            contentRt.anchorMin = new Vector2(0.5f, 1f);
-            contentRt.anchorMax = new Vector2(0.5f, 1f);
+            contentRt.anchorMin = new Vector2(0f, 1f);
+            contentRt.anchorMax = new Vector2(1f, 1f);
             contentRt.pivot = new Vector2(0.5f, 1f);
             contentRt.anchoredPosition = Vector2.zero;
-            contentRt.sizeDelta = new Vector2(size.x - 8f, size.y);
+            contentRt.sizeDelta = new Vector2(0f, size.y);
+
+            var grid = contentGo.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(SlotSizePx, SlotSizePx);
+            grid.spacing = new Vector2(SlotSpacingPx, SlotSpacingPx);
+            grid.padding = new RectOffset(10, 10, 10, 10);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = GridColumns;
+            grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            grid.childAlignment = TextAnchor.UpperLeft;
+
             scroll.content = contentRt;
             return contentRt;
         }
@@ -410,54 +640,314 @@ namespace Cuidacoches.UI
             _equipmentText.text = BuildEquipmentSummary();
             _stashColumn.SetActive(_isTentMode);
 
-            ClearChildren(_bagContainer);
-            int row = 0;
-            if (_bag != null)
-            {
-                for (int i = 0; i < _bag.Slots.Count; i++)
-                {
-                    var slot = _bag.Slots[i];
-                    if (slot == null || slot.Item == null || slot.Count <= 0) continue;
-                    BuildBagRow(row, i, slot, row * 32f);
-                    row++;
-                }
-            }
-            if (row == 0) CreateRowText(_bagContainer, Loc("inventory_empty"), 8f);
-            _bagContainer.sizeDelta = new Vector2(_bagContainer.sizeDelta.x, Mathf.Max(290f, row * 34f + 12f));
+            // Center bag grid cleanly when tent stash is closed
+            float bagX = _isTentMode ? -194f : 0f;
+            if (_bagScrollRt != null) _bagScrollRt.anchoredPosition = new Vector2(bagX, 150f);
+            if (_bagTitleRt != null) _bagTitleRt.anchoredPosition = new Vector2(bagX, 166f);
 
+            // Rebuild bag slots
+            ClearChildren(_bagContainer);
+            int bagCount = _bag != null ? _bag.Slots.Count : 0;
+            for (int i = 0; i < bagCount; i++)
+            {
+                var slot = _bag.Slots[i];
+                bool selected = _selectedBagSlotIndex == i;
+                bool equipped = !IsSlotEmpty(slot) && IsBagSlotEquipped(i, slot.Item);
+                int captured = i;
+                BuildSquareSlot(_bagContainer, $"BagSlot_{i}", i, slot, selected, equipped, () => SelectBagSlot(captured));
+            }
+            UpdateGridContentHeight(_bagContainer, bagCount, 268f);
+
+            // Rebuild stash slots & cash controls when in tent mode
             if (_isTentMode)
             {
                 if (_stashTitleText != null && _stash != null && _wallet != null)
                 {
                     _stashTitleText.text = $"CARPA · ${_stash.StoredCash}  |  MANO · ${_wallet.Balance}";
                 }
-                ClearChildren(_stashContainer);
-                int stashRow = 0;
-                if (_stash != null)
+                else if (_stashTitleText != null)
                 {
-                    for (int i = 0; i < _stash.Items.Slots.Count; i++)
-                    {
-                        var slot = _stash.Items.Slots[i];
-                        if (slot == null || slot.Item == null || slot.Count <= 0) continue;
-                        BuildStashRow(stashRow, i, slot, stashRow * 34f + 4f);
-                        stashRow++;
-                    }
+                    _stashTitleText.text = "CARPA";
                 }
-                if (stashRow == 0) CreateRowText(_stashContainer, Loc("inventory_empty"), 8f);
-                _stashContainer.sizeDelta = new Vector2(_stashContainer.sizeDelta.x, Mathf.Max(290f, stashRow * 34f + 12f));
+
+                ClearChildren(_stashContainer);
+                int stashCount = _stash != null ? _stash.Items.Slots.Count : 0;
+                for (int i = 0; i < stashCount; i++)
+                {
+                    var slot = _stash.Items.Slots[i];
+                    bool selected = _selectedStashSlotIndex == i;
+                    int captured = i;
+                    BuildSquareSlot(_stashContainer, $"StashSlot_{i}", i, slot, selected, false, () => SelectStashSlot(captured));
+                }
+                UpdateGridContentHeight(_stashContainer, stashCount, 228f);
+
                 ClearChildren(_cashContainer);
                 if (_stash != null && _wallet != null)
                 {
-                    CreateActionButton(_cashContainer, "Deposit10", "+$10", new Vector2(-135f, 0f), new Vector2(80f, 28f), () => DepositCash(10), new Color(0.18f, 0.44f, 0.26f, 0.96f));
-                    CreateActionButton(_cashContainer, "Deposit50", "+$50", new Vector2(-45f, 0f), new Vector2(80f, 28f), () => DepositCash(50), new Color(0.18f, 0.44f, 0.26f, 0.96f));
-                    CreateActionButton(_cashContainer, "Withdraw10", "-$10", new Vector2(45f, 0f), new Vector2(80f, 28f), () => WithdrawCash(10), new Color(0.46f, 0.34f, 0.14f, 0.96f));
-                    CreateActionButton(_cashContainer, "Withdraw50", "-$50", new Vector2(135f, 0f), new Vector2(80f, 28f), () => WithdrawCash(50), new Color(0.46f, 0.34f, 0.14f, 0.96f));
+                    CreateActionButton(_cashContainer, "Deposit10", "+$10", new Vector2(-132f, 0f), new Vector2(78f, 30f), () => DepositCash(10), new Color(0.16f, 0.44f, 0.27f, 0.98f), 12);
+                    CreateActionButton(_cashContainer, "Deposit50", "+$50", new Vector2(-44f, 0f), new Vector2(78f, 30f), () => DepositCash(50), new Color(0.16f, 0.44f, 0.27f, 0.98f), 12);
+                    CreateActionButton(_cashContainer, "Withdraw10", "-$10", new Vector2(44f, 0f), new Vector2(78f, 30f), () => WithdrawCash(10), new Color(0.50f, 0.35f, 0.12f, 0.98f), 12);
+                    CreateActionButton(_cashContainer, "Withdraw50", "-$50", new Vector2(132f, 0f), new Vector2(78f, 30f), () => WithdrawCash(50), new Color(0.50f, 0.35f, 0.12f, 0.98f), 12);
                 }
             }
             else
             {
                 ClearChildren(_cashContainer);
             }
+
+            RefreshDetailBar();
+        }
+
+        private void RefreshDetailBar()
+        {
+            if (_detailNameText == null || _detailMetaText == null || _detailActionsRoot == null) return;
+            ClearChildren(_detailActionsRoot);
+
+            InventorySlot selectedSlot = null;
+            bool isStashSelection = false;
+            int selectedIndex = -1;
+
+            if (_isTentMode && _selectedStashSlotIndex >= 0 && _stash != null && _selectedStashSlotIndex < _stash.Items.Slots.Count)
+            {
+                selectedSlot = _stash.Items.Slots[_selectedStashSlotIndex];
+                isStashSelection = true;
+                selectedIndex = _selectedStashSlotIndex;
+            }
+            else if (_selectedBagSlotIndex >= 0 && _bag != null && _selectedBagSlotIndex < _bag.Slots.Count)
+            {
+                selectedSlot = _bag.Slots[_selectedBagSlotIndex];
+                selectedIndex = _selectedBagSlotIndex;
+            }
+
+            if (IsSlotEmpty(selectedSlot))
+            {
+                _detailIconImage.enabled = false;
+                _detailNameText.text = "Seleccioná un slot";
+                _detailMetaText.text = Loc("inventory_empty");
+                return;
+            }
+
+            var item = selectedSlot.Item;
+            string catKey = ProceduralUiSprites.ResolveItemCategoryKey(item);
+            _detailIconImage.sprite = item.Icon != null ? item.Icon : ProceduralUiSprites.GetItemCategoryIcon(catKey);
+            _detailIconImage.color = item.Icon != null ? Color.white : ProceduralUiSprites.GetItemCategoryColor(catKey);
+            _detailIconImage.enabled = true;
+
+            _detailNameText.text = ShortItemName(item);
+            string origin = isStashSelection ? "CARPA" : $"SLOT {selectedIndex + 1}";
+            string state = item.IsStolenGoods ? "ROBADO" : (!isStashSelection && IsBagSlotEquipped(selectedIndex, item) ? "EQUIPADO" : "LEGAL");
+            _detailMetaText.text = $"{origin} · {catKey.ToUpperInvariant()} · x{selectedSlot.Count} · {state}";
+
+            if (isStashSelection)
+            {
+                int captured = selectedIndex;
+                CreateActionButton(_detailActionsRoot, "TakeBtn", "SACAR", new Vector2(88f, 0f), new Vector2(126f, 40f), () => MoveFromTent(captured), new Color(0.20f, 0.39f, 0.62f, 0.98f), 13);
+            }
+            else
+            {
+                int captured = selectedIndex;
+                string useLabel = item is ConsumableItemSO ? "USAR" : "EQUIPAR";
+                if (_isTentMode && _stash != null)
+                {
+                    CreateActionButton(_detailActionsRoot, "UseBtn", useLabel, new Vector2(-104f, 0f), new Vector2(96f, 40f), () => UseSlot(captured), new Color(0.16f, 0.46f, 0.28f, 0.98f), 12);
+                    CreateActionButton(_detailActionsRoot, "DropBtn", "TIRAR", new Vector2(0f, 0f), new Vector2(92f, 40f), () => DropSlot(captured), new Color(0.52f, 0.17f, 0.18f, 0.98f), 12);
+                    CreateActionButton(_detailActionsRoot, "StoreBtn", "GUARDAR", new Vector2(104f, 0f), new Vector2(98f, 40f), () => MoveToTent(captured), new Color(0.56f, 0.38f, 0.12f, 0.98f), 12);
+                }
+                else
+                {
+                    CreateActionButton(_detailActionsRoot, "UseBtn", useLabel, new Vector2(-58f, 0f), new Vector2(126f, 40f), () => UseSlot(captured), new Color(0.16f, 0.46f, 0.28f, 0.98f), 12);
+                    CreateActionButton(_detailActionsRoot, "DropBtn", "TIRAR", new Vector2(88f, 0f), new Vector2(114f, 40f), () => DropSlot(captured), new Color(0.52f, 0.17f, 0.18f, 0.98f), 12);
+                }
+            }
+        }
+
+        private void BuildSquareSlot(
+            Transform parent,
+            string name,
+            int slotIndex,
+            InventorySlot slot,
+            bool selected,
+            bool equipped,
+            System.Action onClick)
+        {
+            Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            bool empty = IsSlotEmpty(slot);
+            ItemSO item = empty ? null : slot.Item;
+            bool stolen = item != null && item.IsStolenGoods;
+
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
+            go.transform.SetParent(parent, false);
+
+            // Outer frame image
+            var frameImg = go.AddComponent<Image>();
+            frameImg.sprite = ProceduralUiSprites.GetSlotFrameSprite();
+            frameImg.type = Image.Type.Sliced;
+            if (selected) frameImg.color = AmberAccentColor;
+            else if (stolen) frameImg.color = SlotStolenFrameColor;
+            else if (equipped) frameImg.color = SlotEquippedFrameColor;
+            else if (empty) frameImg.color = SlotEmptyFrameColor;
+            else frameImg.color = SlotNormalFrameColor;
+
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = frameImg;
+            if (onClick != null) btn.onClick.AddListener(() => onClick());
+
+            // Inner recessed dark fill
+            var innerGo = new GameObject("InnerFill", typeof(RectTransform));
+            innerGo.layer = go.layer;
+            innerGo.transform.SetParent(go.transform, false);
+            var irt = innerGo.GetComponent<RectTransform>();
+            irt.anchorMin = Vector2.zero;
+            irt.anchorMax = Vector2.one;
+            irt.offsetMin = new Vector2(2.5f, 2.5f);
+            irt.offsetMax = new Vector2(-2.5f, -2.5f);
+            var innerImg = innerGo.AddComponent<Image>();
+            innerImg.sprite = ProceduralUiSprites.GetRoundedRect(10);
+            innerImg.type = Image.Type.Sliced;
+            innerImg.color = empty ? new Color(0.058f, 0.072f, 0.100f, 0.65f) : (selected ? new Color(0.11f, 0.125f, 0.155f, 0.98f) : RecessedPanelColor);
+            innerImg.raycastTarget = false;
+
+            // Slot number top-left
+            var numGo = new GameObject("SlotNum", typeof(RectTransform));
+            numGo.layer = go.layer;
+            numGo.transform.SetParent(go.transform, false);
+            var nrt = numGo.GetComponent<RectTransform>();
+            nrt.anchorMin = new Vector2(0f, 1f);
+            nrt.anchorMax = new Vector2(0f, 1f);
+            nrt.pivot = new Vector2(0f, 1f);
+            nrt.anchoredPosition = new Vector2(6f, -4f);
+            nrt.sizeDelta = new Vector2(20f, 14f);
+            var numTxt = numGo.AddComponent<Text>();
+            numTxt.font = font;
+            numTxt.fontSize = 9;
+            numTxt.fontStyle = FontStyle.Bold;
+            numTxt.alignment = TextAnchor.UpperLeft;
+            numTxt.color = selected ? AmberAccentColor : new Color(0.54f, 0.62f, 0.74f, 0.85f);
+            numTxt.raycastTarget = false;
+            numTxt.text = (slotIndex + 1).ToString();
+
+            if (empty) return;
+
+            // Top-right badge for stolen / equipped
+            if (stolen || equipped)
+            {
+                var tagGo = new GameObject("StateTag", typeof(RectTransform));
+                tagGo.layer = go.layer;
+                tagGo.transform.SetParent(go.transform, false);
+                var trt = tagGo.GetComponent<RectTransform>();
+                trt.anchorMin = new Vector2(1f, 1f);
+                trt.anchorMax = new Vector2(1f, 1f);
+                trt.pivot = new Vector2(1f, 1f);
+                trt.anchoredPosition = new Vector2(-5f, -5f);
+                trt.sizeDelta = new Vector2(20f, 13f);
+                var tagImg = tagGo.AddComponent<Image>();
+                tagImg.sprite = ProceduralUiSprites.GetRoundedRect(5);
+                tagImg.type = Image.Type.Sliced;
+                tagImg.color = stolen ? new Color(0.76f, 0.16f, 0.14f, 0.96f) : new Color(0.88f, 0.66f, 0.16f, 0.96f);
+                tagImg.raycastTarget = false;
+
+                var ttGo = new GameObject("TagText", typeof(RectTransform));
+                ttGo.layer = tagGo.layer;
+                ttGo.transform.SetParent(tagGo.transform, false);
+                var ttrt = ttGo.GetComponent<RectTransform>();
+                ttrt.anchorMin = Vector2.zero;
+                ttrt.anchorMax = Vector2.one;
+                ttrt.offsetMin = Vector2.zero;
+                ttrt.offsetMax = Vector2.zero;
+                var tt = ttGo.AddComponent<Text>();
+                tt.font = font;
+                tt.fontSize = 8;
+                tt.fontStyle = FontStyle.Bold;
+                tt.alignment = TextAnchor.MiddleCenter;
+                tt.color = stolen ? Color.white : new Color(0.08f, 0.09f, 0.12f, 1f);
+                tt.raycastTarget = false;
+                tt.text = stolen ? "!" : "EQ";
+            }
+
+            // Category icon center
+            string catKey = ProceduralUiSprites.ResolveItemCategoryKey(item);
+            var iconGo = new GameObject("Icon", typeof(RectTransform));
+            iconGo.layer = go.layer;
+            iconGo.transform.SetParent(go.transform, false);
+            var iconRt = iconGo.GetComponent<RectTransform>();
+            iconRt.anchorMin = new Vector2(0.5f, 0.5f);
+            iconRt.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRt.pivot = new Vector2(0.5f, 0.5f);
+            iconRt.anchoredPosition = new Vector2(0f, 7f);
+            iconRt.sizeDelta = new Vector2(30f, 30f);
+            var iconImg = iconGo.AddComponent<Image>();
+            iconImg.sprite = item.Icon != null ? item.Icon : ProceduralUiSprites.GetItemCategoryIcon(catKey);
+            iconImg.color = item.Icon != null ? Color.white : ProceduralUiSprites.GetItemCategoryColor(catKey);
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+
+            // Short name bottom-center
+            var nameGo = new GameObject("ItemName", typeof(RectTransform));
+            nameGo.layer = go.layer;
+            nameGo.transform.SetParent(go.transform, false);
+            var nart = nameGo.GetComponent<RectTransform>();
+            nart.anchorMin = new Vector2(0f, 0f);
+            nart.anchorMax = new Vector2(1f, 0f);
+            nart.pivot = new Vector2(0.5f, 0f);
+            nart.anchoredPosition = new Vector2(0f, 4f);
+            nart.sizeDelta = new Vector2(-10f, 15f);
+            var nameTxt = nameGo.AddComponent<Text>();
+            nameTxt.font = font;
+            nameTxt.fontSize = 9;
+            nameTxt.alignment = TextAnchor.MiddleCenter;
+            nameTxt.color = new Color(0.92f, 0.95f, 0.99f, 0.96f);
+            nameTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            nameTxt.verticalOverflow = VerticalWrapMode.Truncate;
+            nameTxt.raycastTarget = false;
+            nameTxt.text = Truncate(ShortItemName(item), 11);
+
+            // Quantity pill bottom-right (above caption bar to avoid overlap)
+            var qtyGo = new GameObject("QtyPill", typeof(RectTransform));
+            qtyGo.layer = go.layer;
+            qtyGo.transform.SetParent(go.transform, false);
+            var qrt = qtyGo.GetComponent<RectTransform>();
+            qrt.anchorMin = new Vector2(1f, 0f);
+            qrt.anchorMax = new Vector2(1f, 0f);
+            qrt.pivot = new Vector2(1f, 0f);
+            qrt.anchoredPosition = new Vector2(-4f, 21f);
+            qrt.sizeDelta = new Vector2(24f, 14f);
+            var qImg = qtyGo.AddComponent<Image>();
+            qImg.sprite = ProceduralUiSprites.GetRoundedRect(6);
+            qImg.type = Image.Type.Sliced;
+            qImg.color = new Color(0.14f, 0.17f, 0.24f, 0.95f);
+            qImg.raycastTarget = false;
+
+            var qtGo = new GameObject("QtyText", typeof(RectTransform));
+            qtGo.layer = qtyGo.layer;
+            qtGo.transform.SetParent(qtyGo.transform, false);
+            var qtrt = qtGo.GetComponent<RectTransform>();
+            qtrt.anchorMin = Vector2.zero;
+            qtrt.anchorMax = Vector2.one;
+            qtrt.offsetMin = Vector2.zero;
+            qtrt.offsetMax = Vector2.zero;
+            var qt = qtGo.AddComponent<Text>();
+            qt.font = font;
+            qt.fontSize = 9;
+            qt.fontStyle = FontStyle.Bold;
+            qt.alignment = TextAnchor.MiddleCenter;
+            qt.color = AmberAccentColor;
+            qt.raycastTarget = false;
+            qt.text = $"x{slot.Count}";
+        }
+
+        private static void UpdateGridContentHeight(RectTransform content, int slotCount, float minHeight)
+        {
+            if (content == null) return;
+            int rows = Mathf.Max(1, Mathf.CeilToInt(slotCount / (float)GridColumns));
+            float h = 20f + rows * SlotSizePx + Mathf.Max(0, rows - 1) * SlotSpacingPx;
+            content.sizeDelta = new Vector2(content.sizeDelta.x, Mathf.Max(minHeight, h));
+        }
+
+        private static string Truncate(string s, int maxLen)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length <= maxLen) return s ?? string.Empty;
+            return s.Substring(0, maxLen - 1) + "…";
         }
 
         private static string ShortItemName(ItemSO item)
@@ -485,78 +975,15 @@ namespace Cuidacoches.UI
             return $"{Loc("inventory_equipment")}  |  {Loc("hud_weapon_active")}: {weaponName}  |  Máscara: {maskState}  |  Ganzúa: {lockpick}";
         }
 
-        private void BuildBagRow(int visualRow, int slotIndex, InventorySlot slot, float y)
-        {
-            var rowGo = CreateRowRoot(_bagContainer, $"BagRow_{slotIndex}", y + 4f, 348f);
-            rowGo.gameObject.AddComponent<Image>().color = (visualRow % 2 == 0)
-                ? new Color(0.10f, 0.13f, 0.18f, 0.92f)
-                : new Color(0.13f, 0.16f, 0.22f, 0.92f);
-
-            var label = CreateRowText(rowGo.transform, $"{slotIndex + 1}. {ShortItemName(slot.Item)} x{slot.Count}", 2f);
-            label.rectTransform.anchoredPosition = new Vector2(-84f, -2f);
-            label.rectTransform.sizeDelta = new Vector2(168f, 26f);
-            label.alignment = TextAnchor.MiddleLeft;
-
-            int captured = slotIndex;
-            CreateActionButton(rowGo.transform, "Use", Loc("inventory_use"), new Vector2(28f, 0f), new Vector2(52f, 24f), () => UseSlot(captured), new Color(0.18f, 0.44f, 0.26f, 0.95f));
-            CreateActionButton(rowGo.transform, "Drop", Loc("inventory_drop"), new Vector2(84f, 0f), new Vector2(52f, 24f), () => DropSlot(captured), new Color(0.48f, 0.18f, 0.18f, 0.95f));
-            if (_isTentMode)
-            {
-                CreateActionButton(rowGo.transform, "Store", Loc("inventory_move_to_tent"), new Vector2(142f, 0f), new Vector2(56f, 24f), () => MoveToTent(captured), new Color(0.50f, 0.36f, 0.12f, 0.95f));
-            }
-        }
-
-        private void BuildStashRow(int visualRow, int stashSlotIndex, InventorySlot slot, float y)
-        {
-            var rowGo = CreateRowRoot(_stashContainer, $"StashRow_{stashSlotIndex}", y, 348f);
-            rowGo.gameObject.AddComponent<Image>().color = (visualRow % 2 == 0)
-                ? new Color(0.10f, 0.13f, 0.18f, 0.92f)
-                : new Color(0.13f, 0.16f, 0.22f, 0.92f);
-
-            var label = CreateRowText(rowGo.transform, $"{ShortItemName(slot.Item)} x{slot.Count}", 2f);
-            label.rectTransform.anchoredPosition = new Vector2(-56f, -2f);
-            label.rectTransform.sizeDelta = new Vector2(220f, 26f);
-            label.alignment = TextAnchor.MiddleLeft;
-            int captured = stashSlotIndex;
-            CreateActionButton(rowGo.transform, "Take", Loc("inventory_take_from_tent"), new Vector2(114f, 0f), new Vector2(96f, 24f), () => MoveFromTent(captured), new Color(0.22f, 0.36f, 0.54f, 0.95f));
-        }
-
-        private static RectTransform CreateRowRoot(Transform parent, string name, float y, float width)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.layer = parent.gameObject.layer;
-            go.transform.SetParent(parent, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 1f);
-            rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -y);
-            rt.sizeDelta = new Vector2(width, 28f);
-            return rt;
-        }
-
-        private Text CreateRowText(Transform parent, string content, float y)
-        {
-            Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var go = new GameObject("RowText", typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 1f);
-            rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -y);
-            rt.sizeDelta = new Vector2(320f, 26f);
-            var text = go.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = 13;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = Color.white;
-            text.raycastTarget = false;
-            text.text = content;
-            return text;
-        }
-
-        private static Button CreateActionButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, System.Action onClick, Color? bgColor = null)
+        private static Button CreateActionButton(
+            Transform parent,
+            string name,
+            string label,
+            Vector2 anchoredPos,
+            Vector2 size,
+            System.Action onClick,
+            Color? bgColor = null,
+            int fontSize = 12)
         {
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var go = new GameObject(name, typeof(RectTransform));
@@ -569,12 +996,13 @@ namespace Cuidacoches.UI
             rt.anchoredPosition = anchoredPos;
             rt.sizeDelta = size;
             var image = go.AddComponent<Image>();
-            image.sprite = ProceduralUiSprites.GetRoundedRect(8);
+            image.sprite = ProceduralUiSprites.GetRoundedRect(10);
             image.type = Image.Type.Sliced;
-            image.color = bgColor ?? new Color(0.18f, 0.2f, 0.28f, 0.95f);
+            image.color = bgColor ?? new Color(0.18f, 0.22f, 0.30f, 0.96f);
             var button = go.AddComponent<Button>();
             button.targetGraphic = image;
             var textGo = new GameObject("Label", typeof(RectTransform));
+            textGo.layer = go.layer;
             textGo.transform.SetParent(go.transform, false);
             var trt = textGo.GetComponent<RectTransform>();
             trt.anchorMin = Vector2.zero;
@@ -583,7 +1011,8 @@ namespace Cuidacoches.UI
             trt.offsetMax = Vector2.zero;
             var text = textGo.AddComponent<Text>();
             text.font = font;
-            text.fontSize = 12;
+            text.fontSize = fontSize;
+            text.fontStyle = FontStyle.Bold;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = Color.white;
             text.raycastTarget = false;
@@ -602,7 +1031,7 @@ namespace Cuidacoches.UI
             rt.anchorMax = anchor;
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(88f, 22f);
+            rt.sizeDelta = new Vector2(82f, 20f);
             rt.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
             var img = go.AddComponent<Image>();
             img.sprite = ProceduralUiSprites.GetDuctTapeSprite();
@@ -610,7 +1039,17 @@ namespace Cuidacoches.UI
             img.raycastTarget = false;
         }
 
-        private Text CreateText(Transform parent, string name, string content, Vector2 anchoredPos, Vector2 size, int fontSize, Font font, Color color)
+        private static Text CreateText(
+            Transform parent,
+            string name,
+            string content,
+            Vector2 anchoredPos,
+            Vector2 size,
+            int fontSize,
+            Font font,
+            Color color,
+            FontStyle style = FontStyle.Normal,
+            TextAnchor alignment = TextAnchor.MiddleCenter)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.layer = parent.gameObject.layer;
@@ -624,7 +1063,8 @@ namespace Cuidacoches.UI
             var text = go.AddComponent<Text>();
             text.font = font;
             text.fontSize = fontSize;
-            text.alignment = TextAnchor.MiddleCenter;
+            text.fontStyle = style;
+            text.alignment = alignment;
             text.color = color;
             text.raycastTarget = false;
             text.text = content;
