@@ -19,6 +19,8 @@ namespace Cuidacoches.Gameplay.Parking
         [SerializeField] private LayerMask curbRaycastMask = ~0;
         [SerializeField] private bool autoParkUnlocked = false;
         [SerializeField] private ParkingGuideController manualGuideController;
+        [SerializeField] private ExternalFirstPersonParkController externalParkController;
+        [SerializeField] private bool preferExternalFirstPersonPark = false;
 
         private WalletSystem _wallet;
         private InputActionMap _onFootMap;
@@ -26,12 +28,15 @@ namespace Cuidacoches.Gameplay.Parking
         private InputAction _rejectAction;
         private bool _showingPrompt;
         private string _lastPromptKey;
+        private string _lastPromptHint;
         private bool _isValetDriving;
         private WindshieldCleaner _cleaner;
         private Player.InteractionRaycaster _raycaster;
         private Player.FirstPersonController _fps;
 
         public bool AutoParkUnlocked => autoParkUnlocked;
+        public bool IsValetDriving => _isValetDriving;
+        public bool IsManualGuideBusy => manualGuideController != null && manualGuideController.IsBusy;
         public event Action<CarAIController> OnValetAccepted;
 
         private void Awake()
@@ -39,6 +44,7 @@ namespace Cuidacoches.Gameplay.Parking
             _cleaner = GetComponent<WindshieldCleaner>();
             _raycaster = GetComponent<Player.InteractionRaycaster>();
             _fps = GetComponent<Player.FirstPersonController>();
+            if (externalParkController == null) externalParkController = GetComponent<ExternalFirstPersonParkController>();
             BindInput();
         }
 
@@ -68,6 +74,21 @@ namespace Cuidacoches.Gameplay.Parking
         public void SetWallet(WalletSystem wallet) => _wallet = wallet;
         public void SetAutoParkUnlocked(bool unlocked) => autoParkUnlocked = unlocked;
         public void SetManualGuideController(ParkingGuideController guide) => manualGuideController = guide;
+        public void SetExternalParkController(ExternalFirstPersonParkController controller) => externalParkController = controller;
+        public void SetPreferExternalFirstPersonPark(bool prefer) => preferExternalFirstPersonPark = prefer;
+
+        public bool StartExternalFirstPersonPark(CarAIController car, CurbSpotQueryResult spot)
+        {
+            if (_isValetDriving || IsManualGuideBusy) return false;
+            if (car == null || !spot.Fits || externalParkController == null) return false;
+            StreetZone zone = car.Zone != null ? car.Zone : streetZone;
+            bool started = externalParkController.StartExternalPark(car, spot, zone);
+            if (started)
+            {
+                ResetPromptSilently();
+            }
+            return started;
+        }
 
         public void SetValetDrivingActive(bool active)
         {
@@ -88,6 +109,10 @@ namespace Cuidacoches.Gameplay.Parking
         public bool DispatchNonValetCar(CarAIController car, CurbSpotQueryResult spot)
         {
             if (car == null || !spot.Fits) return false;
+            if (preferExternalFirstPersonPark && externalParkController != null)
+            {
+                return StartExternalFirstPersonPark(car, spot);
+            }
             if (autoParkUnlocked)
             {
                 return DispatchAutoPark(car, spot);
@@ -175,6 +200,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Update()
         {
+            if (externalParkController != null && externalParkController.IsActive) return;
             if (_isValetDriving || streetZone == null || playerCamera == null) return;
             if (manualGuideController != null && manualGuideController.IsBusy) return;
             if (_raycaster != null) _raycaster.RefreshTargetNow();
@@ -213,10 +239,16 @@ namespace Cuidacoches.Gameplay.Parking
                     float aimMeters = zone.WorldToCurbMeters(hit.point);
                     spot = zone.CurbSolver.EvaluateSpot(aimMeters, waitingCar.Archetype.LengthMeters);
                     ghostPreview?.Show(zone, spot, waitingCar.Archetype.WidthMeters);
-                    PublishPrompt(autoParkUnlocked ? "prompt_accept_valet" : "prompt_accept_valet_manual", "E");
+                    bool canExternalPark = externalParkController != null && spot.Fits;
+                    string hint = canExternalPark && !preferExternalFirstPersonPark ? "E/R" : "E";
+                    PublishPrompt(autoParkUnlocked ? "prompt_accept_valet" : "prompt_accept_valet_manual", hint);
                     if (_interactAction != null && _interactAction.WasPressedThisFrame())
                     {
                         AcceptValetOffer(waitingCar);
+                    }
+                    else if (canExternalPark && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+                    {
+                        StartExternalFirstPersonPark(waitingCar, spot);
                     }
                     else if (_rejectAction != null && _rejectAction.WasPressedThisFrame())
                     {
@@ -241,14 +273,23 @@ namespace Cuidacoches.Gameplay.Parking
 
                 if (query.Fits)
                 {
-                    PublishPrompt(autoParkUnlocked ? "prompt_autopark_car" : "prompt_call_car", "E");
+                    bool canExternalPark = externalParkController != null;
+                    string hint = canExternalPark && !preferExternalFirstPersonPark ? "E/R" : "E";
+                    PublishPrompt(autoParkUnlocked ? "prompt_autopark_car" : "prompt_call_car", hint);
                     if (_interactAction != null && _interactAction.WasPressedThisFrame())
                     {
                         if (DispatchNonValetCar(waitingCar, query))
                         {
-                            ghostPreview?.Hide();
-                            ClearPrompt();
+                            if (externalParkController == null || !externalParkController.IsActive)
+                            {
+                                ghostPreview?.Hide();
+                                ClearPrompt();
+                            }
                         }
+                    }
+                    else if (canExternalPark && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+                    {
+                        StartExternalFirstPersonPark(waitingCar, query);
                     }
                 }
                 else
@@ -273,9 +314,10 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void PublishPrompt(string key, string hint)
         {
-            if (_showingPrompt && _lastPromptKey == key) return;
+            if (_showingPrompt && _lastPromptKey == key && _lastPromptHint == hint) return;
             _showingPrompt = true;
             _lastPromptKey = key;
+            _lastPromptHint = hint;
             EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", key, hint));
         }
 
@@ -290,6 +332,7 @@ namespace Cuidacoches.Gameplay.Parking
         {
             _showingPrompt = false;
             _lastPromptKey = null;
+            _lastPromptHint = null;
         }
     }
 }

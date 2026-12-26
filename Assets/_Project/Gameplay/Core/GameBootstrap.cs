@@ -101,6 +101,32 @@ namespace Cuidacoches.Gameplay.Core
             if (windshieldCleaner != null) windshieldCleaner.SetWallet(Wallet);
             if (shopQuickBuyHandler != null) shopQuickBuyHandler.SetWallet(Wallet);
 
+            GameObject playerGo = parkingDispatchController != null
+                ? parkingDispatchController.gameObject
+                : null;
+            if (playerGo == null)
+            {
+                var fps = FindAnyObjectByType<Cuidacoches.Gameplay.Player.FirstPersonController>();
+                playerGo = fps != null ? fps.gameObject : GameObject.Find("Player");
+            }
+            if (playerGo != null)
+            {
+                var externalPark = playerGo.GetComponent<ExternalFirstPersonParkController>();
+                if (externalPark == null)
+                {
+                    externalPark = playerGo.AddComponent<ExternalFirstPersonParkController>();
+                }
+                externalPark.SetWallet(Wallet);
+                var preview = FindAnyObjectByType<ParkingGhostPreview>(FindObjectsInactive.Include);
+                var fps = playerGo.GetComponent<Cuidacoches.Gameplay.Player.FirstPersonController>();
+                var cam = playerGo.GetComponentInChildren<Camera>(true);
+                externalPark.ConfigureRuntime(fps, cam, parkingDispatchController, preview, Wallet);
+                if (parkingDispatchController != null)
+                {
+                    parkingDispatchController.SetExternalParkController(externalPark);
+                }
+            }
+
             var playerKo = FindAnyObjectByType<PlayerKoHandler>();
             if (playerKo != null)
             {
