@@ -38,6 +38,11 @@ namespace Cuidacoches.Gameplay.Parking
         private bool _hasValidAimSpot;
         private CurbSpotQueryResult _lastAimSpot;
         private bool _showingGuidePrompt;
+        private bool _savedJumpSuppressed;
+        private bool _savedPauseSuppressed;
+        private bool _controllerFlagsCaptured;
+        private int _guideStartedFrame = -1;
+        private bool _prisonEventSubscribed;
         private WeatherSystem _weatherSystem;
         private InteractionRaycaster _raycaster;
 
@@ -47,14 +52,46 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Awake()
         {
+            if (firstPersonController == null) firstPersonController = GetComponent<FirstPersonController>();
             _raycaster = GetComponent<InteractionRaycaster>();
             BindInput();
         }
 
+        private void OnEnable()
+        {
+            SubscribePrisonEvent();
+        }
+
         private void OnDisable()
         {
+            UnsubscribePrisonEvent();
             AbortGuiding();
             _guideMap?.Disable();
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribePrisonEvent();
+            AbortGuiding();
+        }
+
+        private void SubscribePrisonEvent()
+        {
+            if (_prisonEventSubscribed) return;
+            _prisonEventSubscribed = true;
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void UnsubscribePrisonEvent()
+        {
+            if (!_prisonEventSubscribed) return;
+            _prisonEventSubscribed = false;
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
+        {
+            if (IsBusy) AbortGuiding();
         }
 
         public void ConfigureRuntime(
@@ -133,7 +170,15 @@ namespace Cuidacoches.Gameplay.Parking
                 ghostPreview?.Show(activeZone, car.AssignedSpot, car.Archetype.WidthMeters);
             }
 
-            firstPersonController?.SetJumpSuppressed(true);
+            if (firstPersonController != null && !_controllerFlagsCaptured)
+            {
+                _savedJumpSuppressed = firstPersonController.IsJumpSuppressed;
+                _savedPauseSuppressed = firstPersonController.IsPauseSuppressed;
+                _controllerFlagsCaptured = true;
+                firstPersonController.SetJumpSuppressed(true);
+                firstPersonController.SetPauseSuppressed(true);
+            }
+            _guideStartedFrame = Time.frameCount;
             _guideMap?.Enable();
             PublishGuidePrompt("prompt_beckon_hint", "LMB");
         }
@@ -159,39 +204,68 @@ namespace Cuidacoches.Gameplay.Parking
                 _pendingAlignCar.OnReadyForGuidedReverse -= BeginGuiding;
                 _pendingAlignCar = null;
             }
-            if (firstPersonController != null) firstPersonController.SetJumpSuppressed(false);
+            RestoreControllerFlags();
             if (ghostPreview != null) ghostPreview.Hide();
             _guideMap?.Disable();
             ClearGuidePrompt();
+        }
+
+        private void RestoreControllerFlags()
+        {
+            if (firstPersonController != null && _controllerFlagsCaptured)
+            {
+                firstPersonController.SetJumpSuppressed(_savedJumpSuppressed);
+                firstPersonController.SetPauseSuppressed(_savedPauseSuppressed);
+                _controllerFlagsCaptured = false;
+            }
         }
 
         public void TickGuide(float deltaTime)
         {
             if (_session == null) return;
 
-            if (_activeCar == null || _activeCar.State != CarState.GuidedReversing)
+            if (_activeCar == null || !_activeCar.gameObject.activeInHierarchy || _activeCar.State != CarState.GuidedReversing)
             {
                 AbortGuiding();
                 return;
             }
 
-            if (_guideMap != null && _guideMap.enabled)
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if (Time.frameCount > _guideStartedFrame)
             {
-                bool held = _beckonHoldAction != null && _beckonHoldAction.IsPressed();
-                _session.SetBeckonHeld(held);
+                bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
+                bool cancelPressed = escPressed || (mouse != null && mouse.rightButton.wasPressedThisFrame);
+                if (cancelPressed)
+                {
+                    if (escPressed) firstPersonController?.SuppressPauseForCurrentFrame();
+                    AbortGuiding();
+                    return;
+                }
+            }
 
-                if (_stopSignalAction != null && _stopSignalAction.WasPressedThisFrame())
+            bool guideMapActive = _guideMap != null && _guideMap.enabled;
+            bool hasInputSource = guideMapActive || mouse != null || kb != null;
+            if (hasInputSource)
+            {
+                bool actionHeld = guideMapActive && _beckonHoldAction != null && _beckonHoldAction.IsPressed();
+                bool fallbackHeld = mouse != null && mouse.leftButton.isPressed;
+                _session.SetBeckonHeld(actionHeld || fallbackHeld);
+
+                bool actionStop = guideMapActive && _stopSignalAction != null && _stopSignalAction.WasPressedThisFrame();
+                bool fallbackStop = kb != null && kb.spaceKey.wasPressedThisFrame;
+                if (actionStop || fallbackStop)
                 {
                     _session.TriggerStopSignal();
                 }
 
                 if (_session.State == ParkingGuideState.Reversing)
                 {
-                    PublishGuidePrompt("prompt_stop_hint", "Space");
+                    PublishGuidePrompt("prompt_stop_hint", "Space · RMB/Esc: Salir");
                 }
                 else if (_session.State == ParkingGuideState.WaitingBeckon || _session.State == ParkingGuideState.PausedByDriver)
                 {
-                    PublishGuidePrompt("prompt_beckon_hint", "LMB");
+                    PublishGuidePrompt("prompt_beckon_hint", "LMB · RMB/Esc: Salir");
                 }
             }
 
@@ -206,7 +280,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Update()
         {
-            if (_pendingAlignCar != null && _pendingAlignCar.State != CarState.Aligning)
+            if (_pendingAlignCar != null && (!_pendingAlignCar.gameObject.activeInHierarchy || _pendingAlignCar.State != CarState.Aligning))
             {
                 _pendingAlignCar.OnReadyForGuidedReverse -= BeginGuiding;
                 _pendingAlignCar = null;
@@ -290,7 +364,7 @@ namespace Cuidacoches.Gameplay.Parking
             var session = _session;
             _activeCar = null;
             _session = null;
-            if (firstPersonController != null) firstPersonController.SetJumpSuppressed(false);
+            RestoreControllerFlags();
             if (ghostPreview != null) ghostPreview.Hide();
             _guideMap?.Disable();
             ClearGuidePrompt();

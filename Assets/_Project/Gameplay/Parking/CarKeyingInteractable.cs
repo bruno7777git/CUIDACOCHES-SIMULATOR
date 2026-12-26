@@ -26,6 +26,14 @@ namespace Cuidacoches.Gameplay.Parking
             if (scratchDecalObject != null) scratchDecalObject.SetActive(false);
         }
 
+        private void OnDisable()
+        {
+            if (!IsScratched && _progress != null)
+            {
+                _progress.Tick(false, 0f);
+            }
+        }
+
         public void Configure(CarAIController car, GameObject decal)
         {
             targetCar = car;

@@ -49,6 +49,11 @@ namespace Cuidacoches.Gameplay.Vehicles
         private bool _savedPauseSuppressed;
         private bool _cameraCaptured;
 
+        private SimpleLockpickMinigame _subscribedLockpick;
+        private bool _movementCaptured;
+        private int _interiorEnteredFrame = -1;
+        private bool _prisonEventSubscribed;
+
         public bool IsInInterior => _phase == BreakInPhase.Interior;
         public bool IsLockpicking => _phase == BreakInPhase.Lockpicking;
         public CarInteriorLootState CurrentLoot => _loot;
@@ -57,6 +62,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         public void Configure(SimpleLockpickMinigame minigame, ValetDriveController valet = null)
         {
+            UnsubscribeLockpick();
             lockpickMinigame = minigame;
             valetDriveController = valet;
         }
@@ -74,11 +80,78 @@ namespace Cuidacoches.Gameplay.Vehicles
             BindInput();
         }
 
+        private void OnEnable()
+        {
+            SubscribePrisonEvent();
+        }
+
         private void OnDisable()
         {
-            if (_phase == BreakInPhase.Interior) ExitInterior();
-            ClearPrompt();
+            UnsubscribePrisonEvent();
+            ResetBreakInState(cancelLockpick: true);
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribePrisonEvent();
+            ResetBreakInState(cancelLockpick: true);
+        }
+
+        private void SubscribePrisonEvent()
+        {
+            if (_prisonEventSubscribed) return;
+            _prisonEventSubscribed = true;
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void UnsubscribePrisonEvent()
+        {
+            if (!_prisonEventSubscribed) return;
+            _prisonEventSubscribed = false;
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
+        {
+            if (_phase != BreakInPhase.None || _activeCar != null)
+            {
+                ResetBreakInState(cancelLockpick: true);
+            }
+        }
+
+        private void SubscribeLockpick()
+        {
+            if (_subscribedLockpick == lockpickMinigame) return;
+            UnsubscribeLockpick();
+            _subscribedLockpick = lockpickMinigame;
+            if (_subscribedLockpick != null)
+            {
+                _subscribedLockpick.OnCancelled += HandleLockpickCancelled;
+            }
+        }
+
+        private void UnsubscribeLockpick()
+        {
+            if (_subscribedLockpick != null)
+            {
+                _subscribedLockpick.OnCancelled -= HandleLockpickCancelled;
+                _subscribedLockpick = null;
+            }
+        }
+
+        private void ResetBreakInState(bool cancelLockpick)
+        {
+            UnsubscribeLockpick();
+            if (cancelLockpick && lockpickMinigame != null && lockpickMinigame.IsActive)
+            {
+                lockpickMinigame.CancelLockpick();
+            }
+            RestoreCameraAndMovement();
             if (_activeCar != null) _activeCar.IsBeingLooted = false;
+            _activeCar = null;
+            _loot = null;
+            _phase = BreakInPhase.None;
+            ClearPrompt();
         }
 
         private void EnsureReferences()
@@ -87,6 +160,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             if (lockpickMinigame == null) lockpickMinigame = gameObject.AddComponent<SimpleLockpickMinigame>();
             if (valetDriveController == null) valetDriveController = GetComponent<ValetDriveController>();
             if (firstPersonController == null) firstPersonController = GetComponent<FirstPersonController>();
+            if (firstPersonController == null) firstPersonController = FindAnyObjectByType<FirstPersonController>();
             if (playerCamera == null) playerCamera = GetComponentInChildren<Camera>();
             if (_survival == null) _survival = GetComponent<SurvivalRuntime>();
             if (_bootstrap == null) _bootstrap = FindAnyObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
@@ -114,6 +188,8 @@ namespace Cuidacoches.Gameplay.Vehicles
         {
             EnsureReferences();
             if (!CanStartBreakIn(car, equipment)) return false;
+            if (lockpickMinigame == null) return false;
+
             _equipment = equipment;
             if (bag != null) _bag = bag;
             if (wallet != null) _wallet = wallet;
@@ -123,8 +199,9 @@ namespace Cuidacoches.Gameplay.Vehicles
             _phase = BreakInPhase.Lockpicking;
             ClearPrompt();
 
-            if (lockpickMinigame == null) return false;
             if (inputActions != null) lockpickMinigame.Configure(inputActions);
+            if (firstPersonController != null) lockpickMinigame.SetFirstPersonController(firstPersonController);
+            SubscribeLockpick();
             string neighborhood = car.Zone != null && car.Zone.Config != null ? car.Zone.Config.NeighborhoodId : "urbano";
             lockpickMinigame.SetNeighborhood(neighborhood);
             lockpickMinigame.StartLockpick(car.CarId, HandleLockpickSuccess, HandleLockpickFail);
@@ -133,13 +210,19 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void HandleLockpickSuccess()
         {
-            if (_activeCar == null) return;
+            UnsubscribeLockpick();
+            if (_activeCar == null)
+            {
+                ResetBreakInState(cancelLockpick: false);
+                return;
+            }
             string neighborhood = _activeCar.Zone != null && _activeCar.Zone.Config != null
                 ? _activeCar.Zone.Config.NeighborhoodId
                 : "urbano";
             _loot = CarInteriorLootState.Generate(neighborhood, Random.value, Random.value);
             _loot.CarId = _activeCar.CarId;
             _phase = BreakInPhase.Interior;
+            _interiorEnteredFrame = Time.frameCount;
             _activeCar.IsBeingLooted = true;
             bool masked = _equipment != null && _equipment.IsMasked;
             EventBus.Publish(new CrimeCommittedEvent(
@@ -154,11 +237,12 @@ namespace Cuidacoches.Gameplay.Vehicles
         private void HandleLockpickFail()
         {
             ConsumeOneLockpick();
-            if (_activeCar != null) _activeCar.IsBeingLooted = false;
-            _activeCar = null;
-            _loot = null;
-            _phase = BreakInPhase.None;
-            ClearPrompt();
+            ResetBreakInState(cancelLockpick: false);
+        }
+
+        private void HandleLockpickCancelled()
+        {
+            ResetBreakInState(cancelLockpick: false);
         }
 
         private void ConsumeOneLockpick()
@@ -170,10 +254,11 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void EnterInteriorCamera()
         {
-            if (firstPersonController != null)
+            if (firstPersonController != null && !_movementCaptured)
             {
                 _savedMovementLocked = firstPersonController.IsMovementLocked;
                 _savedPauseSuppressed = firstPersonController.IsPauseSuppressed;
+                _movementCaptured = true;
                 firstPersonController.SetMovementLocked(true);
                 firstPersonController.SetPauseSuppressed(true);
             }
@@ -198,21 +283,17 @@ namespace Cuidacoches.Gameplay.Vehicles
                 playerCamera.transform.localRotation = _savedCameraLocalRot;
                 _cameraCaptured = false;
             }
-            if (firstPersonController != null)
+            if (firstPersonController != null && _movementCaptured)
             {
                 firstPersonController.SetPauseSuppressed(_savedPauseSuppressed);
                 firstPersonController.SetMovementLocked(_savedMovementLocked);
+                _movementCaptured = false;
             }
         }
 
         public void ExitInterior()
         {
-            RestoreCameraAndMovement();
-            if (_activeCar != null) _activeCar.IsBeingLooted = false;
-            _activeCar = null;
-            _loot = null;
-            _phase = BreakInPhase.None;
-            ClearPrompt();
+            ResetBreakInState(cancelLockpick: false);
         }
 
         public InteriorLootResult TryLootGlovebox()
@@ -248,15 +329,17 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void Update()
         {
+            if (_activeCar != null && !_activeCar.gameObject.activeInHierarchy)
+            {
+                ResetBreakInState(cancelLockpick: _phase == BreakInPhase.Lockpicking);
+                return;
+            }
+
             if (_phase == BreakInPhase.Lockpicking)
             {
                 if (lockpickMinigame == null || !lockpickMinigame.IsActive)
                 {
-                    if (_activeCar != null) _activeCar.IsBeingLooted = false;
-                    _activeCar = null;
-                    _loot = null;
-                    _phase = BreakInPhase.None;
-                    ClearPrompt();
+                    ResetBreakInState(cancelLockpick: false);
                 }
                 return;
             }
@@ -294,7 +377,9 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
 
             PublishPrompt("prompt_force_door_lockpick", "F");
-            if (_crimeAction != null && _crimeAction.WasPressedThisFrame())
+            bool actionPressed = _crimeAction != null && _crimeAction.enabled && _crimeAction.WasPressedThisFrame();
+            bool fallbackPressed = Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
+            if (actionPressed || fallbackPressed)
             {
                 var bag = _bag != null ? _bag : (_survival != null ? _survival.Inventory : null);
                 var wallet = _wallet != null ? _wallet : (_bootstrap != null ? _bootstrap.Wallet : null);
@@ -304,15 +389,19 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void TickInterior()
         {
-            if (_loot == null)
+            if (_loot == null || _activeCar == null || !_activeCar.gameObject.activeInHierarchy)
             {
                 ExitInterior();
                 return;
             }
 
             var kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
+            bool exitPressed = escPressed
+                || (kb != null && Time.frameCount > _interiorEnteredFrame && kb.fKey.wasPressedThisFrame);
+            if (exitPressed)
             {
+                if (escPressed) firstPersonController?.SuppressPauseForCurrentFrame();
                 ExitInterior();
                 return;
             }
@@ -331,7 +420,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                 return;
             }
 
-            PublishPrompt("prompt_exit_car_interior", "Esc");
+            PublishPrompt("prompt_exit_car_interior", "Esc / F");
         }
 
         private PlayerEquipmentState ResolveEquipment()

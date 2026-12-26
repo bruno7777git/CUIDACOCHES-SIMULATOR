@@ -55,6 +55,16 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void OnDisable()
         {
+            ClearCurrentTarget();
+        }
+
+        private void OnDestroy()
+        {
+            ClearCurrentTarget();
+        }
+
+        private void ClearCurrentTarget()
+        {
             if (_currentTarget != null)
             {
                 _currentTarget.TickHold(false, 0f);
@@ -73,11 +83,7 @@ namespace Cuidacoches.Gameplay.Parking
         {
             if (playerCamera == null || (_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning) || ShouldYieldToLockpick)
             {
-                if (_currentTarget != null)
-                {
-                    _currentTarget.TickHold(false, 0f);
-                    _currentTarget = null;
-                }
+                ClearCurrentTarget();
                 return;
             }
 
@@ -86,7 +92,7 @@ namespace Cuidacoches.Gameplay.Parking
             if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, ~0, QueryTriggerInteraction.Ignore))
             {
                 var candidate = hit.collider.GetComponentInParent<CarKeyingInteractable>();
-                var car = candidate != null ? candidate.GetComponent<CarAIController>() : null;
+                var car = candidate != null ? candidate.GetComponentInParent<CarAIController>() : null;
                 if (candidate != null && !candidate.IsScratched && car != null && car.State == CarState.Parked)
                 {
                     hitKeyable = candidate;
@@ -101,8 +107,9 @@ namespace Cuidacoches.Gameplay.Parking
             _currentTarget = hitKeyable;
             if (_currentTarget != null)
             {
-                bool held = _crimeHoldAction != null && _crimeHoldAction.IsPressed();
-                ApplyHold(_currentTarget, held, Time.deltaTime);
+                bool actionHeld = _crimeHoldAction != null && _crimeHoldAction.enabled && _crimeHoldAction.IsPressed();
+                bool fallbackHeld = Keyboard.current != null && Keyboard.current.fKey.isPressed;
+                ApplyHold(_currentTarget, actionHeld || fallbackHeld, Time.deltaTime);
             }
         }
 

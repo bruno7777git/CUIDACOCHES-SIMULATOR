@@ -37,6 +37,7 @@ namespace Cuidacoches.Gameplay.Player
         private bool _lookWhileMovementLocked;
         private bool _jumpSuppressed;
         private bool _pauseSuppressed;
+        private int _pauseSuppressedUntilFrame = -1;
         private float _speedMultiplier = 1f;
 
         public Transform CameraRoot => cameraRoot;
@@ -45,6 +46,7 @@ namespace Cuidacoches.Gameplay.Player
         public bool IsLookWhileLockedEnabled => _lookWhileMovementLocked;
         public bool IsJumpSuppressed => _jumpSuppressed;
         public bool IsPauseSuppressed => _pauseSuppressed;
+        public bool IsPauseSuppressedForFrame(int frame) => _pauseSuppressed || frame <= _pauseSuppressedUntilFrame;
 
         private void Awake()
         {
@@ -121,6 +123,11 @@ namespace Cuidacoches.Gameplay.Player
             _pauseSuppressed = suppressed;
         }
 
+        public void SuppressPauseForCurrentFrame()
+        {
+            _pauseSuppressedUntilFrame = Time.frameCount;
+        }
+
         public void ResumeFromPause()
         {
             if (!_isPaused) return;
@@ -149,7 +156,7 @@ namespace Cuidacoches.Gameplay.Player
 
         private void Update()
         {
-            if (!_pauseSuppressed && _pauseAction != null && _pauseAction.WasPressedThisFrame())
+            if (!IsPauseSuppressedForFrame(Time.frameCount) && _pauseAction != null && _pauseAction.WasPressedThisFrame())
             {
                 if (!_movementLocked || _isPaused)
                 {
