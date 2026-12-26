@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using Cuidacoches.Core.Events;
@@ -75,6 +76,11 @@ namespace Cuidacoches.Tests.EditMode.World
             sys.Configure(cfg, null, null);
             sys.Clock.SetTime(day, hour);
             return sys;
+        }
+
+        private static void InvokeOnEnable(MonoBehaviour mb)
+        {
+            mb.GetType().GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(mb, null);
         }
 
         private List<RoadWaypointNode> MakeRoadNodes(int count, float spacing = 20f)
@@ -207,6 +213,7 @@ namespace Cuidacoches.Tests.EditMode.World
             var mgrGo = Track(new GameObject("RoadTrafficManager"));
             var mgr = mgrGo.AddComponent<RoadTrafficManager>();
             mgr.Configure(new[] { prefab }, nodes, count: 4);
+            InvokeOnEnable(mgr);
             mgr.SpawnInitialTraffic();
 
             Assert.AreEqual(4, mgr.ActiveCount);
@@ -243,6 +250,7 @@ namespace Cuidacoches.Tests.EditMode.World
             var ctrlGo = Track(new GameObject("EventCrowdController"));
             var ctrl = ctrlGo.AddComponent<EventCrowdController>();
             ctrl.Configure(prefabs: null, maxTotal: 24);
+            InvokeOnEnable(ctrl);
 
             // Match day spawns 14
             int matchSpawned = ctrl.SpawnCrowdForEvent("event_match_day", "zone_estadio_01", Vector3.zero);
@@ -298,6 +306,7 @@ namespace Cuidacoches.Tests.EditMode.World
             var ctrlGo = Track(new GameObject("EventCrowdController_Bus"));
             var ctrl = ctrlGo.AddComponent<EventCrowdController>();
             ctrl.Configure(prefabs: null, maxTotal: 24);
+            InvokeOnEnable(ctrl);
 
             // Event targets legacy "cuadra_2", controller resolves zone_peligroso_01 by neighborhood
             EventBus.Publish(new CityEventStartedEvent("event_nightclub", "cuadra_2"));
@@ -347,6 +356,7 @@ namespace Cuidacoches.Tests.EditMode.World
             var ctrlGo = Track(new GameObject("EventCrowdController_Coexist"));
             var ctrl = ctrlGo.AddComponent<EventCrowdController>();
             ctrl.Configure(prefabs: null, maxTotal: 30);
+            InvokeOnEnable(ctrl);
 
             EventBus.Publish(new CityEventStartedEvent("event_match_day", "cuadra_3"));
             EventBus.Publish(new CityEventStartedEvent("event_nightclub", "cuadra_2"));
@@ -379,6 +389,7 @@ namespace Cuidacoches.Tests.EditMode.World
             var mgrGo = Track(new GameObject("RoadTrafficManager_Drift"));
             var mgr = mgrGo.AddComponent<RoadTrafficManager>();
             mgr.Configure(new[] { prefab }, nodes, count: 4);
+            InvokeOnEnable(mgr);
             mgr.SpawnInitialTraffic();
 
             EventBus.Publish(new CityEventStartedEvent("event_match_day", "cuadra_3"));
@@ -469,6 +480,7 @@ namespace Cuidacoches.Tests.EditMode.World
             var ctrlGo = Track(new GameObject("EventCrowdController_Sidewalk"));
             var ctrl = ctrlGo.AddComponent<EventCrowdController>();
             ctrl.Configure(prefabs: null, maxTotal: 24);
+            InvokeOnEnable(ctrl);
 
             EventBus.Publish(new CityEventStartedEvent("event_match_day", "cuadra_3"));
             Assert.AreEqual(14, ctrl.ActiveCrowdCount);
