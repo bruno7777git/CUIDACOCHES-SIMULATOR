@@ -114,11 +114,18 @@ namespace Cuidacoches.Gameplay.Vehicles
 
             if (_zone != null)
             {
-                float waitZ = 6f - Mathf.Max(0, waitQueueIndex) * 6.5f;
+                float waitZ = ComputeWaitQueueOffsetMeters(_zone.CurbLengthMeters, waitQueueIndex);
                 _waitTargetPos = _zone.CurbMetersToWorld(waitZ, _zone.LaneOffsetX);
-                transform.position = _zone.CurbMetersToWorld(waitZ - 12f, _zone.LaneOffsetX);
+                float spawnZ = Mathf.Max(0f, waitZ - 12f);
+                transform.position = _zone.CurbMetersToWorld(spawnZ, _zone.LaneOffsetX);
                 transform.rotation = _zone.CurbOrigin.rotation;
             }
+        }
+
+        public static float ComputeWaitQueueOffsetMeters(float curbLengthMeters, int waitQueueIndex)
+        {
+            float maxWaitZ = Mathf.Max(3.0f, curbLengthMeters - 4.0f);
+            return Mathf.Clamp(14f - Mathf.Max(0, waitQueueIndex) * 6.5f, 3.0f, maxWaitZ);
         }
 
         public bool StartAutoPark(CurbSpotQueryResult spot, WalletSystem wallet)
@@ -183,6 +190,49 @@ namespace Cuidacoches.Gameplay.Vehicles
                 ? "bark_valet_caught_stealing"
                 : (result.Grade == ParkingGrade.Crashed ? "bark_crash_insult" : "bark_valet_great");
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", barkKey, 3.0f));
+        }
+
+        public bool EnterExternalFirstPersonPark(CurbSpotQueryResult spot)
+        {
+            if (_zone == null || !spot.Fits) return false;
+            if (State != CarState.Approaching && State != CarState.WaitingForSpot) return false;
+
+            if (!_zone.CurbSolver.TryReserveSpot(CarId, spot.StartMeters, spot.EndMeters))
+            {
+                return false;
+            }
+
+            _assignedSpot = spot;
+            _hasReservation = true;
+            _curbPositionMeters = (spot.StartMeters + spot.EndMeters) * 0.5f;
+            IsValetOffered = false;
+            State = CarState.ValetActive;
+            return true;
+        }
+
+        public void EnterExternalFirstPersonPark()
+        {
+            ReleaseReservation();
+            IsValetOffered = false;
+            State = CarState.ValetActive;
+        }
+
+        public void CompleteExternalFirstPersonPark(ParkingEvaluationResult result, CurbSpotQueryResult? parkedSpot = null)
+        {
+            if (State != CarState.ValetActive) return;
+            if (_zone != null && Archetype != null && parkedSpot.HasValue)
+            {
+                _curbPositionMeters = (parkedSpot.Value.StartMeters + parkedSpot.Value.EndMeters) * 0.5f;
+                _zone.CurbSolver.ConfirmParked(CarId, parkedSpot.Value.StartMeters, parkedSpot.Value.EndMeters);
+                _hasReservation = true;
+            }
+            else
+            {
+                ReleaseReservation();
+            }
+            State = CarState.Parked;
+            _stayTimer = 0f;
+            EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(result), 3.0f));
         }
 
         public void MarkScratched()

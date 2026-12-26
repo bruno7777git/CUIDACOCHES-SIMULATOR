@@ -124,7 +124,7 @@ Cada `StreetZone` vive íntegramente dentro de un tramo recto de vereda (con mí
 | `zone_peligroso_01` | Peligroso (SO) | `Pel_NS_East` tramo Norte (`x = -34.0`, cordón Este mirando Norte, `z ∈ [-40.5..-10.5]`, junto a `P_NE` y boliches) | `30 m` | Rival (`Lider_zone_peligroso_01`) |
 | `zone_peligroso_02` | Peligroso (SO) | `Pel_EW_Mid` tramo Oeste (`z = -49.5`, cordón Sur mirando Este sobre `P_SW`, `x ∈ [-90.5..-64.5]`, frente a Garito/Reducidor) | `26 m` | Rival (`Lider_zone_peligroso_02`) |
 | `zone_estadio_01` | Estadio (SE) | `Av_EW_East` tramo Playa (`z = -6.0`, cordón Sur mirando Este al Este del acceso `x=25`, `x ∈ [32.0..58.0]`) | `26 m` | Rival (`Lider_zone_estadio_01`) |
-| `zone_estadio_02` | Estadio (SE) | `Av_NS_South` tramo Estadio (`x = 6.0`, cordón Este mirando Norte, `z ∈ [-41.5..-11.5]`, frente a Galpón/Puestos) | `30 m` | Rival (Compra) |
+| `zone_estadio_02` | Estadio (SE) | `Av_NS_South` tramo Estadio (`x = 6.0`, cordón Este mirando Norte, `z ∈ [-52.0..-22.0]`, frente a Galpón/Puestos) | `30 m` | Rival (Compra) |
 
 *(Decisión del diseñador: cada cuadra jugable queda en un tramo recto de `33.5–39 m` con `26–30 m` útiles, garantizando 4–5 plazas cómodas sin invadir jamás una bocacalle.)*
 

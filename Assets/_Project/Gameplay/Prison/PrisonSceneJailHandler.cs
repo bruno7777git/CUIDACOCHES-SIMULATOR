@@ -69,7 +69,8 @@ namespace Cuidacoches.Gameplay.Prison
             IsPlayerInPrison = true;
             LastExitOutcome = default;
 
-            if (CityWorldRoot != null) CityWorldRoot.SetActive(false);
+            bool canLoadPrison = LoadPrisonScene != null || !Application.isPlaying || Application.CanStreamedLevelBeLoaded(PrisonSceneName);
+            if (CityWorldRoot != null && canLoadPrison) CityWorldRoot.SetActive(false);
             if (EmpireRuntime != null) EmpireRuntime.RemoteSimulationPaused = true;
 
             (LoadPrisonScene ?? DefaultLoadPrisonScene)(PrisonSceneName);

@@ -790,4 +790,112 @@ namespace Cuidacoches.Core.Events
             PayoutAmount = payoutAmount;
         }
     }
+
+    public readonly struct VehicleClampedEvent
+    {
+        public readonly string CarId;
+        public readonly string ZoneId;
+        public readonly Vector3 Position;
+        public readonly float WarningWindowSeconds;
+        public readonly bool IsActiveClamp;
+
+        public VehicleClampedEvent(string carId, string zoneId, Vector3 position, float warningWindowSeconds, bool isActiveClamp)
+        {
+            CarId = carId;
+            ZoneId = zoneId;
+            Position = position;
+            WarningWindowSeconds = warningWindowSeconds;
+            IsActiveClamp = isActiveClamp;
+        }
+    }
+
+    public readonly struct ClampRemovedEvent
+    {
+        public readonly string CarId;
+        public readonly string ZoneId;
+        public readonly string ResolutionMethod;
+        public readonly string DroppedItemId;
+        public readonly bool WasWitnessed;
+
+        public ClampRemovedEvent(string carId, string zoneId, string resolutionMethod, string droppedItemId, bool wasWitnessed)
+        {
+            CarId = carId;
+            ZoneId = zoneId;
+            ResolutionMethod = resolutionMethod;
+            DroppedItemId = droppedItemId;
+            WasWitnessed = wasWitnessed;
+        }
+    }
+
+    public readonly struct BribeResolvedEvent
+    {
+        public readonly string ZoneId;
+        public readonly string Outcome;
+        public readonly int CashPaid;
+        public readonly int ItemValuePaid;
+        public readonly int StarsAtNegotiation;
+        public readonly bool ProtectionGranted;
+
+        public BribeResolvedEvent(string zoneId, string outcome, int cashPaid, int itemValuePaid, int starsAtNegotiation, bool protectionGranted)
+        {
+            ZoneId = zoneId;
+            Outcome = outcome;
+            CashPaid = cashPaid;
+            ItemValuePaid = itemValuePaid;
+            StarsAtNegotiation = starsAtNegotiation;
+            ProtectionGranted = protectionGranted;
+        }
+    }
+
+    public readonly struct PoliceTipoffReceivedEvent
+    {
+        public readonly string ZoneId;
+        public readonly string EventId;
+        public readonly int TrustLevel;
+        public readonly bool ViaProtectionLedger;
+
+        public PoliceTipoffReceivedEvent(string zoneId, string eventId, int trustLevel, bool viaProtectionLedger)
+        {
+            ZoneId = zoneId;
+            EventId = eventId;
+            TrustLevel = trustLevel;
+            ViaProtectionLedger = viaProtectionLedger;
+        }
+    }
+
+    public readonly struct StreetJobUpdatedEvent
+    {
+        public readonly string JobId;
+        public readonly string ContactId;
+        public readonly int CurrentProgress;
+        public readonly int TargetCount;
+        public readonly string Status;
+
+        public StreetJobUpdatedEvent(string jobId, string contactId, int currentProgress, int targetCount, string status)
+        {
+            JobId = jobId;
+            ContactId = contactId;
+            CurrentProgress = currentProgress;
+            TargetCount = targetCount;
+            Status = status;
+        }
+    }
+
+    public readonly struct StreetJobCompletedEvent
+    {
+        public readonly string JobId;
+        public readonly string ContactId;
+        public readonly int CashReward;
+        public readonly int XpReward;
+        public readonly int NewContactTrust;
+
+        public StreetJobCompletedEvent(string jobId, string contactId, int cashReward, int xpReward, int newContactTrust)
+        {
+            JobId = jobId;
+            ContactId = contactId;
+            CashReward = cashReward;
+            XpReward = xpReward;
+            NewContactTrust = newContactTrust;
+        }
+    }
 }

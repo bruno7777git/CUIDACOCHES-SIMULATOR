@@ -13,7 +13,8 @@ namespace Cuidacoches.Gameplay.Parking
             if (collider == null) return false;
             string name = collider.gameObject.name;
             return name.IndexOf("Road", System.StringComparison.OrdinalIgnoreCase) >= 0
-                || name.IndexOf("Sidewalk", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                || name.IndexOf("Sidewalk", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("Curb", System.StringComparison.OrdinalIgnoreCase) >= 0;
         }
     }
 }

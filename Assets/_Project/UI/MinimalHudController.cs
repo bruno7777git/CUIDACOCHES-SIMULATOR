@@ -51,6 +51,25 @@ namespace Cuidacoches.UI
         private bool _subscribed;
         private bool _localeSubscribed;
 
+        private VitalsHudStyler _vitalsStyler;
+        private float _targetHp01 = 1f;
+        private float _targetSt01 = 1f;
+        private float _lastHpValue = 100f;
+        private float _lastMaxHp = 100f;
+        private float _lastStValue = 100f;
+        private bool _hpCritical;
+        private bool _stCritical;
+
+        private static readonly Color HpNormalColor = new Color(0.18f, 0.84f, 0.44f, 1f);
+        private static readonly Color StNormalColor = new Color(0.95f, 0.72f, 0.16f, 1f);
+        private static readonly Color CriticalPulseDark = new Color(0.68f, 0.12f, 0.11f, 1f);
+        private static readonly Color CriticalPulseBright = new Color(1.00f, 0.24f, 0.19f, 1f);
+
+        public Text HpValueText => _vitalsStyler != null ? _vitalsStyler.HpValueText : null;
+        public Text StValueText => _vitalsStyler != null ? _vitalsStyler.StValueText : null;
+        public float TargetHpNormalized => _targetHp01;
+        public float TargetStNormalized => _targetSt01;
+
         private void OnEnable()
         {
             SubscribeEvents();
@@ -73,7 +92,15 @@ namespace Cuidacoches.UI
             if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
             if (wantedStarsText != null) wantedStarsText.gameObject.SetActive(false);
             if (pausePanel != null) pausePanel.SetActive(false);
+            ApplyVitalsStyling();
             RefreshWantedDisplay();
+        }
+
+        private void ApplyVitalsStyling()
+        {
+            if (hpBarFill == null && stBarFill == null) return;
+            _vitalsStyler = VitalsHudStyler.ApplyToBars(this, hpBarFill, stBarFill);
+            _vitalsStyler?.UpdateReadout(_lastHpValue, _lastMaxHp, _hpCritical, _lastStValue, 100f, _stCritical);
         }
 
         private void OnDisable()
@@ -92,6 +119,27 @@ namespace Cuidacoches.UI
                     if (toastRoot != null) toastRoot.SetActive(false);
                     if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
                 }
+            }
+
+            UpdateVitalBarVisuals(Time.deltaTime);
+        }
+
+        private void UpdateVitalBarVisuals(float dt)
+        {
+            if (dt <= 0f) return;
+            float lerpT = Mathf.Clamp01(dt * 8f);
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
+            Color pulseRed = Color.Lerp(CriticalPulseDark, CriticalPulseBright, pulse);
+
+            if (hpBarFill != null)
+            {
+                hpBarFill.fillAmount = Mathf.Lerp(hpBarFill.fillAmount, _targetHp01, lerpT);
+                hpBarFill.color = _hpCritical ? pulseRed : HpNormalColor;
+            }
+            if (stBarFill != null)
+            {
+                stBarFill.fillAmount = Mathf.Lerp(stBarFill.fillAmount, _targetSt01, lerpT);
+                stBarFill.color = _stCritical ? pulseRed : StNormalColor;
             }
         }
 
@@ -274,8 +322,24 @@ namespace Cuidacoches.UI
             {
                 maxHp += Cuidacoches.Gameplay.Progression.ProgressionRuntime.Instance.SkillTree.Modifiers.MaxHealthBonus;
             }
-            UpdateBar(hpBarFill, evt.Health / Mathf.Max(1f, maxHp), evt.Health < maxHp * 0.30f, new Color(0.15f, 0.79f, 0.39f));
-            UpdateBar(stBarFill, evt.Stamina / 100f, evt.Stamina < 25f, new Color(0.85f, 0.90f, 0.09f));
+            float hp01 = Mathf.Clamp01(evt.Health / Mathf.Max(1f, maxHp));
+            float st01 = Mathf.Clamp01(evt.Stamina / 100f);
+            _lastHpValue = evt.Health;
+            _lastMaxHp = Mathf.Max(1f, maxHp);
+            _lastStValue = evt.Stamina;
+            _targetHp01 = hp01;
+            _targetSt01 = st01;
+            _hpCritical = evt.Health < maxHp * 0.30f;
+            _stCritical = evt.Stamina < 25f;
+
+            if (_vitalsStyler == null && (hpBarFill != null || stBarFill != null)) ApplyVitalsStyling();
+            _vitalsStyler?.UpdateReadout(_lastHpValue, _lastMaxHp, _hpCritical, _lastStValue, 100f, _stCritical);
+
+            if (!Application.isPlaying)
+            {
+                UpdateBar(hpBarFill, hp01, _hpCritical, HpNormalColor);
+                UpdateBar(stBarFill, st01, _stCritical, StNormalColor);
+            }
             UpdateRing(hungerRingFill, evt.Hunger / 100f, evt.Hunger < 25f, new Color(0.96f, 0.62f, 0.04f));
             UpdateRing(thirstRingFill, evt.Thirst / 100f, evt.Thirst < 25f, new Color(0.22f, 0.74f, 0.97f));
             UpdateRing(peeRingFill, evt.Bladder / 100f, evt.Bladder > 75f, new Color(0.98f, 0.80f, 0.08f));
@@ -327,6 +391,7 @@ namespace Cuidacoches.UI
             promptRoot = promptContainer;
             toastRoot = toastContainer;
             if (xpFill != null) xpBarFill = xpFill;
+            ApplyVitalsStyling();
         }
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
