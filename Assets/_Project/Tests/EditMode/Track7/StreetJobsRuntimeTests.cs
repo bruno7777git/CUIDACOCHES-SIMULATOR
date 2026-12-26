@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using Cuidacoches.Core.Events;
@@ -112,6 +113,7 @@ namespace Cuidacoches.Tests.EditMode.Track7
             _runtime.Configure(_wallet, new ContactTrustState(), catalog);
             _runtime.DebugForceAssign("j_scratch");
 
+            typeof(StreetJobsRuntime).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(_runtime, null);
             _go.SetActive(false);
             EventBus.Publish(new CarScratchedEvent("c2", Vector3.zero));
 

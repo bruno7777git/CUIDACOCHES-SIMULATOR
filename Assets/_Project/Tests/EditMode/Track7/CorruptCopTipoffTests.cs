@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using Cuidacoches.Core.Events;
@@ -153,6 +154,7 @@ namespace Cuidacoches.Tests.EditMode.Track7
             var tipoffs = new List<PoliceTipoffReceivedEvent>();
             EventBus.Subscribe<PoliceTipoffReceivedEvent>(e => tipoffs.Add(e));
 
+            typeof(PoliceBribeRuntime).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(_runtime, null);
             _go.SetActive(false);
             EventBus.Publish(new CityEventStartedEvent(CorruptCopTipoffLogic.PoliceRaidEventId, "zone_sur"));
             Assert.AreEqual(0, tipoffs.Count);

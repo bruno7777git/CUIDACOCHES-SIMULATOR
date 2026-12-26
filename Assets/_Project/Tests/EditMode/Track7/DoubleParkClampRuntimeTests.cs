@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using Cuidacoches.Core.Events;
@@ -140,6 +141,7 @@ namespace Cuidacoches.Tests.EditMode.Track7
             _runtime.SetWorldContext(TimeBlock.Morning, isMatchDay: false, isPoliceRaidActive: false, isRaining: false);
             _runtime.InspectorRollOverride = 0.01f;
 
+            typeof(DoubleParkClampRuntime).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(_runtime, null);
             _go.SetActive(false);
             EventBus.Publish(new ParkingCompletedEvent("z1", ParkingGrade.Good, 20, 10, isIllegalZone: true));
 
