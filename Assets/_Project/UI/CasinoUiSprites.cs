@@ -30,13 +30,36 @@ namespace Cuidacoches.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            foreach (var kv in SlotSymbolCache) DestroySprite(kv.Value);
             SlotSymbolCache.Clear();
+            foreach (var kv in SuitCache) DestroySprite(kv.Value);
             SuitCache.Clear();
+            foreach (var kv in ChipCache) DestroySprite(kv.Value);
             ChipCache.Clear();
+            DestroySprite(_cardFrontSprite);
             _cardFrontSprite = null;
+            DestroySprite(_cardBackSprite);
             _cardBackSprite = null;
+            DestroySprite(_verticalFadeSprite);
             _verticalFadeSprite = null;
+            DestroySprite(_neonBulbSprite);
             _neonBulbSprite = null;
+        }
+
+        private static void DestroySprite(Sprite s)
+        {
+            if (s == null) return;
+            var tex = s.texture;
+            if (Application.isPlaying)
+            {
+                Object.Destroy(s);
+                if (tex != null) Object.Destroy(tex);
+            }
+            else
+            {
+                Object.DestroyImmediate(s);
+                if (tex != null) Object.DestroyImmediate(tex);
+            }
         }
 
         public static Sprite GetSlotSymbolSprite(SlotSymbol symbol)
@@ -221,7 +244,7 @@ namespace Cuidacoches.UI
                             }
                         case PlayingCardSuit.Hearts:
                             {
-                                float d = SdHeart(nx * 1.05f, (ny + 0.78f) * 0.95f);
+                                float d = SdHeart(nx * 1.05f, (ny + 0.56f) * 1.0f);
                                 a = Mathf.Clamp01(-d * 16f + 0.5f);
                                 break;
                             }
@@ -230,7 +253,7 @@ namespace Cuidacoches.UI
                                 // Inverted heart rotated 180 deg + flared stem
                                 float hDist = SdHeart(nx * 1.08f, (-ny + 0.92f) * 1.02f);
                                 float stemHalf = 0.09f + Mathf.Clamp01((-ny - 0.25f) * 0.75f) * 0.24f;
-                                float stemDist = (ny < -0.18f && ny > -0.96f)
+                                float stemDist = (ny < 0.15f && ny > -0.96f)
                                     ? Mathf.Abs(nx) - stemHalf
                                     : 1f;
                                 float d = Mathf.Min(hDist, stemDist);
@@ -722,16 +745,19 @@ namespace Cuidacoches.UI
             // Gold bow ring with hole cutout (clear center)
             FillRing(buf, s, bow.x, bow.y, 17f, 8f, gold);
             FillRing(buf, s, bow.x, bow.y, 14.5f, 11.5f, goldHi);
-            // Re-punch inner hole outline & transparent cutout
+            // Re-punch inner hole outline & transparent cutout with anti-aliased inner edge
             for (int y = 0; y < s; y++)
             {
                 for (int x = 0; x < s; x++)
                 {
                     float d = Vector2.Distance(new Vector2(x, y), bow);
-                    if (d < 8.4f && d >= 6.2f)
-                        BlendOverBuf(buf, s, x, y, outline);
-                    else if (d < 6.2f)
-                        buf[y * s + x] = new Color(0f, 0f, 0f, 0f);
+                    if (d < 8.4f && d >= 6.7f)
+                        BlendOverBuf(buf, s, x, y, new Color(outline.r, outline.g, outline.b, outline.a * Mathf.Clamp01(8.4f - d)));
+                    else if (d < 6.7f)
+                    {
+                        float holeAlpha = Mathf.Clamp01((d - 5.7f) / 1.0f);
+                        buf[y * s + x] = new Color(outline.r, outline.g, outline.b, outline.a * holeAlpha);
+                    }
                 }
             }
 

@@ -25,6 +25,8 @@ namespace Cuidacoches.UI
         private const float SpinScrollSpeed = 1220f;
         private const float BounceDuration = 0.22f;
         private const float LeverAnimDuration = 0.62f;
+        private const float LeverShaftBaseHeight = 108f;
+        private const float LeverKnobRestY = 114f;
 
         private static readonly float[] ReelStopTimes = { 0.55f, 0.90f, 1.25f };
         private static readonly int[] BetValues = { 5, 10, 25, 50 };
@@ -80,6 +82,9 @@ namespace Cuidacoches.UI
         private Button _spinButton;
         private Image _spinButtonBg;
         private RectTransform _leverPivot;
+        private RectTransform _leverShaft;
+        private RectTransform _leverKnob;
+        private Button _leverButton;
         private readonly List<Image> _marqueeBulbs = new List<Image>();
         private readonly ReelView[] _reels = new ReelView[ReelCountValue];
         private readonly List<BetChipView> _betButtons = new List<BetChipView>();
@@ -128,6 +133,7 @@ namespace Cuidacoches.UI
 
         private void OnDisable()
         {
+            if (_isOpen) Close();
             if (ReferenceEquals(GamblingPanelRegistry.SlotsHost, this))
             {
                 GamblingPanelRegistry.SlotsHost = null;
@@ -200,6 +206,12 @@ namespace Cuidacoches.UI
                 _leverPivot.localScale = Vector3.one;
                 _leverPivot.localRotation = Quaternion.identity;
             }
+            if (_leverShaft != null) _leverShaft.localScale = Vector3.one;
+            if (_leverKnob != null)
+            {
+                _leverKnob.anchoredPosition = new Vector2(0f, LeverKnobRestY);
+                _leverKnob.localScale = Vector3.one;
+            }
             if (_fps != null)
             {
                 _savedMovementLocked = _fps.IsMovementLocked;
@@ -219,6 +231,9 @@ namespace Cuidacoches.UI
             {
                 FinishSpinVisualsImmediate();
             }
+            _winFlashTimer = 0f;
+            if (_resultRect != null) _resultRect.localScale = Vector3.one;
+            for (int i = 0; i < ReelCountValue; i++) SetReelFrameColor(i, DefaultReelFrameColor);
             _isOpen = false;
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
@@ -303,7 +318,7 @@ namespace Cuidacoches.UI
                 return;
             }
 
-            float dt = Time.unscaledDeltaTime;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             _uiClock += dt;
 
             UpdateMarqueeLights();
@@ -451,6 +466,12 @@ namespace Cuidacoches.UI
                 _leverTimer = -1f;
                 _leverPivot.localScale = Vector3.one;
                 _leverPivot.localRotation = Quaternion.identity;
+                if (_leverShaft != null) _leverShaft.localScale = Vector3.one;
+                if (_leverKnob != null)
+                {
+                    _leverKnob.anchoredPosition = new Vector2(0f, LeverKnobRestY);
+                    _leverKnob.localScale = Vector3.one;
+                }
                 return;
             }
 
@@ -467,8 +488,18 @@ namespace Cuidacoches.UI
                 pull = Mathf.Cos(r * Mathf.PI * 1.5f) * (1f - r);
             }
 
-            float scaleY = Mathf.Lerp(1f, -0.45f, Mathf.Clamp(pull, -0.15f, 1f));
-            _leverPivot.localScale = new Vector3(1f, scaleY, 1f);
+            float shaftScaleY = Mathf.Lerp(1f, -0.45f, Mathf.Clamp(pull, -0.15f, 1f));
+            if (_leverShaft != null)
+            {
+                _leverShaft.localScale = new Vector3(1f, shaftScaleY, 1f);
+            }
+            if (_leverKnob != null)
+            {
+                float knobY = shaftScaleY * LeverShaftBaseHeight + 6f;
+                _leverKnob.anchoredPosition = new Vector2(0f, knobY);
+                _leverKnob.localScale = Vector3.one;
+            }
+            _leverPivot.localScale = Vector3.one;
             _leverPivot.localRotation = Quaternion.Euler(0f, 0f, pull * -8f);
         }
 
@@ -534,6 +565,7 @@ namespace Cuidacoches.UI
                 {
                     ApplyStopSymbolToReel(i, r.Symbols[i]);
                     SetReelWinTint(i, r.Payout > 0 && winners[i], r.IsJackpot);
+                    if (!_isSpinning) SetReelFrameColor(i, DefaultReelFrameColor);
                 }
 
                 if (_resultText != null)
@@ -578,6 +610,7 @@ namespace Cuidacoches.UI
         private void SetSpinControlsInteractable(bool interactable)
         {
             if (_spinButton != null) _spinButton.interactable = interactable;
+            if (_leverButton != null) _leverButton.interactable = interactable;
             if (_spinButtonBg != null)
             {
                 _spinButtonBg.color = interactable
@@ -742,19 +775,19 @@ namespace Cuidacoches.UI
             bezelOutline.effectColor = new Color(0.92f, 0.70f, 0.22f, 0.92f);
             bezelOutline.effectDistance = new Vector2(2f, -2f);
 
+            // Central horizontal Payline behind reel windows so it never crosses out winning symbols
+            var payline = CreateBox(bezel.transform, "Payline", Vector2.zero, new Vector2(422f, 4f), new Color(1f, 0.22f, 0.18f, 0.88f), 2);
+            payline.GetComponent<Image>().raycastTarget = false;
+            var payGlow = payline.AddComponent<Outline>();
+            payGlow.effectColor = new Color(1f, 0.84f, 0.20f, 0.85f);
+            payGlow.effectDistance = new Vector2(0f, 1f);
+
             // 3 Independent Reel Windows with RectMask2D
             float[] reelXs = { -134f, 0f, 134f };
             for (int i = 0; i < ReelCountValue; i++)
             {
                 BuildReel(bezel.transform, i, new Vector2(reelXs[i], 0f), font);
             }
-
-            // Central horizontal Payline + side arrows
-            var payline = CreateBox(bezel.transform, "Payline", Vector2.zero, new Vector2(422f, 4f), new Color(1f, 0.22f, 0.18f, 0.88f), 2);
-            payline.GetComponent<Image>().raycastTarget = false;
-            var payGlow = payline.AddComponent<Outline>();
-            payGlow.effectColor = new Color(1f, 0.84f, 0.20f, 0.85f);
-            payGlow.effectDistance = new Vector2(0f, 1f);
 
             CreateText(bezel.transform, "PayArrowL", "►", new Vector2(-209f, 0f), new Vector2(22f, 22f), 16, font, new Color(1f, 0.85f, 0.22f, 1f));
             CreateText(bezel.transform, "PayArrowR", "◄", new Vector2(209f, 0f), new Vector2(22f, 22f), 16, font, new Color(1f, 0.85f, 0.22f, 1f));
@@ -970,25 +1003,27 @@ namespace Cuidacoches.UI
             _leverPivot.sizeDelta = new Vector2(36f, 128f);
 
             // Metallic shaft
-            var shaft = CreateBox(pivotGo.transform, "Shaft", Vector2.zero, new Vector2(12f, 108f), new Color(0.76f, 0.78f, 0.84f, 1f), 6);
+            var shaft = CreateBox(pivotGo.transform, "Shaft", Vector2.zero, new Vector2(12f, LeverShaftBaseHeight), new Color(0.76f, 0.78f, 0.84f, 1f), 6);
             shaft.GetComponent<Image>().raycastTarget = false;
             shaft.AddComponent<Outline>().effectColor = new Color(0.22f, 0.22f, 0.26f, 0.9f);
             var shaftRt = shaft.GetComponent<RectTransform>();
             shaftRt.anchorMin = new Vector2(0.5f, 0f);
             shaftRt.anchorMax = new Vector2(0.5f, 0f);
             shaftRt.pivot = new Vector2(0.5f, 0f);
-            shaftRt.anchoredPosition = new Vector2(0f, 0f);
+            shaftRt.anchoredPosition = Vector2.zero;
+            _leverShaft = shaftRt;
 
             // Glossy red spherical knob (also clickable to spin!)
             var knobGo = new GameObject("LeverKnob", typeof(RectTransform));
             knobGo.layer = parent.gameObject.layer;
             knobGo.transform.SetParent(pivotGo.transform, false);
             var knobRt = knobGo.GetComponent<RectTransform>();
-            knobRt.anchorMin = new Vector2(0.5f, 1f);
-            knobRt.anchorMax = new Vector2(0.5f, 1f);
+            knobRt.anchorMin = new Vector2(0.5f, 0f);
+            knobRt.anchorMax = new Vector2(0.5f, 0f);
             knobRt.pivot = new Vector2(0.5f, 0.5f);
-            knobRt.anchoredPosition = new Vector2(0f, -14f);
+            knobRt.anchoredPosition = new Vector2(0f, LeverKnobRestY);
             knobRt.sizeDelta = new Vector2(44f, 44f);
+            _leverKnob = knobRt;
 
             var knobImg = knobGo.AddComponent<Image>();
             knobImg.sprite = ProceduralUiSprites.GetCircle();
@@ -999,6 +1034,7 @@ namespace Cuidacoches.UI
             var knobBtn = knobGo.AddComponent<Button>();
             knobBtn.targetGraphic = knobImg;
             knobBtn.onClick.AddListener(() => Spin());
+            _leverButton = knobBtn;
 
             var shineGo = new GameObject("KnobShine", typeof(RectTransform));
             shineGo.layer = parent.gameObject.layer;

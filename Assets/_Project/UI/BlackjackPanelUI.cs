@@ -115,6 +115,7 @@ namespace Cuidacoches.UI
 
         private void OnDisable()
         {
+            if (_isOpen) Close();
             if (ReferenceEquals(GamblingPanelRegistry.BlackjackHost, this))
             {
                 GamblingPanelRegistry.BlackjackHost = null;
@@ -196,6 +197,8 @@ namespace Cuidacoches.UI
             if (!_isOpen) return;
             if (_engine != null && _engine.IsRoundActive) _engine.CancelOrAbandonRound();
             _isOpen = false;
+            ClearCardList(_dealerCardViews);
+            ClearCardList(_playerCardViews);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
@@ -208,11 +211,22 @@ namespace Cuidacoches.UI
         public bool StartBet(int bet)
         {
             if (!_isOpen || _engine == null || _wallet == null || _engine.IsRoundActive) return false;
-            _selectedBet = bet;
+            int balanceBefore = _wallet.Balance;
             bool ok = _engine.StartRound(bet, _wallet);
-            if (ok) _lastDisplayedPot = bet;
-            RefreshUi(ok);
-            return ok;
+            if (!ok)
+            {
+                RefreshUi(false);
+                if (_resultText != null)
+                {
+                    _resultText.text = balanceBefore < bet ? "Saldo insuficiente" : "Apuesta invalida";
+                    _resultText.color = new Color(1f, 0.42f, 0.36f, 1f);
+                }
+                return false;
+            }
+            _selectedBet = bet;
+            _lastDisplayedPot = bet;
+            RefreshUi(true);
+            return true;
         }
 
         public bool StartAllIn()
@@ -274,7 +288,7 @@ namespace Cuidacoches.UI
                 return;
             }
 
-            float dt = Time.unscaledDeltaTime;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             _uiClock += dt;
             AnimateCardList(_dealerCardViews, dt);
             AnimateCardList(_playerCardViews, dt);
@@ -499,7 +513,8 @@ namespace Cuidacoches.UI
         private static Vector2 GetCardFanPosition(int index, int count, bool isDealer)
         {
             if (count <= 0) return Vector2.zero;
-            float spacing = count > 5 ? 44f : (count > 3 ? 56f : 68f);
+            float baseSpacing = count > 5 ? 44f : (count > 3 ? 56f : 68f);
+            float spacing = count > 1 ? Mathf.Min(baseSpacing, 310f / (count - 1)) : 0f;
             float x = (index - (count - 1) * 0.5f) * spacing;
             float norm = count > 1 ? (index - (count - 1) * 0.5f) / ((count - 1) * 0.5f) : 0f;
             float arcY = (1f - norm * norm) * (isDealer ? -6f : 8f);
@@ -543,10 +558,6 @@ namespace Cuidacoches.UI
             var rt = root.GetComponent<RectTransform>();
             SetCentered(rt, Vector2.zero, new Vector2(CardWidth, CardHeight));
 
-            var shadow = root.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.48f);
-            shadow.effectDistance = new Vector2(2f, -5f);
-
             bool isRed = card.Suit == PlayingCardSuit.Hearts || card.Suit == PlayingCardSuit.Diamonds;
             Color ink = isRed ? RedSuitColor : DarkSuitColor;
             Sprite suitSprite = CasinoUiSprites.GetSuitSprite(card.Suit);
@@ -561,20 +572,23 @@ namespace Cuidacoches.UI
             frontImg.sprite = CasinoUiSprites.GetCardFrontSprite();
             frontImg.type = Image.Type.Sliced;
             frontImg.raycastTarget = false;
+            var frontShadow = frontGo.AddComponent<Shadow>();
+            frontShadow.effectColor = new Color(0f, 0f, 0f, 0.48f);
+            frontShadow.effectDistance = new Vector2(2f, -5f);
 
             // Top-left rank & suit
-            var tlRank = CreateText(frontGo.transform, "RankTL", rankStr, new Vector2(-24f, 38f), new Vector2(26f, 22f), 15, _activeFont, ink);
+            var tlRank = CreateText(frontGo.transform, "RankTL", rankStr, new Vector2(-21f, 38f), new Vector2(28f, 22f), 15, _activeFont, ink);
             tlRank.fontStyle = FontStyle.Bold;
-            CreateSuitImage(frontGo.transform, "SuitTL", suitSprite, ink, new Vector2(-24f, 21f), new Vector2(14f, 14f), 0f);
+            CreateSuitImage(frontGo.transform, "SuitTL", suitSprite, ink, new Vector2(-21f, 21f), new Vector2(14f, 14f), 0f);
 
             // Large center suit icon
             CreateSuitImage(frontGo.transform, "SuitCenter", suitSprite, ink, Vector2.zero, new Vector2(38f, 38f), 0f);
 
             // Bottom-right rank & suit (upside down)
-            var brRank = CreateText(frontGo.transform, "RankBR", rankStr, new Vector2(24f, -38f), new Vector2(26f, 22f), 15, _activeFont, ink);
+            var brRank = CreateText(frontGo.transform, "RankBR", rankStr, new Vector2(21f, -38f), new Vector2(28f, 22f), 15, _activeFont, ink);
             brRank.fontStyle = FontStyle.Bold;
             brRank.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);
-            CreateSuitImage(frontGo.transform, "SuitBR", suitSprite, ink, new Vector2(24f, -21f), new Vector2(14f, 14f), 180f);
+            CreateSuitImage(frontGo.transform, "SuitBR", suitSprite, ink, new Vector2(21f, -21f), new Vector2(14f, 14f), 180f);
 
             // Back face
             var backGo = new GameObject("Back", typeof(RectTransform));
@@ -585,6 +599,9 @@ namespace Cuidacoches.UI
             backImg.sprite = CasinoUiSprites.GetCardBackSprite();
             backImg.type = Image.Type.Sliced;
             backImg.raycastTarget = false;
+            var backShadow = backGo.AddComponent<Shadow>();
+            backShadow.effectColor = new Color(0f, 0f, 0f, 0.48f);
+            backShadow.effectDistance = new Vector2(2f, -5f);
 
             var view = new CardView
             {
@@ -694,15 +711,15 @@ namespace Cuidacoches.UI
             innerGold.effectColor = new Color(0.82f, 0.66f, 0.26f, 0.55f);
             innerGold.effectDistance = new Vector2(1.5f, -1.5f);
 
-            // Header: Title + Saldo badge
-            var title = CreateText(feltGo.transform, "Title", "BLACKJACK — GARITO", new Vector2(0f, 224f), new Vector2(360f, 28f), 20, _activeFont, new Color(1f, 0.86f, 0.28f, 1f));
+            // Header: Title + Saldo badge (separated to avoid horizontal overlap)
+            var title = CreateText(feltGo.transform, "Title", "BLACKJACK — GARITO", new Vector2(40f, 226f), new Vector2(300f, 28f), 20, _activeFont, new Color(1f, 0.86f, 0.28f, 1f));
             title.fontStyle = FontStyle.Bold;
-            var rulesTxt = CreateText(feltGo.transform, "TableRules", "BLACKJACK PAGA 3:2  •  CROUPIER PIDE HASTA 17", new Vector2(0f, 200f), new Vector2(400f, 16f), 10, _activeFont, new Color(0.88f, 0.84f, 0.62f, 0.58f));
+            var rulesTxt = CreateText(feltGo.transform, "TableRules", "BLACKJACK PAGA 3:2  •  CROUPIER PIDE HASTA 17", new Vector2(40f, 203f), new Vector2(360f, 16f), 10, _activeFont, new Color(0.88f, 0.84f, 0.62f, 0.58f));
             rulesTxt.fontStyle = FontStyle.Bold;
 
-            var saldoPill = CreateBox(feltGo.transform, "SaldoPill", new Vector2(-248f, 218f), new Vector2(182f, 30f), new Color(0.04f, 0.10f, 0.06f, 0.90f), 10);
+            var saldoPill = CreateBox(feltGo.transform, "SaldoPill", new Vector2(-250f, 222f), new Vector2(178f, 30f), new Color(0.04f, 0.10f, 0.06f, 0.90f), 10);
             saldoPill.AddComponent<Outline>().effectColor = new Color(0.36f, 0.88f, 0.48f, 0.75f);
-            _balanceText = CreateText(saldoPill.transform, "Balance", "SALDO: $0", Vector2.zero, new Vector2(174f, 26f), 13, _activeFont, new Color(0.46f, 1f, 0.62f, 1f));
+            _balanceText = CreateText(saldoPill.transform, "Balance", "SALDO: $0", Vector2.zero, new Vector2(170f, 26f), 13, _activeFont, new Color(0.46f, 1f, 0.62f, 1f));
             _balanceText.fontStyle = FontStyle.Bold;
 
             // Shoe / Mazo in top-right corner
@@ -767,7 +784,7 @@ namespace Cuidacoches.UI
             SetCentered(_playerHandRoot, new Vector2(18f, -74f), new Vector2(400f, 122f));
 
             // Bet chip tray
-            _betText = CreateText(feltGo.transform, "Bet", "Apuesta elegida: $25", new Vector2(-248f, -34f), new Vector2(150f, 18f), 10, _activeFont, new Color(0.88f, 0.92f, 0.80f, 0.9f));
+            _betText = CreateText(feltGo.transform, "Bet", "Apuesta elegida: $25", new Vector2(-260f, -120f), new Vector2(144f, 20f), 10, _activeFont, new Color(0.88f, 0.92f, 0.80f, 0.9f));
 
             for (int i = 0; i < BetAmounts.Length; i++)
             {

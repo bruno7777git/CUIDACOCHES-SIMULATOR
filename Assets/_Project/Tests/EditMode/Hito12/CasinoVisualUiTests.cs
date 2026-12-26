@@ -7,6 +7,7 @@ using Cuidacoches.Core.Events;
 using Cuidacoches.Data.Gambling;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Gambling;
+using Cuidacoches.Gameplay.Player;
 using Cuidacoches.UI;
 
 namespace Cuidacoches.Tests.EditMode.Hito12
@@ -226,6 +227,200 @@ namespace Cuidacoches.Tests.EditMode.Hito12
             {
                 Object.DestroyImmediate(go);
             }
+        }
+
+        [Test]
+        public void BlackjackUI_CloseAndRaidMidRound_ClearsAllCardsAndPreservesBetFeedback()
+        {
+            var playerGo = new GameObject("BjRaidPlayer");
+            var panelGo = new GameObject("BjRaidPanel");
+            var raidGo = new GameObject("BjRaidCtrl");
+            try
+            {
+                playerGo.AddComponent<CharacterController>();
+                var fps = playerGo.AddComponent<FirstPersonController>();
+                var raid = raidGo.AddComponent<GaritoRaidController>();
+                var engine = new BlackjackEngine();
+                engine.LoadDeckForTesting(new[]
+                {
+                    C(PlayingCardRank.Seven, PlayingCardSuit.Hearts),
+                    C(PlayingCardRank.Eight, PlayingCardSuit.Spades),
+                    C(PlayingCardRank.Five, PlayingCardSuit.Diamonds),
+                    C(PlayingCardRank.Nine, PlayingCardSuit.Clubs),
+                    C(PlayingCardRank.Four, PlayingCardSuit.Hearts),
+                    C(PlayingCardRank.Six, PlayingCardSuit.Clubs),
+                    C(PlayingCardRank.Three, PlayingCardSuit.Diamonds),
+                    C(PlayingCardRank.Ten, PlayingCardSuit.Spades)
+                });
+                var wallet = new WalletSystem(100);
+                var panel = panelGo.AddComponent<BlackjackPanelUI>();
+                panel.Configure(engine, wallet, fps, raid, null);
+
+                // Close mid-round clears cards
+                panel.Open();
+                Assert.IsTrue(panel.StartBet(25));
+                Assert.AreEqual(2, panel.PlayerCardCount);
+                Assert.AreEqual(2, panel.DealerCardCount);
+                panel.Close();
+                Assert.IsFalse(panel.IsOpen);
+                Assert.AreEqual(0, panel.PlayerCardCount, "Al cerrar deben limpiarse las cartas del jugador");
+                Assert.AreEqual(0, panel.DealerCardCount, "Al cerrar deben limpiarse las cartas del croupier");
+                Assert.IsFalse(fps.IsMovementLocked);
+
+                // Raid mid-round clears cards and unlocks movement
+                panel.Open();
+                Assert.IsTrue(panel.StartBet(25));
+                Assert.AreEqual(2, panel.PlayerCardCount);
+                Assert.AreEqual(2, panel.DealerCardCount);
+                raid.TriggerRaid(8f);
+                Assert.IsFalse(panel.IsOpen);
+                Assert.AreEqual(0, panel.PlayerCardCount, "Una redada debe limpiar las cartas del jugador");
+                Assert.AreEqual(0, panel.DealerCardCount, "Una redada debe limpiar las cartas del croupier");
+                Assert.IsFalse(fps.IsMovementLocked);
+
+                // Insufficient funds does not overwrite selectedBet and shows clear feedback
+                raid.NotifyPlayerExitedBackDoor();
+                panel.Open();
+                var selectedBetField = typeof(BlackjackPanelUI).GetField("_selectedBet", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(selectedBetField);
+                int previousBet = (int)selectedBetField.GetValue(panel);
+                Assert.IsFalse(panel.StartBet(250));
+                Assert.AreEqual(previousBet, (int)selectedBetField.GetValue(panel), "Saldo insuficiente no debe sobrescribir la apuesta elegida");
+                Assert.AreEqual("Saldo insuficiente", FindTextByName(panelGo, "Result"));
+                panel.Close();
+            }
+            finally
+            {
+                Object.DestroyImmediate(raidGo);
+                Object.DestroyImmediate(panelGo);
+                Object.DestroyImmediate(playerGo);
+            }
+        }
+
+        [Test]
+        public void BlackjackUI_HitBustAndTryDouble_RevealHoleCardAndUpdateResult()
+        {
+            var go = new GameObject("BlackjackOutcomesTest");
+            try
+            {
+                // 1) Immediate Hit bust: Player 10 + 6 + 9 = 25; Dealer 9 + 7 = 16
+                var bustEngine = new BlackjackEngine();
+                bustEngine.LoadDeckForTesting(new[]
+                {
+                    C(PlayingCardRank.Ten, PlayingCardSuit.Hearts),
+                    C(PlayingCardRank.Nine, PlayingCardSuit.Spades),
+                    C(PlayingCardRank.Six, PlayingCardSuit.Diamonds),
+                    C(PlayingCardRank.Seven, PlayingCardSuit.Clubs),
+                    C(PlayingCardRank.Nine, PlayingCardSuit.Clubs)
+                });
+                var wallet1 = new WalletSystem(200);
+                var panel = go.AddComponent<BlackjackPanelUI>();
+                panel.Configure(bustEngine, wallet1);
+                panel.Open();
+
+                Assert.IsTrue(panel.StartBet(50));
+                Assert.IsTrue(panel.IsDealerHoleCardHidden);
+                Assert.IsTrue(panel.Hit());
+                Assert.IsFalse(bustEngine.IsRoundActive);
+                Assert.AreEqual(3, panel.PlayerCardCount, "Debe mostrarse la carta con la que se pasó");
+                Assert.IsFalse(panel.IsDealerHoleCardHidden, "Al pasarse debe revelarse la carta oculta del croupier");
+                StringAssert.Contains("TE PASASTE", FindTextByName(go, "Result"));
+                Assert.AreEqual(150, wallet1.Balance);
+
+                // 2) TryDouble win: Player 5 + 6 + 10 = 21; Dealer 9 + 8 = 17
+                var doubleEngine = new BlackjackEngine();
+                doubleEngine.LoadDeckForTesting(new[]
+                {
+                    C(PlayingCardRank.Five, PlayingCardSuit.Hearts),
+                    C(PlayingCardRank.Nine, PlayingCardSuit.Spades),
+                    C(PlayingCardRank.Six, PlayingCardSuit.Diamonds),
+                    C(PlayingCardRank.Eight, PlayingCardSuit.Clubs),
+                    C(PlayingCardRank.Ten, PlayingCardSuit.Clubs)
+                });
+                var wallet2 = new WalletSystem(300);
+                panel.Configure(doubleEngine, wallet2);
+
+                Assert.IsTrue(panel.StartBet(50));
+                Assert.AreEqual(250, wallet2.Balance);
+                Assert.IsTrue(panel.IsDealerHoleCardHidden);
+                Assert.IsTrue(panel.TryDouble());
+                Assert.IsFalse(doubleEngine.IsRoundActive);
+                Assert.AreEqual(3, panel.PlayerCardCount, "Doblar debe mostrar la tercera carta del jugador");
+                Assert.IsFalse(panel.IsDealerHoleCardHidden, "Al doblar debe revelarse la carta oculta del croupier");
+                StringAssert.Contains("GANASTE", FindTextByName(go, "Result"));
+                Assert.AreEqual(400, wallet2.Balance, "Doblar apuesta 50 -> 100 ganada debe pagar 200 (300 - 100 + 200)");
+
+                panel.Close();
+                Assert.AreEqual(0, panel.PlayerCardCount);
+                Assert.AreEqual(0, panel.DealerCardCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void SlotMachineUI_RaidMidSpin_StopsSpinUnlocksMovementAndResetsFrameColorOnReopen()
+        {
+            var playerGo = new GameObject("SlotRaidPlayer");
+            var panelGo = new GameObject("SlotRaidPanel");
+            var raidGo = new GameObject("SlotRaidCtrl");
+            try
+            {
+                playerGo.AddComponent<CharacterController>();
+                var fps = playerGo.AddComponent<FirstPersonController>();
+                var raid = raidGo.AddComponent<GaritoRaidController>();
+                var engine = new SlotMachineEngine(null, 15);
+                var wallet = new WalletSystem(100);
+                var panel = panelGo.AddComponent<SlotMachinePanelUI>();
+                panel.Configure(engine, wallet, fps, raid, null);
+
+                panel.Open();
+                Assert.IsTrue(panel.IsOpen);
+                Assert.IsTrue(fps.IsMovementLocked);
+
+                // Simulate active spin and highlighted win/stop reel frame
+                var spinningField = typeof(SlotMachinePanelUI).GetField("_isSpinning", BindingFlags.Instance | BindingFlags.NonPublic);
+                var defaultFrameField = typeof(SlotMachinePanelUI).GetField("DefaultReelFrameColor", BindingFlags.Static | BindingFlags.NonPublic);
+                Assert.IsNotNull(spinningField);
+                Assert.IsNotNull(defaultFrameField);
+                Color defaultFrameColor = (Color)defaultFrameField.GetValue(null);
+
+                spinningField.SetValue(panel, true);
+                var reel0 = panelGo.transform.Find("SlotMachinePanel/ReelBezel/ReelWindow_0");
+                Assert.IsNotNull(reel0);
+                var reel0Outline = reel0.GetComponent<Outline>();
+                Assert.IsNotNull(reel0Outline);
+                reel0Outline.effectColor = Color.red;
+
+                raid.TriggerRaid(8f);
+
+                Assert.IsFalse(panel.IsOpen);
+                Assert.IsFalse(panel.IsSpinning, "Una redada mid-spin debe detener el giro");
+                Assert.IsFalse(fps.IsMovementLocked, "Una redada mid-spin debe liberar el movimiento");
+
+                raid.NotifyPlayerExitedBackDoor();
+                panel.Open();
+                Assert.AreEqual(defaultFrameColor, reel0Outline.effectColor, "Al reabrir el marco del rodillo debe resetearse al color por defecto");
+                panel.Close();
+            }
+            finally
+            {
+                Object.DestroyImmediate(raidGo);
+                Object.DestroyImmediate(panelGo);
+                Object.DestroyImmediate(playerGo);
+            }
+        }
+
+        private static string FindTextByName(GameObject root, string objectName)
+        {
+            var texts = root.GetComponentsInChildren<Text>(true);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                if (texts[i].gameObject.name == objectName) return texts[i].text;
+            }
+            return null;
         }
     }
 }
