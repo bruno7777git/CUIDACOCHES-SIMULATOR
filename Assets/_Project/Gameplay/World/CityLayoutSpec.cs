@@ -242,11 +242,11 @@ namespace Cuidacoches.Gameplay.World
         public const float WorldMaxZ = 112.0f;
 
         // Geometrías clave reutilizadas por Builder y Minimapa
-        public static readonly Rect PlazaUrbanoRect = Rect.MinMaxRect(-91.0f, 9.5f, -79.5f, 41.5f);
+        public static readonly Rect PlazaUrbanoRect = Rect.MinMaxRect(-91.0f, 9.5f, -82.5f, 41.5f);
         public static readonly Rect VipBayRect = Rect.MinMaxRect(41.0f, 72.0f, 59.5f, 88.0f);
         public static readonly Rect StadiumComplexRect = Rect.MinMaxRect(60.5f, -93.0f, 94.5f, -6.0f);
         public static readonly Rect StadiumPitchRect = Rect.MinMaxRect(71.5f, -73.0f, 87.5f, -26.0f);
-        public static readonly Rect StadiumParkingLotRect = Rect.MinMaxRect(20.5f, -84.0f, 59.5f, -15.0f);
+        public static readonly Rect StadiumParkingLotRect = Rect.MinMaxRect(20.5f, -84.0f, 60.5f, -15.0f);
 
         // Coordenadas de calles internas (centros exactos)
         public const float UrbNsWestX = -66.5f;

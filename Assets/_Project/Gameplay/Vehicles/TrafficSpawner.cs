@@ -15,6 +15,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private readonly List<CarAIController> _activeCars = new List<CarAIController>();
         private TimeOfDaySystem _timeOfDay;
+        private bool _timeOfDayLookedUp;
         private float _spawnTimer;
 
         public IReadOnlyList<CarAIController> ActiveCars => _activeCars;
@@ -43,9 +44,10 @@ namespace Cuidacoches.Gameplay.Vehicles
                 var rates = streetZone.Config.BaseTrafficRateByBlock;
                 if (rates != null && rates.Length > 0)
                 {
-                    if (_timeOfDay == null)
+                    if (!_timeOfDayLookedUp && _timeOfDay == null)
                     {
                         _timeOfDay = FindAnyObjectByType<TimeOfDaySystem>();
+                        _timeOfDayLookedUp = true;
                     }
                     int idx = 0;
                     if (_timeOfDay != null && _timeOfDay.Clock != null)
@@ -62,6 +64,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         private void Start()
         {
             _timeOfDay = FindAnyObjectByType<TimeOfDaySystem>();
+            _timeOfDayLookedUp = true;
             _spawnTimer = ResolveBaseIntervalSeconds() * 0.85f;
         }
 

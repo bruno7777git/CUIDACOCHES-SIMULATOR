@@ -9,6 +9,7 @@ namespace Cuidacoches.Gameplay.Vehicles
     /// esquinas, frenado ante semáforos en rojo, colas ordenadas detrás de otros autos
     /// y respeto al jugador.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class RoadTrafficAgent : MonoBehaviour
     {
         [SerializeField] private float acceleration = 5.2f;
@@ -144,6 +145,13 @@ namespace Cuidacoches.Gameplay.Vehicles
         private static float _lastParkCacheTime = -10f;
         private const float ParkCacheRefreshInterval = 0.5f;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _cachedParkCars = null;
+            _lastParkCacheTime = -10f;
+        }
+
         private static bool IsManeuveringState(CarState state)
         {
             return state == CarState.Approaching
@@ -157,7 +165,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         private static CarAIController[] GetCachedParkingCars()
         {
             float now = Time.time;
-            if (_cachedParkCars == null || now - _lastParkCacheTime >= ParkCacheRefreshInterval)
+            if (_cachedParkCars == null || now < _lastParkCacheTime || now - _lastParkCacheTime >= ParkCacheRefreshInterval)
             {
                 _lastParkCacheTime = now;
                 _cachedParkCars = FindObjectsByType<CarAIController>();

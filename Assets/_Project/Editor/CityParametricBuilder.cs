@@ -7,6 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Cuidacoches.Core.Types;
+using Cuidacoches.Gameplay.Audio;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Vehicles;
@@ -142,11 +143,11 @@ namespace Cuidacoches.EditorTools
             // 8. Pintura horizontal en el 100% de las calles
             BuildRoadMarkings(grpMarkings, matYellow, matWhite, matCurbVip);
 
-            // 9. Semáforos en las 4 esquinas de la rotonda
-            var lightNW = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NW", new Vector3(-13.5f, 0f, 13.5f), 180f, matPole);
-            var lightNE = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NE", new Vector3(13.5f, 0f, 13.5f), 270f, matPole);
-            var lightSW = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_SW", new Vector3(-13.5f, 0f, -13.5f), 90f, matPole);
-            var lightSE = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_SE", new Vector3(13.5f, 0f, -13.5f), 0f, matPole);
+            // 9. Semáforos en las 4 esquinas de la rotonda (Lamp_* está en +Z local, mirando hacia el tránsito que llega)
+            var lightNW = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NW", new Vector3(-13.5f, 0f, 13.5f), 0f, matPole);
+            var lightNE = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NE", new Vector3(13.5f, 0f, 13.5f), 90f, matPole);
+            var lightSW = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_SW", new Vector3(-13.5f, 0f, -13.5f), 270f, matPole);
+            var lightSE = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_SE", new Vector3(13.5f, 0f, -13.5f), 180f, matPole);
 
             // 10. Cartelería vertical con texturas PNG legibles
             BuildVerticalSigns(grpSigns, zoneSpecs, matPole, matSignP, matSignNoPark, matSignOneWay, matSignWrongWay, matSignVip);
@@ -279,12 +280,12 @@ namespace Cuidacoches.EditorTools
             FillRectTex(tex, 4, 117, 123, 123, white);
             FillRectTex(tex, 4, 4, 10, 123, white);
             FillRectTex(tex, 117, 4, 123, 123, white);
-            // Flecha horizontal apuntando a la derecha
-            FillRectTex(tex, 20, 52, 82, 76, white);
+            // Flecha vertical apuntando hacia arriba (+Y -> adelante en la dirección de marcha)
+            FillRectTex(tex, 52, 20, 76, 82, white);
             for (int i = 0; i < 38; i++)
             {
                 int half = Mathf.RoundToInt((38 - i) * 0.95f);
-                FillRectTex(tex, 72 + i, 64 - half, 72 + i, 64 + half, white);
+                FillRectTex(tex, 64 - half, 72 + i, 64 + half, 72 + i, white);
             }
         }
 
@@ -376,7 +377,7 @@ namespace Cuidacoches.EditorTools
                     var ch = cgo.transform.GetChild(i).gameObject;
                     string n = ch.name;
                     if (n.Contains("StreetZone") || n.Contains("Spawner") || n.Contains("Lider")
-                        || n.Contains("Broker") || n.Contains("Garito") || n.Contains("Sign_")
+                        || n.Contains("Broker") || n.Contains("Garito_Interior") || n.Contains("Sign_")
                         || n.Contains("Shop_") || n.Contains("Comisaria") || n.Contains("Defender")
                         || n.Contains("KioscoReducidor") || n.Contains("Radio"))
                         continue;
@@ -470,7 +471,23 @@ namespace Cuidacoches.EditorTools
             for (int i = 0; i < roads.Count; i++)
             {
                 var r = roads[i];
-                float yOffset = r.Kind == RoadKind.Avenue || r.Kind == RoadKind.Ring ? 0f : -0.002f;
+                float yOffset;
+                if (r.Kind == RoadKind.Avenue || r.Kind == RoadKind.Ring)
+                {
+                    bool isNS = r.Name.Contains("_NS_") || r.Name.EndsWith("_West") || r.Name.EndsWith("_East");
+                    bool isRingEW = r.Kind == RoadKind.Ring && (r.Name.EndsWith("_North") || r.Name.EndsWith("_South"));
+                    yOffset = (!isRingEW && isNS) ? 0.001f : 0f;
+                    if (r.Name == "Road_Av_EW_West" || r.Name == "Road_Av_EW_East") yOffset = 0f;
+                }
+                else if (r.Kind == RoadKind.InternalOneWay)
+                {
+                    bool isNS = r.OneWay == OneWayDirection.North || r.OneWay == OneWayDirection.South;
+                    yOffset = isNS ? -0.002f : -0.003f;
+                }
+                else
+                {
+                    yOffset = -0.004f;
+                }
                 CreateBox(
                     grpRoads,
                     r.Name,
@@ -480,14 +497,19 @@ namespace Cuidacoches.EditorTools
                     hasCollider: true);
             }
 
-            // Relleno central bajo la rotonda para que las 4 ramas se unan sin grietas
-            CreateBox(grpRoads, "Road_Roundabout_Hub", new Vector3(0f, RoadTopY - 0.104f, 0f), new Vector3(30f, 0.2f, 30f), matAsphalt, true);
+            // Accesos asfaltados hacia la Dársena VIP de Ricos (z ∈ [76..84])
+            var vip = CityLayoutSpec.VipBayRect;
+            CreateBox(grpRoads, "Road_Ricos_VIP_Bay_ApronW", new Vector3((38.5f + vip.xMin) * 0.5f, RoadTopY - 0.1f - 0.004f, 80.0f), new Vector3(vip.xMin - 38.5f, 0.2f, 8.0f), matAsphalt, true);
+            CreateBox(grpRoads, "Road_Ricos_VIP_Bay_ApronE", new Vector3((vip.xMax + 62.0f) * 0.5f, RoadTopY - 0.1f - 0.004f, 80.0f), new Vector3(62.0f - vip.xMax, 0.2f, 8.0f), matAsphalt, true);
 
-            // Disco exterior de asfalto (R = 15.0 m) con MeshCollider plano
+            // Relleno central bajo la rotonda para que las 4 ramas se unan sin grietas
+            CreateBox(grpRoads, "Road_Roundabout_Hub", new Vector3(0f, RoadTopY - 0.105f, 0f), new Vector3(30f, 0.2f, 30f), matAsphalt, true);
+
+            // Disco exterior de asfalto (R = 15.0 m, top = 0.014f sin z-fighting) con MeshCollider plano
             var outerDisk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             outerDisk.name = "Road_Roundabout_Asphalt";
             outerDisk.transform.SetParent(grpRoundabout.transform, false);
-            outerDisk.transform.position = new Vector3(0f, -0.015f, 0f);
+            outerDisk.transform.position = new Vector3(0f, -0.016f, 0f);
             outerDisk.transform.localScale = new Vector3(CityLayoutSpec.RoundaboutOuterRadius * 2f, 0.03f, CityLayoutSpec.RoundaboutOuterRadius * 2f);
             outerDisk.GetComponent<Renderer>().sharedMaterial = matAsphalt;
             ReplaceCapsuleWithMeshCollider(outerDisk);
@@ -555,12 +577,16 @@ namespace Cuidacoches.EditorTools
                 }
                 else if (b.Name == "R_NC")
                 {
-                    // R_NC rodea la Dársena VIP asfaltada (VipBayRect) dejando el asfalto hundido y descubierto
+                    // R_NC rodea la Dársena VIP asfaltada (VipBayRect) dejando abertura vehicular en z ∈ [76..84]
                     var vip = CityLayoutSpec.VipBayRect;
+                    const float vipOpenMinZ = 76.0f;
+                    const float vipOpenMaxZ = 84.0f;
                     CreateBox(parent, "Sidewalk_Block_R_NC_South", new Vector3(b.CenterX, SidewalkTopY * 0.5f, (b.MinZ + vip.yMin) * 0.5f), new Vector3(b.WidthX, SidewalkTopY, vip.yMin - b.MinZ), mat, true);
                     CreateBox(parent, "Sidewalk_Block_R_NC_North", new Vector3(b.CenterX, SidewalkTopY * 0.5f, (vip.yMax + b.MaxZ) * 0.5f), new Vector3(b.WidthX, SidewalkTopY, b.MaxZ - vip.yMax), mat, true);
-                    CreateBox(parent, "Sidewalk_Block_R_NC_West", new Vector3((b.MinX + vip.xMin) * 0.5f, SidewalkTopY * 0.5f, vip.center.y), new Vector3(vip.xMin - b.MinX, SidewalkTopY, vip.height), mat, true);
-                    CreateBox(parent, "Sidewalk_Block_R_NC_East", new Vector3((vip.xMax + b.MaxX) * 0.5f, SidewalkTopY * 0.5f, vip.center.y), new Vector3(b.MaxX - vip.xMax, SidewalkTopY, vip.height), mat, true);
+                    CreateBox(parent, "Sidewalk_Block_R_NC_West_S", new Vector3((b.MinX + vip.xMin) * 0.5f, SidewalkTopY * 0.5f, (vip.yMin + vipOpenMinZ) * 0.5f), new Vector3(vip.xMin - b.MinX, SidewalkTopY, vipOpenMinZ - vip.yMin), mat, true);
+                    CreateBox(parent, "Sidewalk_Block_R_NC_West_N", new Vector3((b.MinX + vip.xMin) * 0.5f, SidewalkTopY * 0.5f, (vipOpenMaxZ + vip.yMax) * 0.5f), new Vector3(vip.xMin - b.MinX, SidewalkTopY, vip.yMax - vipOpenMaxZ), mat, true);
+                    CreateBox(parent, "Sidewalk_Block_R_NC_East_S", new Vector3((vip.xMax + b.MaxX) * 0.5f, SidewalkTopY * 0.5f, (vip.yMin + vipOpenMinZ) * 0.5f), new Vector3(b.MaxX - vip.xMax, SidewalkTopY, vipOpenMinZ - vip.yMin), mat, true);
+                    CreateBox(parent, "Sidewalk_Block_R_NC_East_N", new Vector3((vip.xMax + b.MaxX) * 0.5f, SidewalkTopY * 0.5f, (vipOpenMaxZ + vip.yMax) * 0.5f), new Vector3(b.MaxX - vip.xMax, SidewalkTopY, vip.yMax - vipOpenMaxZ), mat, true);
                 }
                 else
                 {
@@ -809,15 +835,23 @@ namespace Cuidacoches.EditorTools
                 float nX1 = (b.HasRoundaboutChamfer && b.CenterZ < 0f) ? xMaxEnd : b.MaxX;
                 CreateCurbX(grpCurbs, $"Curb_{b.Name}_N", nX0, nX1, b.MaxZ - ins, matGray);
 
-                // Borde Oeste (minX)
+                // Borde Oeste (minX) y Borde Este (maxX) — dejar abertura vehicular z ∈ [76..84] en R_NC
                 float wZ0 = (b.HasRoundaboutChamfer && b.CenterX > 0f) ? zMinStart : b.MinZ;
                 float wZ1 = (b.HasRoundaboutChamfer && b.CenterX > 0f) ? zMaxEnd : b.MaxZ;
-                CreateCurbZ(grpCurbs, $"Curb_{b.Name}_W", wZ0, wZ1, b.MinX + ins, matGray);
-
-                // Borde Este (maxX)
                 float eZ0 = (b.HasRoundaboutChamfer && b.CenterX < 0f) ? zMinStart : b.MinZ;
                 float eZ1 = (b.HasRoundaboutChamfer && b.CenterX < 0f) ? zMaxEnd : b.MaxZ;
-                CreateCurbZ(grpCurbs, $"Curb_{b.Name}_E", eZ0, eZ1, b.MaxX - ins, matGray);
+                if (b.Name == "R_NC")
+                {
+                    CreateCurbZ(grpCurbs, "Curb_R_NC_W_S", wZ0, 76.0f, b.MinX + ins, matGray);
+                    CreateCurbZ(grpCurbs, "Curb_R_NC_W_N", 84.0f, wZ1, b.MinX + ins, matGray);
+                    CreateCurbZ(grpCurbs, "Curb_R_NC_E_S", eZ0, 76.0f, b.MaxX - ins, matGray);
+                    CreateCurbZ(grpCurbs, "Curb_R_NC_E_N", 84.0f, eZ1, b.MaxX - ins, matGray);
+                }
+                else
+                {
+                    CreateCurbZ(grpCurbs, $"Curb_{b.Name}_W", wZ0, wZ1, b.MinX + ins, matGray);
+                    CreateCurbZ(grpCurbs, $"Curb_{b.Name}_E", eZ0, eZ1, b.MaxX - ins, matGray);
+                }
 
                 // Arco de cordón en chaflán de rotonda
                 if (b.HasRoundaboutChamfer)
@@ -1060,7 +1094,8 @@ namespace Cuidacoches.EditorTools
                 {
                     var seg = zs.SpecialZones[j];
                     float midM = (seg.StartMeters + seg.EndMeters) * 0.5f;
-                    Vector3 npPos = zs.CurbMetersToWorld(midM, curbOff + 0.85f);
+                    float signM = midM + 1.4f <= zs.CurbLengthMeters - 0.5f ? midM + 1.4f : midM - 1.4f;
+                    Vector3 npPos = zs.CurbMetersToWorld(signM, curbOff + 0.85f);
                     npPos.y = SidewalkTopY;
                     CreateVerticalSign(parent, $"Sign_NoPark_{zs.ZoneId}_{j}", npPos, zs.YawDegrees + 180f, matPole, matNoPark);
                 }
@@ -1178,7 +1213,7 @@ namespace Cuidacoches.EditorTools
             GameObject[] uScEast = { uAlmacen, uCafe, uLocalA, uContacto };
             for (int r = 0; r < 4; r++)
             {
-                float z = 13.5f + r * 8.0f;
+                float z = 13.25f + r * 8.15f;
                 var go = PlaceBuildingFlushToSidewalk(envBuildings3D, $"Bld3D_U_SC_E_{r}", uScEast[r], -38.5f, Vector3.left, swU, z, 270f);
                 if (go != null) bld3DCount++;
                 // Mesitas y pizarra frente a la Cafetería Urbana
@@ -1329,8 +1364,8 @@ namespace Cuidacoches.EditorTools
             CreateBox(gEstadio, "Estadio_Rim_S", new Vector3(ex, 12.3f, pitch.yMin - 2.75f), new Vector3(pitch.width + 12f, 0.65f, 6.0f), matStadiumRim, false);
 
             PlacePrefab(gEstadio, "Bld_Estadio_Fachada", eFachada, new Vector3(stad.xMin + 5.5f, SidewalkTopY, ez), 90f);
-            PlacePrefab(gEstadio, "Bld_Estadio_Chori_N", eChori, new Vector3(stad.center.x, SidewalkTopY, stad.yMax - 5.5f), 0f);
-            PlacePrefab(gEstadio, "Bld_Estadio_Chori_S", eChori, new Vector3(stad.center.x, SidewalkTopY, stad.yMin + 5.5f), 180f);
+            PlacePrefab(gEstadio, "Bld_Estadio_Chori_N", eChori, new Vector3(stad.center.x, SidewalkTopY, stad.yMax - 5.5f), 180f);
+            PlacePrefab(gEstadio, "Bld_Estadio_Chori_S", eChori, new Vector3(stad.center.x, SidewalkTopY, stad.yMin + 5.5f), 0f);
 
             Vector3[] towers =
             {
@@ -1524,7 +1559,7 @@ namespace Cuidacoches.EditorTools
             count += PlacePrefab(grpDressing, "PlazaSW_Bench_N", pfBench, new Vector3(plaza.center.x + 1.5f, SidewalkTopY + 0.04f, plaza.yMax - 6f), 270f);
             count += PlacePrefab(grpDressing, "PlazaSW_Bench_S", pfBench, new Vector3(plaza.center.x + 1.5f, SidewalkTopY + 0.04f, plaza.yMin + 6f), 270f);
             count += CreateStylizedTree(grpDressing, "PlazaSW_Tree_0", new Vector3(plaza.xMin + 2.5f, SidewalkTopY + 0.04f, plaza.yMax - 3f), 0.95f, matTrunk, matLeafUrbano, matLeafLight);
-            count += CreateStylizedTree(grpDressing, "PlazaSW_Tree_1", new Vector3(plaza.xMin + 2.5f, SidewalkTopY + 0.04f, plaza.yMin + 3f), 0.95f, matTrunk, matLeafUrbano, matLeafLight);
+            count += CreateStylizedTree(grpDressing, "PlazaSW_Tree_1", new Vector3(plaza.xMin + 2.2f, SidewalkTopY + 0.04f, plaza.yMin + 8.5f), 0.95f, matTrunk, matLeafUrbano, matLeafLight);
 
             // Paradas de colectivo sobre avenidas principales (una por barrio)
             count += PlacePrefab(grpDressing, "BusStop_Urbano", pfBusStop, new Vector3(-48f, SidewalkTopY, 7.6f), 0f);
@@ -1695,19 +1730,36 @@ namespace Cuidacoches.EditorTools
             // Tiendas y POIs del Barrio Comercial (NO)
             moved += MoveIfExists("Shop_AlmacenMalaFama", new Vector3(-41.2f, SidewalkTopY + 0.1f, 13.5f), 270f);
             moved += MoveIfExists("Shop_Contacto", new Vector3(-41.2f, SidewalkTopY + 0.1f, 37.5f), 270f);
-            moved += MoveIfExists("Shop_Feria", new Vector3(-86.5f, SidewalkTopY + 0.1f, 25.5f), 270f);
+            moved += MoveIfExists("Shop_Feria", new Vector3(-84.0f, SidewalkTopY + 0.1f, 25.5f), 270f);
 
-            // Campamento y vehículos pobres en Plaza U_SW
+            // Campamento y vehículos pobres en rincón libre de Plaza U_SW (sin tocar Bld3D_U_SW_Feria ni Bld3D_U_SW_E_*)
             var plaza = CityLayoutSpec.PlazaUrbanoRect;
             moved += MoveIfExists("CampTent_Player", new Vector3(plaza.center.x - 1.5f, SidewalkTopY + 0.05f, plaza.yMax - 5.5f), 180f);
             moved += MoveIfExists("CardboardSleepSpot", new Vector3(plaza.center.x - 1.5f, SidewalkTopY + 0.05f, plaza.yMax - 8.2f), 180f);
-            moved += MoveIfExists("PoorVehicle_Cart", new Vector3(plaza.xMax + 1.5f, SidewalkTopY + 0.05f, 14.0f), 0f);
-            moved += MoveIfExists("PoorVehicle_Skateboard", new Vector3(plaza.xMax + 1.5f, SidewalkTopY + 0.05f, 17.5f), 0f);
-            moved += MoveIfExists("PoorVehicle_Bike", new Vector3(plaza.xMax + 1.5f, SidewalkTopY + 0.05f, 21.0f), 0f);
-            moved += MoveIfExists("PoorVehicle_Moto", new Vector3(plaza.xMax + 1.5f, SidewalkTopY + 0.05f, 25.0f), 0f);
+            moved += MoveIfExists("PoorVehicle_Cart", new Vector3(-89.8f, SidewalkTopY + 0.05f, 11.4f), 0f);
+            moved += MoveIfExists("PoorVehicle_Skateboard", new Vector3(-87.7f, SidewalkTopY + 0.05f, 11.4f), 0f);
+            moved += MoveIfExists("PoorVehicle_Bike", new Vector3(-85.6f, SidewalkTopY + 0.05f, 11.4f), 0f);
+            moved += MoveIfExists("PoorVehicle_Moto", new Vector3(-83.6f, SidewalkTopY + 0.05f, 12.2f), 0f);
 
-            // Radios diegéticas a lugares seguros
-            moved += MoveIfExists("DiegeticRadio", new Vector3(-40.8f, SidewalkTopY + 0.1f, 22.0f), 90f);
+            // Todas las radios diegéticas a veredas seguras distintas
+            var radios = UnityEngine.Object.FindObjectsByType<DiegeticRadio>();
+            Vector3[] radioSpots =
+            {
+                new Vector3(-40.8f, SidewalkTopY + 0.1f, 22.0f),
+                new Vector3(7.8f, SidewalkTopY + 0.1f, -34.0f),
+                new Vector3(40.5f, SidewalkTopY + 0.1f, 22.0f),
+                new Vector3(-28.0f, SidewalkTopY + 0.1f, -20.0f),
+            };
+            float[] radioYaws = { 90f, 90f, 90f, 90f };
+            for (int r = 0; r < radios.Length; r++)
+            {
+                if (radios[r] == null) continue;
+                if (!radios[r].gameObject.activeSelf) radios[r].gameObject.SetActive(true);
+                Undo.RecordObject(radios[r].transform, "Relocate DiegeticRadio");
+                radios[r].transform.position = radioSpots[r % radioSpots.Length];
+                radios[r].transform.rotation = Quaternion.Euler(0f, radioYaws[r % radioYaws.Length], 0f);
+                moved++;
+            }
 
             // Comisaría en U_NE
             moved += MoveIfExists("Comisaria", new Vector3(-13.5f, SidewalkTopY + 0.05f, 66.0f), 270f);
@@ -1718,17 +1770,8 @@ namespace Cuidacoches.EditorTools
             if (kiosco != null)
             {
                 kiosco.SetActive(true);
-                float halfDepth = 3.0f;
-                var boxes = kiosco.GetComponentsInChildren<BoxCollider>(true);
-                bool hasBox = false;
-                Bounds kb = default;
-                for (int i = 0; i < boxes.Length; i++)
-                {
-                    if (boxes[i].isTrigger) continue;
-                    if (!hasBox) { kb = boxes[i].bounds; hasBox = true; }
-                    else kb.Encapsulate(boxes[i].bounds);
-                }
-                if (hasBox) halfDepth = Mathf.Clamp(Mathf.Max(kb.extents.x, kb.extents.z), 1.5f, 4.5f);
+                var lb = GetLocalBounds(kiosco);
+                float halfDepth = lb.Valid ? Mathf.Clamp(lb.Extents.z, 1.5f, 4.5f) : 3.0f;
                 Undo.RecordObject(kiosco.transform, "Relocate Bld_KioscoReducidor");
                 kiosco.transform.position = new Vector3(-67.5f, SidewalkTopY, -54.0f - CityLayoutSpec.SidewalkPeligroso - halfDepth);
                 kiosco.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
@@ -1745,6 +1788,7 @@ namespace Cuidacoches.EditorTools
                 Vector3 garitoCenter = new Vector3(-78.5f, SidewalkTopY, -54.0f - CityLayoutSpec.SidewalkPeligroso - 5.36f);
                 Undo.RecordObject(garitoInt.transform, "Relocate Garito_Interior 1:1");
                 garitoInt.transform.position = garitoCenter;
+                garitoInt.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
                 moved++;
             }
 
@@ -1752,7 +1796,7 @@ namespace Cuidacoches.EditorTools
             moved += MoveIfExists("Sign_CafeteriaUrbana", new Vector3(-40.8f, 4.0f, 21.5f), 270f);
             moved += MoveIfExists("Sign_Comisaria", new Vector3(-7.6f, 4.5f, 66.0f), 270f);
             moved += MoveIfExists("Sign_Contacto", new Vector3(-40.8f, 4.0f, 37.5f), 270f);
-            moved += MoveIfExists("Sign_Feria", new Vector3(-86.0f, 3.8f, 25.5f), 270f);
+            moved += MoveIfExists("Sign_Feria", new Vector3(-84.0f, 3.8f, 25.5f), 270f);
             moved += MoveIfExists("Sign_KioscoReducidor", new Vector3(-67.5f, 3.8f, -55.8f), 180f);
             moved += MoveIfExists("Sign_Garito", new Vector3(-78.5f, 3.8f, -55.8f), 180f);
             moved += MoveIfExists("Sign_Boliche", new Vector3(-27.8f, 4.0f, -22.0f), 90f);
@@ -2087,7 +2131,6 @@ namespace Cuidacoches.EditorTools
                 new Vector3(uEastX, 0.05f, 26f),
                 new Vector3(uEastX, 0.05f, -dl)
             }, 7.2f, allNodes);
-            ringCW[2].AddNextNode(urbEast[0]);
             ringCCW[4].AddNextNode(urbEast[0]);
             urbEast[urbEast.Length - 1].AddNextNode(avW_In[3]);
 
@@ -2114,7 +2157,7 @@ namespace Cuidacoches.EditorTools
                 new Vector3(iMinX, 0.05f, uMidZ)
             }, 7.2f, allNodes);
             avN_In[1].AddNextNode(urbMid[0]);
-            urbMid[urbMid.Length - 1].AddNextNode(ringCCW[6]);
+            urbMid[urbMid.Length - 1].AddNextNode(ringCCW[7]);
             urbEast[2].AddNextNode(urbMid[1]);
 
             // Ricos_NS_West (x = 34.0, mano Norte -> izquierda x = 31.85)
@@ -2142,7 +2185,7 @@ namespace Cuidacoches.EditorTools
             }, 7.5f, allNodes);
             ringCW[5].AddNextNode(ricosEast[0]);
             ringCCW[1].AddNextNode(ricosEast[0]);
-            ricosEast[ricosEast.Length - 1].AddNextNode(avE_Out[2]);
+            ricosEast[ricosEast.Length - 1].AddNextNode(avE_Out[3]);
 
             // Pel_EW_Mid (z = -49.5, mano Este -> izquierda es +Z, z = -47.35)
             float pMidZ = CityLayoutSpec.PelEwMidZ - thr;
@@ -2154,7 +2197,7 @@ namespace Cuidacoches.EditorTools
                 new Vector3(dl, 0.05f, pMidZ)
             }, 7.0f, allNodes);
             ringCCW[9].AddNextNode(pelMid[0]);
-            pelMid[pelMid.Length - 1].AddNextNode(avS_In[1]);
+            pelMid[pelMid.Length - 1].AddNextNode(avS_In[2]);
 
             // Pel_NS_East (x = -34.0, mano Norte -> izquierda x = -36.15)
             float pEastX = CityLayoutSpec.PelNsEastX + thr;
