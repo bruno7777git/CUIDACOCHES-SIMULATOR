@@ -41,7 +41,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             effectiveMaxWaiting = Mathf.Clamp(
                 Mathf.RoundToInt(maxWaitingCars * Mathf.Sqrt(scaleMult)),
                 maxWaitingCars,
-                4);
+                3);
             effectiveMaxActive = Mathf.Clamp(
                 Mathf.RoundToInt(maxActiveCars * scaleMult),
                 maxActiveCars,

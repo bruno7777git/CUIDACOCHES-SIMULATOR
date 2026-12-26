@@ -14,6 +14,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         [SerializeField] private GameObject[] carPrefabs;
         [SerializeField] private List<RoadWaypointNode> spawnNodes = new List<RoadWaypointNode>();
         [SerializeField] private int targetTrafficCars = 14;
+        [SerializeField] private int maxTotalTrafficCars = 30;
         [SerializeField] private float minSpawnSpacing = 14f;
         [SerializeField] private float bonusSpawnIntervalSeconds = 1.5f;
 
@@ -21,6 +22,8 @@ namespace Cuidacoches.Gameplay.Vehicles
         private readonly List<RoadTrafficAgent> _eventBonusAgents = new List<RoadTrafficAgent>();
         private readonly Dictionary<string, List<RoadTrafficAgent>> _bonusAgentsByEvent = new Dictionary<string, List<RoadTrafficAgent>>();
         private readonly Dictionary<string, int> _pendingBonusSpawns = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _bonusQuotaByEvent = new Dictionary<string, int>();
+        private readonly List<RoadWaypointNode> _candidateBuffer = new List<RoadWaypointNode>();
         private readonly List<string> _tempEventKeys = new List<string>();
         private int _bonusTargetDelta;
         private float _bonusSpawnTimer;
@@ -44,7 +47,13 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
         }
 
-        public int EffectiveTargetTrafficCars => targetTrafficCars + _bonusTargetDelta;
+        public int MaxTotalTrafficCars
+        {
+            get => maxTotalTrafficCars;
+            set => maxTotalTrafficCars = Mathf.Max(1, value);
+        }
+
+        public int EffectiveTargetTrafficCars => Mathf.Min(maxTotalTrafficCars, targetTrafficCars + _bonusTargetDelta);
 
         public int PendingBonusSpawns
         {
@@ -157,15 +166,22 @@ namespace Cuidacoches.Gameplay.Vehicles
         public int QueueEventTrafficSurge(string eventId)
         {
             if (!CityEventSystem.IsCrowdEvent(eventId)) return 0;
-            if (_pendingBonusSpawns.ContainsKey(eventId) || _bonusAgentsByEvent.ContainsKey(eventId)) return 0;
+            if (_pendingBonusSpawns.ContainsKey(eventId)
+                || _bonusAgentsByEvent.ContainsKey(eventId)
+                || _bonusQuotaByEvent.ContainsKey(eventId)) return 0;
 
             int bonus = GetBonusCarsForEvent(eventId);
             if (bonus <= 0) return 0;
 
-            _pendingBonusSpawns[eventId] = bonus;
-            _bonusAgentsByEvent[eventId] = new List<RoadTrafficAgent>(bonus);
-            _bonusTargetDelta += bonus;
-            return bonus;
+            int remainingCap = Mathf.Max(0, maxTotalTrafficCars - (targetTrafficCars + _bonusTargetDelta));
+            int allowedBonus = Mathf.Min(bonus, remainingCap);
+            if (allowedBonus <= 0) return 0;
+
+            _pendingBonusSpawns[eventId] = allowedBonus;
+            _bonusAgentsByEvent[eventId] = new List<RoadTrafficAgent>(allowedBonus);
+            _bonusQuotaByEvent[eventId] = allowedBonus;
+            _bonusTargetDelta += allowedBonus;
+            return allowedBonus;
         }
 
         public int ProcessPendingBonusSpawns(int maxToSpawn = 1)
@@ -186,7 +202,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                     continue;
                 }
 
-                while (remaining > 0 && spawned < maxToSpawn)
+                while (remaining > 0 && spawned < maxToSpawn && _agents.Count < maxTotalTrafficCars)
                 {
                     var agent = SpawnSingleCar(isBonus: true, eventId: eventId);
                     if (agent == null) break;
@@ -204,12 +220,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         {
             if (string.IsNullOrEmpty(eventId)) return 0;
 
-            int removedPending = 0;
-            if (_pendingBonusSpawns.TryGetValue(eventId, out int pending))
-            {
-                removedPending = pending;
-                _pendingBonusSpawns.Remove(eventId);
-            }
+            _pendingBonusSpawns.Remove(eventId);
 
             int removedAgents = 0;
             if (_bonusAgentsByEvent.TryGetValue(eventId, out var list))
@@ -228,7 +239,11 @@ namespace Cuidacoches.Gameplay.Vehicles
                 _bonusAgentsByEvent.Remove(eventId);
             }
 
-            _bonusTargetDelta = Mathf.Max(0, _bonusTargetDelta - removedPending - removedAgents);
+            if (_bonusQuotaByEvent.TryGetValue(eventId, out int quota))
+            {
+                _bonusQuotaByEvent.Remove(eventId);
+                _bonusTargetDelta = Mathf.Max(0, _bonusTargetDelta - quota);
+            }
             return removedAgents;
         }
 
@@ -246,6 +261,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             _eventBonusAgents.Clear();
             _bonusAgentsByEvent.Clear();
             _pendingBonusSpawns.Clear();
+            _bonusQuotaByEvent.Clear();
             _bonusTargetDelta = 0;
         }
 
@@ -253,8 +269,9 @@ namespace Cuidacoches.Gameplay.Vehicles
         {
             if (carPrefabs == null || carPrefabs.Length == 0 || spawnNodes == null || spawnNodes.Count == 0) return;
 
+            int initialLimit = Mathf.Min(targetTrafficCars, maxTotalTrafficCars);
             var candidates = CollectShuffledCandidates();
-            for (int i = 0; i < candidates.Count && _agents.Count < targetTrafficCars; i++)
+            for (int i = 0; i < candidates.Count && _agents.Count < initialLimit; i++)
             {
                 var node = candidates[i];
                 if (!IsClearForSpawn(node.transform.position)) continue;
@@ -276,23 +293,23 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private List<RoadWaypointNode> CollectShuffledCandidates()
         {
-            var candidates = new List<RoadWaypointNode>();
+            _candidateBuffer.Clear();
             for (int i = 0; i < spawnNodes.Count; i++)
             {
                 if (spawnNodes[i] != null && spawnNodes[i].NextNodes.Count > 0 && !spawnNodes[i].IsStopLine)
                 {
-                    candidates.Add(spawnNodes[i]);
+                    _candidateBuffer.Add(spawnNodes[i]);
                 }
             }
 
-            for (int i = candidates.Count - 1; i > 0; i--)
+            for (int i = _candidateBuffer.Count - 1; i > 0; i--)
             {
                 int j = Random.Range(0, i + 1);
-                var tmp = candidates[i];
-                candidates[i] = candidates[j];
-                candidates[j] = tmp;
+                var tmp = _candidateBuffer[i];
+                _candidateBuffer[i] = _candidateBuffer[j];
+                _candidateBuffer[j] = tmp;
             }
-            return candidates;
+            return _candidateBuffer;
         }
 
         private RoadTrafficAgent SpawnAtNode(RoadWaypointNode node, bool isBonus, string eventId)

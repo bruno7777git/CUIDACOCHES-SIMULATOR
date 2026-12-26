@@ -150,21 +150,22 @@ namespace Cuidacoches.Tests.EditMode.World
 
             sys.ForceStartEvent("event_match_day");
 
-            // zone_estadio_01 does not match TargetZoneId="cuadra_3", but belongs to "estadio"
-            // Match day event (2.5x) * StadiumEventCalendar match day (2.6x) = 6.5x
-            Assert.AreEqual(2.5f * 2.6f, sys.TrafficMultiplierForZone("zone_estadio_01", "estadio", 2, TimeBlock.Afternoon), 0.001f);
+            // zone_estadio_01 belongs to "estadio": event_match_day (2.5x) does NOT stack with stadium calendar (2.6x) -> Max = 2.6x
+            Assert.AreEqual(2.6f, sys.TrafficMultiplierForZone("zone_estadio_01", "estadio", 2, TimeBlock.Afternoon), 0.001f);
             Assert.AreEqual(2.5f, sys.GetCrowdMultiplierForZone("zone_estadio_01", "estadio"), 0.001f);
 
-            // Urbano zone must NOT be inflated by match day event targeting cuadra_3 / estadio
+            // Urbano zone (even with legacy TargetZoneId="cuadra_3") must NOT be inflated by match day event
+            Assert.AreEqual(1.0f, sys.TrafficMultiplierForZone("cuadra_3", "urbano", 2, TimeBlock.Afternoon), 0.001f);
             Assert.AreEqual(1.0f, sys.TrafficMultiplierForZone("zone_urbano_01", "urbano", 2, TimeBlock.Afternoon), 0.001f);
             Assert.AreEqual(1.0f, sys.GetCrowdMultiplierForZone("zone_urbano_01", "urbano"), 0.001f);
 
-            // Nightclub applies to peligroso + always-open clubs night bonus (2.0 * 1.4 = 2.8)
+            // Nightclub applies to peligroso: does NOT double-multiply with always-open clubs bonus (1.4x) -> Max(2.0, 1.4) = 2.0x
             sys.ForceStartEvent("event_nightclub");
-            Assert.AreEqual(2.0f * 1.4f, sys.TrafficMultiplierForZone("zone_peligroso_01", "peligroso", 3, TimeBlock.Night), 0.001f);
+            Assert.AreEqual(2.0f, sys.TrafficMultiplierForZone("zone_peligroso_01", "peligroso", 3, TimeBlock.Night), 0.001f);
             Assert.AreEqual(2.0f, sys.GetCrowdMultiplierForZone("zone_peligroso_01", "peligroso"), 0.001f);
+            Assert.AreEqual(1.0f, sys.TrafficMultiplierForZone("cuadra_2", "urbano", 3, TimeBlock.Night), 0.001f);
 
-            // Concert applies to estadio zones
+            // Concert applies to estadio zones (non-match day Day 3 uses base 0.55x neighborhood traffic)
             sys.ForceStartEvent("event_concert");
             Assert.AreEqual(2.5f * 1.8f * 0.55f, sys.TrafficMultiplierForZone("zone_estadio_02", "estadio", 3, TimeBlock.Night), 0.001f);
         }
@@ -188,9 +189,9 @@ namespace Cuidacoches.Tests.EditMode.World
             Assert.AreEqual(14, activeSurge);
             Assert.AreEqual(3.2f, intSurge, 0.001f);
 
-            // Extreme 6.5x: waiting clamps to 4, active clamps to 14, interval clamps to 2.0f minimum
+            // Extreme 6.5x: waiting clamps to 3 (so cars don't overflow the corner), active clamps to 14, interval clamps to 2.0f minimum
             spawner.GetEffectiveSpawnLimits(6.5f, out int waitExtreme, out int activeExtreme, out float intExtreme);
-            Assert.AreEqual(4, waitExtreme);
+            Assert.AreEqual(3, waitExtreme);
             Assert.AreEqual(14, activeExtreme);
             Assert.AreEqual(2.0f, intExtreme, 0.001f);
         }
@@ -306,6 +307,191 @@ namespace Cuidacoches.Tests.EditMode.World
             EventBus.Publish(new CityEventEndedEvent("event_nightclub", "cuadra_2"));
             Assert.AreEqual(0, ctrl.ActiveCrowdCount);
             Assert.AreEqual(0, ctrlGo.transform.childCount);
+        }
+
+        [Test]
+        public void EventCrowdController_PrefersNeighborhoodOverLegacyUrbanoZones_WhenBothCoexist()
+        {
+            var urbano2Cfg = Track(ScriptableObject.CreateInstance<StreetZoneConfigSO>());
+            urbano2Cfg.ZoneId = "cuadra_2";
+            urbano2Cfg.NeighborhoodId = "urbano";
+            var urbano2Go = Track(new GameObject("Cuadra_2_Urbano"));
+            urbano2Go.transform.position = new Vector3(0f, 0f, 0f);
+            var urbano2 = urbano2Go.AddComponent<StreetZone>();
+            urbano2.ConfigureForSetup(urbano2Cfg, urbano2Go.transform, 30f, null);
+
+            var urbano3Cfg = Track(ScriptableObject.CreateInstance<StreetZoneConfigSO>());
+            urbano3Cfg.ZoneId = "cuadra_3";
+            urbano3Cfg.NeighborhoodId = "urbano";
+            var urbano3Go = Track(new GameObject("Cuadra_3_Urbano"));
+            urbano3Go.transform.position = new Vector3(20f, 0f, 0f);
+            var urbano3 = urbano3Go.AddComponent<StreetZone>();
+            urbano3.ConfigureForSetup(urbano3Cfg, urbano3Go.transform, 30f, null);
+
+            var estadioCfg = Track(ScriptableObject.CreateInstance<StreetZoneConfigSO>());
+            estadioCfg.ZoneId = "zone_estadio_01";
+            estadioCfg.NeighborhoodId = "estadio";
+            var estadioGo = Track(new GameObject("Zone_Estadio_01"));
+            estadioGo.transform.position = new Vector3(120f, 0f, 0f);
+            var estadio = estadioGo.AddComponent<StreetZone>();
+            estadio.ConfigureForSetup(estadioCfg, estadioGo.transform, 30f, null);
+
+            var peligrosoCfg = Track(ScriptableObject.CreateInstance<StreetZoneConfigSO>());
+            peligrosoCfg.ZoneId = "zone_peligroso_01";
+            peligrosoCfg.NeighborhoodId = "peligroso";
+            var peligrosoGo = Track(new GameObject("Zone_Peligroso_01"));
+            peligrosoGo.transform.position = new Vector3(240f, 0f, 0f);
+            var peligroso = peligrosoGo.AddComponent<StreetZone>();
+            peligroso.ConfigureForSetup(peligrosoCfg, peligrosoGo.transform, 30f, null);
+
+            var ctrlGo = Track(new GameObject("EventCrowdController_Coexist"));
+            var ctrl = ctrlGo.AddComponent<EventCrowdController>();
+            ctrl.Configure(prefabs: null, maxTotal: 30);
+
+            EventBus.Publish(new CityEventStartedEvent("event_match_day", "cuadra_3"));
+            EventBus.Publish(new CityEventStartedEvent("event_nightclub", "cuadra_2"));
+
+            Assert.AreEqual(14, ctrl.GetCrowdCountForEvent("event_match_day"));
+            Assert.AreEqual(10, ctrl.GetCrowdCountForEvent("event_nightclub"));
+
+            for (int i = 0; i < ctrl.Entries.Count; i++)
+            {
+                var entry = ctrl.Entries[i];
+                if (entry.EventId == "event_match_day")
+                {
+                    Assert.AreEqual("zone_estadio_01", entry.TargetZoneId);
+                }
+                else if (entry.EventId == "event_nightclub")
+                {
+                    Assert.AreEqual("zone_peligroso_01", entry.TargetZoneId);
+                }
+            }
+        }
+
+        [Test]
+        public void RoadTrafficManager_RemoveEventTrafficSurge_HasNoDriftAfterExternalBonusCarDestruction()
+        {
+            var prefab = Track(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            prefab.name = "TestCarPrefab_Drift";
+            prefab.SetActive(false);
+
+            var nodes = MakeRoadNodes(16, 18f);
+            var mgrGo = Track(new GameObject("RoadTrafficManager_Drift"));
+            var mgr = mgrGo.AddComponent<RoadTrafficManager>();
+            mgr.Configure(new[] { prefab }, nodes, count: 4);
+            mgr.SpawnInitialTraffic();
+
+            EventBus.Publish(new CityEventStartedEvent("event_match_day", "cuadra_3"));
+            Assert.AreEqual(12, mgr.EffectiveTargetTrafficCars);
+            Assert.AreEqual(8, mgr.ProcessPendingBonusSpawns(8));
+            Assert.AreEqual(12, mgr.ActiveCount);
+
+            // Destroy one bonus car externally
+            var externalCar = mgrGo.transform.Find("EventCar_event_match_day_04");
+            if (externalCar == null)
+            {
+                for (int i = 0; i < mgrGo.transform.childCount; i++)
+                {
+                    var child = mgrGo.transform.GetChild(i);
+                    if (child.name.StartsWith("EventCar_event_match_day_"))
+                    {
+                        externalCar = child;
+                        break;
+                    }
+                }
+            }
+            Assert.IsNotNull(externalCar);
+            Object.DestroyImmediate(externalCar.gameObject);
+
+            EventBus.Publish(new CityEventEndedEvent("event_match_day", "cuadra_3"));
+            Assert.AreEqual(4, mgr.ActiveCount);
+            Assert.AreEqual(0, mgr.BonusAgentCount);
+            Assert.AreEqual(4, mgr.EffectiveTargetTrafficCars);
+        }
+
+        [Test]
+        public void EvaluateStartupEvents_MatchDayDoesNotDoubleTriggerFromMorningToAfternoon_OrForceInNight()
+        {
+            var match = MakeEvent("event_match_day", "cuadra_3", new[] { TimeBlock.Afternoon }, 2.5f, 2f);
+            var nightclub = MakeEvent("event_nightclub", "cuadra_2", new[] { TimeBlock.Night }, 2.0f, 4f);
+            var concert = MakeEvent("event_concert", "cuadra_3", new[] { TimeBlock.Night }, 1.8f, 4f);
+
+            int matchStartCount = 0;
+            EventBus.Subscribe<CityEventStartedEvent>(e =>
+            {
+                if (e.EventId == "event_match_day") matchStartCount++;
+            });
+
+            var timeSys = MakeTimeSystem(2, 8f); // Day 2 Morning (stadium match day)
+            var sysGo = Track(new GameObject("CityEventSystem_NoDouble"));
+            var sys = sysGo.AddComponent<CityEventSystem>();
+            sys.Configure(new[] { match, nightclub, concert }, timeSys);
+            sys.EvaluateStartupEvents();
+            Assert.AreEqual(1, matchStartCount);
+
+            // Morning match expires before Afternoon begins
+            sys.TickEvents(2.5f);
+            Assert.IsNull(sys.Scheduler.FindActive("event_match_day"));
+
+            // Transition to Day 2 Afternoon must NOT re-trigger match day on the same day
+            timeSys.Clock.SetTime(2, 14f);
+            EventBus.Publish(new TimeBlockChangedEvent(2, TimeBlock.Afternoon));
+            Assert.AreEqual(1, matchStartCount);
+            Assert.IsNull(sys.Scheduler.FindActive("event_match_day"));
+
+            // Day 2 Night startup must NOT force match day when nightclub/concert run
+            var timeNightMatch = MakeTimeSystem(2, 21f);
+            var sysNightGo = Track(new GameObject("CityEventSystem_NightMatch"));
+            var sysNight = sysNightGo.AddComponent<CityEventSystem>();
+            sysNight.Configure(new[] { match, nightclub, concert }, timeNightMatch);
+            sysNight.EvaluateStartupEvents();
+            Assert.IsNull(sysNight.Scheduler.FindActive("event_match_day"));
+            Assert.IsNotNull(sysNight.Scheduler.FindActive("event_nightclub"));
+            Assert.IsNotNull(sysNight.Scheduler.FindActive("event_concert"));
+        }
+
+        [Test]
+        public void EventCrowdController_SpawnsOnSidewalk_AndEmitsBarkFromZone()
+        {
+            var zoneCfg = Track(ScriptableObject.CreateInstance<StreetZoneConfigSO>());
+            zoneCfg.ZoneId = "zone_estadio_01";
+            zoneCfg.NeighborhoodId = "estadio";
+
+            var zoneGo = Track(new GameObject("Zone_Estadio_Sidewalk"));
+            zoneGo.transform.position = new Vector3(40f, 0f, 60f);
+            zoneGo.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            var zone = zoneGo.AddComponent<StreetZone>();
+            zone.ConfigureForSetup(zoneCfg, zoneGo.transform, 32f, null);
+
+            var barks = new List<DriverBarkEvent>();
+            EventBus.Subscribe<DriverBarkEvent>(b => barks.Add(b));
+
+            var ctrlGo = Track(new GameObject("EventCrowdController_Sidewalk"));
+            var ctrl = ctrlGo.AddComponent<EventCrowdController>();
+            ctrl.Configure(prefabs: null, maxTotal: 24);
+
+            EventBus.Publish(new CityEventStartedEvent("event_match_day", "cuadra_3"));
+            Assert.AreEqual(14, ctrl.ActiveCrowdCount);
+
+            for (int i = 0; i < ctrl.Entries.Count; i++)
+            {
+                var entry = ctrl.Entries[i];
+                Vector3 localPos = zone.CurbOrigin.InverseTransformPoint(entry.Instance.transform.position);
+                Assert.Less(localPos.x, 0f, "NPC must spawn on the sidewalk (negative lateralOffset), not in the street.");
+                Assert.GreaterOrEqual(localPos.x, -3.25f);
+                Assert.LessOrEqual(localPos.x, -1.25f);
+                Assert.GreaterOrEqual(localPos.z, 0.95f);
+                Assert.LessOrEqual(localPos.z, zone.CurbLengthMeters - 0.95f);
+
+                Vector3 localTarget = zone.CurbOrigin.InverseTransformPoint(entry.TargetPoint);
+                Assert.Less(localTarget.x, 0f, "NPC wander target must stay on the sidewalk.");
+            }
+
+            Assert.AreEqual(1, barks.Count);
+            Assert.AreEqual("Barks_Strings", barks[0].TableName);
+            Assert.AreEqual("bark_event_hype", barks[0].EntryKey);
+            Assert.AreEqual(zone.transform.position.x, barks[0].WorldPosition.x, 0.01f);
+            Assert.AreEqual(zone.transform.position.z, barks[0].WorldPosition.z, 0.01f);
         }
     }
 }

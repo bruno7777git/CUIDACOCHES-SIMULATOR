@@ -31,6 +31,7 @@ namespace Cuidacoches.Gameplay.World
         private float _zoneCacheTimestamp = -999f;
         private int _trackedDay = -1;
         private TimeBlock _trackedBlock;
+        private int _matchDayTriggeredForDay = -1;
 
         public static CityEventSystem Instance { get; private set; }
 
@@ -116,6 +117,8 @@ namespace Cuidacoches.Gameplay.World
 
             TriggerScheduledEventsForBlock(currentBlock);
             if (StadiumEventCalendar.IsStadiumMatchDay(day)
+                && currentBlock != TimeBlock.Night
+                && _matchDayTriggeredForDay != day
                 && Scheduler.FindActive("event_match_day") == null
                 && Scheduler.FindEvent("event_match_day") != null)
             {
@@ -160,6 +163,8 @@ namespace Cuidacoches.Gameplay.World
                 neighborhoodId = ResolveNeighborhoodIdForZone(zoneId);
             }
             float mult = 1f;
+            bool hasMatchDayEvent = false;
+            bool hasNightclubEvent = false;
             var active = Scheduler.ActiveEvents;
             for (int i = 0; i < active.Count; i++)
             {
@@ -168,6 +173,8 @@ namespace Cuidacoches.Gameplay.World
                 if (EventAppliesToZone(def, zoneId, neighborhoodId))
                 {
                     mult *= Mathf.Max(0f, def.TrafficMultiplier);
+                    if (def.EventId == "event_match_day") hasMatchDayEvent = true;
+                    if (def.EventId == "event_nightclub") hasNightclubEvent = true;
                 }
             }
 
@@ -175,7 +182,22 @@ namespace Cuidacoches.Gameplay.World
             if (neighborhood != null)
             {
                 int effectiveDay = dayNumber > 0 ? dayNumber : GetCurrentDayNumber();
-                mult *= Mathf.Max(0f, StadiumEventCalendar.GetEffectiveTrafficMultiplier(neighborhood, effectiveDay, block));
+                float calendarMult = Mathf.Max(0f, StadiumEventCalendar.GetEffectiveTrafficMultiplier(neighborhood, effectiveDay, block));
+                bool overlapsMatchDay = hasMatchDayEvent
+                    && StadiumEventCalendar.IsStadium(neighborhood)
+                    && StadiumEventCalendar.IsStadiumMatchDay(effectiveDay);
+                bool overlapsNightclub = hasNightclubEvent
+                    && neighborhood.HasAlwaysOpenClubs
+                    && block == TimeBlock.Night;
+
+                if (overlapsMatchDay || overlapsNightclub)
+                {
+                    mult = Mathf.Max(mult, calendarMult);
+                }
+                else
+                {
+                    mult *= calendarMult;
+                }
             }
             return mult;
         }
@@ -220,16 +242,12 @@ namespace Cuidacoches.Gameplay.World
         private static bool EventAppliesToZone(CityEventSO def, string zoneId, string neighborhoodId)
         {
             if (def == null) return false;
-            if (string.IsNullOrEmpty(def.TargetZoneId) || def.TargetZoneId == zoneId) return true;
-            if (def.EventId == "event_match_day" || def.EventId == "event_concert")
+            string preferred = GetNeighborhoodForEvent(def.EventId);
+            if (!string.IsNullOrEmpty(preferred) && !string.IsNullOrEmpty(neighborhoodId))
             {
-                return string.Equals(neighborhoodId, "estadio", System.StringComparison.OrdinalIgnoreCase);
+                return string.Equals(neighborhoodId, preferred, System.StringComparison.OrdinalIgnoreCase);
             }
-            if (def.EventId == "event_nightclub")
-            {
-                return string.Equals(neighborhoodId, "peligroso", System.StringComparison.OrdinalIgnoreCase);
-            }
-            return false;
+            return string.IsNullOrEmpty(def.TargetZoneId) || def.TargetZoneId == zoneId;
         }
 
         private int GetCurrentDayNumber()
@@ -333,6 +351,7 @@ namespace Cuidacoches.Gameplay.World
             _zoneCache.Clear();
             _zoneCacheTimestamp = -999f;
             _trackedDay = -1;
+            _matchDayTriggeredForDay = -1;
             SubscribeEvents();
         }
 
@@ -399,10 +418,12 @@ namespace Cuidacoches.Gameplay.World
             {
                 var evt = eventCatalog[i];
                 if (evt == null || evt.EventKind != CityEventKind.Scheduled) continue;
+                if (evt.EventId == "event_match_day" && _matchDayTriggeredForDay == day) continue;
                 if (!Scheduler.IsValidForBlock(evt, block)) continue;
                 if (!_scheduledTriggeredThisBlock.Add(evt.EventId)) continue;
                 var activated = Scheduler.TryActivate(evt.EventId, block);
                 if (activated == null) continue;
+                if (activated.EventId == "event_match_day") _matchDayTriggeredForDay = day;
                 count++;
                 PublishStarted(activated);
             }
@@ -474,6 +495,7 @@ namespace Cuidacoches.Gameplay.World
                     : TimeBlock.Morning;
                 var activated = Scheduler.TryActivate(eventId, block);
                 if (activated == null) return false;
+                if (activated.EventId == "event_match_day") _matchDayTriggeredForDay = GetCurrentDayNumber();
                 PublishStarted(activated);
                 return true;
             }

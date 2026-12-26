@@ -17,12 +17,25 @@ namespace Cuidacoches.Gameplay.World
             public GameObject Instance;
             public string EventId;
             public string TargetZoneId;
+            public StreetZone Zone;
             public Vector3 OriginCenter;
             public Vector3 TargetPoint;
             public float MoveSpeed;
             public float WaitTimer;
             public Color TintColor;
+            public Transform VisualTransform;
+            public float BaseVisualLocalY;
+            public float WalkPhase;
+            public bool UseCapsuleBob;
         }
+
+        private const float SidewalkMinLateral = -3.2f;
+        private const float SidewalkMaxLateral = -1.3f;
+        private const float SidewalkEndPadding = 1.0f;
+        private const float SidewalkNavSampleDistance = 1.5f;
+        private const float WalkBobAmplitude = 0.06f;
+        private const float WalkBobFrequency = 9.5f;
+        private const float EventBarkCooldownSeconds = 8f;
 
         [SerializeField] private GameObject[] crowdPrefabs;
         [SerializeField] private int maxTotalCrowdNpcs = 24;
@@ -35,7 +48,9 @@ namespace Cuidacoches.Gameplay.World
 
         private readonly List<CrowdNpcEntry> _entries = new List<CrowdNpcEntry>();
         private readonly Dictionary<string, int> _countByEvent = new Dictionary<string, int>();
+        private readonly Dictionary<string, float> _lastBarkTimeByEvent = new Dictionary<string, float>();
         private bool _subscribed;
+        private bool _started;
 
         private static readonly Color MatchDayYellow = new Color(0.95f, 0.80f, 0.12f);
         private static readonly Color MatchDayBlue = new Color(0.10f, 0.35f, 0.88f);
@@ -105,6 +120,10 @@ namespace Cuidacoches.Gameplay.World
         private void OnEnable()
         {
             SubscribeEvents();
+            if (_started)
+            {
+                SyncWithActiveEvents();
+            }
         }
 
         private void OnDisable()
@@ -114,6 +133,7 @@ namespace Cuidacoches.Gameplay.World
 
         private void Start()
         {
+            _started = true;
             SyncWithActiveEvents();
         }
 
@@ -169,10 +189,15 @@ namespace Cuidacoches.Gameplay.World
             var zone = FindTargetZone(eventId, targetZoneId);
             if (zone == null) return 0;
             Vector3 center = zone.CurbOrigin != null ? zone.CurbOrigin.position : zone.transform.position;
-            return SpawnCrowdForEvent(eventId, zone.ZoneId, center);
+            return SpawnCrowdForEvent(eventId, zone.ZoneId, center, zone);
         }
 
         public int SpawnCrowdForEvent(string eventId, string targetZoneId, Vector3 center)
+        {
+            return SpawnCrowdForEvent(eventId, targetZoneId, center, null);
+        }
+
+        public int SpawnCrowdForEvent(string eventId, string targetZoneId, Vector3 center, StreetZone zone)
         {
             PruneDestroyed();
             if (string.IsNullOrEmpty(eventId) || !CityEventSystem.IsCrowdEvent(eventId)) return 0;
@@ -187,23 +212,37 @@ namespace Cuidacoches.Gameplay.World
             float angleStep = 360f / toSpawn;
             for (int i = 0; i < toSpawn; i++)
             {
-                float angleRad = (angleStep * i + Random.Range(-18f, 18f)) * Mathf.Deg2Rad;
-                float radius = Random.Range(minSpawnRadius, maxSpawnRadius);
-                Vector3 candidate = center + new Vector3(Mathf.Cos(angleRad) * radius, 0f, Mathf.Sin(angleRad) * radius);
-                Vector3 spawnPos = SampleWalkablePosition(candidate, center.y);
+                Vector3 spawnPos;
+                if (zone != null)
+                {
+                    spawnPos = PickSidewalkPoint(zone, center.y);
+                }
+                else
+                {
+                    float angleRad = (angleStep * i + Random.Range(-18f, 18f)) * Mathf.Deg2Rad;
+                    float radius = Random.Range(minSpawnRadius, maxSpawnRadius);
+                    Vector3 candidate = center + new Vector3(Mathf.Cos(angleRad) * radius, 0f, Mathf.Sin(angleRad) * radius);
+                    spawnPos = SampleWalkablePosition(candidate, center.y);
+                }
                 Color tint = GetEventColor(eventId, i);
 
-                GameObject go = CreateCrowdNpc(eventId, i, spawnPos, tint);
+                GameObject go = CreateCrowdNpc(eventId, i, spawnPos, tint, out Transform visualTransform, out bool useCapsuleBob);
+                Vector3 targetPoint = zone != null ? PickSidewalkPoint(zone, center.y) : PickNextPoint(center);
                 var entry = new CrowdNpcEntry
                 {
                     Instance = go,
                     EventId = eventId,
                     TargetZoneId = targetZoneId,
+                    Zone = zone,
                     OriginCenter = center,
-                    TargetPoint = PickNextPoint(center),
+                    TargetPoint = targetPoint,
                     MoveSpeed = Random.Range(minWalkSpeed, maxWalkSpeed),
                     WaitTimer = Random.Range(0f, 1.8f),
-                    TintColor = tint
+                    TintColor = tint,
+                    VisualTransform = visualTransform,
+                    BaseVisualLocalY = visualTransform != null ? visualTransform.localPosition.y : 0f,
+                    WalkPhase = Random.Range(0f, Mathf.PI * 2f),
+                    UseCapsuleBob = useCapsuleBob
                 };
                 _entries.Add(entry);
                 spawned++;
@@ -212,8 +251,20 @@ namespace Cuidacoches.Gameplay.World
             if (spawned > 0)
             {
                 _countByEvent[eventId] = spawned;
+                EmitEventHypeBark(eventId, center);
             }
             return spawned;
+        }
+
+        private void EmitEventHypeBark(string eventId, Vector3 zonePosition)
+        {
+            float now = Time.realtimeSinceStartup;
+            if (_lastBarkTimeByEvent.TryGetValue(eventId, out float lastBark) && now - lastBark < EventBarkCooldownSeconds)
+            {
+                return;
+            }
+            _lastBarkTimeByEvent[eventId] = now;
+            EventBus.Publish(new DriverBarkEvent(zonePosition + Vector3.up * 2f, "Barks_Strings", "bark_event_hype", 2.4f));
         }
 
         public int ClearCrowdForEvent(string eventId)
@@ -248,6 +299,7 @@ namespace Cuidacoches.Gameplay.World
             }
             _entries.Clear();
             _countByEvent.Clear();
+            _lastBarkTimeByEvent.Clear();
         }
 
         private void Update()
@@ -268,6 +320,12 @@ namespace Cuidacoches.Gameplay.World
                 if (entry.WaitTimer > 0f)
                 {
                     entry.WaitTimer -= deltaTime;
+                    if (entry.UseCapsuleBob && entry.VisualTransform != null)
+                    {
+                        Vector3 idleLocalPos = entry.VisualTransform.localPosition;
+                        idleLocalPos.y = entry.BaseVisualLocalY;
+                        entry.VisualTransform.localPosition = idleLocalPos;
+                    }
                     continue;
                 }
 
@@ -279,7 +337,9 @@ namespace Cuidacoches.Gameplay.World
 
                 if (delta.sqrMagnitude <= 0.25f)
                 {
-                    entry.TargetPoint = PickNextPoint(entry.OriginCenter);
+                    entry.TargetPoint = entry.Zone != null
+                        ? PickSidewalkPoint(entry.Zone, entry.OriginCenter.y)
+                        : PickNextPoint(entry.OriginCenter);
                     entry.WaitTimer = Random.Range(0.8f, 3.0f);
                     continue;
                 }
@@ -287,7 +347,30 @@ namespace Cuidacoches.Gameplay.World
                 t.position = Vector3.MoveTowards(current, target, entry.MoveSpeed * deltaTime);
                 Quaternion lookRot = Quaternion.LookRotation(delta.normalized, Vector3.up);
                 t.rotation = Quaternion.Slerp(t.rotation, lookRot, Mathf.Clamp01(deltaTime * 6f));
+
+                if (entry.UseCapsuleBob && entry.VisualTransform != null)
+                {
+                    entry.WalkPhase += deltaTime * WalkBobFrequency;
+                    Vector3 localPos = entry.VisualTransform.localPosition;
+                    localPos.y = entry.BaseVisualLocalY + Mathf.Abs(Mathf.Sin(entry.WalkPhase)) * WalkBobAmplitude;
+                    entry.VisualTransform.localPosition = localPos;
+                }
             }
+        }
+
+        private Vector3 PickSidewalkPoint(StreetZone zone, float fallbackY)
+        {
+            float maxCurb = Mathf.Max(SidewalkEndPadding, zone.CurbLengthMeters - SidewalkEndPadding);
+            float curbMeters = maxCurb > SidewalkEndPadding
+                ? Random.Range(SidewalkEndPadding, maxCurb)
+                : zone.CurbLengthMeters * 0.5f;
+            float lateral = Random.Range(SidewalkMinLateral, SidewalkMaxLateral);
+            Vector3 candidate = zone.CurbMetersToWorld(curbMeters, lateral);
+            if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, SidewalkNavSampleDistance, NavMesh.AllAreas))
+            {
+                return new Vector3(candidate.x, hit.position.y, candidate.z);
+            }
+            return new Vector3(candidate.x, fallbackY, candidate.z);
         }
 
         private Vector3 PickNextPoint(Vector3 origin)
@@ -307,7 +390,7 @@ namespace Cuidacoches.Gameplay.World
             return new Vector3(candidate.x, fallbackY, candidate.z);
         }
 
-        private GameObject CreateCrowdNpc(string eventId, int index, Vector3 position, Color tint)
+        private GameObject CreateCrowdNpc(string eventId, int index, Vector3 position, Color tint, out Transform visualTransform, out bool useCapsuleBob)
         {
             GameObject prefab = null;
             if (crowdPrefabs != null && crowdPrefabs.Length > 0)
@@ -320,6 +403,8 @@ namespace Cuidacoches.Gameplay.World
             {
                 root = Instantiate(prefab, position, Quaternion.identity, transform);
                 root.name = $"Crowd_{eventId}_{index:00}";
+                visualTransform = null;
+                useCapsuleBob = false;
             }
             else
             {
@@ -332,6 +417,8 @@ namespace Cuidacoches.Gameplay.World
                 body.transform.SetParent(root.transform, false);
                 body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
                 body.transform.localScale = new Vector3(0.55f, 0.9f, 0.55f);
+                visualTransform = body.transform;
+                useCapsuleBob = true;
 
                 var col = body.GetComponent<Collider>();
                 if (col != null)
@@ -359,17 +446,6 @@ namespace Cuidacoches.Gameplay.World
             var zones = FindObjectsByType<StreetZone>();
             if (zones == null || zones.Length == 0) return null;
 
-            if (!string.IsNullOrEmpty(targetZoneId))
-            {
-                for (int i = 0; i < zones.Length; i++)
-                {
-                    if (zones[i] != null && zones[i].ZoneId == targetZoneId)
-                    {
-                        return zones[i];
-                    }
-                }
-            }
-
             string preferredNeighborhood = CityEventSystem.GetNeighborhoodForEvent(eventId);
             if (!string.IsNullOrEmpty(preferredNeighborhood))
             {
@@ -380,6 +456,17 @@ namespace Cuidacoches.Gameplay.World
                         string.Equals(z.Config.NeighborhoodId, preferredNeighborhood, System.StringComparison.OrdinalIgnoreCase))
                     {
                         return z;
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(targetZoneId))
+            {
+                for (int i = 0; i < zones.Length; i++)
+                {
+                    if (zones[i] != null && zones[i].ZoneId == targetZoneId)
+                    {
+                        return zones[i];
                     }
                 }
             }
