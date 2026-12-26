@@ -16,6 +16,17 @@ namespace Cuidacoches.Tests.EditMode.AI
         {
             for (int i = _toCleanup.Count - 1; i >= 0; i--)
             {
+                if (_toCleanup[i] is GameObject go && go != null)
+                {
+                    foreach (NpcOutfitApplier applier in go.GetComponentsInChildren<NpcOutfitApplier>(true))
+                    {
+                        applier.ClearVisuals();
+                    }
+                }
+            }
+
+            for (int i = _toCleanup.Count - 1; i >= 0; i--)
+            {
                 if (_toCleanup[i] != null)
                 {
                     Object.DestroyImmediate(_toCleanup[i]);
@@ -261,6 +272,206 @@ namespace Cuidacoches.Tests.EditMode.AI
             Assert.AreEqual(string.Empty, NpcOutfitApplier.GetRelativePath(root, root));
             Assert.AreEqual("Clothing_Torso_Shirt/Mesh", NpcOutfitApplier.GetRelativePath(root, grandChild));
             Assert.AreEqual(string.Empty, NpcOutfitApplier.GetRelativePath(root, unrelated));
+        }
+
+        [Test]
+        public void ApplyOutfit_PartMaterialOverride_OnNestedClothingMeshWithDistinctOverrideMaterial_DoesNotMutateSharedAssets()
+        {
+            CreateCanvas(out Transform visualRoot, out NpcOutfitApplier applier);
+
+            Color originalShirtColor = Color.white;
+            Color originalOverrideColor = Color.green;
+            Color tintedColor = Color.magenta;
+
+            Material sharedShirtMat = CreateTestMaterial("Mat_ShirtOrig", originalShirtColor);
+            Material overrideMat = CreateTestMaterial("Mat_ShirtOverride", originalOverrideColor);
+
+            var baseTemplate = Track(new GameObject("BaseModel"));
+            baseTemplate.SetActive(false);
+
+            var shirtTemplate = Track(new GameObject("Shirt"));
+            shirtTemplate.SetActive(false);
+            var meshGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            meshGo.name = "Mesh";
+            meshGo.transform.SetParent(shirtTemplate.transform, false);
+            meshGo.GetComponent<Renderer>().sharedMaterial = sharedShirtMat;
+
+            var outfit = Track(ScriptableObject.CreateInstance<NpcOutfitSO>());
+            outfit.baseModelPrefab = baseTemplate;
+            outfit.clothingSlots.Add(new ClothingSlotEntry
+            {
+                slotName = "Torso",
+                clothingPrefab = shirtTemplate
+            });
+            outfit.partMaterialOverrides.Add(new PartMaterialOverride
+            {
+                rendererRelativePath = "clothing_torso_shirt/mesh",
+                materialIndex = 0,
+                overrideMaterial = overrideMat,
+                useColorOverride = true,
+                color = tintedColor
+            });
+
+            applier.ApplyOutfit(outfit);
+
+            Transform spawnedBase = visualRoot.GetChild(0);
+            Renderer meshRenderer = spawnedBase.Find("Clothing_Torso_Shirt/Mesh").GetComponent<Renderer>();
+
+            Assert.AreNotSame(sharedShirtMat, meshRenderer.sharedMaterial);
+            Assert.AreNotSame(overrideMat, meshRenderer.sharedMaterial);
+            ColorAssertAreClose(originalShirtColor, NpcOutfitApplier.GetMaterialColor(sharedShirtMat));
+            ColorAssertAreClose(originalOverrideColor, NpcOutfitApplier.GetMaterialColor(overrideMat));
+            ColorAssertAreClose(tintedColor, NpcOutfitApplier.GetMaterialColor(meshRenderer.sharedMaterial));
+        }
+
+        [Test]
+        public void RebindSkinnedMeshesToBase_DuplicateNames_DisambiguatesByAncestorTailAndPrioritizesRealBones()
+        {
+            var baseRoot = Track(new GameObject("Base"));
+
+            // Decoy transform placed earlier in hierarchy with the same name as a real bone.
+            var decoyParent = new GameObject("Arm_R").transform;
+            decoyParent.SetParent(baseRoot.transform, false);
+            var decoyTwist = new GameObject("Twist").transform;
+            decoyTwist.SetParent(decoyParent, false);
+
+            var realRig = new GameObject("Rig").transform;
+            realRig.SetParent(baseRoot.transform, false);
+            var baseArmL = new GameObject("Arm_L").transform;
+            baseArmL.SetParent(realRig, false);
+            var baseArmLTwist = new GameObject("Twist").transform;
+            baseArmLTwist.SetParent(baseArmL, false);
+
+            var baseArmR = new GameObject("Arm_R").transform;
+            baseArmR.SetParent(realRig, false);
+            var baseArmRTwist = new GameObject("Twist").transform;
+            baseArmRTwist.SetParent(baseArmR, false);
+
+            var baseMeshGo = new GameObject("BaseMesh");
+            baseMeshGo.transform.SetParent(baseRoot.transform, false);
+            var baseSmr = baseMeshGo.AddComponent<SkinnedMeshRenderer>();
+            baseSmr.bones = new[] { baseArmLTwist, baseArmRTwist };
+            baseSmr.rootBone = baseArmLTwist;
+
+            var clothRoot = Track(new GameObject("Clothing"));
+            var clothArmR = new GameObject("Arm_R").transform;
+            clothArmR.SetParent(clothRoot.transform, false);
+            var clothArmRTwist = new GameObject("Twist").transform;
+            clothArmRTwist.SetParent(clothArmR, false);
+
+            var clothArmL = new GameObject("Arm_L").transform;
+            clothArmL.SetParent(clothRoot.transform, false);
+            var clothArmLTwist = new GameObject("Twist").transform;
+            clothArmLTwist.SetParent(clothArmL, false);
+
+            var clothMeshGo = new GameObject("ClothMesh");
+            clothMeshGo.transform.SetParent(clothRoot.transform, false);
+            var clothSmr = clothMeshGo.AddComponent<SkinnedMeshRenderer>();
+            clothSmr.bones = new[] { clothArmRTwist, clothArmLTwist };
+            clothSmr.rootBone = clothArmRTwist;
+
+            NpcOutfitApplier.RebindSkinnedMeshesToBase(clothRoot, baseRoot);
+
+            Assert.AreNotSame(decoyTwist, clothSmr.bones[0]);
+            Assert.AreSame(baseArmRTwist, clothSmr.bones[0]);
+            Assert.AreSame(baseArmLTwist, clothSmr.bones[1]);
+            Assert.AreSame(baseArmRTwist, clothSmr.rootBone);
+        }
+
+        [Test]
+        public void RebindSkinnedMeshesToBase_MixamorigPrefixAndNullRootBone_MapsBonesAndFallsBackToBasePrimaryRoot()
+        {
+            var baseRoot = Track(new GameObject("Base"));
+            var baseHips = new GameObject("Hips").transform;
+            baseHips.SetParent(baseRoot.transform, false);
+            var baseSpine = new GameObject("Spine").transform;
+            baseSpine.SetParent(baseHips, false);
+
+            var baseMeshGo = new GameObject("BaseMesh");
+            baseMeshGo.transform.SetParent(baseRoot.transform, false);
+            var baseSmr = baseMeshGo.AddComponent<SkinnedMeshRenderer>();
+            baseSmr.bones = new[] { baseHips, baseSpine };
+            baseSmr.rootBone = baseHips;
+
+            var clothRoot = Track(new GameObject("Clothing"));
+            var clothHips = new GameObject("mixamorig:Hips").transform;
+            clothHips.SetParent(clothRoot.transform, false);
+            var clothSpine = new GameObject("mixamorig:spine").transform;
+            clothSpine.SetParent(clothHips, false);
+
+            var clothMeshGo = new GameObject("ClothMesh");
+            clothMeshGo.transform.SetParent(clothRoot.transform, false);
+            var clothSmr = clothMeshGo.AddComponent<SkinnedMeshRenderer>();
+            clothSmr.bones = new[] { clothHips, clothSpine };
+            clothSmr.rootBone = null;
+
+            NpcOutfitApplier.RebindSkinnedMeshesToBase(clothRoot, baseRoot);
+
+            Assert.AreEqual("Hips", NpcOutfitApplier.NormalizeBoneName("mixamorig:Hips"));
+            Assert.AreSame(baseHips, clothSmr.bones[0]);
+            Assert.AreSame(baseSpine, clothSmr.bones[1]);
+            Assert.AreSame(baseHips, clothSmr.rootBone);
+        }
+
+        [Test]
+        public void ApplyOutfit_UnusedGlobalOverrideAndRepeatedPartOverride_DoNotCreateOrphanClones()
+        {
+            CreateCanvas(out Transform visualRoot, out NpcOutfitApplier applier);
+
+            Material usedMat = CreateTestMaterial("Mat_Used", Color.white);
+            Material unusedMat = CreateTestMaterial("Mat_Unused", Color.gray);
+
+            var baseTemplate = Track(new GameObject("BaseModel"));
+            baseTemplate.SetActive(false);
+            var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            body.name = "Body";
+            body.transform.SetParent(baseTemplate.transform, false);
+            body.GetComponent<Renderer>().sharedMaterial = usedMat;
+
+            var outfit = Track(ScriptableObject.CreateInstance<NpcOutfitSO>());
+            outfit.baseModelPrefab = baseTemplate;
+            outfit.globalColorOverrides.Add(new GlobalColorOverride
+            {
+                sourceMaterial = unusedMat,
+                color = Color.cyan
+            });
+            outfit.partMaterialOverrides.Add(new PartMaterialOverride
+            {
+                rendererRelativePath = "Body",
+                materialIndex = 0,
+                useColorOverride = true,
+                color = Color.red
+            });
+            outfit.partMaterialOverrides.Add(new PartMaterialOverride
+            {
+                rendererRelativePath = "Body",
+                materialIndex = 0,
+                useColorOverride = true,
+                color = Color.green
+            });
+
+            applier.ApplyOutfit(outfit);
+
+            Renderer bodyRenderer = visualRoot.GetChild(0).Find("Body").GetComponent<Renderer>();
+            Assert.AreEqual(1, applier.RuntimeMaterialCloneCount);
+            ColorAssertAreClose(Color.green, NpcOutfitApplier.GetMaterialColor(bodyRenderer.sharedMaterial));
+            ColorAssertAreClose(Color.gray, NpcOutfitApplier.GetMaterialColor(unusedMat));
+            ColorAssertAreClose(Color.white, NpcOutfitApplier.GetMaterialColor(usedMat));
+        }
+
+        [Test]
+        public void ApplyOutfit_WithoutBaseModel_DoesNotAddOrphanAnimatorToVisualRoot()
+        {
+            CreateCanvas(out Transform visualRoot, out NpcOutfitApplier applier);
+            var controller = Track(new AnimatorController());
+
+            var outfit = Track(ScriptableObject.CreateInstance<NpcOutfitSO>());
+            outfit.baseModelPrefab = null;
+            outfit.animatorController = controller;
+
+            applier.ApplyOutfit(outfit);
+
+            Assert.IsNull(visualRoot.GetComponent<Animator>());
         }
 
         private static void ColorAssertAreClose(Color expected, Color actual, float tolerance = 0.01f)

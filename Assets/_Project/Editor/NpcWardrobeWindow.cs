@@ -47,6 +47,8 @@ namespace Cuidacoches.Editor
         private Vector3 _pivotOffset = new(0f, 0.95f, 0f);
 
         private NpcOutfitSO _selectedOutfit;
+        private readonly List<ClothingSlotEntry> _unmanagedClothingEntries = new();
+        private string _outfitLoadWarning;
         private string _outfitName = "Outfit_Custom_01";
         private string _outfitDisplayName = "Custom 01";
         private Vector2 _scrollPos;
@@ -99,7 +101,7 @@ namespace Cuidacoches.Editor
 
             if (_playAnimation && _previewInstance != null)
             {
-                var animator = _previewInstance.GetComponentInChildren<Animator>();
+                var animator = _previewInstance.GetComponentInChildren<Animator>(true);
                 if (animator != null && animator.runtimeAnimatorController != null)
                 {
                     animator.Update(dt);
@@ -347,7 +349,7 @@ namespace Cuidacoches.Editor
         {
             ClearPreviewInstance();
 
-            if (_baseModelPaths.Count == 0 || _selectedBaseIndex >= _baseModelPaths.Count)
+            if (_baseModelPaths.Count == 0 || _selectedBaseIndex < 0 || _selectedBaseIndex >= _baseModelPaths.Count)
             {
                 return;
             }
@@ -360,7 +362,7 @@ namespace Cuidacoches.Editor
             }
 
             _previewInstance = Instantiate(prefab);
-            _previewInstance.name = Path.GetFileNameWithoutExtension(assetPath);
+            _previewInstance.name = prefab.name;
             _previewInstance.hideFlags = HideFlags.HideAndDontSave;
             _previewInstance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 
@@ -387,7 +389,7 @@ namespace Cuidacoches.Editor
                 return;
             }
 
-            var animator = _previewInstance.GetComponentInChildren<Animator>();
+            var animator = _previewInstance.GetComponentInChildren<Animator>(true);
             if (_animatorController == null)
             {
                 if (animator != null)
@@ -402,7 +404,10 @@ namespace Cuidacoches.Editor
                 animator = _previewInstance.AddComponent<Animator>();
             }
             animator.runtimeAnimatorController = _animatorController;
-            animator.Update(0f);
+            if (animator.isActiveAndEnabled)
+            {
+                animator.Update(0f);
+            }
         }
 
         private void FramePreviewBounds()
@@ -514,7 +519,7 @@ namespace Cuidacoches.Editor
             }
 
             var instance = Instantiate(asset, _previewInstance.transform);
-            instance.name = $"Clothing_{slot}_{Path.GetFileNameWithoutExtension(path)}";
+            instance.name = $"Clothing_{slot}_{asset.name}";
             instance.hideFlags = HideFlags.HideAndDontSave;
             instance.transform.localPosition = Vector3.zero;
             instance.transform.localRotation = Quaternion.identity;
@@ -626,13 +631,19 @@ namespace Cuidacoches.Editor
             else
             {
                 int newIdx = EditorGUILayout.Popup("Personaje", _selectedBaseIndex, _baseModelNames);
-                if (newIdx != _selectedBaseIndex)
+                if (newIdx >= 0 && newIdx != _selectedBaseIndex)
                 {
                     _selectedBaseIndex = newIdx;
+                    _outfitLoadWarning = null;
                     _outfitName = $"Outfit_{Path.GetFileNameWithoutExtension(_baseModelPaths[_selectedBaseIndex])}";
                     _outfitDisplayName = _baseModelNames[_selectedBaseIndex];
                     SpawnBaseModel();
                 }
+            }
+
+            if (!string.IsNullOrEmpty(_outfitLoadWarning))
+            {
+                EditorGUILayout.HelpBox(_outfitLoadWarning, MessageType.Warning);
             }
 
             RuntimeAnimatorController nextAnim = (RuntimeAnimatorController)EditorGUILayout.ObjectField(
@@ -695,6 +706,15 @@ namespace Cuidacoches.Editor
 
             _outfitName = EditorGUILayout.TextField("Nombre archivo", _outfitName);
             _outfitDisplayName = EditorGUILayout.TextField("Nombre visible", _outfitDisplayName);
+
+            if (_unmanagedClothingEntries.Count > 0)
+            {
+                string unmanagedLabels = string.Join(", ", _unmanagedClothingEntries.Select(e =>
+                    string.IsNullOrWhiteSpace(e.slotName) ? "<sin slot>" : e.slotName.Trim()));
+                EditorGUILayout.HelpBox(
+                    $"Se preservarán {_unmanagedClothingEntries.Count} entrada(s) de ropa fuera de los 5 slots fijos o duplicadas al guardar: {unmanagedLabels}.",
+                    MessageType.Warning);
+            }
 
             using (new EditorGUI.DisabledScope(_previewInstance == null || string.IsNullOrWhiteSpace(_outfitName)))
             {
@@ -1026,25 +1046,11 @@ namespace Cuidacoches.Editor
 
             RefreshAssets();
 
+            _unmanagedClothingEntries.Clear();
+            _outfitLoadWarning = null;
             _outfitName = outfit.name;
             _outfitDisplayName = string.IsNullOrWhiteSpace(outfit.displayName) ? FriendlyName(outfit.name) : outfit.displayName;
             _animatorController = outfit.animatorController;
-
-            if (outfit.baseModelPrefab != null)
-            {
-                string basePath = AssetDatabase.GetAssetPath(outfit.baseModelPrefab).Replace("\\", "/");
-                if (!string.IsNullOrEmpty(basePath))
-                {
-                    int idx = _baseModelPaths.FindIndex(p => string.Equals(p, basePath, StringComparison.OrdinalIgnoreCase));
-                    if (idx < 0)
-                    {
-                        _baseModelPaths.Add(basePath);
-                        RebuildBaseModelNames();
-                        idx = _baseModelPaths.Count - 1;
-                    }
-                    _selectedBaseIndex = idx;
-                }
-            }
 
             foreach (string slot in ClothingSlots)
             {
@@ -1053,16 +1059,20 @@ namespace Cuidacoches.Editor
 
             if (outfit.clothingSlots != null)
             {
+                var seenManagedSlots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (ClothingSlotEntry entry in outfit.clothingSlots)
                 {
-                    if (entry.clothingPrefab == null || string.IsNullOrWhiteSpace(entry.slotName))
+                    string matchedSlot = string.IsNullOrWhiteSpace(entry.slotName)
+                        ? null
+                        : ClothingSlots.FirstOrDefault(
+                            s => string.Equals(s, entry.slotName.Trim(), StringComparison.OrdinalIgnoreCase));
+                    if (matchedSlot == null || !seenManagedSlots.Add(matchedSlot))
                     {
+                        _unmanagedClothingEntries.Add(entry);
                         continue;
                     }
 
-                    string matchedSlot = ClothingSlots.FirstOrDefault(
-                        s => string.Equals(s, entry.slotName.Trim(), StringComparison.OrdinalIgnoreCase));
-                    if (matchedSlot == null)
+                    if (entry.clothingPrefab == null)
                     {
                         continue;
                     }
@@ -1070,6 +1080,7 @@ namespace Cuidacoches.Editor
                     string clothPath = AssetDatabase.GetAssetPath(entry.clothingPrefab).Replace("\\", "/");
                     if (string.IsNullOrEmpty(clothPath))
                     {
+                        _unmanagedClothingEntries.Add(entry);
                         continue;
                     }
 
@@ -1083,6 +1094,36 @@ namespace Cuidacoches.Editor
                     _selectedClothingIndex[matchedSlot] = idx + 1;
                 }
             }
+
+            if (outfit.baseModelPrefab == null)
+            {
+                _selectedBaseIndex = -1;
+                ClearPreviewInstance();
+                _outfitLoadWarning = $"El outfit '{outfit.name}' no tiene 'baseModelPrefab' asignado. Seleccioná un modelo base o verificá la referencia.";
+                Debug.LogWarning($"[NpcWardrobeWindow] {_outfitLoadWarning}");
+                Repaint();
+                return;
+            }
+
+            string basePath = AssetDatabase.GetAssetPath(outfit.baseModelPrefab).Replace("\\", "/");
+            if (string.IsNullOrEmpty(basePath))
+            {
+                _selectedBaseIndex = -1;
+                ClearPreviewInstance();
+                _outfitLoadWarning = $"El 'baseModelPrefab' del outfit '{outfit.name}' no tiene una ruta de asset válida.";
+                Debug.LogWarning($"[NpcWardrobeWindow] {_outfitLoadWarning}");
+                Repaint();
+                return;
+            }
+
+            int baseIdx = _baseModelPaths.FindIndex(p => string.Equals(p, basePath, StringComparison.OrdinalIgnoreCase));
+            if (baseIdx < 0)
+            {
+                _baseModelPaths.Add(basePath);
+                RebuildBaseModelNames();
+                baseIdx = _baseModelPaths.Count - 1;
+            }
+            _selectedBaseIndex = baseIdx;
 
             SpawnBaseModel();
 
@@ -1110,9 +1151,7 @@ namespace Cuidacoches.Editor
             {
                 foreach (PartMaterialOverride entry in outfit.partMaterialOverrides)
                 {
-                    Transform target = string.IsNullOrEmpty(entry.rendererRelativePath)
-                        ? _previewInstance.transform
-                        : _previewInstance.transform.Find(entry.rendererRelativePath);
+                    Transform target = NpcOutfitApplier.FindRelativePath(_previewInstance.transform, entry.rendererRelativePath);
                     if (target == null)
                     {
                         continue;
@@ -1147,6 +1186,13 @@ namespace Cuidacoches.Editor
             Repaint();
         }
 
+        private static bool IsPersistentSavableMaterial(Material mat)
+        {
+            return mat != null
+                   && EditorUtility.IsPersistent(mat)
+                   && (mat.hideFlags & HideFlags.DontSave) == 0;
+        }
+
         private void SaveCurrentAsOutfitSO()
         {
             if (_previewInstance == null)
@@ -1161,22 +1207,28 @@ namespace Cuidacoches.Editor
                 return;
             }
 
-            if (!Directory.Exists(SaveOutfitsFolder))
-            {
-                Directory.CreateDirectory(SaveOutfitsFolder);
-                AssetDatabase.Refresh();
-            }
-
             string targetPath = $"{SaveOutfitsFolder}/{safeName}.asset";
             NpcOutfitSO outfit = null;
 
             if (_selectedOutfit != null &&
-                string.Equals(AssetDatabase.GetAssetPath(_selectedOutfit), targetPath, StringComparison.OrdinalIgnoreCase))
+                string.Equals(safeName, _selectedOutfit.name, StringComparison.OrdinalIgnoreCase))
             {
-                outfit = _selectedOutfit;
+                string selectedPath = AssetDatabase.GetAssetPath(_selectedOutfit);
+                if (!string.IsNullOrEmpty(selectedPath))
+                {
+                    targetPath = selectedPath;
+                    outfit = _selectedOutfit;
+                }
             }
-            else
+
+            if (outfit == null)
             {
+                if (!Directory.Exists(SaveOutfitsFolder))
+                {
+                    Directory.CreateDirectory(SaveOutfitsFolder);
+                    AssetDatabase.Refresh();
+                }
+
                 outfit = AssetDatabase.LoadAssetAtPath<NpcOutfitSO>(targetPath);
             }
 
@@ -1222,11 +1274,41 @@ namespace Cuidacoches.Editor
                 }
             }
 
+            if (_unmanagedClothingEntries.Count > 0)
+            {
+                outfit.clothingSlots.AddRange(_unmanagedClothingEntries);
+            }
+
+            var activeOriginalMaterials = new HashSet<Material>();
+            foreach (var kvp in _originalMaterials)
+            {
+                if (kvp.Key == null || kvp.Value == null)
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < kvp.Value.Length; i++)
+                {
+                    if (kvp.Value[i] != null)
+                    {
+                        activeOriginalMaterials.Add(kvp.Value[i]);
+                    }
+                }
+            }
+
             outfit.globalColorOverrides = new List<GlobalColorOverride>();
+            int skippedNonPersistentMats = 0;
             foreach (var kvp in _globalOverrideActive)
             {
-                if (!kvp.Value || kvp.Key == null)
+                if (!kvp.Value || kvp.Key == null || !activeOriginalMaterials.Contains(kvp.Key))
                 {
+                    continue;
+                }
+
+                if (!IsPersistentSavableMaterial(kvp.Key))
+                {
+                    skippedNonPersistentMats++;
+                    Debug.LogWarning($"[NpcWardrobeWindow] Material global no persistente omitido al guardar '{safeName}': '{kvp.Key.name}'.");
                     continue;
                 }
 
@@ -1238,6 +1320,8 @@ namespace Cuidacoches.Editor
             }
 
             outfit.partMaterialOverrides = new List<PartMaterialOverride>();
+            var seenRelativePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var duplicateRelativePaths = new List<string>();
             foreach (var kvp in _originalMaterials)
             {
                 Renderer r = kvp.Key;
@@ -1247,6 +1331,15 @@ namespace Cuidacoches.Editor
                 }
 
                 string relPath = NpcOutfitApplier.GetRelativePath(_previewInstance.transform, r.transform);
+                if (!seenRelativePaths.Add(relPath))
+                {
+                    string displayRelPath = string.IsNullOrEmpty(relPath) ? "<root>" : relPath;
+                    if (!duplicateRelativePaths.Contains(displayRelPath))
+                    {
+                        duplicateRelativePaths.Add(displayRelPath);
+                    }
+                }
+
                 Material[] origMats = kvp.Value;
                 Material[] assigned = _partAssignedMaterials[r];
                 Color[] colors = _colorOverrides[r];
@@ -1254,7 +1347,14 @@ namespace Cuidacoches.Editor
 
                 for (int i = 0; i < origMats.Length; i++)
                 {
-                    bool hasMatOverride = assigned[i] != null && assigned[i] != origMats[i];
+                    bool hasRawMatOverride = assigned[i] != null && assigned[i] != origMats[i];
+                    bool hasMatOverride = hasRawMatOverride && IsPersistentSavableMaterial(assigned[i]);
+                    if (hasRawMatOverride && !hasMatOverride)
+                    {
+                        skippedNonPersistentMats++;
+                        Debug.LogWarning($"[NpcWardrobeWindow] Material por parte no persistente omitido al guardar '{safeName}' en '{relPath}'[{i}]: '{assigned[i].name}'.");
+                    }
+
                     bool hasColorOverride = partColorActive[i];
                     if (!hasMatOverride && !hasColorOverride)
                     {
@@ -1272,13 +1372,29 @@ namespace Cuidacoches.Editor
                 }
             }
 
+            if (duplicateRelativePaths.Count > 0)
+            {
+                Debug.LogWarning(
+                    $"[NpcWardrobeWindow] Rutas relativas de renderer duplicadas en '{safeName}': {string.Join(", ", duplicateRelativePaths)}. Los overrides por parte podrían aplicarse al primer renderer coincidente.");
+            }
+
             EditorUtility.SetDirty(outfit);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
+            AssetDatabase.SaveAssetIfDirty(outfit);
 
             _selectedOutfit = outfit;
             EditorGUIUtility.PingObject(outfit);
-            EditorUtility.DisplayDialog("Vestidor NPC", $"Outfit guardado en:\n{targetPath}", "OK");
+
+            string summary = $"Outfit guardado en:\n{targetPath}";
+            if (duplicateRelativePaths.Count > 0)
+            {
+                summary += $"\n\nAviso: rutas relativas duplicadas detectadas ({string.Join(", ", duplicateRelativePaths)}).";
+            }
+            if (skippedNonPersistentMats > 0)
+            {
+                summary += $"\n\nAviso: se omitieron {skippedNonPersistentMats} material(es) no persistente(s).";
+            }
+
+            EditorUtility.DisplayDialog("Vestidor NPC", summary, "OK");
         }
 
         private static string SanitizeFileName(string raw)

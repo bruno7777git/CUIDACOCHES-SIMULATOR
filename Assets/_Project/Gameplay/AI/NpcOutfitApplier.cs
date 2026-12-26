@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Cuidacoches.Data.AI;
 using UnityEngine;
@@ -108,17 +109,34 @@ namespace Cuidacoches.Gameplay.AI
             ApplyPartMaterialOverrides(searchRoot, outfit.partMaterialOverrides);
 
             Animator resolvedAnimator = searchRoot.GetComponentInChildren<Animator>(true);
-            if (outfit.animatorController != null)
+            if (outfit.animatorController == null)
+            {
+                if (resolvedAnimator != null)
+                {
+                    resolvedAnimator.runtimeAnimatorController = null;
+                }
+            }
+            else
             {
                 if (resolvedAnimator == null)
                 {
-                    resolvedAnimator = searchRoot.gameObject.AddComponent<Animator>();
+                    if (baseInstance != null)
+                    {
+                        resolvedAnimator = baseInstance.AddComponent<Animator>();
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[NpcOutfitApplier] Outfit '{outfit.name}' tiene animatorController pero no tiene baseModelPrefab ni Animator en hijos; no se agrega Animator a '{root.name}'.");
+                    }
                 }
 
-                resolvedAnimator.runtimeAnimatorController = outfit.animatorController;
-                if (resolvedAnimator.isActiveAndEnabled)
+                if (resolvedAnimator != null)
                 {
-                    resolvedAnimator.Update(0f);
+                    resolvedAnimator.runtimeAnimatorController = outfit.animatorController;
+                    if (resolvedAnimator.isActiveAndEnabled)
+                    {
+                        resolvedAnimator.Update(0f);
+                    }
                 }
             }
 
@@ -163,6 +181,22 @@ namespace Cuidacoches.Gameplay.AI
             }
         }
 
+        public static string NormalizeBoneName(string boneName)
+        {
+            if (string.IsNullOrEmpty(boneName))
+            {
+                return string.Empty;
+            }
+
+            int colonIdx = boneName.LastIndexOf(':');
+            if (colonIdx >= 0 && colonIdx < boneName.Length - 1)
+            {
+                return boneName.Substring(colonIdx + 1);
+            }
+
+            return boneName;
+        }
+
         public static void RebindSkinnedMeshesToBase(GameObject clothingObj, GameObject baseObj)
         {
             if (clothingObj == null || baseObj == null)
@@ -170,13 +204,69 @@ namespace Cuidacoches.Gameplay.AI
                 return;
             }
 
-            var baseBones = new Dictionary<string, Transform>();
+            Transform baseTransform = baseObj.transform;
+            var realBoneLookup = new BoneLookup(baseTransform);
+            var fallbackTransformLookup = new BoneLookup(baseTransform);
+            Transform basePrimaryRootBone = null;
+
+            foreach (SkinnedMeshRenderer baseSmr in baseObj.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (baseSmr == null)
+                {
+                    continue;
+                }
+
+                if (baseSmr.rootBone != null && baseSmr.rootBone.IsChildOf(baseTransform))
+                {
+                    realBoneLookup.Add(baseSmr.rootBone);
+                    if (basePrimaryRootBone == null)
+                    {
+                        basePrimaryRootBone = baseSmr.rootBone;
+                    }
+                }
+
+                Transform[] baseSmrBones = baseSmr.bones;
+                if (baseSmrBones == null)
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < baseSmrBones.Length; i++)
+                {
+                    Transform bone = baseSmrBones[i];
+                    if (bone != null && bone.IsChildOf(baseTransform))
+                    {
+                        realBoneLookup.Add(bone);
+                    }
+                }
+            }
+
             foreach (Transform t in baseObj.GetComponentsInChildren<Transform>(true))
             {
-                if (t != null && !baseBones.ContainsKey(t.name))
+                if (t != null)
                 {
-                    baseBones[t.name] = t;
+                    fallbackTransformLookup.Add(t);
                 }
+            }
+
+            Transform ResolveBone(Transform sourceBone)
+            {
+                if (sourceBone == null)
+                {
+                    return null;
+                }
+
+                if (realBoneLookup.TryResolve(sourceBone, out Transform realMatch))
+                {
+                    return realMatch;
+                }
+
+                if (fallbackTransformLookup.TryResolve(sourceBone, out Transform fallbackMatch))
+                {
+                    return fallbackMatch;
+                }
+
+                return null;
             }
 
             foreach (SkinnedMeshRenderer smr in clothingObj.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -188,29 +278,125 @@ namespace Cuidacoches.Gameplay.AI
 
                 var newBones = new Transform[smr.bones.Length];
                 bool matchedAny = false;
+                Transform firstMappedBone = null;
+                int unmappedCount = 0;
+                List<string> unmappedSample = null;
+
                 for (int i = 0; i < smr.bones.Length; i++)
                 {
                     Transform b = smr.bones[i];
-                    if (b != null && baseBones.TryGetValue(b.name, out Transform mapped))
+                    Transform mapped = ResolveBone(b);
+                    if (mapped != null)
                     {
                         newBones[i] = mapped;
                         matchedAny = true;
+                        if (firstMappedBone == null && mapped.IsChildOf(baseTransform))
+                        {
+                            firstMappedBone = mapped;
+                        }
                     }
                     else
                     {
                         newBones[i] = b;
+                        unmappedCount++;
+                        unmappedSample ??= new List<string>(5);
+                        if (unmappedSample.Count < 5)
+                        {
+                            unmappedSample.Add(b != null ? b.name : "<null>");
+                        }
                     }
                 }
 
                 if (matchedAny)
                 {
                     smr.bones = newBones;
-                    if (smr.rootBone != null && baseBones.TryGetValue(smr.rootBone.name, out Transform rootMapped))
+
+                    Transform mappedRoot = ResolveBone(smr.rootBone);
+                    if (mappedRoot != null && mappedRoot.IsChildOf(baseTransform))
                     {
-                        smr.rootBone = rootMapped;
+                        smr.rootBone = mappedRoot;
+                    }
+                    else if (basePrimaryRootBone != null)
+                    {
+                        smr.rootBone = basePrimaryRootBone;
+                    }
+                    else if (firstMappedBone != null)
+                    {
+                        smr.rootBone = firstMappedBone;
+                    }
+
+                    if (unmappedCount > 0)
+                    {
+                        Debug.LogWarning(
+                            $"[NpcOutfitApplier] '{smr.name}' en '{clothingObj.name}' dejó {unmappedCount}/{smr.bones.Length} hueso(s) sin mapear sobre '{baseObj.name}': {string.Join(", ", unmappedSample)}.");
                     }
                 }
+                else
+                {
+                    Debug.LogWarning(
+                        $"[NpcOutfitApplier] '{smr.name}' en '{clothingObj.name}' no coincidió ningún hueso al rebindear sobre '{baseObj.name}'.");
+                }
             }
+        }
+
+        public static Transform FindRelativePath(Transform root, string relativePath)
+        {
+            if (root == null)
+            {
+                return null;
+            }
+
+            if (string.IsNullOrEmpty(relativePath))
+            {
+                return root;
+            }
+
+            Transform exact = root.Find(relativePath);
+            if (exact != null)
+            {
+                return exact;
+            }
+
+            string[] segments = relativePath.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+            Transform current = root;
+            for (int i = 0; i < segments.Length; i++)
+            {
+                string segment = segments[i];
+                if (segment == ".")
+                {
+                    continue;
+                }
+
+                if (segment == "..")
+                {
+                    current = current.parent;
+                    if (current == null)
+                    {
+                        return null;
+                    }
+                    continue;
+                }
+
+                Transform matchedChild = null;
+                for (int c = 0; c < current.childCount; c++)
+                {
+                    Transform child = current.GetChild(c);
+                    if (string.Equals(child.name, segment, StringComparison.OrdinalIgnoreCase))
+                    {
+                        matchedChild = child;
+                        break;
+                    }
+                }
+
+                if (matchedChild == null)
+                {
+                    return null;
+                }
+
+                current = matchedChild;
+            }
+
+            return current;
         }
 
         public static string GetRelativePath(Transform root, Transform target)
@@ -298,14 +484,13 @@ namespace Cuidacoches.Gameplay.AI
                     continue;
                 }
 
-                if (!globalClones.TryGetValue(entry.sourceMaterial, out Material clone))
+                if (globalClones.TryGetValue(entry.sourceMaterial, out Material existingClone))
                 {
-                    clone = CreateMaterialClone(entry.sourceMaterial);
-                    globalClones[entry.sourceMaterial] = clone;
+                    ApplyColorToMaterial(existingClone, entry.color);
+                    continue;
                 }
 
-                ApplyColorToMaterial(clone, entry.color);
-
+                Material clone = null;
                 for (int rIdx = 0; rIdx < renderers.Length; rIdx++)
                 {
                     Renderer r = renderers[rIdx];
@@ -320,6 +505,13 @@ namespace Cuidacoches.Gameplay.AI
                     {
                         if (mats[mIdx] == entry.sourceMaterial)
                         {
+                            if (clone == null)
+                            {
+                                clone = CreateMaterialClone(entry.sourceMaterial);
+                                ApplyColorToMaterial(clone, entry.color);
+                                globalClones[entry.sourceMaterial] = clone;
+                            }
+
                             mats[mIdx] = clone;
                             changed = true;
                         }
@@ -340,12 +532,12 @@ namespace Cuidacoches.Gameplay.AI
                 return;
             }
 
+            var partClones = new Dictionary<(Renderer renderer, int index), Material>();
+
             for (int i = 0; i < overrides.Count; i++)
             {
                 PartMaterialOverride entry = overrides[i];
-                Transform target = string.IsNullOrEmpty(entry.rendererRelativePath)
-                    ? searchRoot
-                    : searchRoot.Find(entry.rendererRelativePath);
+                Transform target = FindRelativePath(searchRoot, entry.rendererRelativePath);
 
                 if (target == null)
                 {
@@ -364,19 +556,36 @@ namespace Cuidacoches.Gameplay.AI
                     continue;
                 }
 
+                var key = (r, entry.materialIndex);
                 bool changed = false;
                 if (entry.overrideMaterial != null)
                 {
+                    if (partClones.TryGetValue(key, out Material oldClone))
+                    {
+                        DestroySingleMaterialClone(oldClone);
+                        partClones.Remove(key);
+                    }
+
                     mats[entry.materialIndex] = entry.overrideMaterial;
                     changed = true;
                 }
 
                 if (entry.useColorOverride && mats[entry.materialIndex] != null)
                 {
-                    // Always clone so per-part tint never mutates shared assets or global clones.
-                    Material partClone = CreateMaterialClone(mats[entry.materialIndex]);
-                    ApplyColorToMaterial(partClone, entry.color);
-                    mats[entry.materialIndex] = partClone;
+                    if (partClones.TryGetValue(key, out Material existingClone) && existingClone != null)
+                    {
+                        ApplyColorToMaterial(existingClone, entry.color);
+                        mats[entry.materialIndex] = existingClone;
+                    }
+                    else
+                    {
+                        // Always clone so per-part tint never mutates shared assets or global clones.
+                        Material partClone = CreateMaterialClone(mats[entry.materialIndex]);
+                        ApplyColorToMaterial(partClone, entry.color);
+                        partClones[key] = partClone;
+                        mats[entry.materialIndex] = partClone;
+                    }
+
                     changed = true;
                 }
 
@@ -396,6 +605,165 @@ namespace Cuidacoches.Gameplay.AI
             };
             _runtimeMaterialClones.Add(clone);
             return clone;
+        }
+
+        private void DestroySingleMaterialClone(Material clone)
+        {
+            if (clone == null)
+            {
+                return;
+            }
+
+            _runtimeMaterialClones.Remove(clone);
+            if (Application.isPlaying)
+            {
+                Destroy(clone);
+            }
+            else
+            {
+                DestroyImmediate(clone);
+            }
+        }
+
+        private sealed class BoneLookup
+        {
+            private readonly Transform _root;
+            private readonly Dictionary<string, List<Transform>> _exact = new(StringComparer.Ordinal);
+            private readonly Dictionary<string, List<Transform>> _normalizedExact = new(StringComparer.Ordinal);
+            private readonly Dictionary<string, List<Transform>> _normalizedIgnoreCase = new(StringComparer.OrdinalIgnoreCase);
+            private readonly HashSet<Transform> _seen = new();
+
+            public BoneLookup(Transform root)
+            {
+                _root = root;
+            }
+
+            public void Add(Transform bone)
+            {
+                if (bone == null || !_seen.Add(bone))
+                {
+                    return;
+                }
+
+                AddToMap(_exact, bone.name, bone);
+
+                string normalized = NormalizeBoneName(bone.name);
+                AddToMap(_normalizedExact, normalized, bone);
+                AddToMap(_normalizedIgnoreCase, normalized, bone);
+            }
+
+            public bool TryResolve(Transform sourceBone, out Transform resolved)
+            {
+                resolved = null;
+                if (sourceBone == null)
+                {
+                    return false;
+                }
+
+                if (_exact.TryGetValue(sourceBone.name, out List<Transform> candidates))
+                {
+                    resolved = DisambiguateByAncestors(sourceBone, candidates);
+                    return resolved != null;
+                }
+
+                string normalized = NormalizeBoneName(sourceBone.name);
+                if (_normalizedExact.TryGetValue(normalized, out candidates))
+                {
+                    resolved = DisambiguateByAncestors(sourceBone, candidates);
+                    return resolved != null;
+                }
+
+                if (_normalizedIgnoreCase.TryGetValue(normalized, out candidates))
+                {
+                    resolved = DisambiguateByAncestors(sourceBone, candidates);
+                    return resolved != null;
+                }
+
+                return false;
+            }
+
+            private static void AddToMap(Dictionary<string, List<Transform>> map, string key, Transform bone)
+            {
+                if (!map.TryGetValue(key, out List<Transform> list))
+                {
+                    list = new List<Transform>(1);
+                    map[key] = list;
+                }
+                list.Add(bone);
+            }
+
+            private Transform DisambiguateByAncestors(Transform sourceBone, List<Transform> candidates)
+            {
+                if (candidates == null || candidates.Count == 0)
+                {
+                    return null;
+                }
+
+                if (candidates.Count == 1)
+                {
+                    return candidates[0];
+                }
+
+                Transform best = candidates[0];
+                int bestNormMatches = -1;
+                int bestExactMatches = -1;
+                int bestDepth = int.MaxValue;
+
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    Transform candidate = candidates[i];
+                    int normMatches = 0;
+                    int exactMatches = 0;
+
+                    Transform srcParent = sourceBone.parent;
+                    Transform candParent = candidate.parent;
+                    while (srcParent != null && candParent != null)
+                    {
+                        string srcNorm = NormalizeBoneName(srcParent.name);
+                        string candNorm = NormalizeBoneName(candParent.name);
+                        if (!string.Equals(srcNorm, candNorm, StringComparison.OrdinalIgnoreCase))
+                        {
+                            break;
+                        }
+
+                        normMatches++;
+                        if (string.Equals(srcParent.name, candParent.name, StringComparison.Ordinal))
+                        {
+                            exactMatches++;
+                        }
+
+                        srcParent = srcParent.parent;
+                        candParent = candParent.parent;
+                    }
+
+                    int depth = GetDepthFromRoot(candidate);
+                    bool isBetter = normMatches > bestNormMatches
+                                    || (normMatches == bestNormMatches && exactMatches > bestExactMatches)
+                                    || (normMatches == bestNormMatches && exactMatches == bestExactMatches && depth < bestDepth);
+
+                    if (isBetter)
+                    {
+                        best = candidate;
+                        bestNormMatches = normMatches;
+                        bestExactMatches = exactMatches;
+                        bestDepth = depth;
+                    }
+                }
+
+                return best;
+            }
+
+            private int GetDepthFromRoot(Transform t)
+            {
+                int depth = 0;
+                Transform cur = t;
+                while (cur != null && cur != _root)
+                {
+                    depth++;
+                    cur = cur.parent;
+                }
+                return depth;
+            }
         }
 
         private void DestroyMaterialClones()
