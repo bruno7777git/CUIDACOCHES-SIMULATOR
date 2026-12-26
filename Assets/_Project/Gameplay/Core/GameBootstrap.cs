@@ -81,7 +81,7 @@ namespace Cuidacoches.Gameplay.Core
             if (windshieldCleaner != null) windshieldCleaner.SetWallet(Wallet);
             if (shopQuickBuyHandler != null) shopQuickBuyHandler.SetWallet(Wallet);
 
-            var playerKo = FindFirstObjectByType<PlayerKoHandler>();
+            var playerKo = FindAnyObjectByType<PlayerKoHandler>();
             if (playerKo != null)
             {
                 var prisonHandler = new Cuidacoches.Gameplay.Prison.PrisonSceneJailHandler(
@@ -90,12 +90,12 @@ namespace Cuidacoches.Gameplay.Core
                 {
                     Player = playerKo.transform,
                     CityWorldRoot = GameObject.Find("CityWorldRoot"),
-                    EmpireRuntime = FindFirstObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>(),
-                    PlayerZones = FindObjectsByType<Cuidacoches.Gameplay.Parking.StreetZone>(FindObjectsSortMode.None)
+                    EmpireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>(),
+                    PlayerZones = FindObjectsByType<Cuidacoches.Gameplay.Parking.StreetZone>()
                 };
                 var exitSpawn = GameObject.Find("ComisariaExitSpawn");
                 prisonHandler.ComisariaExitSpawn = exitSpawn != null ? exitSpawn.transform : null;
-                var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+                var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
                 prisonHandler.Recognition = witnessSystem != null && witnessSystem.Router != null
                     ? witnessSystem.Router.RecognitionState
                     : null;
@@ -114,7 +114,7 @@ namespace Cuidacoches.Gameplay.Core
                 return;
             }
             if (startingTrait == StartingTraitId.None) return;
-            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            var spots = FindObjectsByType<SleepSpotInteractable>();
             SleepSpotInteractable tentSpot = null;
             SleepSpotInteractable cardboardSpot = null;
             for (int i = 0; i < spots.Length; i++)
@@ -238,9 +238,9 @@ namespace Cuidacoches.Gameplay.Core
             {
                 if (!string.IsNullOrEmpty(purchasedZoneId)) data.purchasedZoneIds.Add(purchasedZoneId);
             }
-            var empireRuntime = FindFirstObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
+            var empireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
             ExportHiredWorkers(data, empireRuntime != null ? empireRuntime.Roster : null);
-            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
             data.wantedStars = witnessSystem != null && witnessSystem.Router != null
                 ? witnessSystem.Router.RecognitionState.WantedStars
                 : 0;
@@ -259,7 +259,7 @@ namespace Cuidacoches.Gameplay.Core
                     }
                 }
             }
-            var sleepSpots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            var sleepSpots = FindObjectsByType<SleepSpotInteractable>();
             for (int i = 0; i < sleepSpots.Length; i++)
             {
                 if (sleepSpots[i] != null && !sleepSpots[i].IsCardboardFallback)
@@ -268,7 +268,7 @@ namespace Cuidacoches.Gameplay.Core
                     break;
                 }
             }
-            var cuidacochesList = FindObjectsByType<CuidacochesAI>(FindObjectsSortMode.None);
+            var cuidacochesList = FindObjectsByType<CuidacochesAI>();
             for (int i = 0; i < cuidacochesList.Length; i++)
             {
                 var c = cuidacochesList[i];
@@ -281,7 +281,7 @@ namespace Cuidacoches.Gameplay.Core
                     });
                 }
             }
-            var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            var zones = FindObjectsByType<StreetZone>();
             for (int i = 0; i < zones.Length; i++)
             {
                 if (zones[i] != null)
@@ -293,7 +293,7 @@ namespace Cuidacoches.Gameplay.Core
                     });
                 }
             }
-            var vehicles = FindObjectsByType<PlayerPoorVehicleController>(FindObjectsSortMode.None);
+            var vehicles = FindObjectsByType<PlayerPoorVehicleController>();
             for (int i = 0; i < vehicles.Length; i++)
             {
                 var vehicle = vehicles[i];
@@ -351,7 +351,7 @@ namespace Cuidacoches.Gameplay.Core
             RestoreLoadedState(data);
             if (data.npcRelationships != null && data.npcRelationships.Count > 0)
             {
-                var cuidacochesList = FindObjectsByType<CuidacochesAI>(FindObjectsSortMode.None);
+                var cuidacochesList = FindObjectsByType<CuidacochesAI>();
                 for (int i = 0; i < cuidacochesList.Length; i++)
                 {
                     var c = cuidacochesList[i];
@@ -368,7 +368,7 @@ namespace Cuidacoches.Gameplay.Core
             }
             if (data.zoneOwners != null && data.zoneOwners.Count > 0)
             {
-                var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+                var zones = FindObjectsByType<StreetZone>();
                 for (int i = 0; i < zones.Length; i++)
                 {
                     if (zones[i] == null) continue;
@@ -459,7 +459,7 @@ namespace Cuidacoches.Gameplay.Core
                 survivalRuntime.PublishVitals();
             }
 
-            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            var spots = FindObjectsByType<SleepSpotInteractable>();
             for (int i = 0; i < spots.Length; i++)
             {
                 if (spots[i] == null || spots[i].IsCardboardFallback) continue;
@@ -474,9 +474,9 @@ namespace Cuidacoches.Gameplay.Core
                     ZoneAcquisitionService.Shared.RegisterPurchasedZone(data.purchasedZoneIds[i]);
                 }
             }
-            var empireRuntime = FindFirstObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
+            var empireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
             if (empireRuntime != null) ImportHiredWorkers(data, empireRuntime.Roster, null);
-            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
             if (witnessSystem != null && witnessSystem.Router != null)
             {
                 witnessSystem.Router.RecognitionState.RestoreWantedStars(data.wantedStars);
@@ -522,7 +522,7 @@ namespace Cuidacoches.Gameplay.Core
             if (data == null || roster == null) return;
             var zoneList = zones != null
                 ? new System.Collections.Generic.List<StreetZone>(zones)
-                : new System.Collections.Generic.List<StreetZone>(FindObjectsByType<StreetZone>(FindObjectsSortMode.None));
+                : new System.Collections.Generic.List<StreetZone>(FindObjectsByType<StreetZone>());
             for (int i = 0; i < zoneList.Count; i++)
             {
                 if (zoneList[i] != null) zoneList[i].AssignedWorkerIds.Clear();
@@ -576,7 +576,7 @@ namespace Cuidacoches.Gameplay.Core
 
         private void ApplyLoadedStartingTrait()
         {
-            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsSortMode.None);
+            var spots = FindObjectsByType<SleepSpotInteractable>();
             SleepSpotInteractable tentSpot = null;
             SleepSpotInteractable cardboardSpot = null;
             for (int i = 0; i < spots.Length; i++)
@@ -591,7 +591,7 @@ namespace Cuidacoches.Gameplay.Core
         private void RestoreOwnedVehicles(System.Collections.Generic.List<SavedPoorVehicle> ownedVehicles)
         {
             if (ownedVehicles == null || ownedVehicles.Count == 0) return;
-            var vehicles = FindObjectsByType<PlayerPoorVehicleController>(FindObjectsSortMode.None);
+            var vehicles = FindObjectsByType<PlayerPoorVehicleController>();
             for (int i = 0; i < ownedVehicles.Count; i++)
             {
                 var saved = ownedVehicles[i];

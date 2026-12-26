@@ -23,11 +23,11 @@ namespace Cuidacoches.Tests.PlayMode
             yield return null;
             yield return null;
 
-            var bootstrap = Object.FindFirstObjectByType<GameBootstrap>();
-            var timeSystem = Object.FindFirstObjectByType<TimeOfDaySystem>();
-            var weather = Object.FindFirstObjectByType<WeatherSystem>();
-            var progression = Object.FindFirstObjectByType<ProgressionRuntime>();
-            var hud = Object.FindFirstObjectByType<MinimalHudController>();
+            var bootstrap = Object.FindAnyObjectByType<GameBootstrap>();
+            var timeSystem = Object.FindAnyObjectByType<TimeOfDaySystem>();
+            var weather = Object.FindAnyObjectByType<WeatherSystem>();
+            var progression = Object.FindAnyObjectByType<ProgressionRuntime>();
+            var hud = Object.FindAnyObjectByType<MinimalHudController>();
             var player = GameObject.FindWithTag("Player");
 
             Assert.IsNotNull(bootstrap, "GameBootstrap missing in Neighborhood_01");

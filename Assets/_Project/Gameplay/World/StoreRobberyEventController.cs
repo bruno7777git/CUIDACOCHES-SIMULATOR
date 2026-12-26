@@ -137,7 +137,7 @@ namespace Cuidacoches.Gameplay.World
         private void Resolve(StoreRobberyAction action, bool policeWitness)
         {
             _active = false;
-            if (cityEventSystem == null) cityEventSystem = FindFirstObjectByType<CityEventSystem>();
+            if (cityEventSystem == null) cityEventSystem = FindAnyObjectByType<CityEventSystem>();
             if (cityEventSystem != null) cityEventSystem.ResolveStoreRobbery(action, policeWitness, lootCash);
             Cleanup();
         }
@@ -147,7 +147,7 @@ namespace Cuidacoches.Gameplay.World
             Vector3 anchor = transform.position;
             var player = GameObject.FindWithTag("Player");
             if (player != null) anchor = player.transform.position;
-            var police = FindObjectsByType<PoliceAI>(FindObjectsSortMode.None);
+            var police = FindObjectsByType<PoliceAI>();
             for (int i = 0; i < police.Length; i++)
             {
                 if (police[i] == null || !police[i].enabled) continue;

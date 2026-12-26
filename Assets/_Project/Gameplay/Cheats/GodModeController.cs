@@ -47,14 +47,14 @@ namespace Cuidacoches.Gameplay.Cheats
 
         private void ResolveReferences()
         {
-            if (gameBootstrap == null) gameBootstrap = FindFirstObjectByType<GameBootstrap>();
+            if (gameBootstrap == null) gameBootstrap = FindAnyObjectByType<GameBootstrap>();
             if (_wallet == null && gameBootstrap != null) _wallet = gameBootstrap.Wallet;
-            if (survivalRuntime == null) survivalRuntime = FindFirstObjectByType<SurvivalRuntime>();
-            if (progressionRuntime == null) progressionRuntime = FindFirstObjectByType<ProgressionRuntime>();
-            if (timeOfDaySystem == null) timeOfDaySystem = FindFirstObjectByType<TimeOfDaySystem>();
-            if (weatherSystem == null) weatherSystem = FindFirstObjectByType<WeatherSystem>();
-            if (cityEventSystem == null) cityEventSystem = FindFirstObjectByType<CityEventSystem>();
-            if (_koHandler == null) _koHandler = FindFirstObjectByType<PlayerKoHandler>();
+            if (survivalRuntime == null) survivalRuntime = FindAnyObjectByType<SurvivalRuntime>();
+            if (progressionRuntime == null) progressionRuntime = FindAnyObjectByType<ProgressionRuntime>();
+            if (timeOfDaySystem == null) timeOfDaySystem = FindAnyObjectByType<TimeOfDaySystem>();
+            if (weatherSystem == null) weatherSystem = FindAnyObjectByType<WeatherSystem>();
+            if (cityEventSystem == null) cityEventSystem = FindAnyObjectByType<CityEventSystem>();
+            if (_koHandler == null) _koHandler = FindAnyObjectByType<PlayerKoHandler>();
         }
 
         public void Configure(
@@ -155,7 +155,7 @@ namespace Cuidacoches.Gameplay.Cheats
             if (_koHandler != null && !_koHandler.IsInvulnerable) _koHandler.SetInvulnerable(true);
             DisableAllPolice();
 
-            var vehicles = FindObjectsByType<PlayerPoorVehicleController>(FindObjectsSortMode.None);
+            var vehicles = FindObjectsByType<PlayerPoorVehicleController>();
             for (int i = 0; i < vehicles.Length; i++)
             {
                 var vehicle = vehicles[i];
@@ -167,7 +167,7 @@ namespace Cuidacoches.Gameplay.Cheats
 
         private void DisableAllPolice()
         {
-            var police = FindObjectsByType<PoliceAI>(FindObjectsSortMode.None);
+            var police = FindObjectsByType<PoliceAI>();
             for (int i = 0; i < police.Length; i++)
             {
                 var officer = police[i];
@@ -256,7 +256,7 @@ namespace Cuidacoches.Gameplay.Cheats
 
         public void ConquerAllZones()
         {
-            var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            var zones = FindObjectsByType<StreetZone>();
             for (int i = 0; i < zones.Length; i++)
             {
                 var zone = zones[i];

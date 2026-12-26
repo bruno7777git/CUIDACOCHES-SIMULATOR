@@ -151,7 +151,7 @@ namespace Cuidacoches.UI
         private static ShopInteractable ResolveShop(string shopId)
         {
             if (string.IsNullOrEmpty(shopId)) return null;
-            var all = FindObjectsByType<ShopInteractable>(FindObjectsSortMode.None);
+            var all = FindObjectsByType<ShopInteractable>();
             for (int i = 0; i < all.Length; i++)
             {
                 if (all[i] != null && all[i].ShopId == shopId) return all[i];
@@ -170,7 +170,7 @@ namespace Cuidacoches.UI
             EnsureBuilt();
             SubscribeEvents();
             _isOpen = true;
-            if (Application.isPlaying && _fps == null) _fps = FindFirstObjectByType<FirstPersonController>();
+            if (Application.isPlaying && _fps == null) _fps = FindAnyObjectByType<FirstPersonController>();
             if (_fps != null)
             {
                 _savedMovementLocked = _fps.IsMovementLocked;
@@ -324,6 +324,7 @@ namespace Cuidacoches.UI
                 row++;
             }
             if (row == 0) CreateRowText(_buyRowsContainer, Loc("inventory_empty"), 0f);
+            _buyRowsContainer.sizeDelta = new Vector2(_buyRowsContainer.sizeDelta.x, Mathf.Max(240f, row * 30f + 16f));
         }
 
         private void RebuildSellRows()
@@ -360,6 +361,7 @@ namespace Cuidacoches.UI
             {
                 CreateActionButton(_sellRowsContainer, "SellAllButton", Loc("shop_sell_all"), new Vector2(190f, -(row * 30f) - 16f), new Vector2(150f, 28f), () => SellAllStolen());
             }
+            _sellRowsContainer.sizeDelta = new Vector2(_sellRowsContainer.sizeDelta.x, Mathf.Max(240f, row * 30f + 48f));
         }
 
         private void EnsureBuilt()
@@ -379,7 +381,10 @@ namespace Cuidacoches.UI
             _panelRoot.anchoredPosition = Vector2.zero;
             _panelRoot.sizeDelta = new Vector2(620f, 470f);
             var bg = panelGo.AddComponent<Image>();
-            bg.color = new Color(0.08f, 0.09f, 0.12f, 0.95f);
+            bg.color = new Color(0.07f, 0.09f, 0.13f, 0.97f);
+            var outline = panelGo.AddComponent<Outline>();
+            outline.effectColor = new Color(0.95f, 0.72f, 0.16f, 0.85f);
+            outline.effectDistance = new Vector2(2f, -2f);
 
             _titleText = CreateText(panelGo.transform, "Title", string.Empty, new Vector2(0f, 210f), new Vector2(420f, 30f), 22, font, new Color(1f, 0.85f, 0.25f));
             _moneyText = CreateText(panelGo.transform, "Money", string.Empty, new Vector2(0f, 180f), new Vector2(420f, 24f), 16, font, new Color(0.75f, 0.95f, 0.65f));
@@ -398,7 +403,15 @@ namespace Cuidacoches.UI
             buyRt.pivot = new Vector2(0.5f, 0.5f);
             buyRt.anchoredPosition = new Vector2(0f, -20f);
             buyRt.sizeDelta = new Vector2(560f, 240f);
-            _buyRowsContainer = CreateRowsContainer(buySectionGo.transform, "BuyRows", new Vector2(0f, 110f));
+            buySectionGo.AddComponent<Image>().color = new Color(0.04f, 0.06f, 0.09f, 0.92f);
+            buySectionGo.AddComponent<RectMask2D>();
+            var buyScroll = buySectionGo.AddComponent<ScrollRect>();
+            buyScroll.horizontal = false;
+            buyScroll.vertical = true;
+            buyScroll.scrollSensitivity = 26f;
+            buyScroll.viewport = buyRt;
+            _buyRowsContainer = CreateRowsContainer(buySectionGo.transform, "BuyRows", new Vector2(0f, 118f));
+            buyScroll.content = _buyRowsContainer;
 
             var sellSectionGo = new GameObject("SellSection", typeof(RectTransform));
             sellSectionGo.layer = panelGo.layer;
@@ -410,7 +423,15 @@ namespace Cuidacoches.UI
             sellRt.pivot = new Vector2(0.5f, 0.5f);
             sellRt.anchoredPosition = new Vector2(0f, -20f);
             sellRt.sizeDelta = new Vector2(560f, 240f);
-            _sellRowsContainer = CreateRowsContainer(sellSectionGo.transform, "SellRows", new Vector2(0f, 110f));
+            sellSectionGo.AddComponent<Image>().color = new Color(0.04f, 0.06f, 0.09f, 0.92f);
+            sellSectionGo.AddComponent<RectMask2D>();
+            var sellScroll = sellSectionGo.AddComponent<ScrollRect>();
+            sellScroll.horizontal = false;
+            sellScroll.vertical = true;
+            sellScroll.scrollSensitivity = 26f;
+            sellScroll.viewport = sellRt;
+            _sellRowsContainer = CreateRowsContainer(sellSectionGo.transform, "SellRows", new Vector2(0f, 118f));
+            sellScroll.content = _sellRowsContainer;
 
             _feedbackText = CreateText(panelGo.transform, "Feedback", string.Empty, new Vector2(0f, -180f), new Vector2(560f, 24f), 14, font, new Color(0.95f, 0.9f, 0.55f));
             CreateActionButton(panelGo.transform, "CloseButton", "Cerrar", new Vector2(0f, -215f), new Vector2(130f, 28f), Close);

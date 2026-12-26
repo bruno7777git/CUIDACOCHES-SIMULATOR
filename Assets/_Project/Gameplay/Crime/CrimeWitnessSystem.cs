@@ -80,7 +80,7 @@ namespace Cuidacoches.Gameplay.Crime
 
         private void Start()
         {
-            var sensors = FindObjectsByType<PerceptionSensor>(FindObjectsSortMode.None);
+            var sensors = FindObjectsByType<PerceptionSensor>();
             for (int i = 0; i < sensors.Length; i++)
             {
                 RegisterSensor(sensors[i]);

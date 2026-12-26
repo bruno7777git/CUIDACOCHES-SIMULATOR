@@ -86,7 +86,7 @@ namespace Cuidacoches.Gameplay.Economy
                 }
             }
             if (targetShop != null && targetShop.ShopId == shopId) return targetShop;
-            var allShops = FindObjectsByType<ShopInteractable>(FindObjectsSortMode.None);
+            var allShops = FindObjectsByType<ShopInteractable>();
             for (int i = 0; i < allShops.Length; i++)
             {
                 if (allShops[i] != null && allShops[i].ShopId == shopId) return allShops[i];

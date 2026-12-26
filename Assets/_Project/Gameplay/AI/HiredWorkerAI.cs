@@ -54,9 +54,9 @@ namespace Cuidacoches.Gameplay.AI
         {
             if (!IsSkimFightActive || Record == null) return;
             IsSkimFightActive = false;
-            var runtime = EmpireRuntime.Instance != null ? EmpireRuntime.Instance : FindFirstObjectByType<EmpireRuntime>();
+            var runtime = EmpireRuntime.Instance != null ? EmpireRuntime.Instance : FindAnyObjectByType<EmpireRuntime>();
             WalletSystem wallet = null;
-            var bootstrap = FindFirstObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
+            var bootstrap = FindAnyObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
             if (bootstrap != null) wallet = bootstrap.Wallet;
             if (runtime != null) runtime.Supervision.RecoverSkimmedAfterFight(Record, wallet);
             else new WorkerSupervisionService().RecoverSkimmedAfterFight(Record, wallet);
@@ -151,7 +151,7 @@ namespace Cuidacoches.Gameplay.AI
         private StreetZone ResolveZone()
         {
             if (Record == null || string.IsNullOrEmpty(Record.AssignedZoneId)) return null;
-            var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            var zones = FindObjectsByType<StreetZone>();
             for (int i = 0; i < zones.Length; i++)
             {
                 if (zones[i] != null && zones[i].ZoneId == Record.AssignedZoneId)
@@ -174,13 +174,13 @@ namespace Cuidacoches.Gameplay.AI
             var zone = AssignedZone;
             if (zone == null) return;
 
-            if (_theftSystem == null) _theftSystem = FindFirstObjectByType<CarTheftDefenseSystem>();
+            if (_theftSystem == null) _theftSystem = FindAnyObjectByType<CarTheftDefenseSystem>();
             if (_theftSystem != null) _theftSystem.InterruptEarliestByWorkerInZone(zone.ZoneId);
 
             _serviceScanTimer -= Time.deltaTime;
             if (_serviceScanTimer > 0f) return;
             _serviceScanTimer = 0.5f;
-            var cars = FindObjectsByType<CarAIController>(FindObjectsSortMode.None);
+            var cars = FindObjectsByType<CarAIController>();
             for (int i = 0; i < cars.Length; i++)
             {
                 var car = cars[i];

@@ -11,6 +11,7 @@ namespace Cuidacoches.Gameplay.World
     /// Pure territory ownership rules: cash purchases (remembered so later invasion losses are
     /// reclaimed by fighting for free) and violent leader-KO conquest.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class ZoneAcquisitionService
     {
         private readonly HashSet<string> _purchasedZoneIds = new HashSet<string>();

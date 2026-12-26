@@ -22,7 +22,7 @@ namespace Cuidacoches.UI
 
         private void Start()
         {
-            if (controller == null) controller = FindFirstObjectByType<GodModeController>();
+            if (controller == null) controller = FindAnyObjectByType<GodModeController>();
             if (pausePanelRoot == null)
             {
                 var found = GameObject.Find("PausePanel");
@@ -96,8 +96,8 @@ namespace Cuidacoches.UI
                 "GodModeEntryButton",
                 "MODO DIOS",
                 center, center, center,
-                new Vector2(0f, -64f),
-                new Vector2(200f, 40f),
+                new Vector2(0f, -226f),
+                new Vector2(200f, 38f),
                 font,
                 () => controller?.ToggleGodMode());
 

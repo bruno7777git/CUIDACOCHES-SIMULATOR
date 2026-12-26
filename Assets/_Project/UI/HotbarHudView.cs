@@ -32,6 +32,7 @@ namespace Cuidacoches.UI
         private InventoryBag _bag;
         private PlayerEquipmentState _equipment;
         private LocaleService _locale;
+        private float _selectedNameFadeTimer;
 
         public bool IsBuilt => _built;
         public Text SelectedNameText => _selectedNameText;
@@ -92,6 +93,18 @@ namespace Cuidacoches.UI
             RefreshBadges();
         }
 
+        private void Update()
+        {
+            if (_selectedNameText == null || _selectedNameFadeTimer <= 0f) return;
+            _selectedNameFadeTimer -= Time.deltaTime;
+            if (_selectedNameFadeTimer <= 0.5f)
+            {
+                var c = _selectedNameText.color;
+                c.a = Mathf.Clamp01(_selectedNameFadeTimer / 0.5f);
+                _selectedNameText.color = c;
+            }
+        }
+
         private void RefreshSelectedName()
         {
             if (_selectedNameText == null) return;
@@ -109,6 +122,10 @@ namespace Cuidacoches.UI
             _selectedNameText.text = item != null
                 ? $"{ShortName(item)} x{count}"
                 : Loc("inventory_empty");
+            var c = _selectedNameText.color;
+            c.a = 1f;
+            _selectedNameText.color = c;
+            _selectedNameFadeTimer = 2.5f;
         }
 
         private void RefreshBadges()
@@ -247,6 +264,7 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
             EventBus.Subscribe<HotbarSelectionChangedEvent>(HandleHotbarSelectionChanged);
             EventBus.Subscribe<EquipmentChangedEvent>(HandleEquipmentChanged);
+            if (CoreServices.LocaleService != null) CoreServices.LocaleService.OnLocaleChanged += HandleLocaleChanged;
         }
 
         private void Unsubscribe()
@@ -256,7 +274,10 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
             EventBus.Unsubscribe<HotbarSelectionChangedEvent>(HandleHotbarSelectionChanged);
             EventBus.Unsubscribe<EquipmentChangedEvent>(HandleEquipmentChanged);
+            if (CoreServices.LocaleService != null) CoreServices.LocaleService.OnLocaleChanged -= HandleLocaleChanged;
         }
+
+        private void HandleLocaleChanged(string _) => Refresh(_bag, _equipment);
 
         private void HandleInventoryChanged(InventoryChangedEvent evt) => Refresh(_bag, _equipment);
         private void HandleHotbarSelectionChanged(HotbarSelectionChangedEvent evt) => Refresh(_bag, _equipment);

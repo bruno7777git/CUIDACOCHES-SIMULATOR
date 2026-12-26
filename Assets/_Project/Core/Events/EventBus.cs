@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace Cuidacoches.Core.Events
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class EventBus
     {
         private static readonly Dictionary<Type, List<Delegate>> Subscribers = new Dictionary<Type, List<Delegate>>();

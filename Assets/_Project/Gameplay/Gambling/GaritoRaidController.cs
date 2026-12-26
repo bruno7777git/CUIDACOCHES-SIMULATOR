@@ -115,7 +115,7 @@ namespace Cuidacoches.Gameplay.Gambling
         private int ResolveWantedStars()
         {
             if (WantedStarsProvider != null) return WantedStarsProvider();
-            var witnessSystem = FindFirstObjectByType<CrimeWitnessSystem>();
+            var witnessSystem = FindAnyObjectByType<CrimeWitnessSystem>();
             return witnessSystem != null && witnessSystem.Router != null
                 ? witnessSystem.Router.RecognitionState.WantedStars
                 : 0;

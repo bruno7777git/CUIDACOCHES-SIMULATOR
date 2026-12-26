@@ -57,7 +57,7 @@ namespace Cuidacoches.Gameplay.AI
         private EmpireRuntime ResolveRuntime()
         {
             if (_runtime != null) return _runtime;
-            _runtime = EmpireRuntime.Instance != null ? EmpireRuntime.Instance : FindFirstObjectByType<EmpireRuntime>();
+            _runtime = EmpireRuntime.Instance != null ? EmpireRuntime.Instance : FindAnyObjectByType<EmpireRuntime>();
             return _runtime;
         }
 
@@ -97,7 +97,7 @@ namespace Cuidacoches.Gameplay.AI
 
         private StreetZone FindAssignableZone()
         {
-            var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            var zones = FindObjectsByType<StreetZone>();
             StreetZone best = null;
             float bestDistance = float.MaxValue;
             for (int i = 0; i < zones.Length; i++)

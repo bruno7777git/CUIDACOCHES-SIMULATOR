@@ -85,7 +85,7 @@ namespace Cuidacoches.Gameplay.World
             {
                 var ko = survivalRuntime != null
                     ? survivalRuntime.GetComponent<Cuidacoches.Gameplay.Combat.PlayerKoHandler>()
-                    : FindFirstObjectByType<Cuidacoches.Gameplay.Combat.PlayerKoHandler>();
+                    : FindAnyObjectByType<Cuidacoches.Gameplay.Combat.PlayerKoHandler>();
                 if (ko != null && !ko.IsInvulnerable)
                 {
                     ko.TriggerEnvironmentalKo("LateNightExhaustion");
@@ -154,7 +154,7 @@ namespace Cuidacoches.Gameplay.World
 
         private void UpdateShops(bool reopen)
         {
-            var shops = FindObjectsByType<ShopInteractable>(FindObjectsSortMode.None);
+            var shops = FindObjectsByType<ShopInteractable>();
             for (int i = 0; i < shops.Length; i++)
             {
                 if (shops[i] == null) continue;

@@ -15,6 +15,7 @@ namespace Cuidacoches.Gameplay.Prison
     /// Reemplaza la multa instantanea de V1: suspende CityWorldRoot, pausa la simulacion
     /// remota de empleados, carga Prison_01 aditivamente y restaura la ciudad al salir.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class PrisonSceneJailHandler : IJailFlowHandler
     {
         public const string PrisonSceneName = "Prison_01";

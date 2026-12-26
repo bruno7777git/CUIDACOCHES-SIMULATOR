@@ -96,7 +96,7 @@ namespace Cuidacoches.UI
 
         private void Update()
         {
-            if (minigame == null) minigame = FindFirstObjectByType<SimpleLockpickMinigame>();
+            if (minigame == null) minigame = FindAnyObjectByType<SimpleLockpickMinigame>();
             bool active = minigame != null && minigame.IsActive && minigame.Logic != null;
             if (_panel != null && _panel.gameObject.activeSelf != active) _panel.gameObject.SetActive(active);
             if (!active) return;

@@ -106,8 +106,8 @@ namespace Cuidacoches.Gameplay.Parking
             float startRearMeters = car.CurbPositionMeters - halfLen;
             float obstacleRearMeters = car.AssignedSpot.RearLimitMeters;
 
-            if (_weatherSystem == null) _weatherSystem = FindFirstObjectByType<WeatherSystem>();
-            var timeSystem = FindFirstObjectByType<TimeOfDaySystem>();
+            if (_weatherSystem == null) _weatherSystem = FindAnyObjectByType<WeatherSystem>();
+            var timeSystem = FindAnyObjectByType<TimeOfDaySystem>();
             var survival = GetComponent<Cuidacoches.Gameplay.Survival.SurvivalRuntime>();
             bool isNight = timeSystem != null && timeSystem.Clock != null && timeSystem.Clock.CurrentBlock == TimeBlock.Night;
             bool hasFlashlight = survival != null && survival.Equipment != null && survival.Equipment.IsGearEquipped(GearSlot.Flashlight);

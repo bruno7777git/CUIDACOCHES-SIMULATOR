@@ -57,10 +57,10 @@ namespace Cuidacoches.UI
 
         private void ResolveDependencies()
         {
-            if (_runtime == null) _runtime = EmpireRuntime.Instance != null ? EmpireRuntime.Instance : FindFirstObjectByType<EmpireRuntime>();
+            if (_runtime == null) _runtime = EmpireRuntime.Instance != null ? EmpireRuntime.Instance : FindAnyObjectByType<EmpireRuntime>();
             if (_wallet == null)
             {
-                var bootstrap = FindFirstObjectByType<GameBootstrap>();
+                var bootstrap = FindAnyObjectByType<GameBootstrap>();
                 if (bootstrap != null) _wallet = bootstrap.Wallet;
             }
             if (_service == null) _service = _runtime != null ? _runtime.Supervision : new WorkerSupervisionService();
@@ -84,7 +84,7 @@ namespace Cuidacoches.UI
             _workerAi = workerAi;
             ResolveDependencies();
             _isOpen = true;
-            if (Application.isPlaying && _fps == null) _fps = FindFirstObjectByType<Cuidacoches.Gameplay.Player.FirstPersonController>();
+            if (Application.isPlaying && _fps == null) _fps = FindAnyObjectByType<Cuidacoches.Gameplay.Player.FirstPersonController>();
             if (_fps != null)
             {
                 _savedMovementLocked = _fps.IsMovementLocked;
@@ -245,9 +245,9 @@ namespace Cuidacoches.UI
 
         public static WorkerSupervisionPanelUI CreateRuntimeInstance()
         {
-            var existing = FindFirstObjectByType<WorkerSupervisionPanelUI>();
+            var existing = FindAnyObjectByType<WorkerSupervisionPanelUI>();
             if (existing != null) return existing;
-            var canvas = FindFirstObjectByType<Canvas>();
+            var canvas = FindAnyObjectByType<Canvas>();
             var go = new GameObject("WorkerSupervisionPanelUI", typeof(RectTransform));
             if (canvas != null)
             {

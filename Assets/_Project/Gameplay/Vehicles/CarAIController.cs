@@ -181,7 +181,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             _stayTimer = 0f;
 
             float simulatedGap = _assignedSpot.ClearanceMeters < 0.5f ? 0.25f : 0.60f;
-            var playerSurvival = FindFirstObjectByType<Cuidacoches.Gameplay.Survival.SurvivalRuntime>();
+            var playerSurvival = FindAnyObjectByType<Cuidacoches.Gameplay.Survival.SurvivalRuntime>();
             bool playerHasVest = playerSurvival != null && playerSurvival.Equipment != null && playerSurvival.Equipment.IsGearEquipped(GearSlot.Vest);
             var rawEval = ParkingEvaluator.Evaluate(
                 gapMeters: simulatedGap,

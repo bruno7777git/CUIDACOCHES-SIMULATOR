@@ -14,6 +14,7 @@ namespace Cuidacoches.Gameplay.Empire
     /// Nucleo runtime del imperio de empleados: mantiene roster, simulador remoto, servicio de
     /// supervision y sincroniza la presencia fisica de empleados en barrios activos (<= 95 m).
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class EmpireRuntime : MonoBehaviour
     {
         [SerializeField] private StreetZone[] zones;
@@ -101,7 +102,7 @@ namespace Cuidacoches.Gameplay.Empire
         private void Start()
         {
             WireSceneReferences();
-            var scheduler = FindFirstObjectByType<TerritoryInvasionScheduler>();
+            var scheduler = FindAnyObjectByType<TerritoryInvasionScheduler>();
             if (scheduler != null) scheduler.SetRoster(_roster);
         }
 
@@ -119,14 +120,14 @@ namespace Cuidacoches.Gameplay.Empire
         {
             if (zones == null || zones.Length == 0)
             {
-                zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+                zones = FindObjectsByType<StreetZone>();
             }
             if (player == null)
             {
                 var playerObject = GameObject.FindGameObjectWithTag("Player");
                 if (playerObject != null) player = playerObject.transform;
             }
-            if (_timeOfDay == null) _timeOfDay = FindFirstObjectByType<TimeOfDaySystem>();
+            if (_timeOfDay == null) _timeOfDay = FindAnyObjectByType<TimeOfDaySystem>();
         }
 
         private void RebuildSimulator()
@@ -150,7 +151,7 @@ namespace Cuidacoches.Gameplay.Empire
         {
             var clock = _timeOfDay != null ? _timeOfDay.Clock : null;
             if (clock != null) return clock.DayNumber;
-            var survival = FindFirstObjectByType<SurvivalRuntime>();
+            var survival = FindAnyObjectByType<SurvivalRuntime>();
             return survival != null ? survival.CurrentDay : 1;
         }
 

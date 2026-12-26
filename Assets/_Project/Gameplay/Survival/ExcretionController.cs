@@ -185,7 +185,7 @@ namespace Cuidacoches.Gameplay.Survival
 
         private bool IsInPublicView()
         {
-            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
             if (witnessSystem != null && witnessSystem.Router != null)
             {
                 return witnessSystem.Router.AnyWitnessCanSee(transform.position, publicDetectionRadius);

@@ -117,6 +117,14 @@ namespace Cuidacoches.Gameplay.Player
             _pauseSuppressed = suppressed;
         }
 
+        public void ResumeFromPause()
+        {
+            if (!_isPaused) return;
+            _isPaused = false;
+            ApplyCursorState();
+            EventBus.Publish(new PauseToggledEvent(false));
+        }
+
         public void SetSpeedMultiplier(float multiplier)
         {
             _speedMultiplier = Mathf.Clamp(multiplier, 0.35f, 2.0f);

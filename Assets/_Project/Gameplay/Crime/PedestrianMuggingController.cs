@@ -158,7 +158,7 @@ namespace Cuidacoches.Gameplay.Crime
         private string ResolveNeighborhood(PedestrianAI target)
         {
             if (_hasExplicitNeighborhood) return neighborhoodId;
-            var zones = FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            var zones = FindObjectsByType<StreetZone>();
             Vector3 origin = target != null ? target.transform.position : transform.position;
             StreetZone nearest = null;
             float best = float.MaxValue;
@@ -195,14 +195,14 @@ namespace Cuidacoches.Gameplay.Crime
         private WalletSystem ResolveWallet()
         {
             if (_wallet != null) return _wallet;
-            if (_bootstrap == null) _bootstrap = FindFirstObjectByType<GameBootstrap>();
+            if (_bootstrap == null) _bootstrap = FindAnyObjectByType<GameBootstrap>();
             if (_bootstrap != null) _wallet = _bootstrap.Wallet;
             return _wallet;
         }
 
         private ItemSO ResolveCatalogItem(string itemId)
         {
-            if (_bootstrap == null) _bootstrap = FindFirstObjectByType<GameBootstrap>();
+            if (_bootstrap == null) _bootstrap = FindAnyObjectByType<GameBootstrap>();
             return _bootstrap != null ? _bootstrap.ResolveCatalogItem(itemId) : null;
         }
     }

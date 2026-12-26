@@ -220,7 +220,7 @@ namespace Cuidacoches.Gameplay.Combat
             if (activeThief != null && (activeThief.IsDefenseTarget || activeThief.IsActivelyRobbing)) legitimateDefense = true;
             if (!legitimateDefense)
             {
-                var defenseSystem = FindFirstObjectByType<CarTheftDefenseSystem>();
+                var defenseSystem = FindAnyObjectByType<CarTheftDefenseSystem>();
                 var brain = target.GetComponent<NpcBrain>();
                 if (defenseSystem != null && defenseSystem.IsLegitimateDefenseTarget(brain)) legitimateDefense = true;
             }

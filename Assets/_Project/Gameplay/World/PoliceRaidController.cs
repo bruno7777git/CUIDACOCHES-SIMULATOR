@@ -68,7 +68,7 @@ namespace Cuidacoches.Gameplay.World
         {
             if (_spawned.Count > 0) return _spawned.Count;
             Vector3 basePos = spawnPoint != null ? spawnPoint.position : transform.position;
-            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
             float visMult = WeatherSystem.Instance != null && WeatherSystem.Instance.State != null
                 ? WeatherSystem.Instance.State.GetNpcVisionMultiplier()
                 : 1f;
@@ -105,7 +105,7 @@ namespace Cuidacoches.Gameplay.World
 
         public void Despawn()
         {
-            var witnessSystem = FindFirstObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
             for (int i = _spawned.Count - 1; i >= 0; i--)
             {
                 var go = _spawned[i];

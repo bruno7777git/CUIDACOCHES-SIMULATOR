@@ -12,6 +12,7 @@ namespace Cuidacoches.Gameplay.Progression
         public bool DisablesTent;
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class StartingTraitApplier
     {
         private static readonly System.Collections.Generic.HashSet<int> AppliedRuntimeIds = new System.Collections.Generic.HashSet<int>();

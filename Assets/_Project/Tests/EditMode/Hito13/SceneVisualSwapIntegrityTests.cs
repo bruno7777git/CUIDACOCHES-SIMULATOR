@@ -15,10 +15,10 @@ namespace Cuidacoches.Tests.EditMode.Hito13
             Assert.IsTrue(scene.IsValid(), "Neighborhood_01.unity failed to open.");
 
             // Verify key gameplay interactables and radios remain intact
-            var shops = Object.FindObjectsByType<ShopInteractable>(FindObjectsSortMode.None);
+            var shops = Object.FindObjectsByType<ShopInteractable>();
             Assert.GreaterOrEqual(shops.Length, 3, "Expected at least 3 ShopInteractable (Almacen, Feria, Contacto) intact.");
 
-            var radios = Object.FindObjectsByType<DiegeticRadio>(FindObjectsSortMode.None);
+            var radios = Object.FindObjectsByType<DiegeticRadio>();
             Assert.GreaterOrEqual(radios.Length, 2, "Expected at least 2 DiegeticRadio intact.");
 
             // Verify 3D visual container exists and populated with low-poly building prefabs

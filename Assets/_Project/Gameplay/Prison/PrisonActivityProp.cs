@@ -33,7 +33,7 @@ namespace Cuidacoches.Gameplay.Prison
             if (!handler.Session.TryPerformActivity(activityId, reductionSeconds, xpReward, out _)) return;
             if (xpReward > 0)
             {
-                var progression = FindFirstObjectByType<ProgressionRuntime>();
+                var progression = FindAnyObjectByType<ProgressionRuntime>();
                 if (progression != null) progression.AwardXp(xpReward);
             }
         }

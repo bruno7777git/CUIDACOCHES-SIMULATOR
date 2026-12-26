@@ -8,6 +8,7 @@ using Cuidacoches.Gameplay.Economy;
 
 namespace Cuidacoches.Gameplay.World
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class CityEventSystem : MonoBehaviour
     {
         public const float EmergentIntervalGameHours = 1f;
@@ -49,7 +50,7 @@ namespace Cuidacoches.Gameplay.World
         {
             Instance = this;
             EnsureScheduler();
-            if (timeOfDaySystem == null) timeOfDaySystem = FindFirstObjectByType<TimeOfDaySystem>();
+            if (timeOfDaySystem == null) timeOfDaySystem = FindAnyObjectByType<TimeOfDaySystem>();
         }
 
         private void OnDestroy()
@@ -269,7 +270,7 @@ namespace Cuidacoches.Gameplay.World
             {
                 if (_wallet == null)
                 {
-                    var bootstrap = FindFirstObjectByType<GameBootstrap>();
+                    var bootstrap = FindAnyObjectByType<GameBootstrap>();
                     if (bootstrap != null) _wallet = bootstrap.Wallet;
                 }
                 if (_wallet != null) _wallet.AddMoney(resolution.CashGained, TransactionSource.CombatLoot);

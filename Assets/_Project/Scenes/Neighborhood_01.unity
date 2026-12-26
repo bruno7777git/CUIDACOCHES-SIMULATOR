@@ -17475,6 +17475,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 111b9ca4729999a4dbbeced5e60da344, type: 2}
   startingTrait: 0
   startingCash: 0
+  autoLoadOnStart: 1
 --- !u!4 &734628110
 Transform:
   m_ObjectHideFlags: 0
@@ -39061,6 +39062,7 @@ GameObject:
   - component: {fileID: 1685377705}
   - component: {fileID: 1685377706}
   - component: {fileID: 1685377707}
+  - component: {fileID: 1685377708}
   m_Layer: 0
   m_Name: MinimalHudCanvas
   m_TagString: Untagged
@@ -39272,6 +39274,20 @@ MonoBehaviour:
   inventoryPanelUI: {fileID: 1347407758}
   shopPanelUI: {fileID: 1881683933}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+--- !u!114 &1685377708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1685377698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da239baf50cf29546bcf163033b5ac09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cuidacoches.UI::Cuidacoches.UI.PauseMenuUI
+  pausePanelRoot: {fileID: 215130675}
+  uiFont: {fileID: 0}
 --- !u!1 &1685720544
 GameObject:
   m_ObjectHideFlags: 0

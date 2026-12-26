@@ -7,6 +7,7 @@ using Cuidacoches.Gameplay.Survival;
 
 namespace Cuidacoches.Gameplay.World
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class WeatherSystem : MonoBehaviour
     {
         [SerializeField] private WeatherProfileSO[] profiles;
@@ -74,9 +75,9 @@ namespace Cuidacoches.Gameplay.World
 
         private void CacheReferences()
         {
-            if (survivalRuntime == null) survivalRuntime = FindFirstObjectByType<SurvivalRuntime>();
-            if (excretionController == null) excretionController = FindFirstObjectByType<ExcretionController>();
-            if (_sensors == null) _sensors = FindObjectsByType<PerceptionSensor>(FindObjectsSortMode.None);
+            if (survivalRuntime == null) survivalRuntime = FindAnyObjectByType<SurvivalRuntime>();
+            if (excretionController == null) excretionController = FindAnyObjectByType<ExcretionController>();
+            if (_sensors == null) _sensors = FindObjectsByType<PerceptionSensor>();
         }
 
         private void SubscribeEvents()
@@ -135,7 +136,7 @@ namespace Cuidacoches.Gameplay.World
                     State.GetEnergyDrainMultiplier(hasCoat || hasColdResist));
             }
 
-            if (_sensors == null) _sensors = FindObjectsByType<PerceptionSensor>(FindObjectsSortMode.None);
+            if (_sensors == null) _sensors = FindObjectsByType<PerceptionSensor>();
             float visionMult = State.GetNpcVisionMultiplier();
             for (int i = 0; i < _sensors.Length; i++)
             {

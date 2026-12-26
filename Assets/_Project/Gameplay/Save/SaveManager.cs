@@ -58,6 +58,22 @@ namespace Cuidacoches.Gameplay.Save
             }
         }
 
+        public bool DeleteSave()
+        {
+            try
+            {
+                if (File.Exists(FilePath)) File.Delete(FilePath);
+                if (File.Exists(FilePath + ".tmp")) File.Delete(FilePath + ".tmp");
+                if (File.Exists(FilePath + ".bak")) File.Delete(FilePath + ".bak");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[SaveManager] Failed to delete save '{FilePath}': {ex.Message}");
+                return false;
+            }
+        }
+
         public bool TryLoad(out GameSaveData data)
         {
             data = null;

@@ -89,11 +89,11 @@ namespace Cuidacoches.UI
 
         private void ResolveDependencies()
         {
-            if (_fps == null) _fps = playerController != null ? playerController : FindFirstObjectByType<FirstPersonController>();
-            if (_raid == null) _raid = raidController != null ? raidController : FindFirstObjectByType<GaritoRaidController>();
+            if (_fps == null) _fps = playerController != null ? playerController : FindAnyObjectByType<FirstPersonController>();
+            if (_raid == null) _raid = raidController != null ? raidController : FindAnyObjectByType<GaritoRaidController>();
             if (_wallet == null)
             {
-                var bootstrap = FindFirstObjectByType<GameBootstrap>();
+                var bootstrap = FindAnyObjectByType<GameBootstrap>();
                 if (bootstrap != null) _wallet = bootstrap.Wallet;
             }
             SubscribeRaid();

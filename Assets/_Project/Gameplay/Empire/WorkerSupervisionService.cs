@@ -110,7 +110,7 @@ namespace Cuidacoches.Gameplay.Empire
         private static StreetZone FindZoneById(string zoneId)
         {
             if (string.IsNullOrEmpty(zoneId)) return null;
-            var zones = UnityEngine.Object.FindObjectsByType<StreetZone>(FindObjectsSortMode.None);
+            var zones = UnityEngine.Object.FindObjectsByType<StreetZone>();
             for (int i = 0; i < zones.Length; i++)
             {
                 if (zones[i] != null && zones[i].ZoneId == zoneId) return zones[i];

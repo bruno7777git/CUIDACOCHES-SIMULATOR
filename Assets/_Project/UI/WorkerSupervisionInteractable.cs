@@ -36,7 +36,7 @@ namespace Cuidacoches.UI
         {
             var target = ResolveWorker();
             if (target == null || target.Record == null) return;
-            var panel = FindFirstObjectByType<WorkerSupervisionPanelUI>();
+            var panel = FindAnyObjectByType<WorkerSupervisionPanelUI>();
             if (panel == null) panel = WorkerSupervisionPanelUI.CreateRuntimeInstance();
             if (panel != null) panel.Open(target.Record, target);
         }

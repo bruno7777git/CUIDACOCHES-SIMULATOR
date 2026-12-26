@@ -72,7 +72,7 @@ namespace Cuidacoches.Gameplay.AI
         private PlayerRecognitionState ResolveRecognition()
         {
             if (_recognition != null) return _recognition;
-            var system = FindFirstObjectByType<CrimeWitnessSystem>();
+            var system = FindAnyObjectByType<CrimeWitnessSystem>();
             if (system != null && system.Router != null) _recognition = system.Router.RecognitionState;
             return _recognition;
         }

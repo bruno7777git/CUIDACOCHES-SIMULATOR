@@ -2,6 +2,7 @@ using Cuidacoches.Core.Localization;
 
 namespace Cuidacoches.Core
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class CoreServices
     {
         public static LocaleService LocaleService { get; private set; }

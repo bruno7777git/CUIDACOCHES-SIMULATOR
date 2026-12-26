@@ -8,6 +8,7 @@ using Cuidacoches.Gameplay.Survival;
 
 namespace Cuidacoches.Gameplay.Progression
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class ProgressionRuntime : MonoBehaviour
     {
         [SerializeField] private ProgressionConfigSO config;
@@ -147,7 +148,7 @@ namespace Cuidacoches.Gameplay.Progression
             {
                 parkingDispatch.SetAutoParkUnlocked(SkillTree.Modifiers.AutoParkUnlocked);
             }
-            if (survivalRuntime == null) survivalRuntime = FindFirstObjectByType<SurvivalRuntime>();
+            if (survivalRuntime == null) survivalRuntime = FindAnyObjectByType<SurvivalRuntime>();
             if (survivalRuntime != null && survivalRuntime.Survival != null)
             {
                 float targetMax = 100f + StartingTraitApplier.AppliedMaxHealthBonus + SkillTree.Modifiers.MaxHealthBonus;
@@ -297,7 +298,7 @@ namespace Cuidacoches.Gameplay.Progression
         private void HandleSocialShare(SocialShareEvent evt)
         {
             EnsureMilestones();
-            var npcs = FindObjectsByType<Cuidacoches.Gameplay.AI.CuidacochesAI>(FindObjectsSortMode.None);
+            var npcs = FindObjectsByType<Cuidacoches.Gameplay.AI.CuidacochesAI>();
             int friendCount = 0;
             for (int i = 0; i < npcs.Length; i++)
             {

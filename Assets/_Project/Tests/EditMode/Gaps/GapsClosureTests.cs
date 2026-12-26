@@ -43,7 +43,7 @@ namespace Cuidacoches.Tests.EditMode.Gaps
             {
                 if (_cleanup[i] != null) Object.DestroyImmediate(_cleanup[i]);
             }
-            foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None).ToList())
+            foreach (var go in Object.FindObjectsByType<GameObject>().ToList())
             {
                 if (go.name.StartsWith("GC_") || go.name.StartsWith("Robber_") || go.name.StartsWith("Robbery_") || go.name.StartsWith("RaidPolice_"))
                     Object.DestroyImmediate(go);

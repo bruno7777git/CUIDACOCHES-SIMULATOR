@@ -8,6 +8,7 @@ namespace Cuidacoches.Core.Localization
         bool TryGetEntry(string localeCode, string tableName, string entryKey, out string value);
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class LocaleService
     {
         public const string DefaultLocaleCode = "es";

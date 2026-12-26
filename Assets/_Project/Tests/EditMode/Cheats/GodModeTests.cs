@@ -105,7 +105,7 @@ namespace Cuidacoches.Tests.EditMode.Cheats
         [TearDown]
         public void TearDown()
         {
-            foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None).ToList())
+            foreach (var go in Object.FindObjectsByType<GameObject>().ToList())
             {
                 if (go.name.StartsWith("GM_")) Object.DestroyImmediate(go);
             }

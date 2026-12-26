@@ -35,7 +35,7 @@ namespace Cuidacoches.Gameplay.World
             if (!CanInteract) return;
             if (_wallet == null)
             {
-                var bootstrap = FindFirstObjectByType<GameBootstrap>();
+                var bootstrap = FindAnyObjectByType<GameBootstrap>();
                 if (bootstrap != null) _wallet = bootstrap.Wallet;
             }
             bool ok = (_service ?? ZoneAcquisitionService.Shared).TryPurchaseZone(zone, _wallet);

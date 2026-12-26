@@ -111,7 +111,7 @@ namespace Cuidacoches.Gameplay.AI
             _targetCar = car;
             _targetZone = zone;
             if (system != null) _system = system;
-            if (_system == null) _system = FindFirstObjectByType<CarTheftDefenseSystem>();
+            if (_system == null) _system = FindAnyObjectByType<CarTheftDefenseSystem>();
 
             bool started;
             if (_system != null)

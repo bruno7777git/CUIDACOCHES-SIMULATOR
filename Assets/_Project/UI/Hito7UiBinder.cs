@@ -32,8 +32,8 @@ namespace Cuidacoches.UI
 
         public void Wire()
         {
-            var bootstrap = FindFirstObjectByType<GameBootstrap>();
-            var survival = FindFirstObjectByType<SurvivalRuntime>();
+            var bootstrap = FindAnyObjectByType<GameBootstrap>();
+            var survival = FindAnyObjectByType<SurvivalRuntime>();
             if (survival == null) return;
             survival.EnsureRuntimeInitialized();
 

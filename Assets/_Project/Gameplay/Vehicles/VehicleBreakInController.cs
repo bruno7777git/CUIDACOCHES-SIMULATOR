@@ -89,7 +89,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             if (firstPersonController == null) firstPersonController = GetComponent<FirstPersonController>();
             if (playerCamera == null) playerCamera = GetComponentInChildren<Camera>();
             if (_survival == null) _survival = GetComponent<SurvivalRuntime>();
-            if (_bootstrap == null) _bootstrap = FindFirstObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
+            if (_bootstrap == null) _bootstrap = FindAnyObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
         }
 
         private void BindInput()
@@ -242,7 +242,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private ItemSO ResolveCatalogItem(string itemId)
         {
-            if (_bootstrap == null) _bootstrap = FindFirstObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
+            if (_bootstrap == null) _bootstrap = FindAnyObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
             return _bootstrap != null ? _bootstrap.ResolveCatalogItem(itemId) : null;
         }
 
