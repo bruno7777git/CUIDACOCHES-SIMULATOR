@@ -278,6 +278,23 @@ namespace Cuidacoches.Gameplay.Parking
             return result;
         }
 
+        public bool CancelRecord(string carId)
+        {
+            int idx = FindRecordIndex(carId);
+            if (idx < 0) return false;
+
+            _records[idx].ActiveSawLogic = null;
+            _records.RemoveAt(idx);
+            return true;
+        }
+
+        public List<string> DrainPendingDroppedItemIds()
+        {
+            var drained = new List<string>(_pendingDroppedItemIds);
+            _pendingDroppedItemIds.Clear();
+            return drained;
+        }
+
         public void ClearResolved()
         {
             for (int i = _records.Count - 1; i >= 0; i--)

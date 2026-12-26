@@ -133,5 +133,59 @@ namespace Cuidacoches.Tests.EditMode.Track7
             EventBus.Publish(new ParkingCompletedEvent("z_hot", ParkingGrade.Good, 20, 10, isIllegalZone: true));
             Assert.AreEqual(1, _runtime.ClampState.ActiveWarningCount);
         }
+
+        [Test]
+        public void Runtime_OnDisable_UnsubscribesFromEvents()
+        {
+            _runtime.SetWorldContext(TimeBlock.Morning, isMatchDay: false, isPoliceRaidActive: false, isRaining: false);
+            _runtime.InspectorRollOverride = 0.01f;
+
+            _go.SetActive(false);
+            EventBus.Publish(new ParkingCompletedEvent("z1", ParkingGrade.Good, 20, 10, isIllegalZone: true));
+
+            Assert.AreEqual(0, _runtime.ClampState.ActiveWarningCount);
+            Assert.AreEqual(0, _wallet.Balance);
+        }
+
+        [Test]
+        public void Runtime_CancelClamp_RemovesRecordAndClearsSawLogic()
+        {
+            _runtime.TriggerWarningForTesting("car_cancel", "z1", Vector3.zero, 5f);
+            _runtime.TickSimulation(5f);
+            Assert.IsNotNull(_runtime.BeginSawClamp("car_cancel"));
+
+            Assert.IsTrue(_runtime.CancelClamp("car_cancel"));
+            Assert.IsNull(_runtime.ClampState.GetRecord("car_cancel"));
+            Assert.IsFalse(_runtime.CancelClamp("car_cancel"));
+        }
+
+        [Test]
+        public void Runtime_SawClampWithoutWitness_DoesNotEmitCrimeAndClearsResolvedRecord()
+        {
+            _witnessSystem.Router.RegisterWitness(new FakeWitness { CanSee = false });
+
+            var crimes = new List<CrimeCommittedEvent>();
+            var removed = new List<ClampRemovedEvent>();
+            EventBus.Subscribe<CrimeCommittedEvent>(e => crimes.Add(e));
+            EventBus.Subscribe<ClampRemovedEvent>(e => removed.Add(e));
+
+            _runtime.TriggerWarningForTesting("car_quiet", "z1", Vector3.zero, 5f);
+            _runtime.TickSimulation(5f);
+
+            var logic = _runtime.BeginSawClamp("car_quiet");
+            Assert.IsNotNull(logic);
+
+            float stepToCenter = 0.5f / logic.SpeedPerSec;
+            _runtime.TickSimulation(stepToCenter);
+            _runtime.StrikeSawClamp("car_quiet");
+            var strike2 = _runtime.StrikeSawClamp("car_quiet");
+
+            Assert.IsTrue(strike2.Success);
+            Assert.IsFalse(strike2.EmittedCrime);
+            Assert.AreEqual(0, crimes.Count);
+            Assert.AreEqual(1, removed.Count);
+            Assert.IsFalse(removed[0].WasWitnessed);
+            Assert.IsNull(_runtime.ClampState.GetRecord("car_quiet"));
+        }
     }
 }

@@ -50,22 +50,13 @@ namespace Cuidacoches.Gameplay.Jobs
         public void TriggerInitialRotation(int dayNumber, TimeBlock block)
         {
             EnsureInitialized();
-            var assigned = Board.RotateOnTimeBlock(dayNumber, block);
-            if (assigned.Count > 0)
-            {
-                EventBus.Publish(new PlaySfxEvent(SfxCueId.PhoneBuzz, transform.position, 0.7f));
-            }
+            Board.RotateOnTimeBlock(dayNumber, block);
         }
 
         public bool DebugForceAssign(string jobId, int dayNumber = 1, TimeBlock block = TimeBlock.Morning)
         {
             EnsureInitialized();
-            bool assigned = Board.ForceAssign(jobId, dayNumber, block);
-            if (assigned)
-            {
-                EventBus.Publish(new PlaySfxEvent(SfxCueId.PhoneBuzz, transform.position, 0.7f));
-            }
-            return assigned;
+            return Board.ForceAssign(jobId, dayNumber, block);
         }
 
         private void EnsureInitialized()
@@ -105,11 +96,7 @@ namespace Cuidacoches.Gameplay.Jobs
         private void HandleTimeBlockChanged(TimeBlockChangedEvent evt)
         {
             EnsureInitialized();
-            var assigned = Board.RotateOnTimeBlock(evt.DayNumber, evt.TimeBlock);
-            if (assigned.Count > 0)
-            {
-                EventBus.Publish(new PlaySfxEvent(SfxCueId.PhoneBuzz, transform.position, 0.7f));
-            }
+            Board.RotateOnTimeBlock(evt.DayNumber, evt.TimeBlock);
         }
 
         private void HandleParkingCompleted(ParkingCompletedEvent evt)
@@ -171,7 +158,6 @@ namespace Cuidacoches.Gameplay.Jobs
                     _progression.AwardXp(def.RewardXp);
                 }
             }
-            EventBus.Publish(new PlaySfxEvent(SfxCueId.PhoneBuzz, transform.position, 0.7f));
         }
     }
 }

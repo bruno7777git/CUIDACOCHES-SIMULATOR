@@ -59,6 +59,12 @@ namespace Cuidacoches.Gameplay.Crime
             }
         }
 
+        public void SetCurrentTime(int day, TimeBlock block)
+        {
+            _currentDay = day;
+            _currentBlock = block;
+        }
+
         public bool TryGetZoneProtectionCost(string zoneId, out int cost)
         {
             EnsureInitialized();
@@ -98,7 +104,7 @@ namespace Cuidacoches.Gameplay.Crime
             {
                 if (result.ProtectionGranted && !string.IsNullOrEmpty(zoneId))
                 {
-                    Ledger.GrantProtectionDirect(zoneId, 1, result.CashPaid);
+                    Ledger.GrantProtectionDirect(zoneId, 1, result.CashPaid + result.ItemValuePaid);
                 }
 
                 if (_witnessSystem != null && _witnessSystem.Router != null)
@@ -106,7 +112,7 @@ namespace Cuidacoches.Gameplay.Crime
                     _witnessSystem.Router.RecognitionState.DecayOnBlockOrSleep(wantedStars == 1 ? 1 : 2);
                 }
             }
-            else if (result.Outcome == BribeOutcome.RejectedHigherFine)
+            else if (result.Outcome == BribeOutcome.RejectedHigherFine && result.RequiredAmount > 0)
             {
                 RecentBribeAttempts++;
             }
@@ -179,7 +185,6 @@ namespace Cuidacoches.Gameplay.Crime
                 decision.TrustLevel,
                 decision.ViaProtectionLedger));
             EventBus.Publish(new PhoneMessageReceivedEvent("El Cabo Sosa", decision.MessageKey));
-            EventBus.Publish(new PlaySfxEvent(SfxCueId.PhoneBuzz, transform.position, 0.8f));
         }
     }
 }

@@ -12,6 +12,9 @@ namespace Cuidacoches.Tests.EditMode.Track7
         [SetUp]
         public void SetUp() => EventBus.ClearAll();
 
+        [TearDown]
+        public void TearDown() => EventBus.ClearAll();
+
         [Test]
         public void ContactTrustState_ClampsBetween0And100_AndMapsThresholds30_60_90()
         {

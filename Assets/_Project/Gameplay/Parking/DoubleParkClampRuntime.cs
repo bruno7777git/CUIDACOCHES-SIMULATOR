@@ -108,6 +108,12 @@ namespace Cuidacoches.Gameplay.Parking
             }
         }
 
+        public bool CancelClamp(string carId)
+        {
+            EnsureInitialized();
+            return ClampState.CancelRecord(carId);
+        }
+
         public ClampResolutionResult ResolveSweetTalk(string carId, int caboSosaTrust = 0, float rollOverride = -1f)
         {
             EnsureInitialized();
@@ -117,6 +123,7 @@ namespace Cuidacoches.Gameplay.Parking
             if (result.Success)
             {
                 EventBus.Publish(new ClampRemovedEvent(result.CarId, result.ZoneId, "SweetTalk", null, false));
+                ClampState.ClearResolved();
             }
             return result;
         }
@@ -128,6 +135,7 @@ namespace Cuidacoches.Gameplay.Parking
             if (result.Success)
             {
                 EventBus.Publish(new ClampRemovedEvent(result.CarId, result.ZoneId, "ValetReposition", null, false));
+                ClampState.ClearResolved();
             }
             return result;
         }
@@ -165,6 +173,11 @@ namespace Cuidacoches.Gameplay.Parking
                     "SawClamp",
                     result.DroppedItemId,
                     result.EmittedCrime));
+                ClampState.ClearResolved();
+            }
+            else if (result.TriggeredAlarm && rec != null)
+            {
+                EventBus.Publish(new PlaySfxEvent(SfxCueId.Scrape, rec.Position, 1f));
             }
             return result;
         }

@@ -81,6 +81,7 @@ namespace Cuidacoches.Gameplay.Jobs
             _lastRotationDay = dayNumber;
             _lastRotationBlock = block;
 
+            var expiredJobIds = new HashSet<string>();
             for (int i = _activeJobs.Count - 1; i >= 0; i--)
             {
                 var job = _activeJobs[i];
@@ -90,6 +91,10 @@ namespace Cuidacoches.Gameplay.Jobs
                     job.Status = StreetJobStatus.Expired;
                     _activeJobs.RemoveAt(i);
                     ExpiredCount++;
+                    if (job.Definition != null && !string.IsNullOrEmpty(job.Definition.JobId))
+                    {
+                        expiredJobIds.Add(job.Definition.JobId);
+                    }
                     EventBus.Publish(new StreetJobUpdatedEvent(
                         job.Definition.JobId,
                         job.Definition.ContactId,
@@ -101,7 +106,7 @@ namespace Cuidacoches.Gameplay.Jobs
 
             while (_activeJobs.Count < MaxActiveJobs)
             {
-                var candidate = PickNextCandidate();
+                var candidate = PickNextCandidate(expiredJobIds);
                 if (candidate == null) break;
 
                 var activeJob = new ActiveStreetJob(candidate, dayNumber, block);
@@ -219,7 +224,7 @@ namespace Cuidacoches.Gameplay.Jobs
             return completed;
         }
 
-        private StreetJobDefinition PickNextCandidate()
+        private StreetJobDefinition PickNextCandidate(HashSet<string> excludedJobIds = null)
         {
             var preferred = new List<StreetJobDefinition>();
             var fallback = new List<StreetJobDefinition>();
@@ -229,6 +234,7 @@ namespace Cuidacoches.Gameplay.Jobs
                 var def = _catalog[i];
                 if (def == null) continue;
                 if (IsJobActive(def.JobId)) continue;
+                if (excludedJobIds != null && excludedJobIds.Contains(def.JobId)) continue;
                 if (def.MinTrust > TrustState.GetTrust(def.ContactId)) continue;
 
                 if (IsContactActive(def.ContactId))

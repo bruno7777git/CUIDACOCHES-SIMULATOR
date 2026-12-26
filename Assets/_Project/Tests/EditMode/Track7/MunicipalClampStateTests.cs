@@ -178,5 +178,21 @@ namespace Cuidacoches.Tests.EditMode.Track7
             var retry = state.BeginSawClamp("car_1");
             Assert.IsNotNull(retry);
         }
+
+        [Test]
+        public void ClampState_DrainPendingDroppedItemIds_ReturnsAndClearsList()
+        {
+            var state = new MunicipalClampState();
+            state.StartWarning("car_p", "z1", Vector3.zero);
+            state.Tick(10f);
+            var logic = state.BeginSawClamp("car_p", pins: 1, greenZone: 0.9f, speed: 1f);
+            logic.Tick(0.5f);
+            Assert.IsTrue(state.ResolveSawClampStrike("car_p", hasWitness: false).Success);
+
+            var drained = state.DrainPendingDroppedItemIds();
+            Assert.AreEqual(1, drained.Count);
+            Assert.AreEqual(MunicipalClampState.ClampIronItemId, drained[0]);
+            Assert.AreEqual(0, state.PendingDroppedItemIds.Count);
+        }
     }
 }

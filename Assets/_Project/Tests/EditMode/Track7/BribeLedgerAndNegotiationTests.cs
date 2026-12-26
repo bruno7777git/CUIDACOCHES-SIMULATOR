@@ -167,5 +167,52 @@ namespace Cuidacoches.Tests.EditMode.Track7
             Assert.AreEqual(BribeOutcome.NoFunds, result.Outcome);
             Assert.AreEqual(20, wallet.Balance);
         }
+
+        [Test]
+        public void BribeNegotiation_OverpayCashOffered_DeductsActualCommittedCash()
+        {
+            var logic = new BribeNegotiationLogic();
+            var wallet = new WalletSystem(100);
+            var req = new BribeNegotiationRequest("z1", 1, cashOffered: 60, roll01Override: 0.1f);
+
+            var result = logic.Resolve(req, wallet);
+            Assert.AreEqual(BribeOutcome.Accepted, result.Outcome);
+            Assert.AreEqual(35, result.RequiredAmount);
+            Assert.AreEqual(60, result.CashPaid);
+            Assert.AreEqual(40, wallet.Balance);
+        }
+
+        [Test]
+        public void BribeNegotiation_ZeroValueItem_IsNotConsumed()
+        {
+            var zeroItem = ScriptableObject.CreateInstance<ItemSO>();
+            try
+            {
+                zeroItem.Id = "item_junk";
+                zeroItem.Price = 0;
+                zeroItem.SellValue = 0;
+                zeroItem.IsIllegal = false;
+                zeroItem.MaxStack = 5;
+
+                var logic = new BribeNegotiationLogic();
+                var wallet = new WalletSystem(100);
+                var bag = new InventoryBag(4);
+                bag.TryAdd(zeroItem, 1);
+
+                var req = new BribeNegotiationRequest("z1", 1, selectedInventorySlot: 0, itemQuantityToOffer: 1, roll01Override: 0.1f);
+                var result = logic.Resolve(req, wallet, bag);
+
+                Assert.AreEqual(BribeOutcome.Accepted, result.Outcome);
+                Assert.AreEqual(0, result.ItemsConsumed);
+                Assert.AreEqual(0, result.ItemValuePaid);
+                Assert.AreEqual(35, result.CashPaid);
+                Assert.AreEqual(65, wallet.Balance);
+                Assert.AreEqual(1, bag.GetCount("item_junk"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(zeroItem);
+            }
+        }
     }
 }

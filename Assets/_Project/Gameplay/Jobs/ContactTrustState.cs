@@ -83,6 +83,7 @@ namespace Cuidacoches.Gameplay.Jobs
 
         public void RestoreSnapshot(IReadOnlyDictionary<string, int> snapshot)
         {
+            _trustByContact.Clear();
             _trustByContact[ContactElNegro] = 0;
             _trustByContact[ContactLaBeba] = 0;
             _trustByContact[ContactCaboSosa] = 0;

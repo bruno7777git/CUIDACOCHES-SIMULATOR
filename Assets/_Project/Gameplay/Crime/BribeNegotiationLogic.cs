@@ -152,9 +152,12 @@ namespace Cuidacoches.Gameplay.Crime
                 if (slot != null && slot.Item != null && slot.Count > 0)
                 {
                     unitItemValue = EvaluateItemUnitValue(slot.Item);
-                    int requestedQty = request.ItemQuantityToOffer > 0 ? request.ItemQuantityToOffer : 1;
-                    itemOfferQty = Mathf.Min(requestedQty, slot.Count);
-                    itemOfferValue = unitItemValue * itemOfferQty;
+                    if (unitItemValue > 0)
+                    {
+                        int requestedQty = request.ItemQuantityToOffer > 0 ? request.ItemQuantityToOffer : 1;
+                        itemOfferQty = Mathf.Min(requestedQty, slot.Count);
+                        itemOfferValue = unitItemValue * itemOfferQty;
+                    }
                 }
             }
 
@@ -190,19 +193,27 @@ namespace Cuidacoches.Gameplay.Crime
             float roll = request.Roll01Override >= 0f ? request.Roll01Override : (float)_rng.NextDouble();
             if (roll < chance)
             {
+                int cashToPay = request.CashOffered > 0
+                    ? cashAvailable
+                    : Mathf.Max(0, required - itemOfferValue);
+                int cashPaid = 0;
+                if (cashToPay > 0)
+                {
+                    if (wallet == null || !wallet.TrySpend(cashToPay, TransactionSource.PoliceFine))
+                    {
+                        result.Outcome = BribeOutcome.NoFunds;
+                        result.AcceptanceChance = 0f;
+                        return result;
+                    }
+                    cashPaid = cashToPay;
+                }
+
                 int itemsConsumed = 0;
                 int itemValuePaid = 0;
-                if (itemOfferQty > 0 && inventory != null)
+                if (itemOfferQty > 0 && unitItemValue > 0 && inventory != null)
                 {
                     itemsConsumed = inventory.RemoveAtSlot(slotIndex, itemOfferQty);
                     itemValuePaid = itemsConsumed * unitItemValue;
-                }
-
-                int cashToPay = Mathf.Max(0, required - itemValuePaid);
-                int cashPaid = 0;
-                if (cashToPay > 0 && wallet != null && wallet.TrySpend(cashToPay, TransactionSource.PoliceFine))
-                {
-                    cashPaid = cashToPay;
                 }
 
                 result.Outcome = BribeOutcome.Accepted;
