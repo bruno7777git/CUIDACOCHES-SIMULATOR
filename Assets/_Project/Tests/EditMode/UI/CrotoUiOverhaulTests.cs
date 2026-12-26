@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
@@ -212,11 +213,12 @@ namespace Cuidacoches.Tests.EditMode.UI
             var stFill = new GameObject("StFill", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             stFill.transform.SetParent(stContainer.transform, false);
 
+            MinimalHudController hud = null;
             try
             {
-                var hud = root.AddComponent<MinimalHudController>();
+                hud = root.AddComponent<MinimalHudController>();
                 hud.BindCrotoVisuals(hpFill, stFill, null, null, null, null, null, null, null);
-                hud.SendMessage("OnEnable");
+                typeof(MinimalHudController).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(hud, null);
 
                 Assert.IsNotNull(hud.HpValueText);
                 Assert.IsNotNull(hud.StValueText);
@@ -246,6 +248,8 @@ namespace Cuidacoches.Tests.EditMode.UI
             }
             finally
             {
+                if (hud != null)
+                    typeof(MinimalHudController).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(hud, null);
                 Object.DestroyImmediate(root);
             }
         }
@@ -272,11 +276,12 @@ namespace Cuidacoches.Tests.EditMode.UI
             var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             fill.transform.SetParent(track.transform, false);
 
+            MinimalHudController hud = null;
             try
             {
-                var hud = root.AddComponent<MinimalHudController>();
+                hud = root.AddComponent<MinimalHudController>();
                 hud.BindCrotoVisuals(fill, null, null, null, null, null, null, null, null);
-                hud.SendMessage("OnEnable");
+                typeof(MinimalHudController).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(hud, null);
 
                 // Legacy Label hidden and bar straightened
                 Assert.IsFalse(legacyLabel.activeSelf, "Legacy Label should be hidden to avoid duplicate HP text");
@@ -316,6 +321,8 @@ namespace Cuidacoches.Tests.EditMode.UI
             }
             finally
             {
+                if (hud != null)
+                    typeof(MinimalHudController).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(hud, null);
                 Object.DestroyImmediate(root);
             }
         }
