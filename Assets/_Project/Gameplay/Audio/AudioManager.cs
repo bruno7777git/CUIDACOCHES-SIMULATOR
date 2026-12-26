@@ -10,6 +10,7 @@ namespace Cuidacoches.Gameplay.Audio
         private const int SampleRate = 22050;
 
         [SerializeField] private AudioSource sfxSource;
+        [SerializeField] private bool enableProceduralAudio = false;
         private AudioSource _sirenSource;
         private AudioSource _ambientSource;
         private AudioClip _dayAmbientClip;
@@ -28,7 +29,7 @@ namespace Cuidacoches.Gameplay.Audio
         {
             EnsureSource();
             SubscribeEvents();
-            if (Application.isPlaying) StartAmbience(TimeBlock.Morning);
+            if (Application.isPlaying && enableProceduralAudio) StartAmbience(TimeBlock.Morning);
         }
 
         private void OnEnable()
@@ -109,7 +110,7 @@ namespace Cuidacoches.Gameplay.Audio
             if (cueId == SfxCueId.None) return;
             LastPlayedCue = cueId;
             LastVolume = Mathf.Clamp01(volume);
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying || !enableProceduralAudio) return;
             EnsureSource();
             var clip = GetOrCreateClip(cueId);
             if (sfxSource != null && clip != null)
@@ -131,49 +132,66 @@ namespace Cuidacoches.Gameplay.Audio
             int sampleCount = Mathf.Max(1, Mathf.CeilToInt(def.DurationSeconds * SampleRate));
             var data = new float[sampleCount];
             uint seed = (uint)((int)cueId * 2654435761u + 17u);
+            float phase = 0f;
+            float lp1 = 0f;
+            float lp2 = 0f;
             for (int i = 0; i < sampleCount; i++)
             {
                 float t = i / (float)SampleRate;
-                float envelope = 1f - (i / (float)sampleCount);
+                float norm = i / (float)sampleCount;
+                float attack = Mathf.Clamp01(t * 70f);
+                float envelope = attack * (1f - norm);
                 float wave;
                 if (cueId == SfxCueId.CarHorn)
                 {
-                    // Bocina de auto bitonal (420 Hz + 525 Hz con armónicos suaves)
-                    float a = Mathf.Sin(2f * Mathf.PI * 420f * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * 840f * t);
-                    float b = Mathf.Sin(2f * Mathf.PI * 525f * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * 1050f * t);
-                    wave = Mathf.Clamp((a + b) * 0.45f, -1f, 1f);
+                    // Bocina de auto bitonal limpia (420 Hz + 525 Hz con armónicos suaves)
+                    float a = Mathf.Sin(2f * Mathf.PI * 420f * t) + 0.25f * Mathf.Sin(2f * Mathf.PI * 840f * t);
+                    float b = Mathf.Sin(2f * Mathf.PI * 525f * t) + 0.25f * Mathf.Sin(2f * Mathf.PI * 1050f * t);
+                    wave = Mathf.Clamp((a + b) * 0.42f, -1f, 1f);
                     envelope = Mathf.Clamp01(t * 28f) * Mathf.Clamp01((def.DurationSeconds - t) * 20f);
                 }
                 else if (cueId == SfxCueId.PoliceSiren)
                 {
-                    // Sirena policial oscilando entre 680 Hz y 1040 Hz
-                    float lfo = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * (t / def.DurationSeconds));
-                    float freq = Mathf.Lerp(680f, 1040f, lfo);
-                    wave = Mathf.Sin(2f * Mathf.PI * freq * t) * 0.7f + Mathf.Sin(4f * Mathf.PI * freq * t) * 0.25f;
-                    envelope = 1f;
+                    // Sirena policial limpia usando integración de fase (sin aliasing ni estática)
+                    float lfo = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * norm);
+                    float freq = Mathf.Lerp(640f, 960f, lfo);
+                    phase += 2f * Mathf.PI * freq / SampleRate;
+                    wave = Mathf.Sin(phase) * 0.78f + Mathf.Sin(phase * 2f) * 0.14f;
+                    envelope = Mathf.Clamp01(t * 16f) * Mathf.Clamp01((def.DurationSeconds - t) * 16f);
                 }
                 else if (cueId == SfxCueId.CashRegister)
                 {
                     float freq = t < def.DurationSeconds * 0.42f ? 1320f : 1760f;
-                    wave = Mathf.Sin(2f * Mathf.PI * freq * t) + 0.3f * Mathf.Sin(4f * Mathf.PI * freq * t);
+                    phase += 2f * Mathf.PI * freq / SampleRate;
+                    wave = Mathf.Sin(phase) * 0.8f + Mathf.Sin(phase * 2f) * 0.15f;
                 }
                 else if (cueId == SfxCueId.PhoneBuzz)
                 {
-                    float pulse = (t < 0.08f || (t > 0.11f && t < 0.19f)) ? 1f : 0f;
-                    wave = (Mathf.Sin(2f * Mathf.PI * 190f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * 380f * t)) * pulse;
+                    float p1 = t < 0.08f ? Mathf.Sin(Mathf.PI * (t / 0.08f)) : 0f;
+                    float p2 = (t > 0.11f && t < 0.19f) ? Mathf.Sin(Mathf.PI * ((t - 0.11f) / 0.08f)) : 0f;
+                    float pulse = p1 + p2;
+                    wave = (Mathf.Sin(2f * Mathf.PI * 170f * t) * 0.75f + Mathf.Sin(2f * Mathf.PI * 340f * t) * 0.25f) * pulse;
                     envelope = 1f;
                 }
                 else if (def.Noise)
                 {
+                    // Ruido filtrado pasa-bajos de 2 etapas para evitar estática áspera
                     seed = seed * 1664525u + 1013904223u;
                     float n = ((seed >> 8) & 0xFFFF) / 32767.5f - 1f;
-                    wave = n;
+                    float alpha = cueId == SfxCueId.CarCrash ? 0.06f : 0.14f;
+                    lp1 = Mathf.Lerp(lp1, n, alpha);
+                    lp2 = Mathf.Lerp(lp2, lp1, alpha);
+                    wave = lp2 * 2.2f;
+                    if (cueId == SfxCueId.CarCrash)
+                    {
+                        wave += Mathf.Sin(2f * Mathf.PI * 58f * t) * 0.6f;
+                    }
                 }
                 else
                 {
                     wave = Mathf.Sin(2f * Mathf.PI * def.FrequencyHz * t);
                 }
-                data[i] = wave * envelope * def.Volume * 0.5f;
+                data[i] = Mathf.Clamp(wave * envelope * def.Volume * 0.45f, -0.9f, 0.9f);
             }
             var clip = AudioClip.Create("sfx_" + cueId, sampleCount, 1, SampleRate, false);
             clip.SetData(data, 0);
@@ -184,7 +202,11 @@ namespace Cuidacoches.Gameplay.Audio
         public void SetPoliceSirenActive(bool active)
         {
             _sirenActive = active;
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying || !enableProceduralAudio)
+            {
+                if (_sirenSource != null && _sirenSource.isPlaying) _sirenSource.Stop();
+                return;
+            }
             if (_sirenSource == null)
             {
                 _sirenSource = gameObject.AddComponent<AudioSource>();
@@ -208,14 +230,18 @@ namespace Cuidacoches.Gameplay.Audio
         public void StartAmbience(TimeBlock block)
         {
             _ambientBlock = block;
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying || !enableProceduralAudio)
+            {
+                if (_ambientSource != null && _ambientSource.isPlaying) _ambientSource.Stop();
+                return;
+            }
             if (_ambientSource == null)
             {
                 _ambientSource = gameObject.AddComponent<AudioSource>();
                 _ambientSource.loop = true;
                 _ambientSource.playOnAwake = false;
                 _ambientSource.spatialBlend = 0f;
-                _ambientSource.volume = 0.10f;
+                _ambientSource.volume = 0.055f;
             }
             AudioClip clip = block == TimeBlock.Night ? GetOrCreateAmbientClip(isNight: true) : GetOrCreateAmbientClip(isNight: false);
             if (_ambientSource.clip != clip)
@@ -230,28 +256,35 @@ namespace Cuidacoches.Gameplay.Audio
             if (isNight && _nightAmbientClip != null) return _nightAmbientClip;
             if (!isNight && _dayAmbientClip != null) return _dayAmbientClip;
 
-            const float duration = 3.0f;
+            // Ambiente cálido sin ruido blanco ni estática: armónicos suaves con ciclos exactos para loop limpio
+            const float duration = 4.0f;
             int count = Mathf.CeilToInt(duration * SampleRate);
             var data = new float[count];
-            uint seed = isNight ? 987654321u : 123456789u;
-            float lp = 0f;
             for (int i = 0; i < count; i++)
             {
                 float t = i / (float)SampleRate;
-                seed = seed * 1664525u + 1013904223u;
-                float n = ((seed >> 8) & 0xFFFF) / 32767.5f - 1f;
-                lp = Mathf.Lerp(lp, n, isNight ? 0.04f : 0.08f);
-                float sample = lp * (isNight ? 0.14f : 0.20f);
+                float breath = 0.72f + 0.28f * Mathf.Sin(2f * Mathf.PI * 0.25f * t);
+                float sample;
                 if (isNight)
                 {
-                    // Grillo nocturno sutil en pulsos cortos
-                    float chirpGate = (t % 0.75f < 0.09f) ? Mathf.Sin(Mathf.PI * ((t % 0.75f) / 0.09f)) : 0f;
-                    sample += Mathf.Sin(2f * Mathf.PI * 3900f * t) * chirpGate * 0.06f;
+                    // Brisa nocturna ultra suave + grillo limpio en ráfagas suaves (sin estática)
+                    sample = (Mathf.Sin(2f * Mathf.PI * 55f * t) * 0.08f
+                            + Mathf.Sin(2f * Mathf.PI * 82.5f * t) * 0.04f) * breath;
+                    float cycle = t % 2.0f;
+                    if (cycle >= 0.40f && cycle < 0.58f)
+                    {
+                        float local = (cycle - 0.40f) / 0.18f;
+                        float env = Mathf.Sin(Mathf.PI * local);
+                        float trill = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 36f * cycle);
+                        sample += Mathf.Sin(2f * Mathf.PI * 3100f * t) * env * trill * 0.045f;
+                    }
                 }
                 else
                 {
-                    // Murmullo de tráfico urbano lejano
-                    sample += Mathf.Sin(2f * Mathf.PI * 72f * t) * 0.05f;
+                    // Murmullo lejano de ciudad (bajos armónicos muy suaves, cero hiss)
+                    sample = (Mathf.Sin(2f * Mathf.PI * 62f * t) * 0.11f
+                            + Mathf.Sin(2f * Mathf.PI * 93f * t) * 0.06f
+                            + Mathf.Sin(2f * Mathf.PI * 124f * t) * 0.03f) * breath;
                 }
                 data[i] = sample;
             }
