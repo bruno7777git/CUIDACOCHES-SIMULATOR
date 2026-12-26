@@ -15,5 +15,15 @@ MonoBehaviour:
   ShopId: feria
   Items:
   - {fileID: 11400000, guid: 38f7e567a8dfbfb49bd34eb39ca5953b, type: 2}
-  - {fileID: 11400000, guid: dddd8723ef60b2e4fbf184dcf4f25914, type: 2}
+  - {fileID: 11400000, guid: a131080487494a7449221b6ed25511ac, type: 2}
+  - {fileID: 11400000, guid: 256f453e7c4beef46bbbf35e487f9174, type: 2}
+  - {fileID: 11400000, guid: 981112c85e6580146b4bcb6182359165, type: 2}
+  - {fileID: 11400000, guid: 8cb2ee38c91171349aa532f1d59060f8, type: 2}
+  - {fileID: 11400000, guid: 39443317d8d008a4f9a4517d543bdb73, type: 2}
+  - {fileID: 11400000, guid: 9ad4ba966133d504fb2a215920328a63, type: 2}
+  - {fileID: 11400000, guid: 90f1ae0b01857a441ad35b8ad5261522, type: 2}
+  - {fileID: 11400000, guid: 9dfad9e07784702468097a299c947751, type: 2}
+  - {fileID: 11400000, guid: 268913c3a01af8f4ab659cb222b82117, type: 2}
   DirtyPriceMultiplier: 1.15
+  AcceptsStolenGoods: 0
+  SellPriceMultiplier: 1

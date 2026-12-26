@@ -620,9 +620,29 @@ namespace Cuidacoches.UI
             }
             catch
             {
-                // Localization tables unavailable; fall back to the stable id.
+                // Localization tables unavailable; fall back to human-readable label.
             }
-            return item.Id;
+            return FriendlyItemFallback(item.Id);
+        }
+
+        private static string FriendlyItemFallback(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return string.Empty;
+            var loc = CoreServices.LocaleService;
+            bool es = loc == null || string.IsNullOrEmpty(loc.CurrentLocaleCode) || !loc.CurrentLocaleCode.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+            switch (id)
+            {
+                case "reflective_vest": return es ? "Chaleco Reflectante (+20% propina)" : "Reflective Vest (+20% tips)";
+                case "flashlight": return es ? "Linterna de Mano" : "Handheld Flashlight";
+                case "cleaning_kit": return es ? "Trapo y Balde" : "Rag & Bucket Kit";
+                case "poncho": return es ? "Poncho Impermeable" : "Waterproof Poncho";
+                case "burner_phone": return es ? "Celular Liberado" : "Burner Phone";
+                case "tent_kit": return es ? "Carpa Plegable" : "Foldable Tent";
+                case "tent_extra_stash": return es ? "Mejora Carpa: Baúl +12 Slots" : "Tent Upgrade: +12 Stash Slots";
+                case "tent_padlock": return es ? "Mejora Carpa: Candado Reforzado" : "Tent Upgrade: Heavy Padlock";
+                case "tent_mattress": return es ? "Mejora Carpa: Colchón Térmico" : "Tent Upgrade: Thermal Mattress";
+                default: return id;
+            }
         }
     }
 }

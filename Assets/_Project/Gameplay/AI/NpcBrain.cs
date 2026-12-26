@@ -22,10 +22,43 @@ namespace Cuidacoches.Gameplay.AI
         public float MoveSpeed => archetype != null ? archetype.MoveSpeed : 3.2f;
         public bool HasPatrolPoints => patrolPoints != null && patrolPoints.Length > 0;
         public Transform[] PatrolPoints => patrolPoints;
+        public bool IsUsingNavMesh
+        {
+            get
+            {
+                EnsureNavAgent();
+                return _navAgent != null && _navAgent.enabled && _navAgent.isOnNavMesh;
+            }
+        }
 
         public void SetArchetype(NpcArchetypeSO arch) => archetype = arch;
         public void SetPatrolPoints(Transform[] points) => patrolPoints = points;
-        public void SetState(NpcBrainState state) => CurrentState = state;
+        public void SetState(NpcBrainState state)
+        {
+            CurrentState = state;
+            if (state == NpcBrainState.KnockedOut)
+            {
+                StopMovement();
+            }
+        }
+
+        public void StopMovement()
+        {
+            EnsureNavAgent();
+            if (_navAgent != null && _navAgent.enabled && _navAgent.isOnNavMesh)
+            {
+                _navAgent.isStopped = true;
+            }
+        }
+
+        private void EnsureNavAgent()
+        {
+            if (!_navAgentChecked)
+            {
+                _navAgentChecked = true;
+                _navAgent = GetComponent<NavMeshAgent>();
+            }
+        }
 
         public void MoveTowards(Vector3 target, float speedMultiplier, float deltaTime)
         {
@@ -33,13 +66,10 @@ namespace Cuidacoches.Gameplay.AI
             Vector3 delta = flatTarget - transform.position;
             if (delta.sqrMagnitude < 0.0001f || deltaTime <= 0f) return;
 
-            if (!_navAgentChecked)
-            {
-                _navAgentChecked = true;
-                _navAgent = GetComponent<NavMeshAgent>();
-            }
+            EnsureNavAgent();
             if (_navAgent != null && _navAgent.enabled && _navAgent.isOnNavMesh)
             {
+                _navAgent.isStopped = false;
                 _navAgent.speed = MoveSpeed * speedMultiplier;
                 _navAgent.SetDestination(flatTarget);
                 return;

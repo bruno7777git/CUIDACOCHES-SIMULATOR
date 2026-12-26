@@ -121,7 +121,29 @@ namespace Cuidacoches.Gameplay.Economy
                 if (finalPrice > 0) wallet.AddMoney(finalPrice, TransactionSource.ShopPurchase);
                 return false;
             }
+            ApplyImmediateProgressionPurchase(item);
             return true;
+        }
+
+        private void ApplyImmediateProgressionPurchase(ItemSO item)
+        {
+            if (item == null || string.IsNullOrEmpty(item.Id)) return;
+            var boot = FindAnyObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
+            if (boot != null && boot.TentStash != null && boot.TentStash.ApplyUpgrade(item.Id))
+            {
+                return;
+            }
+            if (item.Id == "tent_kit")
+            {
+                var spots = FindObjectsByType<Cuidacoches.Gameplay.Camp.SleepSpotInteractable>();
+                for (int i = 0; i < spots.Length; i++)
+                {
+                    if (spots[i] != null && !spots[i].IsCardboardFallback)
+                    {
+                        spots[i].SetTentState(TentState.Pitched);
+                    }
+                }
+            }
         }
 
         public bool TrySellAtSlot(int slotIndex, int quantity, WalletSystem wallet, InventoryBag bag)

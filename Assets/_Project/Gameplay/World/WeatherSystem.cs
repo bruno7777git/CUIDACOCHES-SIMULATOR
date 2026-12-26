@@ -124,7 +124,7 @@ namespace Cuidacoches.Gameplay.World
             EnsureState();
             bool hasCoat = survivalRuntime != null
                 && survivalRuntime.Inventory != null
-                && survivalRuntime.Inventory.GetCount("coat") > 0;
+                && (survivalRuntime.Inventory.GetCount("coat") > 0 || survivalRuntime.Inventory.GetCount("poncho") > 0);
             bool hasColdResist = survivalRuntime != null
                 && survivalRuntime.Effects != null
                 && survivalRuntime.Effects.ColdResist >= 0.5f;

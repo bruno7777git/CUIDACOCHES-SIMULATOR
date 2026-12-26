@@ -46,6 +46,18 @@ namespace Cuidacoches.Gameplay.Audio
             if (evt is LevelUpEvent) return SfxCueId.LevelUp;
             if (evt is SkillUnlockedEvent) return SfxCueId.LevelUp;
             if (evt is MilestoneCompletedEvent) return SfxCueId.LevelUp;
+            if (evt is MoneyChangedEvent money)
+            {
+                if (money.Delta >= 50) return SfxCueId.CashRegister;
+                if (money.Delta > 0) return SfxCueId.Coin;
+                return SfxCueId.None;
+            }
+            if (evt is ItemSoldEvent) return SfxCueId.CashRegister;
+            if (evt is DriverBarkEvent bark && !string.IsNullOrEmpty(bark.EntryKey))
+            {
+                if (bark.EntryKey.Contains("horn") || bark.EntryKey.Contains("impatient") || bark.EntryKey.Contains("rush"))
+                    return SfxCueId.CarHorn;
+            }
             return SfxCueId.None;
         }
 
@@ -66,6 +78,9 @@ namespace Cuidacoches.Gameplay.Audio
                 case SfxCueId.PhoneBuzz: return new AudioCueDefinition(cueId, 440f, 0.2f, 0.5f);
                 case SfxCueId.LevelUp: return new AudioCueDefinition(cueId, 880f, 0.25f, 0.55f);
                 case SfxCueId.ClothWipe: return new AudioCueDefinition(cueId, 300f, 0.15f, 0.35f, noise: true);
+                case SfxCueId.CarHorn: return new AudioCueDefinition(cueId, 420f, 0.34f, 0.50f);
+                case SfxCueId.PoliceSiren: return new AudioCueDefinition(cueId, 820f, 1.4f, 0.35f);
+                case SfxCueId.CashRegister: return new AudioCueDefinition(cueId, 1320f, 0.24f, 0.55f);
                 default: return new AudioCueDefinition(SfxCueId.None, 0f, 0f, 0f);
             }
         }

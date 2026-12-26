@@ -36,6 +36,14 @@ namespace Cuidacoches.Gameplay.Camp
 
             float energyTarget = isCardboardFallback ? 60f : 100f;
             runtime.Survival.Sleep(energyTarget);
+            if (!isCardboardFallback)
+            {
+                var boot = FindAnyObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
+                if (boot != null && boot.TentStash != null && boot.TentStash.HasMattress)
+                {
+                    runtime.Survival.ApplyDeltas(0f, 0f, 25f, 0f, 0f, 0f);
+                }
+            }
             runtime.Effects.FlushAftermathsOnSleep();
             runtime.CurrentDay++;
 

@@ -8,15 +8,28 @@ using Cuidacoches.Gameplay.Survival;
 
 namespace Cuidacoches.Gameplay.AI
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     [RequireComponent(typeof(NpcBrain))]
     [RequireComponent(typeof(PerceptionSensor))]
     [RequireComponent(typeof(Damageable))]
     public class PoliceAI : MonoBehaviour
     {
+        private static float _globalLastHarassTime = -9999f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _globalLastHarassTime = -9999f;
+        }
+
+        public static void ResetGlobalHarassCooldownForTest() => _globalLastHarassTime = -9999f;
+
         [SerializeField] private float arrestDistance = 1.9f;
         [SerializeField] private float batonDamage = 14f;
         [SerializeField] private float attackCooldown = 1.2f;
         [SerializeField] private float barkCooldown = 18f;
+        [SerializeField] private float friskTriggerDistance = 4.2f;
+        [SerializeField] private float illegalParkWitnessRange = 26f;
 
         private NpcBrain _brain;
         private PerceptionSensor _sensor;
@@ -33,6 +46,7 @@ namespace Cuidacoches.Gameplay.AI
         private bool _lastPublishedAlerted;
         private int _lastPublishedWanted;
         private bool _lastPublishedSearching;
+        private bool _eventsSubscribed;
 
         public PoliceBrainState Logic { get; } = new PoliceBrainState();
 
@@ -56,10 +70,80 @@ namespace Cuidacoches.Gameplay.AI
             }
         }
 
+        private void SubscribeEvents()
+        {
+            if (_eventsSubscribed) return;
+            _eventsSubscribed = true;
+            EventBus.Subscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+        }
+
+        private void UnsubscribeEvents()
+        {
+            if (!_eventsSubscribed) return;
+            _eventsSubscribed = false;
+            EventBus.Unsubscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+        }
+
+        private void OnEnable()
+        {
+            SubscribeEvents();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeEvents();
+        }
+
         private void OnDestroy()
         {
             if (_sensor != null) _sensor.OnCrimeDetected -= HandleCrimeDetected;
             if (_damageable != null) _damageable.OnDamaged -= HandleDamaged;
+            UnsubscribeEvents();
+        }
+
+        private void HandleParkingCompleted(ParkingCompletedEvent evt)
+        {
+            if (!evt.IsIllegalZone) return;
+            EnsureReferences();
+            if (_damageable == null || _damageable.State.IsKnockedOut || _damageable.State.IsStunned) return;
+
+            var zones = FindObjectsByType<Cuidacoches.Gameplay.Parking.StreetZone>();
+            for (int i = 0; i < zones.Length; i++)
+            {
+                if (zones[i] != null && zones[i].ZoneId == evt.ZoneId)
+                {
+                    zones[i].AddReputation(-5f);
+                    break;
+                }
+            }
+
+            if (_player == null) return;
+            float dist = Vector3.Distance(transform.position, _player.position);
+            if (dist <= illegalParkWitnessRange)
+            {
+                Logic.RegisterCrime(CrimeType.PublicIndecency);
+                _brain.SetState(Logic.State);
+                _lastKnownPlayerPos = _player.position;
+                _hasLastKnownPlayerPos = true;
+                PublishAlertIfChanged(true, Logic.WantedLevel, false);
+                EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", "bark_police_chase", 2.4f));
+            }
+        }
+
+        public bool TryTriggerPatrolFrisk(float nowSeconds)
+        {
+            EnsureReferences();
+            if (_damageable == null || _damageable.State.IsKnockedOut || _damageable.State.IsStunned) return false;
+            if (nowSeconds - _globalLastHarassTime < PoliceBrainState.MinHarassCooldownSeconds) return false;
+
+            float health = _playerSurvival != null && _playerSurvival.Survival != null ? _playerSurvival.Survival.Health : 100f;
+            bool started = Logic.TryTriggerHarass(nowSeconds, health, justReleasedFromJail: false, startFrisk: true);
+            if (!started) return false;
+
+            _globalLastHarassTime = nowSeconds;
+            if (_brain != null) _brain.SetState(Logic.State);
+            EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", "bark_police_frisk", 3.0f));
+            return true;
         }
 
         private void EnsureReferences()
@@ -80,6 +164,7 @@ namespace Cuidacoches.Gameplay.AI
         public void ConfigureForSetup(Transform playerTransform, PlayerRecognitionState recognition = null)
         {
             EnsureReferences();
+            SubscribeEvents();
             _player = playerTransform;
             if (recognition != null) _recognition = recognition;
         }
@@ -218,6 +303,10 @@ namespace Cuidacoches.Gameplay.AI
             }
 
             _brain.TickPatrol();
+            if (canSee && dist <= friskTriggerDistance && TryTriggerPatrolFrisk(Time.time))
+            {
+                return;
+            }
             if (dist < 4.5f && _barkTimer <= 0f)
             {
                 _barkTimer = barkCooldown;

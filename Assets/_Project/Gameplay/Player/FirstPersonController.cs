@@ -50,6 +50,10 @@ namespace Cuidacoches.Gameplay.Player
         {
             _controller = GetComponent<CharacterController>();
             BindInput();
+            if (cameraRoot != null && cameraRoot.GetComponent<CameraShakeEffect>() == null)
+            {
+                cameraRoot.gameObject.AddComponent<CameraShakeEffect>();
+            }
         }
 
         private void OnEnable()

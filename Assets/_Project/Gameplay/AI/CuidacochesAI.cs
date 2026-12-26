@@ -22,7 +22,12 @@ namespace Cuidacoches.Gameplay.AI
         private PlayerKoHandler _playerKo;
         private MeleeCombatController _playerCombat;
         private float _attackTimer;
+        private float _friendAlertCooldown;
+        private Damageable _assistTarget;
+        private bool _eventsSubscribed;
         private Transform[] _idlePoints;
+
+        public Damageable CurrentAssistTarget => _assistTarget;
         private bool _ownsIdlePoints;
         private int _idleWaypointIndex;
         private float _idlePauseTimer;
@@ -88,23 +93,89 @@ namespace Cuidacoches.Gameplay.AI
         public void Configure(int relationScore, StreetZone zone = null)
         {
             EnsureInitialized();
+            SubscribeEvents();
             initialRelationshipScore = relationScore;
             defendedZone = zone;
             if (Logic == null) Logic = new CuidacochesBrainState(_brain != null ? _brain.NpcId : gameObject.name, relationScore);
             else Logic.SetRelationshipScoreRaw(relationScore);
         }
 
-        private void OnEnable()
+        private void SubscribeEvents()
         {
+            if (_eventsSubscribed) return;
+            _eventsSubscribed = true;
             EventBus.Subscribe<PlayerKnockedOutEvent>(HandlePlayerDown);
             EventBus.Subscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            EventBus.Subscribe<PoliceAlertChangedEvent>(HandlePoliceAlertForFriendTip);
+            EventBus.Subscribe<NpcDamagedEvent>(HandleNpcDamagedForAssist);
+        }
+
+        private void UnsubscribeEvents()
+        {
+            if (!_eventsSubscribed) return;
+            _eventsSubscribed = false;
+            EventBus.Unsubscribe<PlayerKnockedOutEvent>(HandlePlayerDown);
+            EventBus.Unsubscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            EventBus.Unsubscribe<PoliceAlertChangedEvent>(HandlePoliceAlertForFriendTip);
+            EventBus.Unsubscribe<NpcDamagedEvent>(HandleNpcDamagedForAssist);
+        }
+
+        private void OnEnable()
+        {
+            SubscribeEvents();
         }
 
         private void OnDisable()
         {
-            EventBus.Unsubscribe<PlayerKnockedOutEvent>(HandlePlayerDown);
-            EventBus.Unsubscribe<PlayerArrestedEvent>(HandlePlayerArrested);
+            UnsubscribeEvents();
         }
+
+        private void HandlePoliceAlertForFriendTip(PoliceAlertChangedEvent evt)
+        {
+            if (!evt.IsAlerted || evt.WantedLevel <= 0) return;
+            TrySendFriendPhoneAlert("msg_friend_police_warning");
+        }
+
+        public bool TrySendFriendPhoneAlert(string messageKey)
+        {
+            EnsureInitialized();
+            if (Logic == null || !Logic.ShouldAssistPlayerInFight()) return false;
+            if (_damageable != null && _damageable.State.IsKnockedOut) return false;
+            if (_friendAlertCooldown > 0f) return false;
+
+            _friendAlertCooldown = 45f;
+            string sender = _brain != null ? _brain.NpcId : gameObject.name;
+            EventBus.Publish(new PhoneMessageReceivedEvent(sender, messageKey));
+            return true;
+        }
+
+        private void HandleNpcDamagedForAssist(NpcDamagedEvent evt)
+        {
+            EnsureInitialized();
+            if (Logic == null || !Logic.ShouldAssistPlayerInFight()) return;
+            if (_damageable == null || _damageable.State.IsKnockedOut) return;
+            if (evt.AttackerId != "Player") return;
+
+            var brains = FindObjectsByType<NpcBrain>();
+            for (int i = 0; i < brains.Length; i++)
+            {
+                var other = brains[i];
+                if (other == null || other.gameObject == gameObject) continue;
+                if (other.NpcId != evt.NpcId) continue;
+                if (other.Role == NpcRole.Police) return;
+                if (Vector3.Distance(transform.position, other.transform.position) <= 18f)
+                {
+                    var dmg = other.GetComponent<Damageable>();
+                    if (dmg != null && !dmg.State.IsKnockedOut)
+                    {
+                        _assistTarget = dmg;
+                    }
+                }
+                break;
+            }
+        }
+
+        public void SetAssistTargetForTest(Damageable target) => _assistTarget = target;
 
         private void HandlePlayerDown(PlayerKnockedOutEvent evt)
         {
@@ -177,6 +248,31 @@ namespace Cuidacoches.Gameplay.AI
             if (_damageable.State.IsKnockedOut) return;
             if (_damageable.State.IsStunned) return;
             if (_attackTimer > 0f) _attackTimer -= Time.deltaTime;
+            if (_friendAlertCooldown > 0f) _friendAlertCooldown -= Time.deltaTime;
+
+            if (Logic.ShouldAssistPlayerInFight() && _assistTarget != null)
+            {
+                if (_assistTarget.State.IsKnockedOut || _assistTarget.gameObject == gameObject)
+                {
+                    _assistTarget = null;
+                }
+                else
+                {
+                    _brain.SetState(NpcBrainState.Combat);
+                    float assistDist = Vector3.Distance(transform.position, _assistTarget.transform.position);
+                    if (assistDist > 1.85f)
+                    {
+                        _brain.MoveTowards(_assistTarget.transform.position, 1.1f);
+                    }
+                    else if (_attackTimer <= 0f)
+                    {
+                        _attackTimer = attackCooldown;
+                        Vector3 pushDir = (_assistTarget.transform.position - transform.position).normalized;
+                        _assistTarget.TakeDamage(meleeDamage, _brain.NpcId, pushDir, 2.5f);
+                    }
+                    return;
+                }
+            }
 
             if (Logic.IsInCombat && Logic.RelationTier == CuidacochesRelationTier.Rival && _player != null)
             {

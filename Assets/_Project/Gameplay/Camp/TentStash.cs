@@ -7,6 +7,31 @@ namespace Cuidacoches.Gameplay.Camp
     {
         public int StoredCash { get; private set; }
         public InventoryBag Items { get; } = new InventoryBag(12);
+        public bool HasExtraStash { get; private set; }
+        public bool HasPadlock { get; private set; }
+        public bool HasMattress { get; private set; }
+
+        public bool ApplyUpgrade(string upgradeItemId)
+        {
+            switch (upgradeItemId)
+            {
+                case "tent_extra_stash":
+                    if (HasExtraStash) return false;
+                    HasExtraStash = true;
+                    Items.ExpandTo(24);
+                    return true;
+                case "tent_padlock":
+                    if (HasPadlock) return false;
+                    HasPadlock = true;
+                    return true;
+                case "tent_mattress":
+                    if (HasMattress) return false;
+                    HasMattress = true;
+                    return true;
+                default:
+                    return false;
+            }
+        }
 
         public void SetStoredCashRaw(int amount)
         {
@@ -32,7 +57,9 @@ namespace Cuidacoches.Gameplay.Camp
         public int StealCashUpTo(int maxAmount)
         {
             if (maxAmount <= 0 || StoredCash <= 0) return 0;
-            int stolen = StoredCash < maxAmount ? StoredCash : maxAmount;
+            int effectiveCap = HasPadlock ? System.Math.Max(0, maxAmount / 5) : maxAmount;
+            if (effectiveCap <= 0) return 0;
+            int stolen = StoredCash < effectiveCap ? StoredCash : effectiveCap;
             StoredCash -= stolen;
             return stolen;
         }

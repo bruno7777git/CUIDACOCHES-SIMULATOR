@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Parking;
@@ -61,12 +62,32 @@ namespace Cuidacoches.Gameplay.Vehicles
         public bool SuppressAutoDespawn => IsBeingLooted || IsUnderTheftAttack;
         public StreetZone Zone => _zone;
 
+        private void Awake()
+        {
+            EnsureNavMeshObstacle();
+        }
+
+        private void EnsureNavMeshObstacle()
+        {
+            var obstacle = GetComponent<NavMeshObstacle>();
+            if (obstacle == null)
+            {
+                obstacle = gameObject.AddComponent<NavMeshObstacle>();
+                obstacle.shape = NavMeshObstacleShape.Box;
+                obstacle.size = new Vector3(2.1f, 1.6f, 4.4f);
+                obstacle.center = new Vector3(0f, 0.8f, 0f);
+                obstacle.carving = true;
+                obstacle.carveOnlyStationary = true;
+            }
+        }
+
         /// <summary>Marks the car as an ambient parked vehicle managed by AmbientParkedCarSpawner.</summary>
         public void MarkAmbientParked()
         {
             IsAmbient = true;
             State = CarState.Parked;
             _stayTimer = 0f;
+            EnsureNavMeshObstacle();
         }
 
         public event Action<CarAIController> OnReadyForGuidedReverse;

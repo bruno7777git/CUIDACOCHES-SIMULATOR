@@ -266,6 +266,9 @@ namespace Cuidacoches.Core.Types
         Poop,
         PhoneBuzz,
         LevelUp,
-        ClothWipe
+        ClothWipe,
+        CarHorn,
+        PoliceSiren,
+        CashRegister
     }
 }
