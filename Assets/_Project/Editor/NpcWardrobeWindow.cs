@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Cuidacoches.Data.AI;
+using Cuidacoches.Gameplay.AI;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,7 +14,7 @@ namespace Cuidacoches.Editor
         private const string CharactersFolder = "Assets/_Project/Art/Models/Characters";
         private const string ClothingFolder = "Assets/_Project/Art/Models/Clothing";
         private const string DefaultAnimatorPath = "Assets/_Project/Art/Animations/NPC_AnimatorController.controller";
-        private const string SavePrefabsFolder = "Assets/_Project/Prefabs/NPCs";
+        private const string SaveOutfitsFolder = "Assets/_Project/ScriptableObjects/Outfits";
 
         private static readonly string[] ClothingSlots = { "Cabeza", "Torso", "Piernas", "Pies", "Accesorios" };
 
@@ -26,10 +28,15 @@ namespace Cuidacoches.Editor
         private string[] _baseModelNames = Array.Empty<string>();
         private int _selectedBaseIndex;
 
-        private readonly Dictionary<Material, Material> _originalToOverride = new();
+        private readonly Dictionary<Material, Material> _globalClones = new();
+        private readonly Dictionary<Material, Color> _globalColors = new();
+        private readonly Dictionary<Material, bool> _globalOverrideActive = new();
+
         private readonly Dictionary<Renderer, Material[]> _originalMaterials = new();
+        private readonly Dictionary<Renderer, Material[]> _partAssignedMaterials = new();
         private readonly Dictionary<Renderer, Color[]> _colorOverrides = new();
-        private readonly Dictionary<Renderer, bool[]> _colorOverrideActive = new();
+        private readonly Dictionary<Renderer, bool[]> _partColorActive = new();
+        private readonly Dictionary<(Renderer renderer, int index), Material> _partColorClones = new();
 
         private RuntimeAnimatorController _animatorController;
         private bool _playAnimation;
@@ -39,13 +46,12 @@ namespace Cuidacoches.Editor
         private float _distance = 3.2f;
         private Vector3 _pivotOffset = new(0f, 0.95f, 0f);
 
-        private string _prefabName = "NPC_Custom_01";
+        private NpcOutfitSO _selectedOutfit;
+        private string _outfitName = "Outfit_Custom_01";
+        private string _outfitDisplayName = "Custom 01";
         private Vector2 _scrollPos;
         private double _lastEditorTime;
-        private float _animTime;
         private bool _showPerPartMaterials;
-        private readonly Dictionary<Material, Color> _globalColors = new();
-        private readonly Dictionary<Material, bool> _globalOverrideActive = new();
 
         [MenuItem("Cuidacoches/Vestidor NPC")]
         public static void ShowWindow()
@@ -96,7 +102,6 @@ namespace Cuidacoches.Editor
                 var animator = _previewInstance.GetComponentInChildren<Animator>();
                 if (animator != null && animator.runtimeAnimatorController != null)
                 {
-                    _animTime += dt;
                     animator.Update(dt);
                     needsRepaint = true;
                 }
@@ -131,15 +136,21 @@ namespace Cuidacoches.Editor
 
         private static void EnsureClothingFolders()
         {
+            bool created = false;
             foreach (string slot in ClothingSlots)
             {
                 string path = $"{ClothingFolder}/{slot}";
                 if (!AssetDatabase.IsValidFolder(path))
                 {
                     Directory.CreateDirectory(path);
+                    created = true;
                 }
             }
-            AssetDatabase.Refresh();
+
+            if (created)
+            {
+                AssetDatabase.Refresh();
+            }
         }
 
         private static string FriendlyName(string raw)
@@ -147,7 +158,7 @@ namespace Cuidacoches.Editor
             if (string.IsNullOrWhiteSpace(raw)) return "Sin nombre";
             string s = raw.Replace(" (Instance)", "").Trim();
 
-            string[] prefixes = { "NPC_Worker_", "NPC_", "Clothing_", "Mat_", "M_", "Prop_" };
+            string[] prefixes = { "NPC_Worker_", "NPC_", "Outfit_", "Clothing_", "Mat_", "M_", "Prop_" };
             foreach (var p in prefixes)
             {
                 if (s.StartsWith(p, StringComparison.OrdinalIgnoreCase))
@@ -226,9 +237,7 @@ namespace Cuidacoches.Editor
         private void RefreshAssets()
         {
             _baseModelPaths = FindModelPaths(CharactersFolder);
-            _baseModelNames = _baseModelPaths
-                .Select(p => FriendlyName(Path.GetFileNameWithoutExtension(p)))
-                .ToArray();
+            RebuildBaseModelNames();
             _selectedBaseIndex = Mathf.Clamp(_selectedBaseIndex, 0, Mathf.Max(0, _baseModelPaths.Count - 1));
 
             _clothingOptions.Clear();
@@ -245,6 +254,13 @@ namespace Cuidacoches.Editor
                     _selectedClothingIndex[slot] = Mathf.Clamp(_selectedClothingIndex[slot], 0, paths.Count);
                 }
             }
+        }
+
+        private void RebuildBaseModelNames()
+        {
+            _baseModelNames = _baseModelPaths
+                .Select(p => FriendlyName(Path.GetFileNameWithoutExtension(p)))
+                .ToArray();
         }
 
         private static List<string> FindModelPaths(string folder)
@@ -265,13 +281,58 @@ namespace Cuidacoches.Editor
                 .ToList();
         }
 
+        private void DestroyAllMaterialClones()
+        {
+            foreach (var clone in _globalClones.Values)
+            {
+                if (clone != null)
+                {
+                    DestroyImmediate(clone);
+                }
+            }
+            _globalClones.Clear();
+
+            foreach (var clone in _partColorClones.Values)
+            {
+                if (clone != null)
+                {
+                    DestroyImmediate(clone);
+                }
+            }
+            _partColorClones.Clear();
+        }
+
+        private void DestroyPartClonesForHierarchy(GameObject hierarchyRoot)
+        {
+            if (hierarchyRoot == null)
+            {
+                return;
+            }
+
+            var renderers = new HashSet<Renderer>(hierarchyRoot.GetComponentsInChildren<Renderer>(true));
+            var keysToRemove = _partColorClones.Keys
+                .Where(k => k.renderer == null || renderers.Contains(k.renderer))
+                .ToList();
+
+            foreach (var key in keysToRemove)
+            {
+                if (_partColorClones.TryGetValue(key, out Material clone) && clone != null)
+                {
+                    DestroyImmediate(clone);
+                }
+                _partColorClones.Remove(key);
+            }
+        }
+
         private void ClearPreviewInstance()
         {
+            DestroyAllMaterialClones();
+
             _attachedClothing.Clear();
             _originalMaterials.Clear();
+            _partAssignedMaterials.Clear();
             _colorOverrides.Clear();
-            _colorOverrideActive.Clear();
-            _originalToOverride.Clear();
+            _partColorActive.Clear();
             _globalColors.Clear();
             _globalOverrideActive.Clear();
 
@@ -304,28 +365,38 @@ namespace Cuidacoches.Editor
             _previewInstance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 
             ApplyAnimatorController();
-            CacheRendererMaterials();
+
+            foreach (string slot in ClothingSlots)
+            {
+                AttachClothingSlotInstance(slot);
+            }
+
+            CacheRendererMaterials(preserveExistingOverrides: false);
             FramePreviewBounds();
 
             if (_previewUtility != null)
             {
                 _previewUtility.AddSingleGO(_previewInstance);
             }
-
-            foreach (string slot in ClothingSlots)
-            {
-                ApplyClothingSlot(slot);
-            }
         }
 
         private void ApplyAnimatorController()
         {
-            if (_previewInstance == null || _animatorController == null)
+            if (_previewInstance == null)
             {
                 return;
             }
 
             var animator = _previewInstance.GetComponentInChildren<Animator>();
+            if (_animatorController == null)
+            {
+                if (animator != null)
+                {
+                    animator.runtimeAnimatorController = null;
+                }
+                return;
+            }
+
             if (animator == null)
             {
                 animator = _previewInstance.AddComponent<Animator>();
@@ -360,13 +431,28 @@ namespace Cuidacoches.Editor
             _distance = Mathf.Clamp(maxExtent * 2.1f, 1.5f, 8f);
         }
 
-        private void CacheRendererMaterials()
+        private void CacheRendererMaterials(bool preserveExistingOverrides)
         {
-            _originalMaterials.Clear();
-            _colorOverrides.Clear();
-            _colorOverrideActive.Clear();
-            _globalColors.Clear();
-            _globalOverrideActive.Clear();
+            if (!preserveExistingOverrides)
+            {
+                _originalMaterials.Clear();
+                _partAssignedMaterials.Clear();
+                _colorOverrides.Clear();
+                _partColorActive.Clear();
+                _globalColors.Clear();
+                _globalOverrideActive.Clear();
+            }
+            else
+            {
+                var deadRenderers = _originalMaterials.Keys.Where(r => r == null).ToList();
+                foreach (var r in deadRenderers)
+                {
+                    _originalMaterials.Remove(r);
+                    _partAssignedMaterials.Remove(r);
+                    _colorOverrides.Remove(r);
+                    _partColorActive.Remove(r);
+                }
+            }
 
             if (_previewInstance == null)
             {
@@ -375,38 +461,40 @@ namespace Cuidacoches.Editor
 
             foreach (var r in _previewInstance.GetComponentsInChildren<Renderer>(true))
             {
-                var mats = r.sharedMaterials;
-                _originalMaterials[r] = mats.ToArray();
-                _colorOverrides[r] = mats.Select(m => GetMaterialColor(m)).ToArray();
-                _colorOverrideActive[r] = new bool[mats.Length];
+                Material[] mats = r.sharedMaterials;
+                if (!_originalMaterials.ContainsKey(r))
+                {
+                    _originalMaterials[r] = mats.ToArray();
+                    _partAssignedMaterials[r] = new Material[mats.Length];
+                    _colorOverrides[r] = mats.Select(NpcOutfitApplier.GetMaterialColor).ToArray();
+                    _partColorActive[r] = new bool[mats.Length];
+                }
 
-                foreach (var m in mats)
+                Material[] origMats = _originalMaterials[r];
+                foreach (var m in origMats)
                 {
                     if (m != null && !_globalColors.ContainsKey(m))
                     {
-                        _globalColors[m] = GetMaterialColor(m);
+                        _globalColors[m] = NpcOutfitApplier.GetMaterialColor(m);
                         _globalOverrideActive[m] = false;
+                    }
+                }
+            }
+
+            if (preserveExistingOverrides)
+            {
+                foreach (var kvp in _globalOverrideActive)
+                {
+                    if (kvp.Value && kvp.Key != null)
+                    {
+                        ApplyGlobalColorOverride(kvp.Key, _globalColors[kvp.Key]);
                     }
                 }
             }
         }
 
-        private static Color GetMaterialColor(Material m)
+        private void AttachClothingSlotInstance(string slot)
         {
-            if (m == null) return Color.white;
-            if (m.HasProperty("_BaseColor")) return m.GetColor("_BaseColor");
-            if (m.HasProperty("_Color")) return m.color;
-            return Color.white;
-        }
-
-        private void ApplyClothingSlot(string slot)
-        {
-            if (_attachedClothing.TryGetValue(slot, out var existing) && existing != null)
-            {
-                DestroyImmediate(existing);
-                _attachedClothing.Remove(slot);
-            }
-
             if (_previewInstance == null || !_clothingOptions.TryGetValue(slot, out var options))
             {
                 return;
@@ -415,7 +503,6 @@ namespace Cuidacoches.Editor
             int idx = _selectedClothingIndex.TryGetValue(slot, out int val) ? val : 0;
             if (idx <= 0 || idx > options.Count)
             {
-                CacheRendererMaterials();
                 return;
             }
 
@@ -433,54 +520,21 @@ namespace Cuidacoches.Editor
             instance.transform.localRotation = Quaternion.identity;
             instance.transform.localScale = Vector3.one;
 
-            RebindSkinnedMeshesToBase(instance, _previewInstance);
+            NpcOutfitApplier.RebindSkinnedMeshesToBase(instance, _previewInstance);
             _attachedClothing[slot] = instance;
-            CacheRendererMaterials();
         }
 
-        private static void RebindSkinnedMeshesToBase(GameObject clothingObj, GameObject baseObj)
+        private void ApplyClothingSlot(string slot)
         {
-            var baseBones = new Dictionary<string, Transform>();
-            foreach (var t in baseObj.GetComponentsInChildren<Transform>(true))
+            if (_attachedClothing.TryGetValue(slot, out var existing) && existing != null)
             {
-                if (!baseBones.ContainsKey(t.name))
-                {
-                    baseBones[t.name] = t;
-                }
+                DestroyPartClonesForHierarchy(existing);
+                DestroyImmediate(existing);
+                _attachedClothing.Remove(slot);
             }
 
-            foreach (var smr in clothingObj.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                if (smr.bones == null || smr.bones.Length == 0)
-                {
-                    continue;
-                }
-
-                var newBones = new Transform[smr.bones.Length];
-                bool matchedAny = false;
-                for (int i = 0; i < smr.bones.Length; i++)
-                {
-                    var b = smr.bones[i];
-                    if (b != null && baseBones.TryGetValue(b.name, out var mapped))
-                    {
-                        newBones[i] = mapped;
-                        matchedAny = true;
-                    }
-                    else
-                    {
-                        newBones[i] = b;
-                    }
-                }
-
-                if (matchedAny)
-                {
-                    smr.bones = newBones;
-                    if (smr.rootBone != null && baseBones.TryGetValue(smr.rootBone.name, out var rootMapped))
-                    {
-                        smr.rootBone = rootMapped;
-                    }
-                }
-            }
+            AttachClothingSlotInstance(slot);
+            CacheRendererMaterials(preserveExistingOverrides: true);
         }
 
         private void OnGUI()
@@ -540,7 +594,7 @@ namespace Cuidacoches.Editor
 
         private void DrawControlsPane()
         {
-            _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos, GUILayout.Width(360));
+            _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos, GUILayout.Width(370));
             GUILayout.Space(6);
 
             EditorGUILayout.LabelField("Vestidor NPC", EditorStyles.boldLabel);
@@ -575,13 +629,19 @@ namespace Cuidacoches.Editor
                 if (newIdx != _selectedBaseIndex)
                 {
                     _selectedBaseIndex = newIdx;
-                    _prefabName = $"{_baseModelNames[_selectedBaseIndex]}_Custom";
+                    _outfitName = $"Outfit_{Path.GetFileNameWithoutExtension(_baseModelPaths[_selectedBaseIndex])}";
+                    _outfitDisplayName = _baseModelNames[_selectedBaseIndex];
                     SpawnBaseModel();
                 }
             }
 
-            _animatorController = (RuntimeAnimatorController)EditorGUILayout.ObjectField(
+            RuntimeAnimatorController nextAnim = (RuntimeAnimatorController)EditorGUILayout.ObjectField(
                 "Animator", _animatorController, typeof(RuntimeAnimatorController), false);
+            if (nextAnim != _animatorController)
+            {
+                _animatorController = nextAnim;
+                ApplyAnimatorController();
+            }
 
             GUILayout.Space(10);
             EditorGUILayout.LabelField("2. Ropa y Accesorios (Blender)", EditorStyles.boldLabel);
@@ -611,18 +671,52 @@ namespace Cuidacoches.Editor
             DrawMaterialOverrides();
 
             GUILayout.Space(12);
-            EditorGUILayout.LabelField("4. Guardar como Prefab", EditorStyles.boldLabel);
-            _prefabName = EditorGUILayout.TextField("Nombre", _prefabName);
-            using (new EditorGUI.DisabledScope(_previewInstance == null || string.IsNullOrWhiteSpace(_prefabName)))
-            {
-                if (GUILayout.Button("Guardar Prefab en NPCs", GUILayout.Height(30)))
-                {
-                    SaveCurrentAsPrefab();
-                }
-            }
+            DrawOutfitSection();
 
             GUILayout.Space(10);
             EditorGUILayout.EndScrollView();
+        }
+
+        private void DrawOutfitSection()
+        {
+            EditorGUILayout.LabelField("4. Outfit (ScriptableObject)", EditorStyles.boldLabel);
+
+            EditorGUILayout.BeginHorizontal();
+            _selectedOutfit = (NpcOutfitSO)EditorGUILayout.ObjectField(
+                "Outfit existente", _selectedOutfit, typeof(NpcOutfitSO), false);
+            using (new EditorGUI.DisabledScope(_selectedOutfit == null))
+            {
+                if (GUILayout.Button("Cargar Outfit", GUILayout.Width(100)))
+                {
+                    LoadOutfitSO(_selectedOutfit);
+                }
+            }
+            EditorGUILayout.EndHorizontal();
+
+            _outfitName = EditorGUILayout.TextField("Nombre archivo", _outfitName);
+            _outfitDisplayName = EditorGUILayout.TextField("Nombre visible", _outfitDisplayName);
+
+            using (new EditorGUI.DisabledScope(_previewInstance == null || string.IsNullOrWhiteSpace(_outfitName)))
+            {
+                if (GUILayout.Button("Guardar Outfit (ScriptableObject)", GUILayout.Height(30)))
+                {
+                    SaveCurrentAsOutfitSO();
+                }
+            }
+
+            GUILayout.Space(4);
+            if (GUILayout.Button("Crear/Actualizar Lienzo NPC Vacío", GUILayout.Height(24)))
+            {
+                GameObject canvas = NpcCanvasPrefabBuilder.CreateOrUpdateCanvasPrefab();
+                if (canvas != null)
+                {
+                    EditorGUIUtility.PingObject(canvas);
+                    EditorUtility.DisplayDialog(
+                        "Vestidor NPC",
+                        $"Lienzo vacío actualizado en:\n{NpcCanvasPrefabBuilder.CanvasPrefabPath}",
+                        "OK");
+                }
+            }
         }
 
         private void DrawMaterialOverrides()
@@ -654,7 +748,7 @@ namespace Cuidacoches.Editor
                 if (_globalOverrideActive.TryGetValue(baseMat, out bool active) && active && GUILayout.Button("↺", GUILayout.Width(24)))
                 {
                     _globalOverrideActive[baseMat] = false;
-                    _globalColors[baseMat] = GetMaterialColor(baseMat);
+                    _globalColors[baseMat] = NpcOutfitApplier.GetMaterialColor(baseMat);
                     RestoreGlobalMaterial(baseMat);
                 }
                 EditorGUILayout.EndHorizontal();
@@ -675,38 +769,36 @@ namespace Cuidacoches.Editor
                     continue;
                 }
 
-                var mats = r.sharedMaterials;
-                var origMats = kvp.Value;
-                var colors = _colorOverrides[r];
-                var active = _colorOverrideActive[r];
+                Material[] origMats = kvp.Value;
+                Material[] assigned = _partAssignedMaterials[r];
+                Color[] colors = _colorOverrides[r];
+                bool[] partColorActive = _partColorActive[r];
 
                 EditorGUILayout.LabelField(FriendlyName(r.gameObject.name), EditorStyles.miniBoldLabel);
                 EditorGUI.indentLevel++;
 
-                for (int i = 0; i < mats.Length; i++)
+                for (int i = 0; i < origMats.Length; i++)
                 {
                     EditorGUILayout.BeginHorizontal();
-                    Material newMat = (Material)EditorGUILayout.ObjectField(
-                        mats[i], typeof(Material), false);
-                    if (newMat != mats[i])
+                    Material displayedMat = assigned[i] != null ? assigned[i] : origMats[i];
+                    Material newMat = (Material)EditorGUILayout.ObjectField(displayedMat, typeof(Material), false);
+                    if (newMat != displayedMat)
                     {
-                        mats[i] = newMat;
-                        r.sharedMaterials = mats;
+                        SetPartMaterialOverride(r, i, newMat == origMats[i] ? null : newMat);
                     }
 
                     Color newCol = EditorGUILayout.ColorField(colors[i], GUILayout.Width(55));
                     if (newCol != colors[i])
                     {
                         colors[i] = newCol;
-                        active[i] = true;
-                        ApplyColorOverride(r, i, newCol);
+                        partColorActive[i] = true;
+                        ApplyPartColorOverride(r, i, newCol);
                     }
 
-                    if (active[i] && GUILayout.Button("↺", GUILayout.Width(24)))
+                    bool hasAnyPartOverride = assigned[i] != null || partColorActive[i];
+                    if (hasAnyPartOverride && GUILayout.Button("↺", GUILayout.Width(24)))
                     {
-                        active[i] = false;
-                        mats[i] = origMats[i];
-                        r.sharedMaterials = mats;
+                        ResetPartOverride(r, i);
                     }
                     EditorGUILayout.EndHorizontal();
                 }
@@ -717,38 +809,35 @@ namespace Cuidacoches.Editor
 
         private void ApplyGlobalColorOverride(Material baseMat, Color color)
         {
-            if (!_originalToOverride.TryGetValue(baseMat, out Material clone))
+            if (!_globalClones.TryGetValue(baseMat, out Material clone) || clone == null)
             {
-                clone = new Material(baseMat) { hideFlags = HideFlags.HideAndDontSave };
-                _originalToOverride[baseMat] = clone;
+                clone = new Material(baseMat)
+                {
+                    name = $"{baseMat.name}_GlobalPreview",
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+                _globalClones[baseMat] = clone;
             }
 
-            if (clone.HasProperty("_BaseColor"))
-            {
-                clone.SetColor("_BaseColor", color);
-            }
-            if (clone.HasProperty("_Color"))
-            {
-                clone.color = color;
-            }
+            NpcOutfitApplier.ApplyColorToMaterial(clone, color);
 
             foreach (var kvp in _originalMaterials)
             {
                 Renderer r = kvp.Key;
                 if (r == null) continue;
-                var origMats = kvp.Value;
-                var currentMats = r.sharedMaterials;
-                var colors = _colorOverrides[r];
-                var active = _colorOverrideActive[r];
+                Material[] origMats = kvp.Value;
+                Material[] assigned = _partAssignedMaterials[r];
+                Material[] currentMats = r.sharedMaterials;
+                Color[] colors = _colorOverrides[r];
+                bool[] partColorActive = _partColorActive[r];
                 bool changed = false;
 
                 for (int i = 0; i < origMats.Length; i++)
                 {
-                    if (origMats[i] == baseMat)
+                    if (origMats[i] == baseMat && assigned[i] == null && !partColorActive[i])
                     {
                         currentMats[i] = clone;
                         colors[i] = color;
-                        active[i] = true;
                         changed = true;
                     }
                 }
@@ -762,24 +851,33 @@ namespace Cuidacoches.Editor
 
         private void RestoreGlobalMaterial(Material baseMat)
         {
-            Color origColor = GetMaterialColor(baseMat);
+            if (_globalClones.TryGetValue(baseMat, out Material clone))
+            {
+                if (clone != null)
+                {
+                    DestroyImmediate(clone);
+                }
+                _globalClones.Remove(baseMat);
+            }
+
+            Color origColor = NpcOutfitApplier.GetMaterialColor(baseMat);
             foreach (var kvp in _originalMaterials)
             {
                 Renderer r = kvp.Key;
                 if (r == null) continue;
-                var origMats = kvp.Value;
-                var currentMats = r.sharedMaterials;
-                var colors = _colorOverrides[r];
-                var active = _colorOverrideActive[r];
+                Material[] origMats = kvp.Value;
+                Material[] assigned = _partAssignedMaterials[r];
+                Material[] currentMats = r.sharedMaterials;
+                Color[] colors = _colorOverrides[r];
+                bool[] partColorActive = _partColorActive[r];
                 bool changed = false;
 
                 for (int i = 0; i < origMats.Length; i++)
                 {
-                    if (origMats[i] == baseMat)
+                    if (origMats[i] == baseMat && assigned[i] == null && !partColorActive[i])
                     {
                         currentMats[i] = baseMat;
                         colors[i] = origColor;
-                        active[i] = false;
                         changed = true;
                     }
                 }
@@ -791,62 +889,411 @@ namespace Cuidacoches.Editor
             }
         }
 
-        private void ApplyColorOverride(Renderer r, int matIndex, Color color)
+        private void SetPartMaterialOverride(Renderer r, int matIndex, Material overrideMat)
         {
-            var mats = r.sharedMaterials;
-            if (matIndex < 0 || matIndex >= mats.Length || mats[matIndex] == null)
+            if (r == null || !_originalMaterials.TryGetValue(r, out Material[] origMats))
+            {
+                return;
+            }
+            if (matIndex < 0 || matIndex >= origMats.Length)
             {
                 return;
             }
 
-            Material src = mats[matIndex];
-            if (!_originalToOverride.TryGetValue(src, out Material clone))
+            var key = (r, matIndex);
+            if (_partColorClones.TryGetValue(key, out Material oldClone))
             {
-                clone = new Material(src) { hideFlags = HideFlags.HideAndDontSave };
-                _originalToOverride[src] = clone;
+                if (oldClone != null)
+                {
+                    DestroyImmediate(oldClone);
+                }
+                _partColorClones.Remove(key);
             }
 
-            if (clone.HasProperty("_BaseColor"))
+            _partAssignedMaterials[r][matIndex] = overrideMat;
+            _partColorActive[r][matIndex] = false;
+
+            Material targetMat = GetEffectiveBaseMaterial(r, matIndex);
+            Material[] mats = r.sharedMaterials;
+            mats[matIndex] = targetMat;
+            r.sharedMaterials = mats;
+            _colorOverrides[r][matIndex] = NpcOutfitApplier.GetMaterialColor(targetMat);
+        }
+
+        private void ApplyPartColorOverride(Renderer r, int matIndex, Color color)
+        {
+            if (r == null || !_originalMaterials.TryGetValue(r, out Material[] origMats))
             {
-                clone.SetColor("_BaseColor", color);
+                return;
             }
-            if (clone.HasProperty("_Color"))
+            if (matIndex < 0 || matIndex >= origMats.Length)
             {
-                clone.color = color;
+                return;
             }
 
+            Material source = GetEffectiveBaseMaterial(r, matIndex);
+            if (source == null)
+            {
+                return;
+            }
+
+            var key = (r, matIndex);
+            if (!_partColorClones.TryGetValue(key, out Material clone) || clone == null)
+            {
+                clone = new Material(source)
+                {
+                    name = $"{source.name}_PartPreview",
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+                _partColorClones[key] = clone;
+            }
+            else if (clone.shader != source.shader)
+            {
+                DestroyImmediate(clone);
+                clone = new Material(source)
+                {
+                    name = $"{source.name}_PartPreview",
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+                _partColorClones[key] = clone;
+            }
+
+            NpcOutfitApplier.ApplyColorToMaterial(clone, color);
+
+            Material[] mats = r.sharedMaterials;
             mats[matIndex] = clone;
             r.sharedMaterials = mats;
         }
 
-        private void SaveCurrentAsPrefab()
+        private void ResetPartOverride(Renderer r, int matIndex)
+        {
+            if (r == null || !_originalMaterials.TryGetValue(r, out Material[] origMats))
+            {
+                return;
+            }
+            if (matIndex < 0 || matIndex >= origMats.Length)
+            {
+                return;
+            }
+
+            var key = (r, matIndex);
+            if (_partColorClones.TryGetValue(key, out Material clone))
+            {
+                if (clone != null)
+                {
+                    DestroyImmediate(clone);
+                }
+                _partColorClones.Remove(key);
+            }
+
+            _partAssignedMaterials[r][matIndex] = null;
+            _partColorActive[r][matIndex] = false;
+
+            Material fallback = GetEffectiveBaseMaterial(r, matIndex);
+            Material[] mats = r.sharedMaterials;
+            mats[matIndex] = fallback;
+            r.sharedMaterials = mats;
+            _colorOverrides[r][matIndex] = NpcOutfitApplier.GetMaterialColor(fallback);
+        }
+
+        private Material GetEffectiveBaseMaterial(Renderer r, int matIndex)
+        {
+            Material assigned = _partAssignedMaterials[r][matIndex];
+            if (assigned != null)
+            {
+                return assigned;
+            }
+
+            Material orig = _originalMaterials[r][matIndex];
+            if (orig != null &&
+                _globalOverrideActive.TryGetValue(orig, out bool isGlobalActive) &&
+                isGlobalActive &&
+                _globalClones.TryGetValue(orig, out Material globalClone) &&
+                globalClone != null)
+            {
+                return globalClone;
+            }
+
+            return orig;
+        }
+
+        private void LoadOutfitSO(NpcOutfitSO outfit)
+        {
+            if (outfit == null)
+            {
+                return;
+            }
+
+            RefreshAssets();
+
+            _outfitName = outfit.name;
+            _outfitDisplayName = string.IsNullOrWhiteSpace(outfit.displayName) ? FriendlyName(outfit.name) : outfit.displayName;
+            _animatorController = outfit.animatorController;
+
+            if (outfit.baseModelPrefab != null)
+            {
+                string basePath = AssetDatabase.GetAssetPath(outfit.baseModelPrefab).Replace("\\", "/");
+                if (!string.IsNullOrEmpty(basePath))
+                {
+                    int idx = _baseModelPaths.FindIndex(p => string.Equals(p, basePath, StringComparison.OrdinalIgnoreCase));
+                    if (idx < 0)
+                    {
+                        _baseModelPaths.Add(basePath);
+                        RebuildBaseModelNames();
+                        idx = _baseModelPaths.Count - 1;
+                    }
+                    _selectedBaseIndex = idx;
+                }
+            }
+
+            foreach (string slot in ClothingSlots)
+            {
+                _selectedClothingIndex[slot] = 0;
+            }
+
+            if (outfit.clothingSlots != null)
+            {
+                foreach (ClothingSlotEntry entry in outfit.clothingSlots)
+                {
+                    if (entry.clothingPrefab == null || string.IsNullOrWhiteSpace(entry.slotName))
+                    {
+                        continue;
+                    }
+
+                    string matchedSlot = ClothingSlots.FirstOrDefault(
+                        s => string.Equals(s, entry.slotName.Trim(), StringComparison.OrdinalIgnoreCase));
+                    if (matchedSlot == null)
+                    {
+                        continue;
+                    }
+
+                    string clothPath = AssetDatabase.GetAssetPath(entry.clothingPrefab).Replace("\\", "/");
+                    if (string.IsNullOrEmpty(clothPath))
+                    {
+                        continue;
+                    }
+
+                    List<string> options = _clothingOptions[matchedSlot];
+                    int idx = options.FindIndex(p => string.Equals(p, clothPath, StringComparison.OrdinalIgnoreCase));
+                    if (idx < 0)
+                    {
+                        options.Add(clothPath);
+                        idx = options.Count - 1;
+                    }
+                    _selectedClothingIndex[matchedSlot] = idx + 1;
+                }
+            }
+
+            SpawnBaseModel();
+
+            if (_previewInstance == null)
+            {
+                return;
+            }
+
+            if (outfit.globalColorOverrides != null)
+            {
+                foreach (GlobalColorOverride entry in outfit.globalColorOverrides)
+                {
+                    if (entry.sourceMaterial == null)
+                    {
+                        continue;
+                    }
+
+                    _globalColors[entry.sourceMaterial] = entry.color;
+                    _globalOverrideActive[entry.sourceMaterial] = true;
+                    ApplyGlobalColorOverride(entry.sourceMaterial, entry.color);
+                }
+            }
+
+            if (outfit.partMaterialOverrides != null)
+            {
+                foreach (PartMaterialOverride entry in outfit.partMaterialOverrides)
+                {
+                    Transform target = string.IsNullOrEmpty(entry.rendererRelativePath)
+                        ? _previewInstance.transform
+                        : _previewInstance.transform.Find(entry.rendererRelativePath);
+                    if (target == null)
+                    {
+                        continue;
+                    }
+
+                    Renderer r = target.GetComponent<Renderer>();
+                    if (r == null || !_originalMaterials.TryGetValue(r, out Material[] origMats))
+                    {
+                        continue;
+                    }
+
+                    if (entry.materialIndex < 0 || entry.materialIndex >= origMats.Length)
+                    {
+                        continue;
+                    }
+
+                    if (entry.overrideMaterial != null)
+                    {
+                        SetPartMaterialOverride(r, entry.materialIndex, entry.overrideMaterial);
+                    }
+
+                    if (entry.useColorOverride)
+                    {
+                        _colorOverrides[r][entry.materialIndex] = entry.color;
+                        _partColorActive[r][entry.materialIndex] = true;
+                        ApplyPartColorOverride(r, entry.materialIndex, entry.color);
+                    }
+                }
+            }
+
+            FramePreviewBounds();
+            Repaint();
+        }
+
+        private void SaveCurrentAsOutfitSO()
         {
             if (_previewInstance == null)
             {
                 return;
             }
 
-            if (!Directory.Exists(SavePrefabsFolder))
+            string safeName = SanitizeFileName(_outfitName);
+            if (string.IsNullOrWhiteSpace(safeName))
             {
-                Directory.CreateDirectory(SavePrefabsFolder);
+                EditorUtility.DisplayDialog("Vestidor NPC", "Ingresá un nombre válido para el Outfit.", "OK");
+                return;
             }
 
-            string targetPath = $"{SavePrefabsFolder}/{_prefabName.Trim()}.prefab";
-            var tempClone = Instantiate(_previewInstance);
-            tempClone.hideFlags = HideFlags.None;
-            tempClone.name = _prefabName.Trim();
-
-            foreach (var t in tempClone.GetComponentsInChildren<Transform>(true))
+            if (!Directory.Exists(SaveOutfitsFolder))
             {
-                t.gameObject.hideFlags = HideFlags.None;
+                Directory.CreateDirectory(SaveOutfitsFolder);
+                AssetDatabase.Refresh();
             }
 
-            PrefabUtility.SaveAsPrefabAsset(tempClone, targetPath);
-            DestroyImmediate(tempClone);
+            string targetPath = $"{SaveOutfitsFolder}/{safeName}.asset";
+            NpcOutfitSO outfit = null;
 
+            if (_selectedOutfit != null &&
+                string.Equals(AssetDatabase.GetAssetPath(_selectedOutfit), targetPath, StringComparison.OrdinalIgnoreCase))
+            {
+                outfit = _selectedOutfit;
+            }
+            else
+            {
+                outfit = AssetDatabase.LoadAssetAtPath<NpcOutfitSO>(targetPath);
+            }
+
+            if (outfit == null)
+            {
+                outfit = CreateInstance<NpcOutfitSO>();
+                AssetDatabase.CreateAsset(outfit, targetPath);
+            }
+            else
+            {
+                Undo.RecordObject(outfit, "Guardar Outfit NPC");
+            }
+
+            outfit.outfitId = safeName;
+            outfit.displayName = string.IsNullOrWhiteSpace(_outfitDisplayName) ? FriendlyName(safeName) : _outfitDisplayName.Trim();
+            outfit.baseModelPrefab = (_selectedBaseIndex >= 0 && _selectedBaseIndex < _baseModelPaths.Count)
+                ? AssetDatabase.LoadAssetAtPath<GameObject>(_baseModelPaths[_selectedBaseIndex])
+                : null;
+            outfit.animatorController = _animatorController;
+
+            outfit.clothingSlots = new List<ClothingSlotEntry>();
+            foreach (string slot in ClothingSlots)
+            {
+                if (!_clothingOptions.TryGetValue(slot, out var options))
+                {
+                    continue;
+                }
+
+                int idx = _selectedClothingIndex.TryGetValue(slot, out int val) ? val : 0;
+                if (idx <= 0 || idx > options.Count)
+                {
+                    continue;
+                }
+
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(options[idx - 1]);
+                if (prefab != null)
+                {
+                    outfit.clothingSlots.Add(new ClothingSlotEntry
+                    {
+                        slotName = slot,
+                        clothingPrefab = prefab
+                    });
+                }
+            }
+
+            outfit.globalColorOverrides = new List<GlobalColorOverride>();
+            foreach (var kvp in _globalOverrideActive)
+            {
+                if (!kvp.Value || kvp.Key == null)
+                {
+                    continue;
+                }
+
+                outfit.globalColorOverrides.Add(new GlobalColorOverride
+                {
+                    sourceMaterial = kvp.Key,
+                    color = _globalColors[kvp.Key]
+                });
+            }
+
+            outfit.partMaterialOverrides = new List<PartMaterialOverride>();
+            foreach (var kvp in _originalMaterials)
+            {
+                Renderer r = kvp.Key;
+                if (r == null)
+                {
+                    continue;
+                }
+
+                string relPath = NpcOutfitApplier.GetRelativePath(_previewInstance.transform, r.transform);
+                Material[] origMats = kvp.Value;
+                Material[] assigned = _partAssignedMaterials[r];
+                Color[] colors = _colorOverrides[r];
+                bool[] partColorActive = _partColorActive[r];
+
+                for (int i = 0; i < origMats.Length; i++)
+                {
+                    bool hasMatOverride = assigned[i] != null && assigned[i] != origMats[i];
+                    bool hasColorOverride = partColorActive[i];
+                    if (!hasMatOverride && !hasColorOverride)
+                    {
+                        continue;
+                    }
+
+                    outfit.partMaterialOverrides.Add(new PartMaterialOverride
+                    {
+                        rendererRelativePath = relPath,
+                        materialIndex = i,
+                        overrideMaterial = hasMatOverride ? assigned[i] : null,
+                        useColorOverride = hasColorOverride,
+                        color = hasColorOverride ? colors[i] : Color.white
+                    });
+                }
+            }
+
+            EditorUtility.SetDirty(outfit);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            EditorUtility.DisplayDialog("Vestidor NPC", $"Prefab guardado en:\n{targetPath}", "OK");
+
+            _selectedOutfit = outfit;
+            EditorGUIUtility.PingObject(outfit);
+            EditorUtility.DisplayDialog("Vestidor NPC", $"Outfit guardado en:\n{targetPath}", "OK");
+        }
+
+        private static string SanitizeFileName(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return string.Empty;
+            }
+
+            string trimmed = raw.Trim();
+            foreach (char invalid in Path.GetInvalidFileNameChars())
+            {
+                trimmed = trimmed.Replace(invalid, '_');
+            }
+            return trimmed;
         }
     }
 }
