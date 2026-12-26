@@ -5,6 +5,8 @@ using Cuidacoches.Core.Types;
 using Cuidacoches.Data.World;
 using Cuidacoches.Gameplay.Core;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Empire;
+using Cuidacoches.Gameplay.Parking;
 
 namespace Cuidacoches.Gameplay.World
 {
@@ -16,6 +18,7 @@ namespace Cuidacoches.Gameplay.World
         [SerializeField] private CityEventSO[] eventCatalog;
         [SerializeField] private TimeOfDaySystem timeOfDaySystem;
         [SerializeField] private ShopInteractable almacenShop;
+        [SerializeField] private NeighborhoodConfigSO[] neighborhoodConfigs;
 
         private WalletSystem _wallet;
         private bool _subscribed;
@@ -23,8 +26,12 @@ namespace Cuidacoches.Gameplay.World
         private int _recentCrimeCount;
         private System.Random _emergentRng = new System.Random(20261222);
         private readonly HashSet<string> _scheduledTriggeredThisBlock = new HashSet<string>();
+        private readonly Dictionary<string, NeighborhoodConfigSO> _neighborhoodCache = new Dictionary<string, NeighborhoodConfigSO>(System.StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, StreetZone> _zoneCache = new Dictionary<string, StreetZone>();
+        private float _zoneCacheTimestamp = -999f;
         private int _trackedDay = -1;
         private TimeBlock _trackedBlock;
+        private int _matchDayTriggeredForDay = -1;
 
         public static CityEventSystem Instance { get; private set; }
 
@@ -41,6 +48,37 @@ namespace Cuidacoches.Gameplay.World
             return Instance != null ? Instance.TrafficMultiplierForZone(zoneId) : 1f;
         }
 
+        public static float GetTrafficMultiplierForZone(string zoneId, string neighborhoodId)
+        {
+            return Instance != null ? Instance.TrafficMultiplierForZone(zoneId, neighborhoodId) : 1f;
+        }
+
+        public static float GetTrafficMultiplierForZone(string zoneId, string neighborhoodId, int dayNumber, TimeBlock block)
+        {
+            return Instance != null ? Instance.TrafficMultiplierForZone(zoneId, neighborhoodId, dayNumber, block) : 1f;
+        }
+
+        public static bool IsCrowdEvent(string eventId)
+        {
+            return eventId == "event_match_day"
+                || eventId == "event_concert"
+                || eventId == "event_nightclub";
+        }
+
+        public static string GetNeighborhoodForEvent(string eventId)
+        {
+            switch (eventId)
+            {
+                case "event_match_day":
+                case "event_concert":
+                    return "estadio";
+                case "event_nightclub":
+                    return "peligroso";
+                default:
+                    return null;
+            }
+        }
+
         public CityEventScheduler Scheduler { get; private set; }
         public float TrafficMultiplier => Scheduler != null ? Scheduler.TrafficMultiplier : 1f;
         public float TipMultiplier => Scheduler != null ? Scheduler.TipMultiplier : 1f;
@@ -50,7 +88,19 @@ namespace Cuidacoches.Gameplay.World
         {
             Instance = this;
             EnsureScheduler();
+            EnsureNeighborhoodCache();
             if (timeOfDaySystem == null) timeOfDaySystem = FindAnyObjectByType<TimeOfDaySystem>();
+            if (Application.isPlaying
+                && GetComponent<EventCrowdController>() == null
+                && FindAnyObjectByType<EventCrowdController>() == null)
+            {
+                gameObject.AddComponent<EventCrowdController>();
+            }
+        }
+
+        private void Start()
+        {
+            EvaluateStartupEvents();
         }
 
         private void OnDestroy()
@@ -58,19 +108,222 @@ namespace Cuidacoches.Gameplay.World
             if (Instance == this) Instance = null;
         }
 
-        public float TrafficMultiplierForZone(string zoneId)
+        public void EvaluateStartupEvents()
         {
             EnsureScheduler();
+            if (timeOfDaySystem == null) timeOfDaySystem = FindAnyObjectByType<TimeOfDaySystem>();
+            TimeBlock currentBlock = GetCurrentTimeBlock();
+            int day = GetCurrentDayNumber();
+
+            TriggerScheduledEventsForBlock(currentBlock);
+            if (StadiumEventCalendar.IsStadiumMatchDay(day)
+                && currentBlock != TimeBlock.Night
+                && _matchDayTriggeredForDay != day
+                && Scheduler.FindActive("event_match_day") == null
+                && Scheduler.FindEvent("event_match_day") != null)
+            {
+                ForceStartEvent("event_match_day");
+            }
+        }
+
+        public void ConfigureNeighborhoods(IEnumerable<NeighborhoodConfigSO> configs)
+        {
+            _neighborhoodCache.Clear();
+            if (configs == null) return;
+            var list = new List<NeighborhoodConfigSO>();
+            foreach (var cfg in configs)
+            {
+                if (cfg == null || string.IsNullOrEmpty(cfg.NeighborhoodId)) continue;
+                _neighborhoodCache[cfg.NeighborhoodId] = cfg;
+                list.Add(cfg);
+            }
+            neighborhoodConfigs = list.ToArray();
+        }
+
+        public float TrafficMultiplierForZone(string zoneId)
+        {
+            string neighborhoodId = ResolveNeighborhoodIdForZone(zoneId);
+            return TrafficMultiplierForZone(zoneId, neighborhoodId, GetCurrentDayNumber(), GetCurrentTimeBlock());
+        }
+
+        public float TrafficMultiplierForZone(string zoneId, string neighborhoodId)
+        {
+            if (string.IsNullOrEmpty(neighborhoodId))
+            {
+                neighborhoodId = ResolveNeighborhoodIdForZone(zoneId);
+            }
+            return TrafficMultiplierForZone(zoneId, neighborhoodId, GetCurrentDayNumber(), GetCurrentTimeBlock());
+        }
+
+        public float TrafficMultiplierForZone(string zoneId, string neighborhoodId, int dayNumber, TimeBlock block)
+        {
+            EnsureScheduler();
+            if (string.IsNullOrEmpty(neighborhoodId))
+            {
+                neighborhoodId = ResolveNeighborhoodIdForZone(zoneId);
+            }
             float mult = 1f;
+            bool hasMatchDayEvent = false;
+            bool hasNightclubEvent = false;
             var active = Scheduler.ActiveEvents;
             for (int i = 0; i < active.Count; i++)
             {
                 var def = active[i].Definition;
                 if (def == null) continue;
-                bool applies = string.IsNullOrEmpty(def.TargetZoneId) || def.TargetZoneId == zoneId || def.EventId == "event_match_day";
-                if (applies) mult *= Mathf.Max(0f, def.TrafficMultiplier);
+                if (EventAppliesToZone(def, zoneId, neighborhoodId))
+                {
+                    mult *= Mathf.Max(0f, def.TrafficMultiplier);
+                    if (def.EventId == "event_match_day") hasMatchDayEvent = true;
+                    if (def.EventId == "event_nightclub") hasNightclubEvent = true;
+                }
+            }
+
+            var neighborhood = ResolveNeighborhoodConfig(neighborhoodId);
+            if (neighborhood != null)
+            {
+                int effectiveDay = dayNumber > 0 ? dayNumber : GetCurrentDayNumber();
+                float calendarMult = Mathf.Max(0f, StadiumEventCalendar.GetEffectiveTrafficMultiplier(neighborhood, effectiveDay, block));
+                bool overlapsMatchDay = hasMatchDayEvent
+                    && StadiumEventCalendar.IsStadium(neighborhood)
+                    && StadiumEventCalendar.IsStadiumMatchDay(effectiveDay);
+                bool overlapsNightclub = hasNightclubEvent
+                    && neighborhood.HasAlwaysOpenClubs
+                    && block == TimeBlock.Night;
+
+                if (overlapsMatchDay || overlapsNightclub)
+                {
+                    mult = Mathf.Max(mult, calendarMult);
+                }
+                else
+                {
+                    mult *= calendarMult;
+                }
             }
             return mult;
+        }
+
+        public float GetCrowdMultiplierForZone(string zoneId, string neighborhoodId = null)
+        {
+            EnsureScheduler();
+            if (string.IsNullOrEmpty(neighborhoodId))
+            {
+                neighborhoodId = ResolveNeighborhoodIdForZone(zoneId);
+            }
+            float mult = 1f;
+            var active = Scheduler.ActiveEvents;
+            for (int i = 0; i < active.Count; i++)
+            {
+                var def = active[i].Definition;
+                if (def == null || !IsCrowdEvent(def.EventId)) continue;
+                if (EventAppliesToZone(def, zoneId, neighborhoodId))
+                {
+                    mult *= Mathf.Max(1f, def.TrafficMultiplier);
+                }
+            }
+            return mult;
+        }
+
+        public List<CityEventSO> GetActiveCrowdEvents()
+        {
+            EnsureScheduler();
+            var result = new List<CityEventSO>();
+            var active = Scheduler.ActiveEvents;
+            for (int i = 0; i < active.Count; i++)
+            {
+                var def = active[i].Definition;
+                if (def != null && IsCrowdEvent(def.EventId))
+                {
+                    result.Add(def);
+                }
+            }
+            return result;
+        }
+
+        private static bool EventAppliesToZone(CityEventSO def, string zoneId, string neighborhoodId)
+        {
+            if (def == null) return false;
+            string preferred = GetNeighborhoodForEvent(def.EventId);
+            if (!string.IsNullOrEmpty(preferred) && !string.IsNullOrEmpty(neighborhoodId))
+            {
+                return string.Equals(neighborhoodId, preferred, System.StringComparison.OrdinalIgnoreCase);
+            }
+            return string.IsNullOrEmpty(def.TargetZoneId) || def.TargetZoneId == zoneId;
+        }
+
+        private int GetCurrentDayNumber()
+        {
+            if (timeOfDaySystem != null && timeOfDaySystem.Clock != null) return timeOfDaySystem.Clock.DayNumber;
+            return _trackedDay > 0 ? _trackedDay : 1;
+        }
+
+        private TimeBlock GetCurrentTimeBlock()
+        {
+            if (timeOfDaySystem != null && timeOfDaySystem.Clock != null) return timeOfDaySystem.Clock.CurrentBlock;
+            return _trackedDay > 0 ? _trackedBlock : TimeBlock.Morning;
+        }
+
+        private void EnsureNeighborhoodCache()
+        {
+            if (_neighborhoodCache.Count == 0 && neighborhoodConfigs != null)
+            {
+                for (int i = 0; i < neighborhoodConfigs.Length; i++)
+                {
+                    var cfg = neighborhoodConfigs[i];
+                    if (cfg != null && !string.IsNullOrEmpty(cfg.NeighborhoodId))
+                    {
+                        _neighborhoodCache[cfg.NeighborhoodId] = cfg;
+                    }
+                }
+            }
+        }
+
+        private NeighborhoodConfigSO ResolveNeighborhoodConfig(string neighborhoodId)
+        {
+            if (string.IsNullOrEmpty(neighborhoodId)) return null;
+            EnsureNeighborhoodCache();
+            if (_neighborhoodCache.TryGetValue(neighborhoodId, out var cached) && cached != null)
+            {
+                return cached;
+            }
+            var empire = EmpireRuntime.Instance;
+            if (empire != null && empire.Neighborhoods != null)
+            {
+                for (int i = 0; i < empire.Neighborhoods.Length; i++)
+                {
+                    var cfg = empire.Neighborhoods[i];
+                    if (cfg == null || string.IsNullOrEmpty(cfg.NeighborhoodId)) continue;
+                    _neighborhoodCache[cfg.NeighborhoodId] = cfg;
+                    if (string.Equals(cfg.NeighborhoodId, neighborhoodId, System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        return cfg;
+                    }
+                }
+            }
+            return null;
+        }
+
+        private string ResolveNeighborhoodIdForZone(string zoneId)
+        {
+            if (string.IsNullOrEmpty(zoneId)) return null;
+            if (!_zoneCache.TryGetValue(zoneId, out var zone) || zone == null)
+            {
+                float now = Time.realtimeSinceStartup;
+                if (now - _zoneCacheTimestamp > 2f || _zoneCache.Count == 0)
+                {
+                    _zoneCacheTimestamp = now;
+                    _zoneCache.Clear();
+                    var zones = FindObjectsByType<StreetZone>();
+                    for (int i = 0; i < zones.Length; i++)
+                    {
+                        if (zones[i] != null && !string.IsNullOrEmpty(zones[i].ZoneId))
+                        {
+                            _zoneCache[zones[i].ZoneId] = zones[i];
+                        }
+                    }
+                }
+                _zoneCache.TryGetValue(zoneId, out zone);
+            }
+            return zone != null && zone.Config != null ? zone.Config.NeighborhoodId : null;
         }
 
         private void OnEnable()
@@ -95,7 +348,10 @@ namespace Cuidacoches.Gameplay.World
             _emergentAccumulator = 0f;
             _recentCrimeCount = 0;
             _scheduledTriggeredThisBlock.Clear();
+            _zoneCache.Clear();
+            _zoneCacheTimestamp = -999f;
             _trackedDay = -1;
+            _matchDayTriggeredForDay = -1;
             SubscribeEvents();
         }
 
@@ -162,10 +418,12 @@ namespace Cuidacoches.Gameplay.World
             {
                 var evt = eventCatalog[i];
                 if (evt == null || evt.EventKind != CityEventKind.Scheduled) continue;
+                if (evt.EventId == "event_match_day" && _matchDayTriggeredForDay == day) continue;
                 if (!Scheduler.IsValidForBlock(evt, block)) continue;
                 if (!_scheduledTriggeredThisBlock.Add(evt.EventId)) continue;
                 var activated = Scheduler.TryActivate(evt.EventId, block);
                 if (activated == null) continue;
+                if (activated.EventId == "event_match_day") _matchDayTriggeredForDay = day;
                 count++;
                 PublishStarted(activated);
             }
@@ -237,6 +495,7 @@ namespace Cuidacoches.Gameplay.World
                     : TimeBlock.Morning;
                 var activated = Scheduler.TryActivate(eventId, block);
                 if (activated == null) return false;
+                if (activated.EventId == "event_match_day") _matchDayTriggeredForDay = GetCurrentDayNumber();
                 PublishStarted(activated);
                 return true;
             }
@@ -301,7 +560,10 @@ namespace Cuidacoches.Gameplay.World
         private void PublishStarted(CityEventSO evt)
         {
             EventBus.Publish(new CityEventStartedEvent(evt.EventId, evt.TargetZoneId));
-            EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", "bark_event_hype", 2.4f));
+            if (!IsCrowdEvent(evt.EventId))
+            {
+                EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", "bark_event_hype", 2.4f));
+            }
         }
     }
 }

@@ -41,6 +41,7 @@ namespace Cuidacoches.Gameplay.Empire
             Instance = null;
         }
         public WorkerRosterState Roster => _roster;
+        public NeighborhoodConfigSO[] Neighborhoods => neighborhoods;
         public StreetIncomeSimulator IncomeSimulator => _simulator;
         public WorkerSupervisionService Supervision => _supervision;
         public HomelessRecruitmentEvaluator Recruitment => _recruitment;
