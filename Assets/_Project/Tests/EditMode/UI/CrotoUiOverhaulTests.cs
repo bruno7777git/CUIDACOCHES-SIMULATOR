@@ -249,5 +249,158 @@ namespace Cuidacoches.Tests.EditMode.UI
                 Object.DestroyImmediate(root);
             }
         }
+
+        [Test]
+        public void VitalsHudStyler_SupportsRealTwoLevelTrackHierarchyWithoutClippingOrDuplicateLabel()
+        {
+            var root = new GameObject("HudRoot", typeof(RectTransform));
+            var bar = new GameObject("Croto_Bar_HP", typeof(RectTransform), typeof(Image));
+            bar.transform.SetParent(root.transform, false);
+            var barRt = bar.GetComponent<RectTransform>();
+            barRt.sizeDelta = new Vector2(200f, 22f);
+            barRt.localRotation = Quaternion.Euler(0f, 0f, -2f);
+
+            var legacyLabel = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            legacyLabel.transform.SetParent(bar.transform, false);
+            legacyLabel.GetComponent<Text>().text = "HP";
+
+            var track = new GameObject("Track", typeof(RectTransform), typeof(Image));
+            track.transform.SetParent(bar.transform, false);
+            var trackRt = track.GetComponent<RectTransform>();
+            trackRt.sizeDelta = new Vector2(154f, 14f);
+
+            var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            fill.transform.SetParent(track.transform, false);
+
+            try
+            {
+                var hud = root.AddComponent<MinimalHudController>();
+                hud.BindCrotoVisuals(fill, null, null, null, null, null, null, null, null);
+                hud.SendMessage("OnEnable");
+
+                // Legacy Label hidden and bar straightened
+                Assert.IsFalse(legacyLabel.activeSelf, "Legacy Label should be hidden to avoid duplicate HP text");
+                Assert.AreEqual(Quaternion.identity, bar.transform.localRotation);
+                Assert.AreEqual(ProceduralUiSprites.GetBarFrameSprite(), bar.GetComponent<Image>().sprite);
+                Assert.AreEqual(VitalsHudStyler.PanelSlateColor, bar.GetComponent<Image>().color);
+                Assert.GreaterOrEqual(barRt.sizeDelta.y, 42f, "Bar frame height must exceed 9-slice vertical borders (24px)");
+
+                // Track adjusted and styled
+                Assert.AreEqual(new Vector2(34f, 0f), trackRt.anchoredPosition);
+                Assert.AreEqual(new Vector2(180f, 22f), trackRt.sizeDelta);
+                Assert.AreEqual(ProceduralUiSprites.GetRoundedRect(10), track.GetComponent<Image>().sprite);
+                Assert.AreEqual(VitalsHudStyler.BarTrackColor, track.GetComponent<Image>().color);
+
+                // Icon on frameTransform (left of Track)
+                var icon = bar.transform.Find("CrotoIcon_HP");
+                Assert.IsNotNull(icon, "CrotoIcon_HP should live on Croto_Bar_HP");
+                var iconRt = icon.GetComponent<RectTransform>();
+                Assert.AreEqual(new Vector2(8f, 0f), iconRt.anchoredPosition);
+                Assert.AreEqual(new Vector2(20f, 20f), iconRt.sizeDelta);
+                Assert.Greater(icon.GetSiblingIndex(), track.transform.GetSiblingIndex());
+
+                // Value label inside Track above Fill
+                var value = track.transform.Find("CrotoValue_HP");
+                Assert.IsNotNull(value, "CrotoValue_HP should live inside Track");
+                var valueRt = value.GetComponent<RectTransform>();
+                Assert.AreEqual(new Vector2(6f, 0f), valueRt.offsetMin);
+                Assert.AreEqual(new Vector2(-6f, 0f), valueRt.offsetMax);
+                var valueText = value.GetComponent<Text>();
+                Assert.AreEqual(11, valueText.fontSize);
+                Assert.AreEqual(VerticalWrapMode.Overflow, valueText.verticalOverflow);
+                Assert.Greater(value.GetSiblingIndex(), fill.transform.GetSiblingIndex());
+
+                EventBus.Publish(new SurvivalUpdatedEvent(72f, 50f, 80f, 80f, 50f, 10f, 10f, 0f));
+                Assert.AreEqual("HP 72/100", valueText.text);
+                Assert.That(fill.fillAmount, Is.EqualTo(0.72f).Within(0.01f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void InventoryPanelUI_EquippedBadge_NoDuplicateMasksAndNoFlashlightLockpickBug()
+        {
+            var locale = CreateLocale();
+            var root = new GameObject("InvEquipRoot", typeof(RectTransform));
+            var maskA = ScriptableObject.CreateInstance<ItemSO>();
+            maskA.Id = "mask_bandana";
+            maskA.Category = ItemCategory.Gear;
+            maskA.GearSlot = GearSlot.FaceMask;
+            maskA.MaxStack = 1;
+
+            var maskB = ScriptableObject.CreateInstance<ItemSO>();
+            maskB.Id = "mask_ski";
+            maskB.Category = ItemCategory.Gear;
+            maskB.GearSlot = GearSlot.FaceMask;
+            maskB.MaxStack = 1;
+
+            var flashlight = ScriptableObject.CreateInstance<ItemSO>();
+            flashlight.Id = "item_flashlight";
+            flashlight.Category = ItemCategory.Gear;
+            flashlight.GearSlot = GearSlot.Flashlight;
+            flashlight.MaxStack = 1;
+
+            var lockpick = ScriptableObject.CreateInstance<ItemSO>();
+            lockpick.Id = "item_lockpick";
+            lockpick.Category = ItemCategory.Tool;
+            lockpick.MaxStack = 3;
+
+            try
+            {
+                var bag = new InventoryBag(6);
+                Assert.IsTrue(bag.TryAdd(maskA, 1));      // slot 0
+                Assert.IsTrue(bag.TryAdd(maskB, 1));      // slot 1
+                Assert.IsTrue(bag.TryAdd(flashlight, 1)); // slot 2
+                Assert.IsTrue(bag.TryAdd(lockpick, 1));   // slot 3
+
+                var equip = new PlayerEquipmentState(bag);
+                equip.EquipGearById("mask_ski");          // only slot 1 should get EQ
+                equip.SelectHotbarSlot(3);                // lockpick active on slot 3; flashlight is NOT equipped
+
+                var panel = root.AddComponent<InventoryPanelUI>();
+                panel.Configure(bag, equip, null, null, locale);
+                panel.Open(false);
+
+                Assert.IsNull(panel.BagGridRoot.Find("BagSlot_0/StateTag"), "Unequipped mask must not show EQ");
+                var maskBTag = panel.BagGridRoot.Find("BagSlot_1/StateTag/TagText")?.GetComponent<Text>();
+                Assert.IsNotNull(maskBTag, "Equipped mask must show EQ");
+                Assert.AreEqual("EQ", maskBTag.text);
+
+                Assert.IsNull(panel.BagGridRoot.Find("BagSlot_2/StateTag"), "Flashlight must not show EQ when only lockpick is active");
+                var lockpickTag = panel.BagGridRoot.Find("BagSlot_3/StateTag/TagText")?.GetComponent<Text>();
+                Assert.IsNotNull(lockpickTag, "Active selected lockpick must show EQ");
+                Assert.AreEqual("EQ", lockpickTag.text);
+
+                panel.Close();
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(maskA);
+                Object.DestroyImmediate(maskB);
+                Object.DestroyImmediate(flashlight);
+                Object.DestroyImmediate(lockpick);
+            }
+        }
+
+        [Test]
+        public void ProceduralUiSprites_ResolveItemCategoryKey_PrioritizesWeaponOverStolen()
+        {
+            var stolenWeapon = ScriptableObject.CreateInstance<WeaponSO>();
+            stolenWeapon.Id = "navaja_robada";
+            stolenWeapon.Category = ItemCategory.Weapon;
+            stolenWeapon.IsStolenGoods = true;
+            try
+            {
+                Assert.AreEqual("weapon", ProceduralUiSprites.ResolveItemCategoryKey(stolenWeapon));
+            }
+            finally
+            {
+                Object.DestroyImmediate(stolenWeapon);
+            }
+        }
     }
 }

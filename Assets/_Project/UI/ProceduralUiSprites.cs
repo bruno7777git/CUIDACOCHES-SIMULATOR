@@ -700,6 +700,7 @@ namespace Cuidacoches.UI
                 if (id.Contains("mask") || id.Contains("masc") || id.Contains("bandana")) return "mask";
             }
             if (item is ConsumableItemSO) return "consumable";
+            if (item.Category == ItemCategory.Weapon) return "weapon";
             if (item.IsStolenGoods || item.Category == ItemCategory.StolenLoot) return "loot";
             switch (item.Category)
             {
@@ -707,8 +708,6 @@ namespace Cuidacoches.UI
                 case ItemCategory.Drink:
                 case ItemCategory.Vice:
                     return "consumable";
-                case ItemCategory.Weapon:
-                    return "weapon";
                 case ItemCategory.Tool:
                     return "lockpick";
                 case ItemCategory.Gear:

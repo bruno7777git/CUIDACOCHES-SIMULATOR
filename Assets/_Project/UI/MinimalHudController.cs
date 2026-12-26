@@ -126,7 +126,8 @@ namespace Cuidacoches.UI
 
         private void UpdateVitalBarVisuals(float dt)
         {
-            float lerpT = dt > 0f ? Mathf.Clamp01(dt * 8f) : 1f;
+            if (dt <= 0f) return;
+            float lerpT = Mathf.Clamp01(dt * 8f);
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
             Color pulseRed = Color.Lerp(CriticalPulseDark, CriticalPulseBright, pulse);
 

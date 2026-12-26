@@ -90,29 +90,80 @@ namespace Cuidacoches.UI
             fillImg.type = Image.Type.Filled;
             fillImg.fillMethod = Image.FillMethod.Horizontal;
             fillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fillImg.raycastTarget = false;
 
             var parent = fillImg.transform.parent;
-            bool hasDedicatedContainer = parent != null && parent.GetComponent<Canvas>() == null;
-            Transform host = hasDedicatedContainer ? parent : fillImg.transform;
+            bool parentIsTrack = parent != null && parent.name == "Track" &&
+                                 parent.parent != null && parent.parent.GetComponent<Canvas>() == null;
+            Transform frameTransform = parentIsTrack ? parent.parent :
+                (parent != null && parent.GetComponent<Canvas>() == null ? parent : null);
+            bool hasDedicatedContainer = frameTransform != null;
+            Transform iconHost = hasDedicatedContainer ? frameTransform : fillImg.transform;
+            Transform labelHost = parentIsTrack ? parent : (hasDedicatedContainer ? frameTransform : fillImg.transform);
 
             if (hasDedicatedContainer)
             {
-                var frameImg = parent.GetComponent<Image>();
+                if (parentIsTrack)
+                {
+                    var oldLabel = frameTransform.Find("Label");
+                    if (oldLabel != null) oldLabel.gameObject.SetActive(false);
+
+                    frameTransform.localRotation = Quaternion.identity;
+
+                    var frameRt = frameTransform.GetComponent<RectTransform>();
+                    if (frameRt != null)
+                    {
+                        float targetW = Mathf.Max(frameRt.sizeDelta.x, 224f);
+                        float targetH = Mathf.Max(frameRt.sizeDelta.y, 42f);
+                        frameRt.sizeDelta = new Vector2(targetW, targetH);
+                    }
+
+                    var trackRt = parent.GetComponent<RectTransform>();
+                    if (trackRt != null)
+                    {
+                        trackRt.anchorMin = new Vector2(0f, 0.5f);
+                        trackRt.anchorMax = new Vector2(0f, 0.5f);
+                        trackRt.pivot = new Vector2(0f, 0.5f);
+                        trackRt.anchoredPosition = new Vector2(34f, 0f);
+                        trackRt.sizeDelta = new Vector2(180f, 22f);
+                    }
+
+                    var trackImg = parent.GetComponent<Image>();
+                    if (trackImg != null)
+                    {
+                        trackImg.sprite = ProceduralUiSprites.GetRoundedRect(10);
+                        trackImg.type = Image.Type.Sliced;
+                        trackImg.color = BarTrackColor;
+                        trackImg.raycastTarget = false;
+                    }
+
+                    var fillRt = fillImg.rectTransform;
+                    if (fillRt != null)
+                    {
+                        fillRt.anchorMin = Vector2.zero;
+                        fillRt.anchorMax = Vector2.one;
+                        fillRt.offsetMin = Vector2.zero;
+                        fillRt.offsetMax = Vector2.zero;
+                    }
+                }
+
+                var frameImg = frameTransform.GetComponent<Image>();
                 if (frameImg != null)
                 {
                     frameImg.sprite = ProceduralUiSprites.GetBarFrameSprite();
                     frameImg.type = Image.Type.Sliced;
                     frameImg.color = PanelSlateColor;
+                    frameImg.raycastTarget = false;
                 }
-                var shadow = parent.GetComponent<Shadow>();
-                if (shadow == null) shadow = parent.gameObject.AddComponent<Shadow>();
+                var shadow = frameTransform.GetComponent<Shadow>();
+                if (shadow == null) shadow = frameTransform.gameObject.AddComponent<Shadow>();
                 shadow.effectColor = new Color(0f, 0f, 0f, 0.55f);
                 shadow.effectDistance = new Vector2(0f, -2f);
             }
 
             // Icono corazón / rayo a la izquierda
             string iconName = $"CrotoIcon_{prefix}";
-            var existingIcon = host.Find(iconName);
+            var existingIcon = iconHost.Find(iconName);
             GameObject iconGo;
             if (existingIcon != null)
             {
@@ -121,15 +172,23 @@ namespace Cuidacoches.UI
             else
             {
                 iconGo = new GameObject(iconName, typeof(RectTransform));
-                iconGo.layer = host.gameObject.layer;
-                iconGo.transform.SetParent(host, false);
+                iconGo.layer = iconHost.gameObject.layer;
+                iconGo.transform.SetParent(iconHost, false);
             }
             var iconRt = iconGo.GetComponent<RectTransform>();
             iconRt.anchorMin = new Vector2(0f, 0.5f);
             iconRt.anchorMax = new Vector2(0f, 0.5f);
             iconRt.pivot = new Vector2(0f, 0.5f);
-            iconRt.anchoredPosition = hasDedicatedContainer ? new Vector2(5f, 0f) : new Vector2(-22f, 0f);
-            iconRt.sizeDelta = new Vector2(18f, 18f);
+            if (parentIsTrack)
+            {
+                iconRt.anchoredPosition = new Vector2(8f, 0f);
+                iconRt.sizeDelta = new Vector2(20f, 20f);
+            }
+            else
+            {
+                iconRt.anchoredPosition = hasDedicatedContainer ? new Vector2(5f, 0f) : new Vector2(-22f, 0f);
+                iconRt.sizeDelta = new Vector2(18f, 18f);
+            }
             iconOut = iconGo.GetComponent<Image>();
             if (iconOut == null) iconOut = iconGo.AddComponent<Image>();
             iconOut.sprite = iconSprite;
@@ -139,7 +198,7 @@ namespace Cuidacoches.UI
 
             // Etiqueta numérica HP 85/100 / ST 100/100
             string labelName = $"CrotoValue_{prefix}";
-            var existingLabel = host.Find(labelName);
+            var existingLabel = labelHost.Find(labelName);
             GameObject labelGo;
             if (existingLabel != null)
             {
@@ -148,20 +207,29 @@ namespace Cuidacoches.UI
             else
             {
                 labelGo = new GameObject(labelName, typeof(RectTransform));
-                labelGo.layer = host.gameObject.layer;
-                labelGo.transform.SetParent(host, false);
+                labelGo.layer = labelHost.gameObject.layer;
+                labelGo.transform.SetParent(labelHost, false);
             }
             var lrt = labelGo.GetComponent<RectTransform>();
             lrt.anchorMin = Vector2.zero;
             lrt.anchorMax = Vector2.one;
-            lrt.offsetMin = hasDedicatedContainer ? new Vector2(26f, 0f) : new Vector2(4f, 0f);
-            lrt.offsetMax = new Vector2(-6f, 0f);
+            if (parentIsTrack)
+            {
+                lrt.offsetMin = new Vector2(6f, 0f);
+                lrt.offsetMax = new Vector2(-6f, 0f);
+            }
+            else
+            {
+                lrt.offsetMin = hasDedicatedContainer ? new Vector2(26f, 0f) : new Vector2(4f, 0f);
+                lrt.offsetMax = new Vector2(-6f, 0f);
+            }
             valueOut = labelGo.GetComponent<Text>();
             if (valueOut == null) valueOut = labelGo.AddComponent<Text>();
             valueOut.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             valueOut.fontSize = 11;
             valueOut.fontStyle = FontStyle.Bold;
             valueOut.alignment = TextAnchor.MiddleCenter;
+            valueOut.verticalOverflow = VerticalWrapMode.Overflow;
             valueOut.color = new Color(0.95f, 0.97f, 1f, 0.98f);
             valueOut.raycastTarget = false;
             if (string.IsNullOrEmpty(valueOut.text)) valueOut.text = $"{prefix} 100/100";

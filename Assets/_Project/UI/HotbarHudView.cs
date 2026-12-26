@@ -114,7 +114,7 @@ namespace Cuidacoches.UI
                 bool stolen = item != null && item.IsStolenGoods;
 
                 label.text = item != null
-                    ? $"{ShortName(item)}\nx{count}"
+                    ? $"{TruncateLabel(ShortName(item), 10)}\nx{count}"
                     : "-";
                 label.color = item != null
                     ? (selected ? new Color(1f, 0.96f, 0.84f, 1f) : new Color(0.90f, 0.94f, 0.99f, 0.96f))
@@ -251,6 +251,12 @@ namespace Cuidacoches.UI
             return string.IsNullOrEmpty(value) || value.StartsWith("[") ? key : value;
         }
 
+        private static string TruncateLabel(string s, int maxLen)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length <= maxLen) return s ?? string.Empty;
+            return s.Substring(0, maxLen - 1) + "…";
+        }
+
         private static string ShortName(ItemSO item)
         {
             if (item == null) return string.Empty;
@@ -306,6 +312,7 @@ namespace Cuidacoches.UI
             dockImg.sprite = ProceduralUiSprites.GetRoundedRect(18);
             dockImg.type = Image.Type.Sliced;
             dockImg.color = DockSlateColor;
+            dockImg.raycastTarget = false;
             var dockShadow = dockGo.AddComponent<Shadow>();
             dockShadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
             dockShadow.effectDistance = new Vector2(0f, -5f);
@@ -343,6 +350,7 @@ namespace Cuidacoches.UI
                 frameImg.sprite = ProceduralUiSprites.GetSlotFrameSprite();
                 frameImg.type = Image.Type.Sliced;
                 frameImg.color = NormalSlotColor;
+                frameImg.raycastTarget = false;
                 var slotShadow = slotGo.AddComponent<Shadow>();
                 slotShadow.effectColor = new Color(0f, 0f, 0f, 0.55f);
                 slotShadow.effectDistance = new Vector2(0f, -2f);
@@ -372,8 +380,8 @@ namespace Cuidacoches.UI
                 iconRt.anchorMin = new Vector2(0.5f, 0.5f);
                 iconRt.anchorMax = new Vector2(0.5f, 0.5f);
                 iconRt.pivot = new Vector2(0.5f, 0.5f);
-                iconRt.anchoredPosition = new Vector2(0f, 8f);
-                iconRt.sizeDelta = new Vector2(30f, 30f);
+                iconRt.anchoredPosition = new Vector2(0f, 10f);
+                iconRt.sizeDelta = new Vector2(28f, 28f);
                 var iconImg = iconGo.AddComponent<Image>();
                 iconImg.preserveAspect = true;
                 iconImg.raycastTarget = false;
@@ -388,8 +396,8 @@ namespace Cuidacoches.UI
                 keyRt.anchorMin = new Vector2(0f, 1f);
                 keyRt.anchorMax = new Vector2(0f, 1f);
                 keyRt.pivot = new Vector2(0f, 1f);
-                keyRt.anchoredPosition = new Vector2(5f, -5f);
-                keyRt.sizeDelta = new Vector2(15f, 15f);
+                keyRt.anchoredPosition = new Vector2(4f, -4f);
+                keyRt.sizeDelta = new Vector2(17f, 17f);
                 var keyImg = keyGo.AddComponent<Image>();
                 keyImg.sprite = ProceduralUiSprites.GetRoundedRect(5);
                 keyImg.type = Image.Type.Sliced;
@@ -407,7 +415,7 @@ namespace Cuidacoches.UI
                 ktrt.offsetMax = Vector2.zero;
                 var keyTxt = keyTxtGo.AddComponent<Text>();
                 keyTxt.font = font;
-                keyTxt.fontSize = 9;
+                keyTxt.fontSize = 10;
                 keyTxt.fontStyle = FontStyle.Bold;
                 keyTxt.alignment = TextAnchor.MiddleCenter;
                 keyTxt.color = new Color(0.76f, 0.83f, 0.92f, 0.92f);
@@ -424,7 +432,7 @@ namespace Cuidacoches.UI
                 lbrt.anchorMax = new Vector2(1f, 0f);
                 lbrt.pivot = new Vector2(0.5f, 0f);
                 lbrt.anchoredPosition = new Vector2(0f, 3f);
-                lbrt.sizeDelta = new Vector2(-8f, 25f);
+                lbrt.sizeDelta = new Vector2(-8f, 28f);
                 var labelBgImg = labelBgGo.AddComponent<Image>();
                 labelBgImg.sprite = ProceduralUiSprites.GetRoundedRect(6);
                 labelBgImg.type = Image.Type.Sliced;
@@ -437,12 +445,12 @@ namespace Cuidacoches.UI
                 var lrt = labelGo.GetComponent<RectTransform>();
                 lrt.anchorMin = Vector2.zero;
                 lrt.anchorMax = Vector2.one;
-                lrt.offsetMin = new Vector2(3f, 1f);
-                lrt.offsetMax = new Vector2(-3f, -1f);
+                lrt.offsetMin = new Vector2(2f, 1f);
+                lrt.offsetMax = new Vector2(-2f, -1f);
                 var text = labelGo.AddComponent<Text>();
                 text.font = font;
-                text.fontSize = 9;
-                text.lineSpacing = 0.95f;
+                text.fontSize = 10;
+                text.lineSpacing = 0.90f;
                 text.alignment = TextAnchor.MiddleCenter;
                 text.color = Color.white;
                 text.raycastTarget = false;
