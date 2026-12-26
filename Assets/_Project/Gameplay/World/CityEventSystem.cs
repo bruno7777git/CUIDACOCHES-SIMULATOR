@@ -560,7 +560,10 @@ namespace Cuidacoches.Gameplay.World
         private void PublishStarted(CityEventSO evt)
         {
             EventBus.Publish(new CityEventStartedEvent(evt.EventId, evt.TargetZoneId));
-            EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", "bark_event_hype", 2.4f));
+            if (!IsCrowdEvent(evt.EventId))
+            {
+                EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2f, "Barks_Strings", "bark_event_hype", 2.4f));
+            }
         }
     }
 }
