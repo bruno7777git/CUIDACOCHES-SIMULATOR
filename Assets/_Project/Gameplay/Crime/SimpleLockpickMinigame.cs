@@ -2,16 +2,19 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Cuidacoches.Core.Interfaces;
+using Cuidacoches.Gameplay.Player;
 
 namespace Cuidacoches.Gameplay.Crime
 {
     /// <summary>
     /// Implementacion jugable del minijuego de ganzua: consume el Action Map LockpickMinigame
-    /// (PinStrike / Cancel) y expone el resultado para el HUD y el VehicleBreakInController.
+    /// (PinStrike / Cancel) con fallback directo de Mouse/Keyboard, bloquea temporalmente
+    /// movimiento y pausa, y expone el resultado para el HUD y el VehicleBreakInController.
     /// </summary>
     public class SimpleLockpickMinigame : MonoBehaviour, IVehicleLockpickMinigame
     {
         [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private FirstPersonController firstPersonController;
         [SerializeField] private string neighborhoodId = "urbano";
         [SerializeField] private float speedPerSec = LockpickMinigameLogic.DefaultSpeedPerSec;
 
@@ -21,11 +24,19 @@ namespace Cuidacoches.Gameplay.Crime
         private Action _onSuccess;
         private Action _onFail;
 
+        private FirstPersonController _lockedFps;
+        private bool _savedMovementLocked;
+        private bool _savedPauseSuppressed;
+        private bool _fpsStateCaptured;
+        private int _openedFrame = -1;
+        private int _lastHandledInputFrame = -1;
+
         public LockpickMinigameLogic Logic { get; private set; }
         public bool IsActive { get; private set; }
         public string ActiveCarId { get; private set; } = string.Empty;
         public LockpickStrikeResult LastResult { get; private set; }
         public event Action<LockpickStrikeResult> OnStrikeResolved;
+        public event Action OnCancelled;
 
         public void Configure(InputActionAsset actions)
         {
@@ -33,9 +44,19 @@ namespace Cuidacoches.Gameplay.Crime
             BindInput();
         }
 
+        public void SetFirstPersonController(FirstPersonController fps)
+        {
+            firstPersonController = fps;
+        }
+
         public void SetNeighborhood(string id)
         {
             neighborhoodId = string.IsNullOrEmpty(id) ? "urbano" : id;
+        }
+
+        private void Start()
+        {
+            if (firstPersonController == null) firstPersonController = GetComponent<FirstPersonController>();
         }
 
         private void Awake()
@@ -45,7 +66,12 @@ namespace Cuidacoches.Gameplay.Crime
 
         private void OnDisable()
         {
-            _actionMap?.Disable();
+            CleanupWithoutCallbacks();
+        }
+
+        private void OnDestroy()
+        {
+            CleanupWithoutCallbacks();
         }
 
         private void BindInput()
@@ -54,6 +80,48 @@ namespace Cuidacoches.Gameplay.Crime
             _actionMap = inputActions.FindActionMap("LockpickMinigame", false);
             _strikeAction = _actionMap?.FindAction("PinStrike", false);
             _cancelAction = _actionMap?.FindAction("Cancel", false);
+        }
+
+        private void CaptureAndLockPlayer()
+        {
+            if (_fpsStateCaptured) return;
+            var fps = firstPersonController != null
+                ? firstPersonController
+                : (GetComponent<FirstPersonController>() ?? FindAnyObjectByType<FirstPersonController>());
+            if (fps == null) return;
+
+            _lockedFps = fps;
+            _savedMovementLocked = fps.IsMovementLocked;
+            _savedPauseSuppressed = fps.IsPauseSuppressed;
+            _fpsStateCaptured = true;
+            fps.SetMovementLocked(true);
+            fps.SetPauseSuppressed(true);
+        }
+
+        private void RestorePlayer()
+        {
+            if (!_fpsStateCaptured) return;
+            var fps = _lockedFps;
+            bool movementLocked = _savedMovementLocked;
+            bool pauseSuppressed = _savedPauseSuppressed;
+            _lockedFps = null;
+            _fpsStateCaptured = false;
+
+            if (fps != null)
+            {
+                fps.SetPauseSuppressed(pauseSuppressed);
+                fps.SetMovementLocked(movementLocked);
+            }
+        }
+
+        private void CleanupWithoutCallbacks()
+        {
+            IsActive = false;
+            Logic = null;
+            _onSuccess = null;
+            _onFail = null;
+            _actionMap?.Disable();
+            RestorePlayer();
         }
 
         public void StartLockpick(string carId, Action onSuccess, Action onFail)
@@ -69,8 +137,18 @@ namespace Cuidacoches.Gameplay.Crime
             _onFail = onFail;
             float width = LockpickMinigameLogic.GetGreenZoneWidth(neighborhoodId);
             Logic = new LockpickMinigameLogic(LockpickMinigameLogic.DefaultPinsRequired, width, speedPerSec);
+
+            // Arranca cerca del borde de la zona verde para eliminar esperas muertas al abrir,
+            // manteniendose estrictamente fuera de la zona en el frame 0 (compatibilidad tests).
+            float greenLeftEdge = Logic.GreenZoneCenter01 - Logic.GreenZoneWidth01 * 0.5f;
+            float startPointer = Mathf.Max(0.05f, greenLeftEdge - UnityEngine.Random.Range(0.06f, 0.14f));
+            Logic.StartFromPosition(startPointer);
+
             LastResult = default;
+            _openedFrame = Time.frameCount;
+            _lastHandledInputFrame = -1;
             IsActive = true;
+            CaptureAndLockPlayer();
             _actionMap?.Enable();
         }
 
@@ -79,11 +157,18 @@ namespace Cuidacoches.Gameplay.Crime
             if (!IsActive || Logic == null) return default;
             var result = Logic.TryStrikePin();
             LastResult = result;
+
+            if (result.Success && !result.Completed)
+            {
+                Logic.RandomizeNextPinZone(UnityEngine.Random.value);
+            }
+
             OnStrikeResolved?.Invoke(result);
             if (result.Completed)
             {
                 IsActive = false;
                 _actionMap?.Disable();
+                RestorePlayer();
                 var cb = _onSuccess;
                 _onSuccess = null;
                 _onFail = null;
@@ -93,6 +178,7 @@ namespace Cuidacoches.Gameplay.Crime
             {
                 IsActive = false;
                 _actionMap?.Disable();
+                RestorePlayer();
                 var cb = _onFail;
                 _onSuccess = null;
                 _onFail = null;
@@ -103,25 +189,64 @@ namespace Cuidacoches.Gameplay.Crime
 
         public void CancelLockpick()
         {
+            bool wasActive = IsActive;
             IsActive = false;
             Logic = null;
             _onSuccess = null;
             _onFail = null;
             _actionMap?.Disable();
+            RestorePlayer();
+            if (wasActive)
+            {
+                OnCancelled?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Procesa la entrada de un frame especifico ignorando el frame en que se abrio
+        /// y evitando doble disparo dentro del mismo frame.
+        /// </summary>
+        public bool ProcessFrameInput(bool strikePressed, bool cancelPressed, int currentFrame)
+        {
+            if (!IsActive || Logic == null) return false;
+            if (currentFrame <= _openedFrame) return false;
+            if (currentFrame == _lastHandledInputFrame) return false;
+
+            if (strikePressed)
+            {
+                _lastHandledInputFrame = currentFrame;
+                TryStrikePin();
+                return true;
+            }
+
+            if (cancelPressed)
+            {
+                _lastHandledInputFrame = currentFrame;
+                CancelLockpick();
+                return true;
+            }
+
+            return false;
         }
 
         private void Update()
         {
             if (!IsActive || Logic == null) return;
             Logic.Tick(Time.deltaTime);
-            if (_strikeAction != null && _strikeAction.WasPressedThisFrame())
-            {
-                TryStrikePin();
-            }
-            else if (_cancelAction != null && _cancelAction.WasPressedThisFrame())
-            {
-                CancelLockpick();
-            }
+
+            var mouse = Mouse.current;
+            var kb = Keyboard.current;
+            bool actionStrike = _strikeAction != null && _strikeAction.enabled && _strikeAction.WasPressedThisFrame();
+            bool fallbackStrike = (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                                  || (kb != null && kb.spaceKey.wasPressedThisFrame);
+            bool strikePressed = actionStrike || fallbackStrike;
+
+            bool actionCancel = _cancelAction != null && _cancelAction.enabled && _cancelAction.WasPressedThisFrame();
+            bool fallbackCancel = (kb != null && kb.escapeKey.wasPressedThisFrame)
+                                  || (mouse != null && mouse.rightButton.wasPressedThisFrame);
+            bool cancelPressed = actionCancel || fallbackCancel;
+
+            ProcessFrameInput(strikePressed, cancelPressed, Time.frameCount);
         }
     }
 }

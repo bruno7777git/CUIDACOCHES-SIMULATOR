@@ -74,7 +74,7 @@ namespace Cuidacoches.Gameplay.Crime
 
         public bool TryMug(PedestrianAI target)
         {
-            if (target == null) return false;
+            if (target == null || !target.gameObject.activeInHierarchy) return false;
             var equipment = ResolveEquipment();
             if (equipment == null || !equipment.HasWeaponEquipped) return false;
 
@@ -97,10 +97,11 @@ namespace Cuidacoches.Gameplay.Crime
 
             bool masked = equipment.IsMasked;
             string npcId = brain != null ? brain.NpcId : target.gameObject.name;
+            Vector3 targetPos = target.transform.position;
             float visibility = Mathf.Max(crimeVisibilityRadius, resolution.VisibilityRadius);
             EventBus.Publish(new CrimeCommittedEvent(
                 CrimeType.Mugging,
-                target.transform.position,
+                targetPos,
                 "Player",
                 visibility,
                 masked));
@@ -110,6 +111,7 @@ namespace Cuidacoches.Gameplay.Crime
                 "bark_mugging_demand",
                 2.2f));
 
+            bool targetStillValid = target != null && target.gameObject.activeInHierarchy;
             switch (resolution.Outcome)
             {
                 case MuggingOutcome.Surrendered:
@@ -125,26 +127,26 @@ namespace Cuidacoches.Gameplay.Crime
                         var bag = ResolveBag();
                         if (item != null && bag != null) bag.TryAdd(item, 1);
                     }
-                    target.ApplyReaction(NpcBrainState.ReactToPlayer, transform.position, 4f);
+                    if (targetStillValid) target.ApplyReaction(NpcBrainState.ReactToPlayer, transform.position, 4f);
                     EventBus.Publish(new DriverBarkEvent(
-                        target.transform.position + Vector3.up * 2f,
+                        targetPos + Vector3.up * 2f,
                         "Barks_Strings",
                         "bark_mugging_surrender",
                         2.4f));
                     break;
                 }
                 case MuggingOutcome.FoughtBack:
-                    target.ApplyReaction(NpcBrainState.Combat, transform.position, 8f);
+                    if (targetStillValid) target.ApplyReaction(NpcBrainState.Combat, transform.position, 8f);
                     EventBus.Publish(new DriverBarkEvent(
-                        target.transform.position + Vector3.up * 2f,
+                        targetPos + Vector3.up * 2f,
                         "Barks_Strings",
                         "bark_mugging_fight",
                         2.4f));
                     break;
                 case MuggingOutcome.Fled:
-                    target.ApplyReaction(NpcBrainState.Flee, transform.position, 6f);
+                    if (targetStillValid) target.ApplyReaction(NpcBrainState.Flee, transform.position, 6f);
                     EventBus.Publish(new DriverBarkEvent(
-                        target.transform.position + Vector3.up * 2f,
+                        targetPos + Vector3.up * 2f,
                         "Barks_Strings",
                         "bark_mugging_flee",
                         2.8f));

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Cuidacoches.Core.Events;
@@ -25,9 +26,12 @@ namespace Cuidacoches.Gameplay.Parking
         private bool _cleaningSessionActive;
         private float _cursorU = 0.5f;
         private float _cursorV = 0.5f;
+        private int _lastReportedPercent = -1;
         private bool _subscribed;
 
         public bool IsCleaning => _cleaningSessionActive || _activeZone != null;
+        public float CleanProgress01 => _activeZone != null ? _activeZone.Grid.CleanRatio : 0f;
+        public event Action<float> OnProgressChanged;
 
         private void Awake()
         {
@@ -41,6 +45,12 @@ namespace Cuidacoches.Gameplay.Parking
         }
 
         private void OnDisable()
+        {
+            UnsubscribeTrafficEvents();
+            ForceCancel(honk: false);
+        }
+
+        private void OnDestroy()
         {
             UnsubscribeTrafficEvents();
             ForceCancel(honk: false);
@@ -65,12 +75,13 @@ namespace Cuidacoches.Gameplay.Parking
             _cleaningSessionActive = true;
             _cursorU = 0.5f;
             _cursorV = 0.5f;
+            _lastReportedPercent = -1;
             _onFootMap?.Disable();
             if (playerController != null) playerController.enabled = false;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
             _cleanMap?.Enable();
-            EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "prompt_clean_windshield", "Mouse / RMB"));
+            PublishCleaningPrompt(force: true);
         }
 
         public void ForceCancel(bool honk)
@@ -80,6 +91,7 @@ namespace Cuidacoches.Gameplay.Parking
 
             _activeZone = null;
             _cleaningSessionActive = false;
+            _lastReportedPercent = -1;
             _cleanMap?.Disable();
             _onFootMap?.Enable();
             if (playerController != null)
@@ -95,6 +107,16 @@ namespace Cuidacoches.Gameplay.Parking
             }
         }
 
+        private void PublishCleaningPrompt(bool force = false)
+        {
+            float ratio = _activeZone != null ? Mathf.Clamp01(_activeZone.Grid.CleanRatio) : 0f;
+            int pct = Mathf.RoundToInt(ratio * 100f);
+            if (!force && Mathf.Abs(pct - _lastReportedPercent) < 5) return;
+            _lastReportedPercent = pct;
+            EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "prompt_clean_windshield", $"Mouse ({pct}%) · RMB / Esc: Salir"));
+            OnProgressChanged?.Invoke(ratio);
+        }
+
         private void Update()
         {
             if (!IsCleaning) return;
@@ -104,26 +126,38 @@ namespace Cuidacoches.Gameplay.Parking
                 return;
             }
 
-            if (_exitCleanAction != null && _exitCleanAction.WasPressedThisFrame())
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            bool exitActionPressed = _exitCleanAction != null && _exitCleanAction.enabled && _exitCleanAction.WasPressedThisFrame();
+            bool exitFallbackPressed = (kb != null && kb.escapeKey.wasPressedThisFrame)
+                                       || (mouse != null && mouse.rightButton.wasPressedThisFrame);
+            if (exitActionPressed || exitFallbackPressed)
             {
                 ForceCancel(honk: false);
                 return;
             }
 
-            if (_scrubMoveAction != null)
+            Vector2 delta = Vector2.zero;
+            if (_scrubMoveAction != null && _scrubMoveAction.enabled)
             {
-                Vector2 delta = _scrubMoveAction.ReadValue<Vector2>();
-                if (delta.sqrMagnitude > 0.01f)
-                {
-                    float speedMult = ProgressionRuntime.GlobalWindshieldScrubMultiplier;
-                    _cursorU = Mathf.Clamp01(_cursorU + delta.x * scrubSensitivity * speedMult);
-                    _cursorV = Mathf.Clamp01(_cursorV + delta.y * scrubSensitivity * speedMult);
-                    _activeZone.Scrub(_cursorU, _cursorV);
+                delta = _scrubMoveAction.ReadValue<Vector2>();
+            }
+            else if (mouse != null)
+            {
+                delta = mouse.delta.ReadValue();
+            }
 
-                    if (_activeZone.IsCleaned)
-                    {
-                        CompleteCleaning();
-                    }
+            if (delta.sqrMagnitude > 0.01f)
+            {
+                float speedMult = ProgressionRuntime.GlobalWindshieldScrubMultiplier;
+                _cursorU = Mathf.Clamp01(_cursorU + delta.x * scrubSensitivity * speedMult);
+                _cursorV = Mathf.Clamp01(_cursorV + delta.y * scrubSensitivity * speedMult);
+                _activeZone.Scrub(_cursorU, _cursorV);
+                PublishCleaningPrompt();
+
+                if (_activeZone.IsCleaned)
+                {
+                    CompleteCleaning();
                 }
             }
         }
@@ -133,6 +167,7 @@ namespace Cuidacoches.Gameplay.Parking
             var zone = _activeZone;
             _activeZone = null;
             _cleaningSessionActive = false;
+            _lastReportedPercent = -1;
             _cleanMap?.Disable();
             _onFootMap?.Enable();
             if (playerController != null)
@@ -144,7 +179,7 @@ namespace Cuidacoches.Gameplay.Parking
 
             if (zone == null) return;
 
-            bool insulted = Random.value < (insultChance * ProgressionRuntime.GlobalWindshieldInsultMultiplier);
+            bool insulted = UnityEngine.Random.value < (insultChance * ProgressionRuntime.GlobalWindshieldInsultMultiplier);
             int cornerBonus = ProgressionRuntime.Instance != null && ProgressionRuntime.Instance.SkillTree != null
                 ? ProgressionRuntime.Instance.SkillTree.Modifiers.TrafficLightTipBonus
                 : 0;
