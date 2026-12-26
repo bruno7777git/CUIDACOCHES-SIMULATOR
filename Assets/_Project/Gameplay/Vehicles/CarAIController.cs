@@ -185,6 +185,27 @@ namespace Cuidacoches.Gameplay.Vehicles
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", barkKey, 3.0f));
         }
 
+        public void EnterExternalFirstPersonPark()
+        {
+            ReleaseReservation();
+            IsValetOffered = false;
+            State = CarState.ValetActive;
+        }
+
+        public void CompleteExternalFirstPersonPark(ParkingEvaluationResult result, CurbSpotQueryResult? parkedSpot = null)
+        {
+            if (State != CarState.ValetActive) return;
+            if (_zone != null && Archetype != null && parkedSpot.HasValue)
+            {
+                _curbPositionMeters = (parkedSpot.Value.StartMeters + parkedSpot.Value.EndMeters) * 0.5f;
+                _zone.CurbSolver.ConfirmParked(CarId, parkedSpot.Value.StartMeters, parkedSpot.Value.EndMeters);
+                _hasReservation = true;
+            }
+            State = CarState.Parked;
+            _stayTimer = 0f;
+            EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(result), 3.0f));
+        }
+
         public void MarkScratched()
         {
             IsScratched = true;
