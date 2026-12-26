@@ -28,12 +28,15 @@ namespace Cuidacoches.Gameplay.Parking
         private InputAction _rejectAction;
         private bool _showingPrompt;
         private string _lastPromptKey;
+        private string _lastPromptHint;
         private bool _isValetDriving;
         private WindshieldCleaner _cleaner;
         private Player.InteractionRaycaster _raycaster;
         private Player.FirstPersonController _fps;
 
         public bool AutoParkUnlocked => autoParkUnlocked;
+        public bool IsValetDriving => _isValetDriving;
+        public bool IsManualGuideBusy => manualGuideController != null && manualGuideController.IsBusy;
         public event Action<CarAIController> OnValetAccepted;
 
         private void Awake()
@@ -76,6 +79,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         public bool StartExternalFirstPersonPark(CarAIController car, CurbSpotQueryResult spot)
         {
+            if (_isValetDriving || IsManualGuideBusy) return false;
             if (car == null || !spot.Fits || externalParkController == null) return false;
             StreetZone zone = car.Zone != null ? car.Zone : streetZone;
             bool started = externalParkController.StartExternalPark(car, spot, zone);
@@ -310,9 +314,10 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void PublishPrompt(string key, string hint)
         {
-            if (_showingPrompt && _lastPromptKey == key) return;
+            if (_showingPrompt && _lastPromptKey == key && _lastPromptHint == hint) return;
             _showingPrompt = true;
             _lastPromptKey = key;
+            _lastPromptHint = hint;
             EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", key, hint));
         }
 
@@ -327,6 +332,7 @@ namespace Cuidacoches.Gameplay.Parking
         {
             _showingPrompt = false;
             _lastPromptKey = null;
+            _lastPromptHint = null;
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using Cuidacoches.Core.Events;
@@ -50,7 +51,7 @@ namespace Cuidacoches.Tests.EditMode.Parking
         }
 
         [Test]
-        public void Session_RegisterCollision_AccumulatesDamageAndBouncesSpeed()
+        public void Session_RegisterCollision_AccumulatesDamageWithCooldownAndBouncesSpeed()
         {
             var session = new ExternalParkSession(Vector3.zero, startYawDegrees: 0f);
             for (int i = 0; i < 10; i++) session.Step(1f, 0f, false, 0.05f);
@@ -63,10 +64,56 @@ namespace Cuidacoches.Tests.EditMode.Parking
             Assert.Greater(session.DamageRatio, 0f);
             Assert.Less(session.Speed, 0f, "Soft collision bounce should reverse speed direction.");
 
+            // Immediate hit inside 0.4s cooldown must not stack a second severe collision
             float damageAfterFirst = session.DamageRatio;
+            session.RegisterCollision(4f);
+            Assert.AreEqual(1, session.CollisionCount);
+            Assert.AreEqual(damageAfterFirst, session.DamageRatio, 0.0001f);
+
+            // Advance past cooldown -> second severe impact registers normally
+            session.Step(0f, 0f, false, ExternalParkSession.CollisionCooldownSeconds + 0.05f);
             session.RegisterCollision(4f);
             Assert.Greater(session.DamageRatio, damageAfterFirst);
             Assert.AreEqual(2, session.CollisionCount);
+        }
+
+        [Test]
+        public void Session_SoftBrushBelowThreshold_DoesNotCountCollisionOrCrash()
+        {
+            var zoneGo = new GameObject("Zone");
+            var veh = ScriptableObject.CreateInstance<VehicleArchetypeSO>();
+            veh.Id = "sedan"; veh.LengthMeters = 4.2f; veh.WidthMeters = 1.8f; veh.BaseTipAmount = 30; veh.BaseTipMultiplier = 1f;
+            var drv = ScriptableObject.CreateInstance<DriverProfileSO>();
+            drv.Id = "chill"; drv.TipMultiplier = 1f; drv.RefusePayChance = 0f; drv.InsultChance = 0f;
+
+            try
+            {
+                var zone = zoneGo.AddComponent<StreetZone>();
+                zone.ConfigureForSetup(null, zoneGo.transform, 36f, new List<CurbSegmentDef>());
+                var spot = zone.CurbSolver.EvaluateSpot(14f, veh.LengthMeters);
+                Vector3 center = zone.CurbMetersToWorld((spot.StartMeters + spot.EndMeters) * 0.5f, 0f);
+
+                var session = new ExternalParkSession(center, startYawDegrees: 0f);
+                session.RegisterCollision(0.5f);
+                session.Step(0f, 0f, false, 0.5f);
+                session.RegisterCollision(0.75f);
+                session.Step(0f, 0f, false, 0.5f);
+                session.RegisterCollision(0.8f); // Boundary is strictly > 0.8
+
+                Assert.IsFalse(session.HasCollided);
+                Assert.AreEqual(0, session.CollisionCount);
+                Assert.AreEqual(0f, session.DamageRatio, 0.0001f);
+
+                var eval = session.ComputeEvaluation(zone, spot, veh, drv, vestEquipped: false, rngPay: 0.99f, rngInsult: 0.99f);
+                Assert.AreNotEqual(ParkingGrade.Crashed, eval.Grade);
+                Assert.AreEqual(ParkingGrade.Millimetric, eval.Grade);
+            }
+            finally
+            {
+                Object.DestroyImmediate(zoneGo);
+                Object.DestroyImmediate(veh);
+                Object.DestroyImmediate(drv);
+            }
         }
 
         [Test]
@@ -100,10 +147,11 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 Vector3 center = zone.CurbMetersToWorld(centerMeters, 0f);
 
                 // Perfect alignment -> Millimetric + vest bonus
-                var perfect = new ExternalParkSession(center + new Vector3(0.08f, 0f, 0f), startYawDegrees: 2f);
+                var perfect = new ExternalParkSession(center + new Vector3(0.08f, 0f, 0.4f), startYawDegrees: 2f);
                 var alignOk = perfect.EvaluateAlignment(center, 0f, 0.55f, 12f);
                 Assert.IsTrue(alignOk.IsAligned);
                 Assert.Greater(alignOk.AlignmentScore01, 0.85f);
+                Assert.Greater(alignOk.SignedLongitudinalErrorMeters, 0.3f);
 
                 var evalPerfect = perfect.ComputeEvaluation(zone, spot, veh, drv, vestEquipped: true, rngPay: 0.99f, rngInsult: 0.99f);
                 Assert.AreEqual(ParkingGrade.Millimetric, evalPerfect.Grade);
@@ -116,10 +164,11 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 var evalBad = bad.ComputeEvaluation(zone, spot, veh, drv, vestEquipped: false, rngPay: 0.99f, rngInsult: 0.99f);
                 Assert.AreEqual(ParkingGrade.Poor, evalBad.Grade);
 
-                // Crashed -> Crashed with zero tip and zero XP
+                // Crashed after 2 severe impacts spaced past cooldown -> Crashed with zero tip and zero XP
                 var crashed = new ExternalParkSession(center, startYawDegrees: 0f);
-                crashed.RegisterCollision(6f);
-                crashed.RegisterCollision(6f);
+                crashed.RegisterCollision(4f);
+                crashed.Step(0f, 0f, false, 0.5f);
+                crashed.RegisterCollision(4f);
                 var evalCrashed = crashed.ComputeEvaluation(zone, spot, veh, drv, vestEquipped: true, rngPay: 0.99f, rngInsult: 0.99f);
                 Assert.AreEqual(ParkingGrade.Crashed, evalCrashed.Grade);
                 Assert.AreEqual(0, evalCrashed.TipAmount);
@@ -130,6 +179,97 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 Object.DestroyImmediate(zoneGo);
                 Object.DestroyImmediate(veh);
                 Object.DestroyImmediate(drv);
+            }
+        }
+
+        [Test]
+        public void Session_ComputeEvaluation_RespectsCustomTolerances()
+        {
+            var zoneGo = new GameObject("Zone");
+            var veh = ScriptableObject.CreateInstance<VehicleArchetypeSO>();
+            veh.Id = "sedan"; veh.LengthMeters = 4.2f; veh.WidthMeters = 1.8f; veh.BaseTipAmount = 30; veh.BaseTipMultiplier = 1f;
+            var drv = ScriptableObject.CreateInstance<DriverProfileSO>();
+            drv.Id = "chill"; drv.TipMultiplier = 1f; drv.RefusePayChance = 0f; drv.InsultChance = 0f;
+
+            try
+            {
+                var zone = zoneGo.AddComponent<StreetZone>();
+                zone.ConfigureForSetup(null, zoneGo.transform, 36f, new List<CurbSegmentDef>());
+                var spot = zone.CurbSolver.EvaluateSpot(14f, veh.LengthMeters);
+                Vector3 center = zone.CurbMetersToWorld((spot.StartMeters + spot.EndMeters) * 0.5f, 0f);
+
+                // 0.35m lateral offset, 8 deg yaw: passes default tolerance, fails strict custom tolerance
+                var session = new ExternalParkSession(center + new Vector3(0.35f, 0f, 0.2f), startYawDegrees: 8f);
+
+                var strictEval = session.ComputeEvaluation(
+                    zone, spot, veh, drv, vestEquipped: false, rngPay: 0.99f, rngInsult: 0.99f,
+                    lateralTol: 0.20f, angleTolDeg: 5f, longitudinalTol: 0.5f);
+                Assert.AreEqual(ParkingGrade.Poor, strictEval.Grade);
+
+                var looseEval = session.ComputeEvaluation(
+                    zone, spot, veh, drv, vestEquipped: false, rngPay: 0.99f, rngInsult: 0.99f,
+                    lateralTol: 0.80f, angleTolDeg: 15f, longitudinalTol: 2.0f);
+                Assert.AreNotEqual(ParkingGrade.Poor, looseEval.Grade);
+                Assert.AreNotEqual(ParkingGrade.Crashed, looseEval.Grade);
+            }
+            finally
+            {
+                Object.DestroyImmediate(zoneGo);
+                Object.DestroyImmediate(veh);
+                Object.DestroyImmediate(drv);
+            }
+        }
+
+        [Test]
+        public void IsTraversableSurface_AcceptsCityRoadAndCurbNames_RejectsObstacles()
+        {
+            string[] allowedNames =
+            {
+                "Road_Main",
+                "Sidewalk_North",
+                "Av_Belgrano",
+                "Ring_Outer_01",
+                "Roundabout_Center",
+                "SW_Corner_A",
+                "Curb_East_02",
+                "ParkingLot_Surface",
+                "VIP_Bay_01"
+            };
+            string[] blockedNames =
+            {
+                "Building_Kiosco",
+                "Lamppost_03",
+                "Tree_Trunk",
+                "Car_Sedan_02",
+                "NPC_Pedestrian"
+            };
+
+            foreach (string name in allowedNames)
+            {
+                var go = new GameObject(name);
+                try
+                {
+                    var col = go.AddComponent<BoxCollider>();
+                    Assert.IsTrue(ExternalFirstPersonParkController.IsTraversableSurface(col), $"Expected traversable: {name}");
+                }
+                finally
+                {
+                    Object.DestroyImmediate(go);
+                }
+            }
+
+            foreach (string name in blockedNames)
+            {
+                var go = new GameObject(name);
+                try
+                {
+                    var col = go.AddComponent<BoxCollider>();
+                    Assert.IsFalse(ExternalFirstPersonParkController.IsTraversableSurface(col), $"Expected blocked: {name}");
+                }
+                finally
+                {
+                    Object.DestroyImmediate(go);
+                }
             }
         }
 
@@ -162,6 +302,9 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 var fps = playerGo.AddComponent<FirstPersonController>();
                 fps.ConfigureForSetup(camRootGo.transform, null);
 
+                var keying = playerGo.AddComponent<CarKeyingController>();
+                var raycaster = playerGo.AddComponent<InteractionRaycaster>();
+
                 var wallet = new WalletSystem();
                 var dispatch = playerGo.AddComponent<ParkingDispatchController>();
                 dispatch.ConfigureRuntime(zone, wallet, null, null, cam, null);
@@ -189,6 +332,12 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 Assert.IsTrue(extPark.IsActive);
                 Assert.AreEqual(CarState.ValetActive, car.State);
                 Assert.IsTrue(fps.IsMovementLocked);
+                Assert.IsTrue(fps.IsLookWhileLockedEnabled);
+                Assert.IsFalse(keying.enabled);
+                Assert.IsFalse(raycaster.enabled);
+
+                // Spot is really reserved in CurbSolver while parking
+                Assert.IsFalse(zone.CurbSolver.TryReserveSpot("other_car", spot.StartMeters, spot.EndMeters));
 
                 // Drive forward while turning head freely with mouse look delta
                 for (int i = 0; i < 12; i++)
@@ -206,6 +355,9 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 extPark.ConfirmPark();
                 Assert.IsFalse(extPark.IsActive);
                 Assert.IsFalse(fps.IsMovementLocked);
+                Assert.IsFalse(fps.IsLookWhileLockedEnabled);
+                Assert.IsTrue(keying.enabled);
+                Assert.IsTrue(raycaster.enabled);
                 Assert.AreEqual(CarState.Parked, car.State);
                 Assert.AreEqual(1, completedCount);
                 Assert.Greater(lastCompleted.TipAmount, 0);
@@ -226,6 +378,7 @@ namespace Cuidacoches.Tests.EditMode.Parking
                     extPark.CancelPark();
                     Assert.IsFalse(extPark.IsActive);
                     Assert.IsFalse(fps.IsMovementLocked);
+                    Assert.IsTrue(keying.enabled);
                     Assert.AreEqual(CarState.Leaving, car2.State);
                     Assert.AreSame(expectedCamParent, cam.transform.parent);
                     Assert.AreEqual(expectedPlayerPos, playerGo.transform.position);
@@ -234,6 +387,170 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 {
                     Object.DestroyImmediate(car2Go);
                 }
+            }
+            finally
+            {
+                Object.DestroyImmediate(carGo);
+                Object.DestroyImmediate(playerGo);
+                Object.DestroyImmediate(zoneGo);
+                Object.DestroyImmediate(veh);
+                Object.DestroyImmediate(drv);
+            }
+        }
+
+        [Test]
+        public void Controller_ConfirmParkFarFromSpot_DoesNotReserveTargetSpot()
+        {
+            var zoneGo = new GameObject("Zone");
+            var playerGo = new GameObject("Player");
+            var camGo = new GameObject("MainCamera");
+            var carGo = new GameObject("Car");
+            var veh = ScriptableObject.CreateInstance<VehicleArchetypeSO>();
+            veh.Id = "compact"; veh.LengthMeters = 3.8f; veh.WidthMeters = 1.7f; veh.BaseTipAmount = 20; veh.BaseTipMultiplier = 1f;
+            var drv = ScriptableObject.CreateInstance<DriverProfileSO>();
+            drv.Id = "normal"; drv.TipMultiplier = 1f; drv.RefusePayChance = 0f; drv.InsultChance = 0f;
+
+            try
+            {
+                var zone = zoneGo.AddComponent<StreetZone>();
+                zone.ConfigureForSetup(null, zoneGo.transform, 36f, new List<CurbSegmentDef>());
+                var cam = camGo.AddComponent<Camera>();
+                camGo.transform.SetParent(playerGo.transform, false);
+                var extPark = playerGo.AddComponent<ExternalFirstPersonParkController>();
+                extPark.ConfigureRuntime(null, cam, null, null, null);
+
+                var car = carGo.AddComponent<CarAIController>();
+                car.Initialize(zone, veh, drv, 0, offerValet: false);
+                var spot = zone.CurbSolver.EvaluateSpot(14f, veh.LengthMeters);
+                car.transform.position = zone.CurbMetersToWorld((spot.StartMeters + spot.EndMeters) * 0.5f, lateralOffset: 6.5f);
+
+                Assert.IsTrue(extPark.StartExternalPark(car, spot, zone));
+                // Reserved while actively driving
+                Assert.IsFalse(zone.CurbSolver.TryReserveSpot("other_car", spot.StartMeters, spot.EndMeters));
+
+                extPark.ConfirmPark();
+                // Left 6.5m away from the curb (>2.4m): targetSpot must be released and reservable again
+                Assert.IsTrue(zone.CurbSolver.TryReserveSpot("other_car", spot.StartMeters, spot.EndMeters));
+            }
+            finally
+            {
+                Object.DestroyImmediate(carGo);
+                Object.DestroyImmediate(playerGo);
+                Object.DestroyImmediate(zoneGo);
+                Object.DestroyImmediate(veh);
+                Object.DestroyImmediate(drv);
+            }
+        }
+
+        [Test]
+        public void Controller_TickSimulation_WhenCarDestroyedOrStateChanges_RestoresPlayerState()
+        {
+            var zoneGo = new GameObject("Zone");
+            var playerGo = new GameObject("Player");
+            var camRootGo = new GameObject("CameraRoot");
+            var camGo = new GameObject("MainCamera");
+            var car1Go = new GameObject("Car1");
+            var car2Go = new GameObject("Car2");
+            var veh = ScriptableObject.CreateInstance<VehicleArchetypeSO>();
+            veh.Id = "compact"; veh.LengthMeters = 3.8f; veh.WidthMeters = 1.7f;
+            var drv = ScriptableObject.CreateInstance<DriverProfileSO>();
+            drv.Id = "normal";
+
+            try
+            {
+                var zone = zoneGo.AddComponent<StreetZone>();
+                zone.ConfigureForSetup(null, zoneGo.transform, 36f, new List<CurbSegmentDef>());
+                camRootGo.transform.SetParent(playerGo.transform, false);
+                camGo.transform.SetParent(camRootGo.transform, false);
+                var cam = camGo.AddComponent<Camera>();
+                playerGo.AddComponent<CharacterController>();
+                var fps = playerGo.AddComponent<FirstPersonController>();
+                fps.ConfigureForSetup(camRootGo.transform, null);
+                var keying = playerGo.AddComponent<CarKeyingController>();
+                var raycaster = playerGo.AddComponent<InteractionRaycaster>();
+                var extPark = playerGo.AddComponent<ExternalFirstPersonParkController>();
+                extPark.ConfigureRuntime(fps, cam, null, null, null);
+
+                // Case 1: car state changes away from ValetActive
+                var car1 = car1Go.AddComponent<CarAIController>();
+                car1.Initialize(zone, veh, drv, 0, offerValet: false);
+                var spot1 = zone.CurbSolver.EvaluateSpot(10f, veh.LengthMeters);
+                Assert.IsTrue(extPark.StartExternalPark(car1, spot1, zone));
+                car1.CancelAndDepart();
+                extPark.TickSimulation(1f, 0f, false, 0.05f, Vector2.zero);
+                Assert.IsFalse(extPark.IsActive);
+                Assert.IsFalse(fps.IsMovementLocked);
+                Assert.IsTrue(keying.enabled);
+                Assert.IsTrue(raycaster.enabled);
+
+                // Case 2: car GameObject destroyed externally
+                var car2 = car2Go.AddComponent<CarAIController>();
+                car2.Initialize(zone, veh, drv, 0, offerValet: false);
+                var spot2 = zone.CurbSolver.EvaluateSpot(22f, veh.LengthMeters);
+                Assert.IsTrue(extPark.StartExternalPark(car2, spot2, zone));
+                Object.DestroyImmediate(car2Go);
+                extPark.TickSimulation(1f, 0f, false, 0.05f, Vector2.zero);
+                Assert.IsFalse(extPark.IsActive);
+                Assert.IsFalse(fps.IsMovementLocked);
+                Assert.IsTrue(keying.enabled);
+                Assert.IsTrue(raycaster.enabled);
+            }
+            finally
+            {
+                if (car2Go != null) Object.DestroyImmediate(car2Go);
+                Object.DestroyImmediate(car1Go);
+                Object.DestroyImmediate(playerGo);
+                Object.DestroyImmediate(zoneGo);
+                Object.DestroyImmediate(veh);
+                Object.DestroyImmediate(drv);
+            }
+        }
+
+        [Test]
+        public void Controller_CancelParkDeferredPauseRestore_RestoresPauseSuppressedOnNextUpdate()
+        {
+            var zoneGo = new GameObject("Zone");
+            var playerGo = new GameObject("Player");
+            var camRootGo = new GameObject("CameraRoot");
+            var camGo = new GameObject("MainCamera");
+            var carGo = new GameObject("Car");
+            var veh = ScriptableObject.CreateInstance<VehicleArchetypeSO>();
+            veh.Id = "compact"; veh.LengthMeters = 3.8f; veh.WidthMeters = 1.7f;
+            var drv = ScriptableObject.CreateInstance<DriverProfileSO>();
+            drv.Id = "normal";
+
+            try
+            {
+                var zone = zoneGo.AddComponent<StreetZone>();
+                zone.ConfigureForSetup(null, zoneGo.transform, 36f, new List<CurbSegmentDef>());
+                camRootGo.transform.SetParent(playerGo.transform, false);
+                camGo.transform.SetParent(camRootGo.transform, false);
+                var cam = camGo.AddComponent<Camera>();
+                playerGo.AddComponent<CharacterController>();
+                var fps = playerGo.AddComponent<FirstPersonController>();
+                fps.ConfigureForSetup(camRootGo.transform, null);
+                var extPark = playerGo.AddComponent<ExternalFirstPersonParkController>();
+                extPark.ConfigureRuntime(fps, cam, null, null, null);
+
+                var car = carGo.AddComponent<CarAIController>();
+                car.Initialize(zone, veh, drv, 0, offerValet: false);
+                var spot = zone.CurbSolver.EvaluateSpot(14f, veh.LengthMeters);
+
+                Assert.IsTrue(extPark.StartExternalPark(car, spot, zone));
+                Assert.IsTrue(fps.IsPauseSuppressed);
+
+                extPark.CancelPark(deferPauseRestore: true);
+                Assert.IsFalse(extPark.IsActive);
+                Assert.IsTrue(extPark.HasPendingPauseRestore);
+                Assert.IsTrue(fps.IsPauseSuppressed, "Pause must remain suppressed on the same frame Esc cancels.");
+
+                MethodInfo updateMethod = typeof(ExternalFirstPersonParkController)
+                    .GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(updateMethod);
+                updateMethod.Invoke(extPark, null);
+
+                Assert.IsFalse(extPark.HasPendingPauseRestore);
+                Assert.IsFalse(fps.IsPauseSuppressed, "Pause suppression must restore on the following Update.");
             }
             finally
             {

@@ -9,6 +9,7 @@ namespace Cuidacoches.Gameplay.Parking
         public readonly float AlignmentScore01;
         public readonly float LateralErrorMeters;
         public readonly float LongitudinalErrorMeters;
+        public readonly float SignedLongitudinalErrorMeters;
         public readonly float AngleErrorDeg;
         public readonly bool IsAligned;
 
@@ -17,11 +18,13 @@ namespace Cuidacoches.Gameplay.Parking
             float lateralErrorMeters,
             float angleErrorDeg,
             bool isAligned,
-            float longitudinalErrorMeters = 0f)
+            float longitudinalErrorMeters = 0f,
+            float signedLongitudinalErrorMeters = 0f)
         {
             AlignmentScore01 = alignmentScore01;
             LateralErrorMeters = lateralErrorMeters;
             LongitudinalErrorMeters = longitudinalErrorMeters;
+            SignedLongitudinalErrorMeters = signedLongitudinalErrorMeters;
             AngleErrorDeg = angleErrorDeg;
             IsAligned = isAligned;
         }
@@ -36,6 +39,10 @@ namespace Cuidacoches.Gameplay.Parking
         public const float DefaultLateralToleranceMeters = 0.55f;
         public const float DefaultAngleToleranceDegrees = 12f;
         public const float DefaultLongitudinalToleranceMeters = 1.50f;
+        public const float SevereImpactSpeedThreshold = 0.8f;
+        public const float CollisionCooldownSeconds = 0.4f;
+
+        private float _collisionCooldownRemaining;
 
         public Vector3 OriginPosition { get; }
         public Vector3 Position { get; private set; }
@@ -73,6 +80,11 @@ namespace Cuidacoches.Gameplay.Parking
         public void Step(float throttle, float steer, bool handbrake, float dt)
         {
             if (dt <= 0f) return;
+
+            if (_collisionCooldownRemaining > 0f)
+            {
+                _collisionCooldownRemaining = Mathf.Max(0f, _collisionCooldownRemaining - dt);
+            }
 
             float clampedThrottle = Mathf.Clamp(throttle, -1f, 1f);
             float clampedSteer = Mathf.Clamp(steer, -1f, 1f);
@@ -134,11 +146,12 @@ namespace Cuidacoches.Gameplay.Parking
         public void RegisterCollision(float impactSpeed)
         {
             float absImpact = Mathf.Abs(impactSpeed);
-            if (absImpact > 0.1f)
+            if (absImpact > SevereImpactSpeedThreshold && _collisionCooldownRemaining <= 0f)
             {
                 CollisionCount++;
-                float damageDelta = Mathf.Clamp(absImpact * 0.08f, 0.05f, 0.45f);
+                float damageDelta = Mathf.Clamp(absImpact * 0.08f, 0.08f, 0.45f);
                 DamageRatio = Mathf.Clamp01(DamageRatio + damageDelta);
+                _collisionCooldownRemaining = CollisionCooldownSeconds;
             }
             Speed = -Speed * 0.25f;
         }
@@ -158,7 +171,8 @@ namespace Cuidacoches.Gameplay.Parking
             delta.y = 0f;
 
             float lateralError = Mathf.Abs(Vector3.Dot(delta, targetRight));
-            float longitudinalError = Mathf.Abs(Vector3.Dot(delta, targetForward));
+            float signedLongitudinalError = Vector3.Dot(delta, targetForward);
+            float longitudinalError = Mathf.Abs(signedLongitudinalError);
             float angleError = Mathf.Abs(Mathf.DeltaAngle(YawDegrees, targetYawDegrees));
 
             float latScore = lateralTolerance > 0.0001f
@@ -181,7 +195,8 @@ namespace Cuidacoches.Gameplay.Parking
                 lateralError,
                 angleError,
                 isAligned,
-                longitudinalError);
+                longitudinalError,
+                signedLongitudinalError);
         }
 
         public ParkingEvaluationResult ComputeEvaluation(
@@ -191,7 +206,10 @@ namespace Cuidacoches.Gameplay.Parking
             DriverProfileSO driver,
             bool vestEquipped,
             float rngPay,
-            float rngInsult)
+            float rngInsult,
+            float lateralTol = DefaultLateralToleranceMeters,
+            float angleTolDeg = DefaultAngleToleranceDegrees,
+            float longitudinalTol = DefaultLongitudinalToleranceMeters)
         {
             Vector3 targetCenter = Position;
             float targetYaw = YawDegrees;
@@ -205,11 +223,11 @@ namespace Cuidacoches.Gameplay.Parking
             ExternalParkAlignmentResult alignment = EvaluateAlignment(
                 targetCenter,
                 targetYaw,
-                DefaultLateralToleranceMeters,
-                DefaultAngleToleranceDegrees,
-                DefaultLongitudinalToleranceMeters);
+                lateralTol,
+                angleTolDeg,
+                longitudinalTol);
 
-            bool crashed = DamageRatio >= 0.45f || (HasCollided && DamageRatio >= 0.25f) || CollisionCount >= 2;
+            bool crashed = DamageRatio >= 0.45f || CollisionCount >= 2;
             float effectiveGap;
             if (alignment.IsAligned)
             {
