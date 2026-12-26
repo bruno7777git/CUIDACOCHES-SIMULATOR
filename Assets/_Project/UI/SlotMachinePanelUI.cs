@@ -241,7 +241,15 @@ namespace Cuidacoches.UI
             _panelRoot.anchoredPosition = Vector2.zero;
             _panelRoot.sizeDelta = new Vector2(500f, 340f);
             var bg = panelGo.AddComponent<Image>();
-            bg.color = new Color(0.08f, 0.05f, 0.10f, 0.95f);
+            bg.sprite = ProceduralUiSprites.GetRoundedRect(20);
+            bg.type = Image.Type.Sliced;
+            bg.color = new Color(0.12f, 0.07f, 0.14f, 0.98f);
+            var shadow = panelGo.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            shadow.effectDistance = new Vector2(0f, -8f);
+            var neonRim = panelGo.AddComponent<Outline>();
+            neonRim.effectColor = new Color(0.95f, 0.65f, 0.16f, 0.88f);
+            neonRim.effectDistance = new Vector2(2f, -2f);
 
             CreateText(panelGo.transform, "Title", "TRAGAPERRAS - GARITO", new Vector2(0f, 140f), new Vector2(440f, 30f), 21, font, new Color(1f, 0.85f, 0.25f));
             _reelsText = CreateText(panelGo.transform, "Reels", string.Empty, new Vector2(0f, 70f), new Vector2(440f, 44f), 24, font, new Color(0.95f, 0.95f, 1f));

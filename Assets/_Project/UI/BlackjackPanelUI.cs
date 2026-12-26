@@ -296,7 +296,15 @@ namespace Cuidacoches.UI
             _panelRoot.anchoredPosition = Vector2.zero;
             _panelRoot.sizeDelta = new Vector2(540f, 430f);
             var bg = panelGo.AddComponent<Image>();
-            bg.color = new Color(0.07f, 0.08f, 0.11f, 0.95f);
+            bg.sprite = ProceduralUiSprites.GetWornFeltSprite();
+            bg.type = Image.Type.Sliced;
+            bg.color = new Color(0.11f, 0.28f, 0.16f, 0.98f);
+            var shadow = panelGo.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            shadow.effectDistance = new Vector2(0f, -8f);
+            var woodBorder = panelGo.AddComponent<Outline>();
+            woodBorder.effectColor = new Color(0.38f, 0.24f, 0.12f, 0.95f);
+            woodBorder.effectDistance = new Vector2(3f, -3f);
 
             CreateText(panelGo.transform, "Title", "BLACKJACK - GARITO", new Vector2(0f, 185f), new Vector2(480f, 30f), 21, font, new Color(1f, 0.85f, 0.25f));
             _cardsText = CreateText(panelGo.transform, "Cards", string.Empty, new Vector2(0f, 105f), new Vector2(480f, 90f), 18, font, new Color(0.9f, 0.94f, 1f));

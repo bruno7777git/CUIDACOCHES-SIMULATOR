@@ -300,10 +300,16 @@ namespace Cuidacoches.UI
             _panelRoot.anchoredPosition = Vector2.zero;
             _panelRoot.sizeDelta = new Vector2(800f, 500f);
             var bg = panelGo.AddComponent<Image>();
-            bg.color = new Color(0.07f, 0.09f, 0.13f, 0.97f);
-            var outline = panelGo.AddComponent<Outline>();
-            outline.effectColor = new Color(0.95f, 0.72f, 0.16f, 0.85f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            bg.sprite = ProceduralUiSprites.GetWetCardboardSprite();
+            bg.type = Image.Type.Sliced;
+            bg.color = new Color(0.24f, 0.19f, 0.14f, 0.98f);
+            var shadow = panelGo.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            shadow.effectDistance = new Vector2(0f, -8f);
+
+            // Duct-tape strips pinning top corners of cardboard/canvas inventory
+            CreateTapeStrip(panelGo.transform, "TapeTL", new Vector2(0f, 1f), new Vector2(22f, -10f), 28f, new Color(0.56f, 0.59f, 0.64f, 0.92f));
+            CreateTapeStrip(panelGo.transform, "TapeTR", new Vector2(1f, 1f), new Vector2(-22f, -10f), -28f, new Color(0.56f, 0.59f, 0.64f, 0.92f));
 
             var topBar = new GameObject("TopAccent", typeof(RectTransform));
             topBar.transform.SetParent(panelGo.transform, false);
@@ -327,7 +333,10 @@ namespace Cuidacoches.UI
             eqRt.pivot = new Vector2(0.5f, 0.5f);
             eqRt.anchoredPosition = new Vector2(0f, 182f);
             eqRt.sizeDelta = new Vector2(760f, 32f);
-            eqCard.AddComponent<Image>().color = new Color(0.11f, 0.14f, 0.20f, 0.95f);
+            var eqImg = eqCard.AddComponent<Image>();
+            eqImg.sprite = ProceduralUiSprites.GetRoundedRect(10);
+            eqImg.type = Image.Type.Sliced;
+            eqImg.color = new Color(0.11f, 0.13f, 0.17f, 0.94f);
             _equipmentText = CreateText(eqCard.transform, "Equipment", string.Empty, Vector2.zero, new Vector2(740f, 26f), 13, font, new Color(0.88f, 0.94f, 0.99f));
 
             CreateText(panelGo.transform, "BagColumnTitle", "MOCHILA", new Vector2(-192f, 146f), new Vector2(360f, 24f), 15, font, new Color(0.95f, 0.72f, 0.16f));
@@ -370,7 +379,10 @@ namespace Cuidacoches.UI
             vpRt.pivot = new Vector2(0.5f, 1f);
             vpRt.anchoredPosition = topCenterPos;
             vpRt.sizeDelta = size;
-            vpGo.AddComponent<Image>().color = new Color(0.04f, 0.06f, 0.09f, 0.92f);
+            var vpImg = vpGo.AddComponent<Image>();
+            vpImg.sprite = ProceduralUiSprites.GetRoundedRect(12);
+            vpImg.type = Image.Type.Sliced;
+            vpImg.color = new Color(0.07f, 0.08f, 0.10f, 0.90f);
             vpGo.AddComponent<RectMask2D>();
             var scroll = vpGo.AddComponent<ScrollRect>();
             scroll.horizontal = false;
@@ -557,6 +569,8 @@ namespace Cuidacoches.UI
             rt.anchoredPosition = anchoredPos;
             rt.sizeDelta = size;
             var image = go.AddComponent<Image>();
+            image.sprite = ProceduralUiSprites.GetRoundedRect(8);
+            image.type = Image.Type.Sliced;
             image.color = bgColor ?? new Color(0.18f, 0.2f, 0.28f, 0.95f);
             var button = go.AddComponent<Button>();
             button.targetGraphic = image;
@@ -576,6 +590,24 @@ namespace Cuidacoches.UI
             text.text = label;
             if (onClick != null) button.onClick.AddListener(() => onClick());
             return button;
+        }
+
+        private static void CreateTapeStrip(Transform parent, string name, Vector2 anchor, Vector2 pos, float angleDeg, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(88f, 22f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
+            var img = go.AddComponent<Image>();
+            img.sprite = ProceduralUiSprites.GetDuctTapeSprite();
+            img.color = color;
+            img.raycastTarget = false;
         }
 
         private Text CreateText(Transform parent, string name, string content, Vector2 anchoredPos, Vector2 size, int fontSize, Font font, Color color)

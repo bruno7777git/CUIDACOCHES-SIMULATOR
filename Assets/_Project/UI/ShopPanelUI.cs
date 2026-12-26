@@ -381,10 +381,29 @@ namespace Cuidacoches.UI
             _panelRoot.anchoredPosition = Vector2.zero;
             _panelRoot.sizeDelta = new Vector2(620f, 470f);
             var bg = panelGo.AddComponent<Image>();
-            bg.color = new Color(0.07f, 0.09f, 0.13f, 0.97f);
-            var outline = panelGo.AddComponent<Outline>();
-            outline.effectColor = new Color(0.95f, 0.72f, 0.16f, 0.85f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            bg.sprite = ProceduralUiSprites.GetChalkboardSprite();
+            bg.type = Image.Type.Sliced;
+            bg.color = new Color(0.12f, 0.17f, 0.16f, 0.98f);
+            var shadow = panelGo.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            shadow.effectDistance = new Vector2(0f, -8f);
+
+            // Masking tape strips pinning neighborhood shop chalkboard
+            var tapeL = new GameObject("ShopTapeL", typeof(RectTransform));
+            tapeL.transform.SetParent(panelGo.transform, false);
+            var tlRt = tapeL.GetComponent<RectTransform>();
+            tlRt.anchorMin = new Vector2(0f, 1f); tlRt.anchorMax = new Vector2(0f, 1f);
+            tlRt.anchoredPosition = new Vector2(20f, -8f); tlRt.sizeDelta = new Vector2(82f, 20f);
+            tlRt.localRotation = Quaternion.Euler(0f, 0f, 26f);
+            var tlImg = tapeL.AddComponent<Image>(); tlImg.sprite = ProceduralUiSprites.GetDuctTapeSprite(); tlImg.color = new Color(0.84f, 0.76f, 0.56f, 0.88f); tlImg.raycastTarget = false;
+
+            var tapeR = new GameObject("ShopTapeR", typeof(RectTransform));
+            tapeR.transform.SetParent(panelGo.transform, false);
+            var trRt = tapeR.GetComponent<RectTransform>();
+            trRt.anchorMin = new Vector2(1f, 1f); trRt.anchorMax = new Vector2(1f, 1f);
+            trRt.anchoredPosition = new Vector2(-20f, -8f); trRt.sizeDelta = new Vector2(82f, 20f);
+            trRt.localRotation = Quaternion.Euler(0f, 0f, -26f);
+            var trImg = tapeR.AddComponent<Image>(); trImg.sprite = ProceduralUiSprites.GetDuctTapeSprite(); trImg.color = new Color(0.84f, 0.76f, 0.56f, 0.88f); trImg.raycastTarget = false;
 
             _titleText = CreateText(panelGo.transform, "Title", string.Empty, new Vector2(0f, 210f), new Vector2(420f, 30f), 22, font, new Color(1f, 0.85f, 0.25f));
             _moneyText = CreateText(panelGo.transform, "Money", string.Empty, new Vector2(0f, 180f), new Vector2(420f, 24f), 16, font, new Color(0.75f, 0.95f, 0.65f));
@@ -403,7 +422,10 @@ namespace Cuidacoches.UI
             buyRt.pivot = new Vector2(0.5f, 0.5f);
             buyRt.anchoredPosition = new Vector2(0f, -20f);
             buyRt.sizeDelta = new Vector2(560f, 240f);
-            buySectionGo.AddComponent<Image>().color = new Color(0.04f, 0.06f, 0.09f, 0.92f);
+            var buyBg = buySectionGo.AddComponent<Image>();
+            buyBg.sprite = ProceduralUiSprites.GetRoundedRect(12);
+            buyBg.type = Image.Type.Sliced;
+            buyBg.color = new Color(0.06f, 0.09f, 0.09f, 0.90f);
             buySectionGo.AddComponent<RectMask2D>();
             var buyScroll = buySectionGo.AddComponent<ScrollRect>();
             buyScroll.horizontal = false;
@@ -423,7 +445,10 @@ namespace Cuidacoches.UI
             sellRt.pivot = new Vector2(0.5f, 0.5f);
             sellRt.anchoredPosition = new Vector2(0f, -20f);
             sellRt.sizeDelta = new Vector2(560f, 240f);
-            sellSectionGo.AddComponent<Image>().color = new Color(0.04f, 0.06f, 0.09f, 0.92f);
+            var sellBg = sellSectionGo.AddComponent<Image>();
+            sellBg.sprite = ProceduralUiSprites.GetRoundedRect(12);
+            sellBg.type = Image.Type.Sliced;
+            sellBg.color = new Color(0.06f, 0.09f, 0.09f, 0.90f);
             sellSectionGo.AddComponent<RectMask2D>();
             var sellScroll = sellSectionGo.AddComponent<ScrollRect>();
             sellScroll.horizontal = false;

@@ -58,6 +58,26 @@ namespace Cuidacoches.Gameplay.Core
             if (manager != null) SaveManager = manager;
         }
 
+        public void StartNewGameWithTrait(StartingTraitId trait)
+        {
+            EnsureCoreState();
+            SaveManager?.DeleteSave();
+            startingTrait = trait;
+            if (Wallet != null) Wallet.RestoreBalance(startingCash);
+            var spots = FindObjectsByType<SleepSpotInteractable>();
+            SleepSpotInteractable tentSpot = null;
+            SleepSpotInteractable cardboardSpot = null;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (spots[i] == null) continue;
+                if (spots[i].IsCardboardFallback) cardboardSpot = spots[i];
+                else tentSpot = spots[i];
+            }
+            if (tentSpot != null) tentSpot.SetTentState(TentState.Pitched);
+            StartingTraitApplier.Apply(startingTrait, survivalRuntime, tentSpot, cardboardSpot);
+            survivalRuntime?.PublishVitals();
+        }
+
         private void EnsureCoreState()
         {
             if (Wallet == null) Wallet = new WalletSystem(startingCash);

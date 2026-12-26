@@ -450,9 +450,9 @@ namespace Cuidacoches.UI
             var camDot = CreateCircle(island.transform, "FrontCam", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-12f, 0f), 8f, new Color(0.10f, 0.22f, 0.36f, 1f));
             CreateCircle(camDot.transform, "CamLens", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 4f, new Color(0.24f, 0.52f, 0.85f, 0.9f));
 
-            // Status Bar (left of island: time, right of island: 4G + battery)
+            // Status Bar (left of island: time, right of island: H+ + low battery)
             _statusTimeText = CreateLabel(screen.transform, "StatusTime", "08:00", new Vector2(0f, 1f), new Vector2(0.36f, 1f), new Vector2(16f, -28f), new Vector2(0f, -6f), 12, font, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _statusRightText = CreateLabel(screen.transform, "StatusRight", "4G  87%", new Vector2(0.64f, 1f), new Vector2(1f, 1f), new Vector2(0f, -28f), new Vector2(-16f, -6f), 11, font, new Color(0.84f, 0.92f, 0.96f), TextAnchor.MiddleRight, FontStyle.Bold);
+            _statusRightText = CreateLabel(screen.transform, "StatusRight", "H+  23%", new Vector2(0.64f, 1f), new Vector2(1f, 1f), new Vector2(0f, -28f), new Vector2(-16f, -6f), 11, font, new Color(1f, 0.72f, 0.28f), TextAnchor.MiddleRight, FontStyle.Bold);
 
             // App Header Bar (visible inside apps, hidden on Home)
             _appHeaderBar = CreateRoundedBox(screen.transform, "AppHeaderBar", 12, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(-18f, 40f), new Color(0.09f, 0.12f, 0.19f, 0.92f));
@@ -495,6 +495,37 @@ namespace Cuidacoches.UI
             });
             CreatePillButton(dock.transform, "NavHome", "━━━", 8, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(88f, 24f), font, new Color(0.24f, 0.30f, 0.42f, 0.95f), 11, GoHome);
             CreatePillButton(dock.transform, "NavClose", "✕", 10, new Vector2(0.82f, 0.5f), new Vector2(0.82f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64f, 24f), font, new Color(0.48f, 0.16f, 0.18f, 0.92f), 12, ClosePhone);
+
+            // Cracked screen corner overlay (top-right, non-blocking raycastTarget=false)
+            var crackGo = new GameObject("ScreenCrackOverlay", typeof(RectTransform));
+            crackGo.layer = screen.layer;
+            crackGo.transform.SetParent(screen.transform, false);
+            var crackRt = crackGo.GetComponent<RectTransform>();
+            crackRt.anchorMin = new Vector2(1f, 1f);
+            crackRt.anchorMax = new Vector2(1f, 1f);
+            crackRt.pivot = new Vector2(1f, 1f);
+            crackRt.anchoredPosition = Vector2.zero;
+            crackRt.sizeDelta = new Vector2(165f, 165f);
+            var crackImg = crackGo.AddComponent<Image>();
+            crackImg.sprite = ProceduralUiSprites.GetScreenCrackOverlay();
+            crackImg.color = new Color(0.92f, 0.96f, 1f, 0.52f);
+            crackImg.raycastTarget = false;
+
+            // Black electrical tape holding the broken bottom-left bezel corner
+            var tapeGo = new GameObject("BezelElectricalTape", typeof(RectTransform));
+            tapeGo.layer = panel.layer;
+            tapeGo.transform.SetParent(panel.transform, false);
+            var tapeRt = tapeGo.GetComponent<RectTransform>();
+            tapeRt.anchorMin = new Vector2(0f, 0f);
+            tapeRt.anchorMax = new Vector2(0f, 0f);
+            tapeRt.pivot = new Vector2(0.5f, 0.5f);
+            tapeRt.anchoredPosition = new Vector2(18f, 18f);
+            tapeRt.sizeDelta = new Vector2(76f, 22f);
+            tapeRt.localRotation = Quaternion.Euler(0f, 0f, -38f);
+            var tapeImg = tapeGo.AddComponent<Image>();
+            tapeImg.sprite = ProceduralUiSprites.GetDuctTapeSprite();
+            tapeImg.color = new Color(0.10f, 0.11f, 0.14f, 0.95f);
+            tapeImg.raycastTarget = false;
         }
 
         private void RefreshStatusBar()
@@ -516,7 +547,7 @@ namespace Cuidacoches.UI
             var weather = WeatherSystem.Instance;
             string wLabel = weather != null ? weather.CurrentWeather.ToString() : "Despejado";
             if (_homeDateText != null) _homeDateText.text = $"{dayStr} · {wLabel}";
-            if (_statusRightText != null) _statusRightText.text = "4G  87%";
+            if (_statusRightText != null) _statusRightText.text = "H+  23%";
         }
 
         private void RebuildActiveScreen()

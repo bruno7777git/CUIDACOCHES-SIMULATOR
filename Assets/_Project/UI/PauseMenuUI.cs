@@ -130,21 +130,29 @@ namespace Cuidacoches.UI
             cardRt.sizeDelta = new Vector2(360f, 390f);
 
             var cardBg = cardGo.AddComponent<Image>();
-            cardBg.color = new Color(0.10f, 0.11f, 0.15f, 0.97f);
-            var outline = cardGo.AddComponent<Outline>();
-            outline.effectColor = new Color(0.95f, 0.72f, 0.16f, 0.85f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            cardBg.sprite = ProceduralUiSprites.GetWetCardboardSprite();
+            cardBg.type = Image.Type.Sliced;
+            cardBg.color = new Color(0.26f, 0.21f, 0.15f, 0.98f);
+            var shadow = cardGo.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            shadow.effectDistance = new Vector2(0f, -8f);
 
-            // Top accent strip
-            var stripGo = new GameObject("TopAccent", typeof(RectTransform));
-            stripGo.transform.SetParent(cardGo.transform, false);
-            var stripRt = stripGo.GetComponent<RectTransform>();
-            stripRt.anchorMin = new Vector2(0f, 1f);
-            stripRt.anchorMax = new Vector2(1f, 1f);
-            stripRt.pivot = new Vector2(0.5f, 1f);
-            stripRt.anchoredPosition = Vector2.zero;
-            stripRt.sizeDelta = new Vector2(0f, 5f);
-            stripGo.AddComponent<Image>().color = new Color(0.95f, 0.72f, 0.16f, 1f);
+            // Diagonal electrical tape strips holding the pause cardboard
+            var tapeL = new GameObject("PauseTapeL", typeof(RectTransform));
+            tapeL.transform.SetParent(cardGo.transform, false);
+            var tlRt = tapeL.GetComponent<RectTransform>();
+            tlRt.anchorMin = new Vector2(0f, 1f); tlRt.anchorMax = new Vector2(0f, 1f);
+            tlRt.anchoredPosition = new Vector2(18f, -8f); tlRt.sizeDelta = new Vector2(82f, 22f);
+            tlRt.localRotation = Quaternion.Euler(0f, 0f, 30f);
+            var tlImg = tapeL.AddComponent<Image>(); tlImg.sprite = ProceduralUiSprites.GetDuctTapeSprite(); tlImg.color = new Color(0.11f, 0.12f, 0.15f, 0.94f); tlImg.raycastTarget = false;
+
+            var tapeR = new GameObject("PauseTapeR", typeof(RectTransform));
+            tapeR.transform.SetParent(cardGo.transform, false);
+            var trRt = tapeR.GetComponent<RectTransform>();
+            trRt.anchorMin = new Vector2(1f, 1f); trRt.anchorMax = new Vector2(1f, 1f);
+            trRt.anchoredPosition = new Vector2(-18f, -8f); trRt.sizeDelta = new Vector2(82f, 22f);
+            trRt.localRotation = Quaternion.Euler(0f, 0f, -30f);
+            var trImg = tapeR.AddComponent<Image>(); trImg.sprite = ProceduralUiSprites.GetDuctTapeSprite(); trImg.color = new Color(0.11f, 0.12f, 0.15f, 0.94f); trImg.raycastTarget = false;
 
             _titleText = CreateText(cardGo.transform, "PauseTitle", "PAUSA", new Vector2(0f, 152f), new Vector2(320f, 36f), 24, font, new Color(1f, 0.86f, 0.28f), FontStyle.Bold);
 
@@ -269,6 +277,8 @@ namespace Cuidacoches.UI
             rt.sizeDelta = new Vector2(280f, 44f);
 
             var img = go.AddComponent<Image>();
+            img.sprite = ProceduralUiSprites.GetRoundedRect(10);
+            img.type = Image.Type.Sliced;
             img.color = bgColor;
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = img;

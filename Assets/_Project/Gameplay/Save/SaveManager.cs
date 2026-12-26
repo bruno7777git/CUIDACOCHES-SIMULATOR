@@ -58,6 +58,11 @@ namespace Cuidacoches.Gameplay.Save
             }
         }
 
+        public bool HasSave()
+        {
+            return File.Exists(FilePath) || File.Exists(FilePath + ".tmp") || File.Exists(FilePath + ".bak");
+        }
+
         public bool DeleteSave()
         {
             try

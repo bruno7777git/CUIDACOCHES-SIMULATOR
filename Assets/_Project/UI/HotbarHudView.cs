@@ -209,7 +209,12 @@ namespace Cuidacoches.UI
                 rt.sizeDelta = new Vector2(slotWidth, 62f);
 
                 var image = slotGo.AddComponent<Image>();
+                image.sprite = ProceduralUiSprites.GetWetCardboardSprite();
+                image.type = Image.Type.Sliced;
                 image.color = NormalSlotColor;
+                var slotShadow = slotGo.AddComponent<Shadow>();
+                slotShadow.effectColor = new Color(0f, 0f, 0f, 0.55f);
+                slotShadow.effectDistance = new Vector2(0f, -3f);
                 _slotBackgrounds[i] = image;
 
                 var labelGo = new GameObject("Label", typeof(RectTransform));

@@ -28,6 +28,7 @@ namespace Cuidacoches.Tests.PlayMode
             var weather = Object.FindAnyObjectByType<WeatherSystem>();
             var progression = Object.FindAnyObjectByType<ProgressionRuntime>();
             var hud = Object.FindAnyObjectByType<MinimalHudController>();
+            var mainMenu = Object.FindAnyObjectByType<MainMenuOverlayUI>();
             var player = GameObject.FindWithTag("Player");
 
             Assert.IsNotNull(bootstrap, "GameBootstrap missing in Neighborhood_01");
@@ -35,7 +36,14 @@ namespace Cuidacoches.Tests.PlayMode
             Assert.IsNotNull(weather, "WeatherSystem missing in Neighborhood_01");
             Assert.IsNotNull(progression, "ProgressionRuntime missing in Neighborhood_01");
             Assert.IsNotNull(hud, "MinimalHudController missing in Neighborhood_01");
+            Assert.IsNotNull(mainMenu, "MainMenuOverlayUI missing in Neighborhood_01");
             Assert.IsNotNull(player, "Player missing in Neighborhood_01");
+
+            if (mainMenu.IsOpen)
+            {
+                mainMenu.CloseMainMenu();
+                yield return null;
+            }
 
             var survival = player.GetComponent<SurvivalRuntime>();
             Assert.IsNotNull(survival, "SurvivalRuntime missing on Player");

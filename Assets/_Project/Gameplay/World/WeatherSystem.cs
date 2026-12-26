@@ -147,6 +147,10 @@ namespace Cuidacoches.Gameplay.World
             {
                 excretionController.ClearPoopsOnRain();
             }
+
+            var visuals = GetComponent<WeatherVisualEffects>();
+            if (visuals == null && Application.isPlaying) visuals = gameObject.AddComponent<WeatherVisualEffects>();
+            if (visuals != null) visuals.ApplyWeather(State.CurrentType);
         }
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)

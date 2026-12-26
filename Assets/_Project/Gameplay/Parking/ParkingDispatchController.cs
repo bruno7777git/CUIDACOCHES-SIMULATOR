@@ -44,7 +44,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void OnDisable()
         {
-            ghostPreview?.Hide();
+            if (ghostPreview != null) ghostPreview.Hide();
             ClearPrompt();
         }
 

@@ -83,6 +83,7 @@ namespace Cuidacoches.Gameplay.World
             bool changed = Clock.Tick(deltaTime);
             if (Clock.DayEndedThisTick && Application.isPlaying)
             {
+                WeatherSystem.Instance?.SelectWeatherForDay(Clock.DayNumber);
                 var ko = survivalRuntime != null
                     ? survivalRuntime.GetComponent<Cuidacoches.Gameplay.Combat.PlayerKoHandler>()
                     : FindAnyObjectByType<Cuidacoches.Gameplay.Combat.PlayerKoHandler>();
@@ -171,24 +172,67 @@ namespace Cuidacoches.Gameplay.World
             }
         }
 
+        public static void EvaluateLighting(
+            float currentHour,
+            out Color sunColor,
+            out float sunIntensity,
+            out float sunPitchDegrees,
+            out Color ambientColor)
+        {
+            float h = currentHour;
+            if (h < 7f) h += 24f; // Treat 00:00-04:00 as 24:00-28:00 continuous night
+
+            Color dawnCol = new Color(0.98f, 0.84f, 0.68f);
+            Color noonCol = new Color(1.00f, 0.97f, 0.91f);
+            Color sunsetCol = new Color(1.00f, 0.62f, 0.34f);
+            Color nightCol = new Color(0.24f, 0.32f, 0.56f);
+
+            Color dawnAmb = new Color(0.36f, 0.34f, 0.36f);
+            Color noonAmb = new Color(0.52f, 0.54f, 0.58f);
+            Color sunsetAmb = new Color(0.42f, 0.30f, 0.26f);
+            Color nightAmb = new Color(0.11f, 0.14f, 0.22f);
+
+            if (h <= 12.5f)
+            {
+                float t = Mathf.InverseLerp(7f, 12.5f, h);
+                sunColor = Color.Lerp(dawnCol, noonCol, t);
+                sunIntensity = Mathf.Lerp(0.92f, 1.32f, t);
+                sunPitchDegrees = Mathf.Lerp(20f, 64f, t);
+                ambientColor = Color.Lerp(dawnAmb, noonAmb, t);
+            }
+            else if (h <= 18.0f)
+            {
+                float t = Mathf.InverseLerp(12.5f, 18.0f, h);
+                sunColor = Color.Lerp(noonCol, sunsetCol, t);
+                sunIntensity = Mathf.Lerp(1.32f, 1.05f, t);
+                sunPitchDegrees = Mathf.Lerp(64f, 18f, t);
+                ambientColor = Color.Lerp(noonAmb, sunsetAmb, t);
+            }
+            else if (h <= 20.5f)
+            {
+                float t = Mathf.InverseLerp(18.0f, 20.5f, h);
+                sunColor = Color.Lerp(sunsetCol, nightCol, t);
+                sunIntensity = Mathf.Lerp(1.05f, 0.30f, t);
+                sunPitchDegrees = Mathf.Lerp(18f, 32f, t);
+                ambientColor = Color.Lerp(sunsetAmb, nightAmb, t);
+            }
+            else
+            {
+                sunColor = nightCol;
+                sunIntensity = 0.28f;
+                sunPitchDegrees = 35f;
+                ambientColor = nightAmb;
+            }
+        }
+
         private void ApplyLighting()
         {
             if (sunLight == null || Clock == null) return;
-            switch (Clock.CurrentBlock)
-            {
-                case TimeBlock.Morning:
-                    sunLight.color = morningColor;
-                    sunLight.intensity = 1.12f;
-                    break;
-                case TimeBlock.Afternoon:
-                    sunLight.color = afternoonColor;
-                    sunLight.intensity = 1.25f;
-                    break;
-                default:
-                    sunLight.color = nightColor;
-                    sunLight.intensity = 0.35f;
-                    break;
-            }
+            EvaluateLighting(Clock.CurrentHour, out Color sCol, out float sInt, out float pitch, out Color amb);
+            sunLight.color = sCol;
+            sunLight.intensity = sInt;
+            sunLight.transform.rotation = Quaternion.Euler(pitch, -32f, 0f);
+            RenderSettings.ambientLight = amb;
         }
     }
 }
