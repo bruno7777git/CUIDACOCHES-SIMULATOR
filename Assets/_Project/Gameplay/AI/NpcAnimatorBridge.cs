@@ -26,6 +26,13 @@ namespace Cuidacoches.Gameplay.AI
         private float _smoothedSpeed;
         private float _nextPunchTime;
 
+        public Animator CurrentAnimator => animator;
+
+        public void SetAnimator(Animator targetAnimator)
+        {
+            animator = targetAnimator;
+        }
+
         private void Awake()
         {
             _brain = GetComponent<NpcBrain>();
