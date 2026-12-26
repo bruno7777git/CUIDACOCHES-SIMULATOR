@@ -57,6 +57,7 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void OnEnable()
         {
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
             if (dispatchController != null)
             {
                 dispatchController.OnValetAccepted += BeginValet;
@@ -65,10 +66,19 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void OnDisable()
         {
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
             if (dispatchController != null)
             {
                 dispatchController.OnValetAccepted -= BeginValet;
             }
+            if (IsDriving)
+            {
+                ExitValet(deliver: false);
+            }
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
+        {
             if (IsDriving)
             {
                 ExitValet(deliver: false);

@@ -15,11 +15,15 @@ namespace Cuidacoches.Gameplay.AI
     public class PoliceAI : MonoBehaviour
     {
         private static float _globalLastHarassTime = -9999f;
+        private static int _lastIllegalParkPenaltyFrame = -1;
+        private static string _lastIllegalParkPenaltyZone;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             _globalLastHarassTime = -9999f;
+            _lastIllegalParkPenaltyFrame = -1;
+            _lastIllegalParkPenaltyZone = null;
         }
 
         public static void ResetGlobalHarassCooldownForTest() => _globalLastHarassTime = -9999f;
@@ -107,13 +111,18 @@ namespace Cuidacoches.Gameplay.AI
             EnsureReferences();
             if (_damageable == null || _damageable.State.IsKnockedOut || _damageable.State.IsStunned) return;
 
-            var zones = FindObjectsByType<Cuidacoches.Gameplay.Parking.StreetZone>();
-            for (int i = 0; i < zones.Length; i++)
+            if (_lastIllegalParkPenaltyFrame != Time.frameCount || _lastIllegalParkPenaltyZone != evt.ZoneId)
             {
-                if (zones[i] != null && zones[i].ZoneId == evt.ZoneId)
+                _lastIllegalParkPenaltyFrame = Time.frameCount;
+                _lastIllegalParkPenaltyZone = evt.ZoneId;
+                var zones = FindObjectsByType<Cuidacoches.Gameplay.Parking.StreetZone>();
+                for (int i = 0; i < zones.Length; i++)
                 {
-                    zones[i].AddReputation(-5f);
-                    break;
+                    if (zones[i] != null && zones[i].ZoneId == evt.ZoneId)
+                    {
+                        zones[i].AddReputation(-5f);
+                        break;
+                    }
                 }
             }
 

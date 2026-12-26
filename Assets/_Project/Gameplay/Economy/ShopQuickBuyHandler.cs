@@ -106,6 +106,7 @@ namespace Cuidacoches.Gameplay.Economy
             if (!_isOpen) return;
             string closedShopId = _activeShop != null ? _activeShop.ShopId : string.Empty;
             _isOpen = false;
+            _fps?.SuppressPauseForCurrentFrame();
             _fps?.SetPauseSuppressed(false);
             _survival?.SetHotbarSuppressed(false);
             EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));

@@ -48,6 +48,22 @@ namespace Cuidacoches.Gameplay.Vehicles
             EnsureState();
         }
 
+        private void OnEnable()
+        {
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+            if (IsMounted) Dismount();
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
+        {
+            if (IsMounted) Dismount();
+        }
+
         private void EnsureState()
         {
             if (State == null || State.Data != vehicleData)
@@ -211,6 +227,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 if (Time.frameCount > _mountedFrame && (kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
                 {
+                    if (kb.escapeKey.wasPressedThisFrame) _fps?.SuppressPauseForCurrentFrame();
                     Dismount();
                     return;
                 }

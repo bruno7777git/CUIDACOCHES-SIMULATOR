@@ -26,6 +26,8 @@ namespace Cuidacoches.Gameplay.Combat
         private FirstPersonController _fps;
         private ValetDriveController _valet;
         private WindshieldCleaner _cleaner;
+        private ParkingGuideController _guide;
+        private ExternalFirstPersonParkController _extPark;
         private SurvivalRuntime _survival;
         private InputAction _primaryAction;
         private InputAction _secondaryAction;
@@ -134,10 +136,15 @@ namespace Cuidacoches.Gameplay.Combat
         {
             if (_cooldownTimer > 0f) _cooldownTimer -= Time.deltaTime;
 
+            if (_guide == null) _guide = FindAnyObjectByType<ParkingGuideController>();
+            if (_extPark == null) _extPark = FindAnyObjectByType<ExternalFirstPersonParkController>();
+
             bool blocked = playerCamera == null ||
                            (_fps != null && _fps.IsMovementLocked) ||
                            (_valet != null && _valet.IsDriving) ||
-                           (_cleaner != null && _cleaner.IsCleaning);
+                           (_cleaner != null && _cleaner.IsCleaning) ||
+                           (_guide != null && _guide.IsGuiding) ||
+                           (_extPark != null && _extPark.IsActive);
             if (blocked)
             {
                 IsBlocking = false;

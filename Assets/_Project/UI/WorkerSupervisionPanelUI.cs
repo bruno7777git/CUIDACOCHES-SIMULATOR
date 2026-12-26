@@ -73,6 +73,7 @@ namespace Cuidacoches.UI
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
+                _fps?.SuppressPauseForCurrentFrame();
                 Close();
             }
         }
@@ -95,6 +96,11 @@ namespace Cuidacoches.UI
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             if (_noticeText != null) _noticeText.text = string.Empty;
             RefreshReport();
+        }
+
+        private void OnDisable()
+        {
+            if (_isOpen) Close();
         }
 
         public void Close()

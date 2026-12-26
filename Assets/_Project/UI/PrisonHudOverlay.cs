@@ -66,7 +66,6 @@ namespace Cuidacoches.UI
             }
             if (_panelRoot != null && !_panelRoot.gameObject.activeSelf) _panelRoot.gameObject.SetActive(true);
             var session = handler.Session;
-            session.Tick(Time.deltaTime);
             LocaleService locale = CoreServices.LocaleService;
             string pattern = locale != null ? locale.GetString("UI_Strings", "prison_hud_line") : "[UI_Strings:prison_hud_line]";
             string toolYes = locale != null ? locale.GetString("UI_Strings", "prison_tool_yes") : "SI";

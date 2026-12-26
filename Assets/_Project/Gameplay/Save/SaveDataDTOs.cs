@@ -26,6 +26,21 @@ namespace Cuidacoches.Gameplay.Save
     }
 
     [Serializable]
+    public struct SavedContactTrust
+    {
+        public string contactId;
+        public int trustValue;
+    }
+
+    [Serializable]
+    public struct SavedZoneProtection
+    {
+        public string zoneId;
+        public int blocksRemaining;
+        public int lastPaidAmount;
+    }
+
+    [Serializable]
     public sealed class SavedPoorVehicle
     {
         public string vehicleId;
@@ -100,5 +115,7 @@ namespace Cuidacoches.Gameplay.Save
         public int carsSavedCount = 0;
         public int carsLootedCount = 0;
         public List<string> purchasedZoneIds = new List<string>();
+        public List<SavedContactTrust> contactTrusts = new List<SavedContactTrust>();
+        public List<SavedZoneProtection> zoneProtections = new List<SavedZoneProtection>();
     }
 }

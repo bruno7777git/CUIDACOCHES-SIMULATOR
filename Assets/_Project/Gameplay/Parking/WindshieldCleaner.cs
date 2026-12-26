@@ -41,12 +41,19 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void OnEnable()
         {
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
             SubscribeTrafficEvents();
         }
 
         private void OnDisable()
         {
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
             UnsubscribeTrafficEvents();
+            ForceCancel(honk: false);
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
+        {
             ForceCancel(honk: false);
         }
 
@@ -145,6 +152,7 @@ namespace Cuidacoches.Gameplay.Parking
                                        || (mouse != null && mouse.rightButton.wasPressedThisFrame);
             if (exitActionPressed || exitFallbackPressed)
             {
+                if (kb != null && kb.escapeKey.wasPressedThisFrame) playerController?.SuppressPauseForCurrentFrame();
                 ForceCancel(honk: false);
                 return;
             }

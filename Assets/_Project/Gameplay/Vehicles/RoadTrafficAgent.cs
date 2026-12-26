@@ -159,6 +159,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                 || state == CarState.Aligning
                 || state == CarState.AutoParking
                 || state == CarState.GuidedReversing
+                || state == CarState.ValetActive
                 || state == CarState.Leaving;
         }
 

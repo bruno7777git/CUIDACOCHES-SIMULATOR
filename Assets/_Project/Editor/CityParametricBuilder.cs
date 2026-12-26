@@ -53,6 +53,19 @@ namespace Cuidacoches.EditorTools
             Debug.Log($"[CityParametricBuilder] {result}");
         }
 
+        public static void RebuildFromBatch()
+        {
+            const string scenePath = "Assets/_Project/Scenes/Neighborhood_01.unity";
+            EditorSettings.serializationMode = SerializationMode.ForceText;
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            string result = Build();
+            Debug.Log($"[CityParametricBuilder] {result}");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, scenePath);
+            AssetDatabase.ForceReserializeAssets(new[] { scenePath }, ForceReserializeAssetsOptions.ReserializeAssets);
+            AssetDatabase.SaveAssets();
+        }
+
         public static string Build()
         {
             var scene = SceneManager.GetActiveScene();
@@ -938,7 +951,7 @@ namespace Cuidacoches.EditorTools
                         pos,
                         new Vector3(CurbThickness + 0.06f, CurbHeight + 0.02f, len),
                         segMat,
-                        true);
+                        false);
                     go.transform.rotation = Quaternion.Euler(0f, zs.YawDegrees, 0f);
 
                     if (isRed)
@@ -1266,8 +1279,13 @@ namespace Cuidacoches.EditorTools
             }
 
             // U_SW [-94.5..-71.0, 6..45] — Plaza al Oeste + Feria + tira comercial al Este (mirando a cuadra_2, x=-71.0)
-            PlaceBuildingFlushToSidewalk(envBuildings3D, "Bld3D_U_SW_Feria", uFeria, -94.5f, Vector3.right, 5.5f, 25.5f, 270f);
-            bld3DCount++;
+            var feriaGo = PlaceBuildingFlushToSidewalk(envBuildings3D, "Bld3D_U_SW_Feria", uFeria, -94.5f, Vector3.right, 5.5f, 25.5f, 270f);
+            if (feriaGo != null)
+            {
+                var fp = feriaGo.transform.position;
+                feriaGo.transform.position = new Vector3(fp.x, SidewalkTopY + 0.04f, fp.z);
+                bld3DCount++;
+            }
             for (int r = 0; r < 4; r++)
             {
                 float z = 13.5f + r * 8.0f;
@@ -1377,7 +1395,11 @@ namespace Cuidacoches.EditorTools
             float ex = pitch.center.x, ez = pitch.center.y;
             CreateBox(gEstadio, "Estadio_Cancha", new Vector3(ex, SidewalkTopY + 0.08f, ez), new Vector3(pitch.width, 0.16f, pitch.height), matPitch, true);
             CreateBox(gEstadio, "Estadio_LineaMedia", new Vector3(ex, SidewalkTopY + 0.18f, ez), new Vector3(pitch.width - 0.5f, 0.04f, 0.45f), matWhite, false);
-            CreateBox(gEstadio, "Estadio_Tribuna_W", new Vector3(pitch.xMin - 3.0f, 6.0f, ez), new Vector3(5.5f, 12f, pitch.height + 10f), matStadiumWall, true);
+            // Tribuna oeste partida en dos alas (N y S) para no solapar el BoxCollider de Bld_Estadio_Fachada
+            float wingZ = Mathf.Max(4f, (pitch.height + 10f - 26f) * 0.5f);
+            float wingCenterOffset = 13f + wingZ * 0.5f;
+            CreateBox(gEstadio, "Estadio_Tribuna_W_N", new Vector3(pitch.xMin - 3.0f, 6.0f, ez + wingCenterOffset), new Vector3(5.5f, 12f, wingZ), matStadiumWall, true);
+            CreateBox(gEstadio, "Estadio_Tribuna_W_S", new Vector3(pitch.xMin - 3.0f, 6.0f, ez - wingCenterOffset), new Vector3(5.5f, 12f, wingZ), matStadiumWall, true);
             CreateBox(gEstadio, "Estadio_Tribuna_E", new Vector3(pitch.xMax + 3.0f, 6.0f, ez), new Vector3(5.5f, 12f, pitch.height + 10f), matStadiumWall, true);
             CreateBox(gEstadio, "Estadio_Tribuna_N", new Vector3(ex, 6.0f, pitch.yMax + 2.75f), new Vector3(pitch.width + 11.5f, 12f, 5.5f), matStadiumWall, true);
             CreateBox(gEstadio, "Estadio_Tribuna_S", new Vector3(ex, 6.0f, pitch.yMin - 2.75f), new Vector3(pitch.width + 11.5f, 12f, 5.5f), matStadiumWall, true);
@@ -1386,7 +1408,7 @@ namespace Cuidacoches.EditorTools
             CreateBox(gEstadio, "Estadio_Rim_N", new Vector3(ex, 12.3f, pitch.yMax + 2.75f), new Vector3(pitch.width + 12f, 0.65f, 6.0f), matStadiumRim, false);
             CreateBox(gEstadio, "Estadio_Rim_S", new Vector3(ex, 12.3f, pitch.yMin - 2.75f), new Vector3(pitch.width + 12f, 0.65f, 6.0f), matStadiumRim, false);
 
-            PlacePrefab(gEstadio, "Bld_Estadio_Fachada", eFachada, new Vector3(stad.xMin + 5.5f, SidewalkTopY, ez), 90f);
+            PlacePrefab(gEstadio, "Bld_Estadio_Fachada", eFachada, new Vector3(stad.xMin + 6.4f, SidewalkTopY, ez), 90f);
             PlacePrefab(gEstadio, "Bld_Estadio_Chori_N", eChori, new Vector3(stad.center.x, SidewalkTopY, stad.yMax - 5.5f), 180f);
             PlacePrefab(gEstadio, "Bld_Estadio_Chori_S", eChori, new Vector3(stad.center.x, SidewalkTopY, stad.yMin + 5.5f), 0f);
 
@@ -1615,11 +1637,11 @@ namespace Cuidacoches.EditorTools
             for (int i = 0; i < ricosTrees.Length; i++)
                 count += CreateStylizedTree(grpDressing, $"Ricos_Tree_{i}", ricosTrees[i], 1.15f, matTrunk, matLeafRich, matLeafLight);
 
-            // Faroles en playa de estacionamiento Estadio
+            // Faroles en vereda este de la playa del Estadio (sin flotar dentro del asfalto)
             var lot = CityLayoutSpec.StadiumParkingLotRect;
-            count += PlacePrefab(grpDressing, "Lamp_EstadioLot_0", pfLamp, new Vector3(lot.xMax - 1.5f, SidewalkTopY, lot.yMax - 10f), 90f);
-            count += PlacePrefab(grpDressing, "Lamp_EstadioLot_1", pfLamp, new Vector3(lot.xMax - 1.5f, SidewalkTopY, lot.center.y), 90f);
-            count += PlacePrefab(grpDressing, "Lamp_EstadioLot_2", pfLamp, new Vector3(lot.xMax - 1.5f, SidewalkTopY, lot.yMin + 10f), 90f);
+            count += PlacePrefab(grpDressing, "Lamp_EstadioLot_0", pfLamp, new Vector3(lot.xMax + 0.8f, SidewalkTopY, lot.yMax - 10f), 90f);
+            count += PlacePrefab(grpDressing, "Lamp_EstadioLot_1", pfLamp, new Vector3(lot.xMax + 0.8f, SidewalkTopY, lot.center.y), 90f);
+            count += PlacePrefab(grpDressing, "Lamp_EstadioLot_2", pfLamp, new Vector3(lot.xMax + 0.8f, SidewalkTopY, lot.yMin + 10f), 90f);
 
             return count;
         }
@@ -1788,15 +1810,16 @@ namespace Cuidacoches.EditorTools
             moved += MoveIfExists("Comisaria", new Vector3(-13.5f, SidewalkTopY + 0.05f, 66.0f), 270f);
             moved += MoveIfExists("ComisariaExitSpawn", new Vector3(-7.6f, SidewalkTopY + 0.1f, 66.0f), 90f);
 
-            // Kiosco Reducidor en P_SW (alineado a línea municipal, asegurar ShopInteractable activo si existe)
+            // Kiosco Reducidor en P_SW (alineado a línea municipal compensando BoxCollider.center.z)
             var kiosco = FindAnywhere("Bld_KioscoReducidor");
             if (kiosco != null)
             {
                 kiosco.SetActive(true);
                 var lb = GetLocalBounds(kiosco);
                 float halfDepth = lb.Valid ? Mathf.Clamp(lb.Extents.z, 1.5f, 4.5f) : 3.0f;
+                float centerZ = lb.Valid ? lb.Center.z : 0f;
                 Undo.RecordObject(kiosco.transform, "Relocate Bld_KioscoReducidor");
-                kiosco.transform.position = new Vector3(-67.5f, SidewalkTopY, -54.0f - CityLayoutSpec.SidewalkPeligroso - halfDepth);
+                kiosco.transform.position = new Vector3(-67.5f, SidewalkTopY, -54.0f - CityLayoutSpec.SidewalkPeligroso - halfDepth + centerZ);
                 kiosco.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
                 var shop = kiosco.GetComponentInChildren<ShopInteractable>(true);
                 if (shop != null) shop.enabled = true;
@@ -1837,6 +1860,18 @@ namespace Cuidacoches.EditorTools
                         }
                     }
                 }
+                // Desactivar colliders/renderers legacy de Paredes/Techo para no duplicar Bld_GaritoClandestino.prefab
+                for (int i = 0; i < garitoInt.transform.childCount; i++)
+                {
+                    var ch = garitoInt.transform.GetChild(i);
+                    if (ch.name.Contains("Techo") || ch.name.Contains("Pared"))
+                    {
+                        var col = ch.GetComponent<Collider>();
+                        if (col != null) col.enabled = false;
+                        var mr = ch.GetComponent<MeshRenderer>();
+                        if (mr != null) mr.enabled = false;
+                    }
+                }
                 Vector3 garitoCenter = new Vector3(-78.5f, SidewalkTopY, -54.0f - CityLayoutSpec.SidewalkPeligroso - 5.36f);
                 Undo.RecordObject(garitoInt.transform, "Relocate Garito_Interior 1:1");
                 garitoInt.transform.position = garitoCenter;
@@ -1844,17 +1879,17 @@ namespace Cuidacoches.EditorTools
                 moved++;
             }
 
-            // Carteles existentes de locales/barrios
-            moved += MoveIfExists("Sign_CafeteriaUrbana", new Vector3(-41.9f, 3.6f, 23.0f), 270f);
-            moved += MoveIfExists("Sign_Comisaria", new Vector3(-7.6f, 4.5f, 66.0f), 270f);
-            moved += MoveIfExists("Sign_Contacto", new Vector3(-40.8f, 4.0f, 37.5f), 270f);
-            moved += MoveIfExists("Sign_Feria", new Vector3(-84.0f, 3.8f, 25.5f), 270f);
-            moved += MoveIfExists("Sign_KioscoReducidor", new Vector3(-67.5f, 3.8f, -55.8f), 180f);
-            moved += MoveIfExists("Sign_Garito", new Vector3(-78.5f, 3.8f, -55.8f), 180f);
-            moved += MoveIfExists("Sign_Boliche", new Vector3(-27.2f, 4.2f, -22.0f), 90f);
-            moved += MoveIfExists("Sign_Estadio", new Vector3(60.8f, 8.2f, -49.5f), 90f);
-            moved += MoveIfExists("Sign_Peligroso", new Vector3(-48.0f, 4.5f, -7.2f), 180f);
-            moved += MoveIfExists("Sign_Ricos", new Vector3(48.0f, 5.0f, 8.5f), 0f);
+            // Carteles existentes de locales/barrios (asegurar escala positiva para evitar texto espejado)
+            moved += MoveSignIfExists("Sign_CafeteriaUrbana", new Vector3(-41.9f, 3.6f, 23.0f), 270f);
+            moved += MoveSignIfExists("Sign_Comisaria", new Vector3(-7.6f, 4.5f, 66.0f), 270f);
+            moved += MoveSignIfExists("Sign_Contacto", new Vector3(-40.8f, 4.0f, 37.5f), 270f);
+            moved += MoveSignIfExists("Sign_Feria", new Vector3(-84.0f, 3.8f, 25.5f), 270f);
+            moved += MoveSignIfExists("Sign_KioscoReducidor", new Vector3(-67.5f, 3.8f, -55.8f), 180f);
+            moved += MoveSignIfExists("Sign_Garito", new Vector3(-78.5f, 3.8f, -55.8f), 180f);
+            moved += MoveSignIfExists("Sign_Boliche", new Vector3(-27.2f, 4.2f, -22.0f), 270f);
+            moved += MoveSignIfExists("Sign_Estadio", new Vector3(60.8f, 8.2f, -49.5f), 90f);
+            moved += MoveSignIfExists("Sign_Peligroso", new Vector3(-48.0f, 4.5f, -7.2f), 180f);
+            moved += MoveSignIfExists("Sign_Ricos", new Vector3(48.0f, 5.0f, 8.5f), 0f);
 
             // Defensores, Líderes, Brokers
             moved += MoveNpcIfExists("Defender_Cuadra2", new Vector3(-60.4f, SidewalkTopY + 0.1f, 25.5f), 90f);
@@ -2575,6 +2610,29 @@ namespace Cuidacoches.EditorTools
             Undo.RecordObject(go.transform, "Relocate " + go.name);
             go.transform.position = pos;
             go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            return 1;
+        }
+
+        private static int MoveSignIfExists(string name, Vector3 pos, float yaw)
+        {
+            var go = FindAnywhere(name);
+            if (go == null) return 0;
+            if (!go.activeSelf) go.SetActive(true);
+            Undo.RecordObject(go.transform, "Relocate Sign " + go.name);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var s = go.transform.localScale;
+            go.transform.localScale = new Vector3(Mathf.Abs(s.x) > 0.001f ? Mathf.Abs(s.x) : 1f, Mathf.Abs(s.y) > 0.001f ? Mathf.Abs(s.y) : 1f, Mathf.Abs(s.z) > 0.001f ? Mathf.Abs(s.z) : 1f);
+            for (int i = 0; i < go.transform.childCount; i++)
+            {
+                var ch = go.transform.GetChild(i);
+                var cs = ch.localScale;
+                if (cs.x < 0f || cs.y < 0f || cs.z < 0f)
+                {
+                    Undo.RecordObject(ch, "Normalize Sign child scale " + ch.name);
+                    ch.localScale = new Vector3(Mathf.Abs(cs.x), Mathf.Abs(cs.y), Mathf.Abs(cs.z));
+                }
+            }
             return 1;
         }
 

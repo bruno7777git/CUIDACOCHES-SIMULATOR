@@ -13,6 +13,7 @@ using Cuidacoches.Gameplay.AI;
 using Cuidacoches.Gameplay.Core;
 using Cuidacoches.Gameplay.Crime;
 using Cuidacoches.Gameplay.Empire;
+using Cuidacoches.Gameplay.Jobs;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Progression;
@@ -32,6 +33,7 @@ namespace Cuidacoches.UI
             Skills,
             Stats,
             Crew,
+            Jobs,
             Settings
         }
 
@@ -85,6 +87,10 @@ namespace Cuidacoches.UI
 
         private void OnDisable()
         {
+            if (State.IsOpen)
+            {
+                ClosePhone();
+            }
             UnsubscribeEvents();
         }
 
@@ -164,6 +170,7 @@ namespace Cuidacoches.UI
             {
                 if (kb.escapeKey.wasPressedThisFrame && State.IsOpen)
                 {
+                    playerController?.SuppressPauseForCurrentFrame();
                     if (_viewMode != PhoneViewMode.Home) GoHome();
                     else ClosePhone();
                     return;
@@ -599,6 +606,10 @@ namespace Cuidacoches.UI
                     if (_appTitleText != null) _appTitleText.text = "Mi Equipo";
                     BuildCrewApp();
                     break;
+                case PhoneViewMode.Jobs:
+                    if (_appTitleText != null) _appTitleText.text = "Laburitos";
+                    BuildJobsApp();
+                    break;
                 case PhoneViewMode.Settings:
                     if (_appTitleText != null) _appTitleText.text = "Ajustes";
                     BuildSettingsApp();
@@ -649,9 +660,91 @@ namespace Cuidacoches.UI
                 RefreshView();
             });
 
+            // Quick Access Bar: Laburitos del Celu
+            var bootstrapForJobs = bootstrap;
+            var jobsRuntime = bootstrapForJobs != null ? bootstrapForJobs.StreetJobsRuntime : FindAnyObjectByType<StreetJobsRuntime>();
+            int activeJobsCount = jobsRuntime != null && jobsRuntime.Board != null ? jobsRuntime.Board.ActiveJobs.Count : 0;
+            var jobsCard = CreateRoundedBox(_screenContent, "AppJobsCard", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -412f), new Vector2(-24f, 44f), new Color(0.18f, 0.14f, 0.06f, 0.94f));
+            var jobsBtn = jobsCard.AddComponent<Button>();
+            jobsBtn.targetGraphic = jobsCard.GetComponent<Image>();
+            jobsBtn.onClick.AddListener(() =>
+            {
+                _viewMode = PhoneViewMode.Jobs;
+                RefreshView();
+            });
+            CreateLabel(jobsCard.transform, "JobsTitle", $"LABURITOS · {activeJobsCount} activos", new Vector2(0f, 0f), new Vector2(0.84f, 1f), new Vector2(14f, 0f), Vector2.zero, 12, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            CreateLabel(jobsCard.transform, "JobsArrow", ">", new Vector2(0.84f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(-12f, 0f), 14, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleRight, FontStyle.Bold);
+
             // Subtle Street Tip / Hint card at bottom of Home
-            var tipCard = CreateRoundedBox(_screenContent, "HomeHintCard", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -420f), new Vector2(-24f, 52f), new Color(0.05f, 0.08f, 0.14f, 0.64f));
+            var tipCard = CreateRoundedBox(_screenContent, "HomeHintCard", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -464f), new Vector2(-24f, 44f), new Color(0.05f, 0.08f, 0.14f, 0.64f));
             CreateLabel(tipCard.transform, "HintTxt", "Tocá cualquier app para abrirla\n[1–5] Acceso rápido · [Esc] Volver", Vector2.zero, Vector2.one, new Vector2(10f, 4f), new Vector2(-10f, -4f), 11, font, new Color(0.70f, 0.78f, 0.88f), TextAnchor.MiddleCenter, FontStyle.Normal);
+        }
+
+        private void BuildJobsApp()
+        {
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var bootstrap = FindAnyObjectByType<GameBootstrap>();
+            var jobsRuntime = bootstrap != null ? bootstrap.StreetJobsRuntime : FindAnyObjectByType<StreetJobsRuntime>();
+            float y = -8f;
+
+            if (jobsRuntime == null || jobsRuntime.Board == null)
+            {
+                _screenContent.sizeDelta = new Vector2(0f, 420f);
+                var emptyCard = CreateRoundedBox(_screenContent, "JobsUnavailable", 16, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(-24f, 84f), new Color(0.10f, 0.14f, 0.21f, 0.90f));
+                CreateLabel(emptyCard.transform, "EmptyMsg", "Sin señal de contactos por ahora.", Vector2.zero, Vector2.one, new Vector2(14f, 8f), new Vector2(-14f, -8f), 13, font, new Color(0.68f, 0.76f, 0.86f), TextAnchor.MiddleCenter, FontStyle.Normal);
+                return;
+            }
+
+            var trust = jobsRuntime.TrustState;
+            if (trust != null)
+            {
+                string[] contacts = { ContactTrustState.ContactElNegro, ContactTrustState.ContactLaBeba, ContactTrustState.ContactCaboSosa };
+                var trustCard = CreateRoundedBox(_screenContent, "TrustSummary", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 74f), new Color(0.08f, 0.12f, 0.18f, 0.94f));
+                var sb = new StringBuilder();
+                for (int i = 0; i < contacts.Length; i++)
+                {
+                    if (i > 0) sb.Append('\n');
+                    int val = trust.GetTrust(contacts[i]);
+                    sb.Append(trust.GetDisplayName(contacts[i])).Append(": ").Append(val).Append("/100 (").Append(trust.GetTier(contacts[i])).Append(')');
+                }
+                CreateLabel(trustCard.transform, "TrustTitle", "CONFIANZA", new Vector2(0f, 0.70f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-12f, -2f), 10, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                CreateLabel(trustCard.transform, "TrustRows", sb.ToString(), new Vector2(0f, 0f), new Vector2(1f, 0.72f), new Vector2(12f, 4f), new Vector2(-12f, 0f), 11, font, new Color(0.88f, 0.92f, 0.98f), TextAnchor.MiddleLeft, FontStyle.Normal);
+                y -= 84f;
+            }
+
+            var jobs = jobsRuntime.Board.ActiveJobs;
+            if (jobs.Count == 0)
+            {
+                var emptyCard = CreateRoundedBox(_screenContent, "JobsEmpty", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 72f), new Color(0.10f, 0.14f, 0.21f, 0.90f));
+                CreateLabel(emptyCard.transform, "EmptyMsg", "No hay laburitos activos en este turno.\nEsperá al próximo cambio horario.", Vector2.zero, Vector2.one, new Vector2(12f, 6f), new Vector2(-12f, -6f), 12, font, new Color(0.68f, 0.76f, 0.86f), TextAnchor.MiddleCenter, FontStyle.Normal);
+                y -= 80f;
+            }
+            else
+            {
+                for (int i = 0; i < jobs.Count; i++)
+                {
+                    var job = jobs[i];
+                    var def = job.Definition;
+                    string contactName = trust != null ? trust.GetDisplayName(def.ContactId) : def.ContactId;
+                    bool isCompleted = job.Status == StreetJobStatus.Completed;
+                    bool isExpired = job.Status == StreetJobStatus.Expired;
+                    string statusTag = isCompleted ? " · LISTO" : isExpired ? " · VENCIDO" : $" · {job.BlocksRemaining} turno(s)";
+                    Color bgColor = isCompleted
+                        ? new Color(0.08f, 0.22f, 0.14f, 0.95f)
+                        : isExpired
+                            ? new Color(0.20f, 0.10f, 0.10f, 0.90f)
+                            : new Color(0.11f, 0.16f, 0.24f, 0.96f);
+
+                    string jobDesc = !string.IsNullOrEmpty(def.MessageKey) ? L("UI_Strings", def.MessageKey) : def.ObjectiveType.ToString();
+                    var card = CreateRoundedBox(_screenContent, $"Job_{i}", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 84f), bgColor);
+                    CreateLabel(card.transform, "JobHeader", $"{contactName}{statusTag}", new Vector2(0f, 0.66f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-12f, -4f), 11, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                    CreateLabel(card.transform, "JobDesc", $"{def.ObjectiveType}: {jobDesc}", new Vector2(0f, 0.30f), new Vector2(1f, 0.68f), new Vector2(12f, 0f), new Vector2(-12f, 0f), 10, font, new Color(0.86f, 0.90f, 0.96f), TextAnchor.UpperLeft, FontStyle.Normal);
+                    CreateLabel(card.transform, "JobProg", $"Progreso: {job.Progress}/{def.TargetCount}  ·  ${def.RewardCash}  ·  +{def.RewardTrust} conf.", new Vector2(0f, 0f), new Vector2(1f, 0.32f), new Vector2(12f, 4f), new Vector2(-12f, 0f), 10, font, new Color(0.45f, 0.94f, 0.62f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                    y -= 92f;
+                }
+            }
+
+            _screenContent.sizeDelta = new Vector2(0f, Mathf.Max(440f, -y + 16f));
         }
 
         private void BuildMessagesApp()

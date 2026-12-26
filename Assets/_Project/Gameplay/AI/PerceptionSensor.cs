@@ -82,5 +82,10 @@ namespace Cuidacoches.Gameplay.AI
         {
             OnCrimeDetected?.Invoke(crimeEvent);
         }
+
+        private void OnDestroy()
+        {
+            OnCrimeDetected = null;
+        }
     }
 }

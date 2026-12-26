@@ -149,5 +149,31 @@ namespace Cuidacoches.Gameplay.Crime
             _records.Clear();
             _hasLastTick = false;
         }
+
+        public List<ZoneProtectionRecord> ExportSnapshot()
+        {
+            var list = new List<ZoneProtectionRecord>(_records.Count);
+            foreach (var kvp in _records)
+            {
+                if (kvp.Value != null && kvp.Value.BlocksRemaining > 0)
+                {
+                    list.Add(new ZoneProtectionRecord(kvp.Value.ZoneId, kvp.Value.BlocksRemaining, kvp.Value.LastPaidAmount));
+                }
+            }
+            return list;
+        }
+
+        public void RestoreSnapshot(IReadOnlyList<ZoneProtectionRecord> snapshot)
+        {
+            _records.Clear();
+            _hasLastTick = false;
+            if (snapshot == null) return;
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                var rec = snapshot[i];
+                if (rec == null || string.IsNullOrEmpty(rec.ZoneId) || rec.BlocksRemaining <= 0) continue;
+                GrantProtectionDirect(rec.ZoneId, rec.BlocksRemaining, rec.LastPaidAmount);
+            }
+        }
     }
 }

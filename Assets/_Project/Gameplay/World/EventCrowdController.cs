@@ -449,15 +449,24 @@ namespace Cuidacoches.Gameplay.World
             string preferredNeighborhood = CityEventSystem.GetNeighborhoodForEvent(eventId);
             if (!string.IsNullOrEmpty(preferredNeighborhood))
             {
+                StreetZone best = null;
                 for (int i = 0; i < zones.Length; i++)
                 {
                     var z = zones[i];
-                    if (z != null && z.Config != null &&
-                        string.Equals(z.Config.NeighborhoodId, preferredNeighborhood, System.StringComparison.OrdinalIgnoreCase))
+                    if (z == null || z.Config == null) continue;
+                    if (!string.Equals(z.Config.NeighborhoodId, preferredNeighborhood, System.StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    if (!string.IsNullOrEmpty(targetZoneId) && z.ZoneId == targetZoneId)
                     {
                         return z;
                     }
+                    if (best == null || string.CompareOrdinal(z.ZoneId, best.ZoneId) < 0)
+                    {
+                        best = z;
+                    }
                 }
+                if (best != null) return best;
             }
 
             if (!string.IsNullOrEmpty(targetZoneId))

@@ -229,6 +229,7 @@ namespace Cuidacoches.Gameplay.Survival
 
         public void PublishVitals()
         {
+            EnsureInitialized();
             EventBus.Publish(new SurvivalUpdatedEvent(
                 Survival.Health, Survival.Stamina, Survival.Energy,
                 Survival.Hunger, Survival.Thirst, Survival.Bladder,

@@ -83,7 +83,8 @@ namespace Cuidacoches.Gameplay.Vehicles
                 Mathf.RoundToInt(maxActiveCars * scaleMult),
                 maxActiveCars,
                 14);
-            effectiveInterval = Mathf.Max(2.0f, spawnIntervalSeconds / Mathf.Max(0.1f, trafficMult));
+            float baseInterval = ResolveBaseIntervalSeconds();
+            effectiveInterval = Mathf.Max(2.0f, baseInterval / Mathf.Max(0.1f, trafficMult));
         }
 
         private void Start()

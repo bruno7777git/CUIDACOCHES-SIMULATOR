@@ -30,9 +30,10 @@ namespace Cuidacoches.Gameplay.Prison
         public Transform Player { get; set; }
         public Transform ComisariaExitSpawn { get; set; }
         public GameObject CityWorldRoot { get; set; }
+        public GameObject[] AdditionalRootsToSuspend { get; set; }
         public EmpireRuntime EmpireRuntime { get; set; }
         public StreetZone[] PlayerZones { get; set; }
-        public Vector3 PrisonSpawnPosition { get; set; } = new Vector3(0f, -199.7f, 0f);
+        public Vector3 PrisonSpawnPosition { get; set; } = new Vector3(-4f, -199.7f, 0f);
         public Action<string> LoadPrisonScene { get; set; }
         public Action<string> UnloadPrisonScene { get; set; }
         public Action<int> AdvanceHours { get; set; }
@@ -64,24 +65,41 @@ namespace Cuidacoches.Gameplay.Prison
             int confiscated = context.ConfiscateContraband
                 ? PrisonSessionState.ConfiscateContraband(_inventory)
                 : 0;
+            bool canLoadPrison = LoadPrisonScene != null || !Application.isPlaying || Application.CanStreamedLevelBeLoaded(PrisonSceneName);
+            if (!canLoadPrison)
+            {
+                return new ArrestResult(0, confiscated, 0);
+            }
+
             Session = new PrisonSessionState(context, confiscated);
             ActiveInstance = this;
             IsPlayerInPrison = true;
             LastExitOutcome = default;
 
-            bool canLoadPrison = LoadPrisonScene != null || !Application.isPlaying || Application.CanStreamedLevelBeLoaded(PrisonSceneName);
-            if (CityWorldRoot != null && canLoadPrison) CityWorldRoot.SetActive(false);
+            SetWorldRootsActive(false);
             if (EmpireRuntime != null) EmpireRuntime.RemoteSimulationPaused = true;
-
-            (LoadPrisonScene ?? DefaultLoadPrisonScene)(PrisonSceneName);
 
             if (Player != null)
             {
                 _previousPlayerPosition = Player.position;
                 _previousPlayerRotation = Player.rotation;
-                var spawn = GameObject.Find(PrisonSpawnObjectName);
-                Vector3 target = spawn != null ? spawn.transform.position : PrisonSpawnPosition;
-                Player.position = target;
+            }
+
+            if (LoadPrisonScene != null)
+            {
+                LoadPrisonScene(PrisonSceneName);
+                TeleportToPrisonSpawn();
+            }
+            else if (Application.isPlaying)
+            {
+                SceneManager.sceneLoaded -= HandlePrisonSceneLoaded;
+                SceneManager.sceneLoaded += HandlePrisonSceneLoaded;
+                DefaultLoadPrisonScene(PrisonSceneName);
+                TeleportToPrisonSpawn();
+            }
+            else
+            {
+                TeleportToPrisonSpawn();
             }
 
             EventBus.Publish(new PlayerArrestedEvent(0, confiscated, 0, context.Reason));
@@ -89,26 +107,72 @@ namespace Cuidacoches.Gameplay.Prison
             return new ArrestResult(0, confiscated, 0);
         }
 
+        public void TickSession(float deltaTime)
+        {
+            if (IsPlayerInPrison && Session != null)
+            {
+                Session.Tick(deltaTime);
+            }
+        }
+
+        private void HandlePrisonSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != PrisonSceneName) return;
+            SceneManager.sceneLoaded -= HandlePrisonSceneLoaded;
+            if (IsPlayerInPrison)
+            {
+                TeleportToPrisonSpawn();
+            }
+        }
+
+        private void TeleportToPrisonSpawn()
+        {
+            if (Player == null) return;
+            var spawn = GameObject.Find(PrisonSpawnObjectName);
+            Vector3 target = spawn != null ? spawn.transform.position : PrisonSpawnPosition;
+            Quaternion rot = spawn != null ? spawn.transform.rotation : Player.rotation;
+            TeleportPlayer(Player, target, rot);
+        }
+
+        private void SetWorldRootsActive(bool active)
+        {
+            if (CityWorldRoot != null) CityWorldRoot.SetActive(active);
+            if (AdditionalRootsToSuspend == null) return;
+            for (int i = 0; i < AdditionalRootsToSuspend.Length; i++)
+            {
+                if (AdditionalRootsToSuspend[i] != null) AdditionalRootsToSuspend[i].SetActive(active);
+            }
+        }
+
+        private static void TeleportPlayer(Transform player, Vector3 position, Quaternion rotation)
+        {
+            var cc = player.GetComponent<CharacterController>();
+            bool wasEnabled = cc != null && cc.enabled;
+            if (wasEnabled) cc.enabled = false;
+            player.SetPositionAndRotation(position, rotation);
+            Physics.SyncTransforms();
+            if (wasEnabled) cc.enabled = true;
+        }
+
         public void CompletePrisonExit(PrisonExitOutcome outcome)
         {
             if (!outcome.Success || !IsPlayerInPrison) return;
             LastExitOutcome = outcome;
+            SceneManager.sceneLoaded -= HandlePrisonSceneLoaded;
             (UnloadPrisonScene ?? DefaultUnloadPrisonScene)(PrisonSceneName);
 
-            if (CityWorldRoot != null) CityWorldRoot.SetActive(true);
+            SetWorldRootsActive(true);
             if (EmpireRuntime != null) EmpireRuntime.RemoteSimulationPaused = false;
 
             if (Player != null)
             {
                 if (ComisariaExitSpawn != null)
                 {
-                    Player.position = ComisariaExitSpawn.position;
-                    Player.rotation = ComisariaExitSpawn.rotation;
+                    TeleportPlayer(Player, ComisariaExitSpawn.position, ComisariaExitSpawn.rotation);
                 }
                 else
                 {
-                    Player.position = _previousPlayerPosition;
-                    Player.rotation = _previousPlayerRotation;
+                    TeleportPlayer(Player, _previousPlayerPosition, _previousPlayerRotation);
                 }
             }
 

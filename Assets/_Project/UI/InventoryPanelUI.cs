@@ -167,6 +167,7 @@ namespace Cuidacoches.UI
                             (_pauseAction != null && _pauseAction.WasPressedThisFrame()) ||
                             (_isTentMode && Application.isPlaying && !IsNearPitchedTent(6f))))
             {
+                _fps?.SuppressPauseForCurrentFrame();
                 Close();
             }
         }
@@ -213,6 +214,11 @@ namespace Cuidacoches.UI
             }
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             RefreshUi();
+        }
+
+        private void OnDisable()
+        {
+            if (_isOpen) Close();
         }
 
         public void Close()
