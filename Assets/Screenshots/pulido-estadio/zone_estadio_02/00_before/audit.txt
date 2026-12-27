@@ -1,0 +1,9 @@
+=== ZONE_ESTADIO_02 POLISH AUDIT (00_BEFORE) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  BlockPointLights=0
+[StreetLampCulling] TotalSceneLamps=20 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_estadio_02)=9
+[zone_estadio_02 Renderers & Groundedness]
+  Renderers=63, Static=57 (90,5%), GroundingWarnings=0
+[TextMeshes in Block]

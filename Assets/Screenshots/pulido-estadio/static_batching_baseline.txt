@@ -1,0 +1,9 @@
+=== STATIC BATCHING BASELINE (NO-REGRESION) ===
+Generated: 2026-12-27 18:27:01
+  cuadra_1: Static=295/308 (95,8%) [bounds x=-49,5..-19, z=5..46]
+  cuadra_2: Static=269/280 (96,1%) [bounds x=-82..-51, z=5..46]
+  cuadra_3: Static=316/330 (95,8%) [bounds x=-49,5..-19, z=53..94]
+  zone_ricos_01: Static=591/599 (98,7%) [bounds x=18..57, z=5..46]
+  zone_ricos_02: Static=886/890 (99,6%) [bounds x=40..88, z=53..94]
+  zone_estadio_01: Static=43/55 (78,2%) [bounds x=20..62, z=-17..2]
+  zone_estadio_02: Static=57/63 (90,5%) [bounds x=-8..21,5, z=-66..-16]

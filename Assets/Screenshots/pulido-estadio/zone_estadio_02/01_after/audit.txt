@@ -1,0 +1,16 @@
+=== ZONE_ESTADIO_02 POLISH AUDIT (01_AFTER) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  Light 'Estadio02_StreetLampLight_2' pos=(6.61, 5.21, -44.20) range=19,5 shadows=None profile(max=14,5,cull=88m)
+  Light 'Estadio02_StreetLampLight_1' pos=(6.61, 5.21, -31.20) range=19,5 shadows=None profile(max=14,5,cull=88m)
+  Light 'Estadio02_StreetLampLight_0' pos=(6.61, 5.21, -21.20) range=19,5 shadows=None profile(max=14,5,cull=88m)
+  Light 'Estadio02_StreetLampLight_3' pos=(-6.61, 5.21, -37.00) range=19,5 shadows=None profile(max=14,5,cull=88m)
+  BlockPointLights=4
+[StreetLampCulling] TotalSceneLamps=32 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_estadio_02)=21
+[zone_estadio_02 Renderers & Groundedness]
+  Renderers=260, Static=254 (97,7%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'Sign_ChoriSW_Text' text='PARRILLA LA TRIBUNA' pos=(8.78, 3.04, -62.00) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_ChoriW_Text' text='EL CHORI DEL 10' pos=(8.78, 3.04, -24.50) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_PenaEstadio_Galpon_Text' text='PEÑA DEL ESTADIO - BUFFET' pos=(9.38, 4.65, -37.00) shader=Cuidacoches/WorldTextDepthTested

@@ -46,6 +46,9 @@ namespace Cuidacoches.EditorTools
             public float ZMax;
             public float RoadXMin;
             public float RoadXMax;
+            public bool IsEastWestRoad;
+            public float RoadZMin;
+            public float RoadZMax;
             public Vector3 BlockCenter;
             public CameraShot[] Shots;
         }
@@ -154,6 +157,59 @@ namespace Cuidacoches.EditorTools
             };
         }
 
+        public static BlockCaptureSpec GetZoneEstadio01Spec()
+        {
+            return new BlockCaptureSpec
+            {
+                BlockId = "zone_estadio_01",
+                ScreenshotRoot = "Assets/Screenshots/pulido-estadio/zone_estadio_01",
+                XMin = 20f,
+                XMax = 62f,
+                ZMin = -17f,
+                ZMax = 2f,
+                IsEastWestRoad = true,
+                RoadZMin = -6.0f,
+                RoadZMax = 6.0f,
+                BlockCenter = new Vector3(45.0f, 1.8f, -6.5f),
+                Shots = new[]
+                {
+                    new CameraShot("01_estadio01_east_morning.png",      10.5f, new Vector3(26.5f, 1.85f,  -3.5f), new Vector3(54.0f, 2.4f,  -8.5f)),
+                    new CameraShot("02_estadio01_access_focal.png",      10.5f, new Vector3(31.5f, 2.00f,  -1.2f), new Vector3(27.5f, 2.2f, -16.5f)),
+                    new CameraShot("03_estadio01_west_view.png",         10.5f, new Vector3(59.0f, 1.85f,  -3.5f), new Vector3(30.0f, 2.2f,  -8.5f)),
+                    new CameraShot("04_estadio01_sunset.png",            18.0f, new Vector3(26.5f, 1.85f,  -3.5f), new Vector3(54.0f, 2.4f,  -8.5f), true),
+                    new CameraShot("05_estadio01_night.png",             21.5f, new Vector3(26.5f, 1.85f,  -3.5f), new Vector3(54.0f, 2.4f,  -8.5f), true),
+                    new CameraShot("06_estadio01_south_edge_noon.png",   12.5f, new Vector3(44.0f, 2.20f,   0.8f), new Vector3(45.0f, 2.5f, -14.5f)),
+                    new CameraShot("07_estadio01_parking_lookin_noon.png", 12.5f, new Vector3(41.0f, 2.60f, -24.0f), new Vector3(44.0f, 2.2f,  -9.0f)),
+                }
+            };
+        }
+
+        public static BlockCaptureSpec GetZoneEstadio02Spec()
+        {
+            return new BlockCaptureSpec
+            {
+                BlockId = "zone_estadio_02",
+                ScreenshotRoot = "Assets/Screenshots/pulido-estadio/zone_estadio_02",
+                XMin = -8f,
+                XMax = 21.5f,
+                ZMin = -66f,
+                ZMax = -16f,
+                RoadXMin = -6.0f,
+                RoadXMax = 6.0f,
+                BlockCenter = new Vector3(4.85f, 1.8f, -37.0f),
+                Shots = new[]
+                {
+                    new CameraShot("01_estadio02_north_morning.png",     10.5f, new Vector3( 2.5f, 1.85f, -56.0f), new Vector3( 8.5f, 2.6f, -24.0f)),
+                    new CameraShot("02_estadio02_galpon_focal.png",      10.5f, new Vector3( 1.0f, 1.90f, -44.5f), new Vector3(11.5f, 2.8f, -35.0f)),
+                    new CameraShot("03_estadio02_south_view.png",        10.5f, new Vector3( 2.2f, 1.85f, -19.5f), new Vector3( 8.5f, 2.4f, -55.0f)),
+                    new CameraShot("04_estadio02_sunset.png",            18.0f, new Vector3( 2.5f, 1.85f, -56.0f), new Vector3( 8.5f, 2.6f, -24.0f), true),
+                    new CameraShot("05_estadio02_night.png",             21.5f, new Vector3( 2.5f, 1.85f, -56.0f), new Vector3( 8.5f, 2.6f, -24.0f), true),
+                    new CameraShot("06_estadio02_east_facades_noon.png", 12.5f, new Vector3(-2.5f, 2.10f, -34.0f), new Vector3(12.5f, 3.0f, -35.5f)),
+                    new CameraShot("07_estadio02_south_chori_noon.png",  12.5f, new Vector3(-1.0f, 2.00f, -56.0f), new Vector3(10.5f, 2.2f, -62.0f)),
+                }
+            };
+        }
+
         [MenuItem("Cuidacoches/Debug y Capturas/Capturar Before (cuadra_2 y cuadra_3)", priority = 100)]
         public static void CaptureBarrioUrbanoBefore()
         {
@@ -192,6 +248,91 @@ namespace Cuidacoches.EditorTools
         public static void CaptureRicosLandmarksPerspectivesMenu()
         {
             CaptureRicosLandmarksPerspectives("current");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar Before (zone_estadio_01 y zone_estadio_02)", priority = 106)]
+        public static void CaptureBarrioEstadioBeforeMenu()
+        {
+            RunAuditAndCapture(GetZoneEstadio01Spec(), "00_before");
+            RunAuditAndCapture(GetZoneEstadio02Spec(), "00_before");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar After (zone_estadio_01 y zone_estadio_02)", priority = 107)]
+        public static void CaptureBarrioEstadioAfterMenu()
+        {
+            RunAuditAndCapture(GetZoneEstadio01Spec(), "01_after");
+            RunAuditAndCapture(GetZoneEstadio02Spec(), "01_after");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar Complejo Estadio (4 Perspectivas)", priority = 108)]
+        public static void CaptureEstadioComplex4PerspectivesMenu()
+        {
+            CaptureEstadioComplex4Perspectives("current");
+        }
+
+        public static void BatchCaptureBarrioEstadioBefore()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Neighborhood_01.unity", OpenSceneMode.Single);
+            Directory.CreateDirectory("Assets/Screenshots/pulido-estadio");
+
+            string r1 = RunAuditAndCapture(GetZoneEstadio01Spec(), "00_before");
+            string r2 = RunAuditAndCapture(GetZoneEstadio02Spec(), "00_before");
+            CaptureEstadioComplex4Perspectives("00_before");
+
+            var baselineSb = new StringBuilder();
+            baselineSb.AppendLine("=== STATIC BATCHING BASELINE (NO-REGRESION) ===");
+            baselineSb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_1", -49.5f, -19.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_2", -82.0f, -51.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_3", -49.5f, -19.0f, 53.0f, 94.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_ricos_01", 18.0f, 57.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_ricos_02", 40.0f, 88.0f, 53.0f, 94.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_estadio_01", 20.0f, 62.0f, -17.0f, 2.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_estadio_02", -8.0f, 21.5f, -66.0f, -16.0f));
+
+            string baselinePath = "Assets/Screenshots/pulido-estadio/static_batching_baseline.txt";
+            File.WriteAllText(baselinePath, baselineSb.ToString());
+            Debug.Log($"[BatchCaptureBarrioEstadioBefore] {r1} || {r2}\n{baselineSb}");
+        }
+
+        public static void CaptureEstadioComplex4Perspectives(string stageFolder)
+        {
+            string outDir = Path.Combine("Assets/Screenshots/pulido-estadio/complejo", stageFolder);
+            Directory.CreateDirectory(outDir);
+
+            var tod = UnityEngine.Object.FindAnyObjectByType<TimeOfDaySystem>();
+            var sun = RenderSettings.sun;
+            if (sun == null)
+            {
+                var allL = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+                foreach (var l in allL) { if (l.type == LightType.Directional) { sun = l; break; } }
+            }
+            ApplyPreviewTime(tod, sun, 10.5f, null);
+
+            var camGo = new GameObject("Estadio_Complex_Cam");
+            var cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 62f;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 350f;
+            cam.allowHDR = true;
+            cam.allowMSAA = true;
+            var ucd = camGo.AddComponent<UniversalAdditionalCameraData>();
+            ucd.renderPostProcessing = true;
+            ucd.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+
+            WarmupRender(cam, new Vector3(34.0f, 5.5f, -18.0f), new Vector3(68.0f, 7.5f, -49.5f));
+            RenderToPng(cam, new Vector3(34.0f, 5.5f, -18.0f), new Vector3(68.0f, 7.5f, -49.5f), Path.Combine(outDir, "01_estadio_nw.png"));
+            RenderToPng(cam, new Vector3(34.0f, 5.5f, -81.0f), new Vector3(68.0f, 7.5f, -49.5f), Path.Combine(outDir, "02_estadio_sw.png"));
+            RenderToPng(cam, new Vector3(98.0f, 6.5f,  -7.5f), new Vector3(76.0f, 5.0f, -24.0f), Path.Combine(outDir, "03_estadio_ne.png"));
+            RenderToPng(cam, new Vector3(98.0f, 6.5f, -92.0f), new Vector3(76.0f, 5.0f, -78.0f), Path.Combine(outDir, "04_estadio_se.png"));
+            RenderToPng(cam, new Vector3(22.0f, 48.0f, -2.0f), new Vector3(58.0f, 1.0f, -52.0f), Path.Combine(outDir, "05_estadio_overhead.png"));
+
+            ApplyPreviewTime(tod, sun, 21.5f, new Vector3(46.0f, 2.0f, -49.5f));
+            RenderToPng(cam, new Vector3(36.0f, 4.5f, -36.0f), new Vector3(64.0f, 6.5f, -50.5f), Path.Combine(outDir, "06_estadio_night_lot.png"));
+
+            ApplyPreviewTime(tod, sun, 10.5f, null);
+            UnityEngine.Object.DestroyImmediate(camGo);
+            Debug.Log($"[CityPolishInspector] Estadio complex perspectives saved to {outDir}");
         }
 
         public static void BatchCaptureBarrioRicosBefore()
@@ -633,16 +774,18 @@ namespace Cuidacoches.EditorTools
                 Transform root = r.transform;
                 while (root.parent != null && root.parent.name != "07_SidewalkDressing" && root.parent.name != "Environment_Buildings3D" && root.parent.name != "08_VerticalSigns" && root.parent.parent != null)
                 {
-                    if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_") || root.name.StartsWith("Sign_"))
+                    if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Bld_E_") || root.name.StartsWith("Bld_Estadio_") || root.name.StartsWith("BusStop_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_") || root.name.StartsWith("Sign_"))
                         break;
                     root = root.parent;
                 }
                 if (checkedRoots.Contains(root)) continue;
-                if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_"))
+                if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Bld_E_") || root.name.StartsWith("Bld_Estadio_") || root.name.StartsWith("BusStop_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_"))
                 {
                     checkedRoots.Add(root);
                     Bounds b = CalculateCombinedBounds(root.gameObject);
-                    float expectedY = (b.center.x > spec.RoadXMin && b.center.x < spec.RoadXMax) ? 0.015f : 0.16f;
+                    float expectedY = spec.IsEastWestRoad
+                        ? ((b.center.z > spec.RoadZMin && b.center.z < spec.RoadZMax) ? 0.015f : 0.16f)
+                        : ((b.center.x > spec.RoadXMin && b.center.x < spec.RoadXMax) ? 0.015f : 0.16f);
                     float deltaY = b.min.y - expectedY;
                     if (Mathf.Abs(deltaY) > 0.08f)
                     {

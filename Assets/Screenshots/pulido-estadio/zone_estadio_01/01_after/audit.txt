@@ -1,0 +1,15 @@
+=== ZONE_ESTADIO_01 POLISH AUDIT (01_AFTER) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  Light 'Estadio01_StreetLampLight_3' pos=(45.50, 5.21, -14.50) range=19,5 shadows=None profile(max=14,5,cull=88m)
+  Light 'Estadio01_StreetLampLight_0' pos=(30.35, 5.21, -6.61) range=19,5 shadows=None profile(max=14,5,cull=88m)
+  Light 'Estadio01_StreetLampLight_1' pos=(41.00, 5.21, -6.61) range=19,5 shadows=None profile(max=14,5,cull=88m)
+  Light 'Estadio01_StreetLampLight_2' pos=(52.00, 5.21, -6.61) range=19,5 shadows=None profile(max=14,5,cull=88m)
+  BlockPointLights=4
+[StreetLampCulling] TotalSceneLamps=32 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_estadio_01)=21
+[zone_estadio_01 Renderers & Groundedness]
+  Renderers=278, Static=266 (95,7%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'Totem_PlayaEstadio_AccesoN_Sign_Text' text='PLAYA ESTADIO - ACCESO' pos=(30.81, 2.38, -12.49) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_BusStop_Estadio_Text' text='LINEAS ESTADIO - 28 / 42 / 130' pos=(46.00, 2.61, -5.99) shader=Cuidacoches/WorldTextDepthTested
