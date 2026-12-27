@@ -17,9 +17,6 @@ namespace Cuidacoches.Gameplay.Parking
     /// </summary>
     public class ExternalFirstPersonParkController : MonoBehaviour
     {
-        private const float GroundHitMaxHeightAboveCar = 0.22f;
-        private const float ProbeOriginHeight = 0.95f;
-        private const float ProbeRadius = 0.55f;
         private const float MaxConfirmCurbLateralMeters = 2.4f;
 
         [Header("References")]
@@ -263,6 +260,8 @@ namespace Cuidacoches.Gameplay.Parking
             if (dt <= 0f) return;
 
             Vector3 prevPos = _session.Position;
+            float prevYaw = _session.YawDegrees;
+            Quaternion prevRot = Quaternion.Euler(0f, prevYaw, 0f);
             _session.Step(throttle, steer, handbrake, dt);
 
             if (_session.IsOutOfBounds)
@@ -270,70 +269,42 @@ namespace Cuidacoches.Gameplay.Parking
                 _session.ClampToMaxRadius();
             }
 
-            Vector3 deltaMove = _session.Position - prevPos;
+            Vector3 nextPos = _session.Position;
+            Quaternion nextRot = Quaternion.Euler(0f, _session.YawDegrees, 0f);
+            Vector3 deltaMove = nextPos - prevPos;
             deltaMove.y = 0f;
+            float yawDelta = Mathf.Abs(Mathf.DeltaAngle(prevYaw, _session.YawDegrees));
+
             bool blocked = false;
-            if (deltaMove.sqrMagnitude > 0.00001f)
+            if (deltaMove.sqrMagnitude > 0.00001f || yawDelta > 0.05f)
             {
-                float moveDist = deltaMove.magnitude;
-                Vector3 moveDir = deltaMove / moveDist;
-                Vector3 probeOrigin = prevPos + Vector3.up * ProbeOriginHeight;
-                float probeDistance = moveDist + 0.85f;
-
-                RaycastHit[] hits = Physics.SphereCastAll(
-                    probeOrigin,
-                    ProbeRadius,
-                    moveDir,
-                    probeDistance,
+                blocked = VehicleHitboxUtility.IsMoveBlockedByWorld(
+                    _activeCar,
+                    prevPos,
+                    prevRot,
+                    nextPos,
+                    nextRot,
                     collisionMask,
-                    QueryTriggerInteraction.Ignore);
+                    ignoredExtraRoot: transform,
+                    extraFrontPadding: 0.04f);
 
-                for (int i = 0; i < hits.Length; i++)
+                if (blocked)
                 {
-                    RaycastHit hit = hits[i];
-                    Collider col = hit.collider;
-                    if (col == null) continue;
-                    bool isSelf = col.gameObject == _activeCar.gameObject || col.transform.IsChildOf(_activeCar.transform);
-                    bool isPlayer = col.gameObject == gameObject || col.transform.IsChildOf(transform);
-                    if (isSelf || isPlayer || IsTraversableSurface(col)) continue;
-
-                    if (hit.distance <= 0.0001f)
-                    {
-                        Vector3 refPoint = col is MeshCollider mc && !mc.convex
-                            ? col.bounds.ClosestPoint(probeOrigin)
-                            : col.ClosestPoint(probeOrigin);
-                        Vector3 toContact = refPoint - probeOrigin;
-                        toContact.y = 0f;
-                        if (toContact.sqrMagnitude > 0.00001f && Vector3.Dot(moveDir, toContact.normalized) <= 0f)
-                        {
-                            continue;
-                        }
-                        if (col.bounds.max.y <= prevPos.y + GroundHitMaxHeightAboveCar)
-                        {
-                            continue;
-                        }
-                        if (hit.point.sqrMagnitude > 0.0001f && hit.point.y <= prevPos.y + GroundHitMaxHeightAboveCar)
-                        {
-                            continue;
-                        }
-                    }
-                    else if (hit.point.y <= prevPos.y + GroundHitMaxHeightAboveCar)
-                    {
-                        continue;
-                    }
-
-                    blocked = true;
-                    _session.SetPosition(prevPos);
+                    _session.SetPose(prevPos, prevYaw);
                     _session.RegisterCollision(Mathf.Abs(_session.Speed));
-                    break;
                 }
             }
 
             if (!blocked)
             {
                 _activeCar.transform.position = _session.Position;
+                _activeCar.transform.rotation = nextRot;
             }
-            _activeCar.transform.rotation = Quaternion.Euler(0f, _session.YawDegrees, 0f);
+            else
+            {
+                _activeCar.transform.position = prevPos;
+                _activeCar.transform.rotation = prevRot;
+            }
 
             UpdateBrakeLights(throttle, handbrake);
             UpdateAlignmentFeedback();

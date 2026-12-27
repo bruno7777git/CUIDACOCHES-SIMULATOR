@@ -52,8 +52,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 7.64, y: 8.6, z: 7.58}
-  m_Center: {x: 0, y: 4.3, z: 0}
+  m_Size: {x: 7.5200005, y: 8.6, z: 6.63}
+  m_Center: {x: 0, y: 4.3, z: 0.41500008}
 --- !u!1001 &8234320624790127119
 PrefabInstance:
   m_ObjectHideFlags: 0

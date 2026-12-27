@@ -10,6 +10,8 @@ namespace Cuidacoches.Gameplay.Parking
         [SerializeField] private Color illegalOrBlockedColor = new Color(0.95f, 0.20f, 0.20f, 0.45f);
 
         private MaterialPropertyBlock _propBlock;
+        private Color _activeBaseColor;
+        private bool _hasActiveColor;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -17,6 +19,19 @@ namespace Cuidacoches.Gameplay.Parking
         {
             _propBlock = new MaterialPropertyBlock();
             Hide();
+        }
+
+        private void Update()
+        {
+            if (!_hasActiveColor || previewRenderer == null || !Application.isPlaying) return;
+            float pulse = 0.84f + 0.16f * Mathf.Sin(Time.unscaledTime * 5.2f);
+            Color c = _activeBaseColor;
+            c.a = Mathf.Clamp01(_activeBaseColor.a * pulse);
+            if (_propBlock == null) _propBlock = new MaterialPropertyBlock();
+            previewRenderer.GetPropertyBlock(_propBlock);
+            _propBlock.SetColor(BaseColorId, c);
+            _propBlock.SetColor(ColorId, c);
+            previewRenderer.SetPropertyBlock(_propBlock);
         }
 
         public void SetRenderer(Renderer targetRenderer)
@@ -55,6 +70,8 @@ namespace Cuidacoches.Gameplay.Parking
                 chosenColor = legalComfortColor;
             }
 
+            _activeBaseColor = chosenColor;
+            _hasActiveColor = true;
             if (previewRenderer != null)
             {
                 if (_propBlock == null) _propBlock = new MaterialPropertyBlock();
@@ -67,6 +84,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         public void Hide()
         {
+            _hasActiveColor = false;
             if (gameObject.activeSelf)
             {
                 gameObject.SetActive(false);

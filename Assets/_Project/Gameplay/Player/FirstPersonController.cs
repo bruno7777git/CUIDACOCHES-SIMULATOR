@@ -16,6 +16,15 @@ namespace Cuidacoches.Gameplay.Player
         [SerializeField] private float sprintSpeed = 7.2f;
         [SerializeField] private float jumpHeight = 1.2f;
         [SerializeField] private float gravity = -19.62f;
+        [SerializeField] private float groundAcceleration = 16f;
+        [SerializeField] private float groundDeceleration = 18f;
+
+        [Header("Camera Feel")]
+        [SerializeField] private float walkBobAmplitude = 0.028f;
+        [SerializeField] private float sprintBobAmplitude = 0.048f;
+        [SerializeField] private float walkBobFrequency = 9.2f;
+        [SerializeField] private float sprintBobFrequency = 13.0f;
+        [SerializeField] private float sprintFovBoost = 4.5f;
 
         [Header("Look")]
         [SerializeField] private float lookSensitivity = 0.12f;
@@ -32,6 +41,15 @@ namespace Cuidacoches.Gameplay.Player
 
         private float _pitch;
         private float _verticalVelocity;
+        private Vector3 _smoothedHorizontalVelocity;
+        private float _bobPhase;
+        private float _lastStepSin;
+        private CameraShakeEffect _cameraShake;
+        private Camera _playerCamera;
+        private Cuidacoches.Gameplay.Audio.AudioManager _audioManager;
+        private bool _audioSearched;
+        private float _baseFov = 66f;
+        private bool _fovCaptured;
         private bool _movementLocked;
         private bool _isPaused;
         private bool _lookWhileMovementLocked;
@@ -52,9 +70,15 @@ namespace Cuidacoches.Gameplay.Player
         {
             _controller = GetComponent<CharacterController>();
             BindInput();
-            if (cameraRoot != null && cameraRoot.GetComponent<CameraShakeEffect>() == null)
+            if (cameraRoot != null)
             {
-                cameraRoot.gameObject.AddComponent<CameraShakeEffect>();
+                _cameraShake = cameraRoot.GetComponent<CameraShakeEffect>() ?? cameraRoot.gameObject.AddComponent<CameraShakeEffect>();
+                _playerCamera = cameraRoot.GetComponentInChildren<Camera>();
+                if (_playerCamera != null)
+                {
+                    _baseFov = _playerCamera.fieldOfView;
+                    _fovCaptured = true;
+                }
             }
         }
 
@@ -168,6 +192,8 @@ namespace Cuidacoches.Gameplay.Player
 
             if (IsMovementLocked)
             {
+                _smoothedHorizontalVelocity = Vector3.zero;
+                UpdateCameraFeel(0f, false, Time.deltaTime);
                 if (_lookWhileMovementLocked && !_isPaused) HandleLook();
                 return;
             }
@@ -192,12 +218,17 @@ namespace Cuidacoches.Gameplay.Player
         {
             if (_controller == null) return;
 
+            float dt = Time.deltaTime;
             Vector2 moveInput = _moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
             bool sprinting = _sprintAction != null && _sprintAction.IsPressed();
             float speed = (sprinting ? sprintSpeed : walkSpeed) * _speedMultiplier;
 
             Vector3 horizontal = (transform.right * moveInput.x + transform.forward * moveInput.y);
             if (horizontal.sqrMagnitude > 1f) horizontal.Normalize();
+
+            Vector3 targetHorizontal = horizontal * speed;
+            float accel = targetHorizontal.sqrMagnitude > 0.01f ? groundAcceleration : groundDeceleration;
+            _smoothedHorizontalVelocity = Vector3.MoveTowards(_smoothedHorizontalVelocity, targetHorizontal, accel * speed * dt);
 
             if (_controller.isGrounded)
             {
@@ -208,9 +239,70 @@ namespace Cuidacoches.Gameplay.Player
                 }
             }
 
-            _verticalVelocity += gravity * Time.deltaTime;
-            Vector3 velocity = horizontal * speed + Vector3.up * _verticalVelocity;
-            _controller.Move(velocity * Time.deltaTime);
+            _verticalVelocity += gravity * dt;
+            Vector3 velocity = _smoothedHorizontalVelocity + Vector3.up * _verticalVelocity;
+            _controller.Move(velocity * dt);
+
+            float planarSpeed = _controller.isGrounded ? _smoothedHorizontalVelocity.magnitude : 0f;
+            UpdateCameraFeel(planarSpeed, sprinting && planarSpeed > walkSpeed * 0.9f, dt);
+        }
+
+        private void UpdateCameraFeel(float planarSpeed, bool isSprinting, float dt)
+        {
+            if (dt <= 0f) return;
+
+            // Headbob sutil sincronizado con pasos
+            if (_cameraShake == null && cameraRoot != null)
+            {
+                _cameraShake = cameraRoot.GetComponent<CameraShakeEffect>();
+            }
+            if (_cameraShake != null)
+            {
+                if (planarSpeed > 0.35f)
+                {
+                    float freq = isSprinting ? sprintBobFrequency : walkBobFrequency;
+                    float amp = isSprinting ? sprintBobAmplitude : walkBobAmplitude;
+                    _bobPhase += dt * freq;
+                    float sinY = Mathf.Sin(_bobPhase);
+                    float cosX = Mathf.Cos(_bobPhase * 0.5f);
+
+                    // Disparar paso suave en el valle de cada zancada
+                    if (_lastStepSin >= -0.85f && sinY < -0.85f)
+                    {
+                        if (!_audioSearched)
+                        {
+                            _audioSearched = true;
+                            _audioManager = FindAnyObjectByType<Cuidacoches.Gameplay.Audio.AudioManager>();
+                        }
+                        if (_audioManager != null) _audioManager.PlayFootstep(isSprinting);
+                    }
+                    _lastStepSin = sinY;
+
+                    Vector3 bobOffset = new Vector3(cosX * amp * 0.45f, sinY * amp, 0f);
+                    _cameraShake.SetExternalOffset(bobOffset);
+                }
+                else
+                {
+                    _lastStepSin = 0f;
+                    _cameraShake.SetExternalOffset(Vector3.zero);
+                }
+            }
+
+            // FOV dinámico sutil al correr
+            if (_playerCamera == null && cameraRoot != null)
+            {
+                _playerCamera = cameraRoot.GetComponentInChildren<Camera>();
+                if (_playerCamera != null && !_fovCaptured)
+                {
+                    _baseFov = _playerCamera.fieldOfView;
+                    _fovCaptured = true;
+                }
+            }
+            if (_playerCamera != null && _fovCaptured)
+            {
+                float targetFov = isSprinting ? _baseFov + sprintFovBoost : _baseFov;
+                _playerCamera.fieldOfView = Mathf.Lerp(_playerCamera.fieldOfView, targetFov, Mathf.Clamp01(dt * 8f));
+            }
         }
     }
 }

@@ -18,6 +18,15 @@ namespace Cuidacoches.Gameplay.World
 
         public TimeOfDayClock Clock { get; private set; }
         private bool _subscribed;
+        private Light[] _streetLampLights;
+        private bool _streetLampsSearched;
+        private Material _runtimeSkybox;
+        private float _lastAppliedHour = -999f;
+
+        private static readonly int SkyTintId = Shader.PropertyToID("_SkyTint");
+        private static readonly int GroundColorId = Shader.PropertyToID("_GroundColor");
+        private static readonly int ExposureId = Shader.PropertyToID("_Exposure");
+        private static readonly int AtmosphereThicknessId = Shader.PropertyToID("_AtmosphereThickness");
 
         private void Awake()
         {
@@ -225,14 +234,194 @@ namespace Cuidacoches.Gameplay.World
             }
         }
 
+        public static void EvaluateAtmosphere(
+            float currentHour,
+            out Color skyAmbient,
+            out Color equatorAmbient,
+            out Color groundAmbient,
+            out Color fogColor,
+            out float fogDensity,
+            out Color skyTint,
+            out float skyExposure,
+            out float atmosphereThickness,
+            out float streetLampFactor)
+        {
+            float h = currentHour;
+            if (h < 7f) h += 24f;
+
+            // Paleta urbana argentina estilizada: mañana fresca cálida -> mediodía limpio -> atardecer dorado/naranja -> noche azulada con sodio
+            Color dawnSky = new Color(0.56f, 0.58f, 0.68f);
+            Color noonSky = new Color(0.58f, 0.68f, 0.82f);
+            Color sunsetSky = new Color(0.68f, 0.44f, 0.36f);
+            Color nightSky = new Color(0.10f, 0.14f, 0.25f);
+
+            Color dawnEq = new Color(0.64f, 0.55f, 0.48f);
+            Color noonEq = new Color(0.62f, 0.64f, 0.66f);
+            Color sunsetEq = new Color(0.76f, 0.46f, 0.30f);
+            Color nightEq = new Color(0.14f, 0.16f, 0.24f);
+
+            Color dawnGnd = new Color(0.24f, 0.21f, 0.19f);
+            Color noonGnd = new Color(0.26f, 0.26f, 0.25f);
+            Color sunsetGnd = new Color(0.24f, 0.17f, 0.15f);
+            Color nightGnd = new Color(0.07f, 0.08f, 0.11f);
+
+            Color dawnFog = new Color(0.76f, 0.72f, 0.68f);
+            Color noonFog = new Color(0.70f, 0.77f, 0.85f);
+            Color sunsetFog = new Color(0.78f, 0.52f, 0.38f);
+            Color nightFog = new Color(0.08f, 0.11f, 0.19f);
+
+            Color dawnTint = new Color(0.54f, 0.52f, 0.58f);
+            Color noonTint = new Color(0.46f, 0.54f, 0.64f);
+            Color sunsetTint = new Color(0.66f, 0.40f, 0.30f);
+            Color nightTint = new Color(0.07f, 0.10f, 0.20f);
+
+            if (h <= 12.5f)
+            {
+                float t = Mathf.InverseLerp(7f, 12.5f, h);
+                skyAmbient = Color.Lerp(dawnSky, noonSky, t);
+                equatorAmbient = Color.Lerp(dawnEq, noonEq, t);
+                groundAmbient = Color.Lerp(dawnGnd, noonGnd, t);
+                fogColor = Color.Lerp(dawnFog, noonFog, t);
+                fogDensity = Mathf.Lerp(0.0034f, 0.0022f, t);
+                skyTint = Color.Lerp(dawnTint, noonTint, t);
+                skyExposure = Mathf.Lerp(1.05f, 1.22f, t);
+                atmosphereThickness = Mathf.Lerp(1.15f, 0.95f, t);
+                streetLampFactor = Mathf.Clamp01(1f - Mathf.InverseLerp(7.0f, 8.2f, h));
+            }
+            else if (h <= 18.0f)
+            {
+                float t = Mathf.InverseLerp(12.5f, 18.0f, h);
+                float warmT = t * t;
+                skyAmbient = Color.Lerp(noonSky, sunsetSky, warmT);
+                equatorAmbient = Color.Lerp(noonEq, sunsetEq, warmT);
+                groundAmbient = Color.Lerp(noonGnd, sunsetGnd, warmT);
+                fogColor = Color.Lerp(noonFog, sunsetFog, warmT);
+                fogDensity = Mathf.Lerp(0.0022f, 0.0038f, warmT);
+                skyTint = Color.Lerp(noonTint, sunsetTint, warmT);
+                skyExposure = Mathf.Lerp(1.22f, 0.92f, warmT);
+                atmosphereThickness = Mathf.Lerp(0.95f, 1.55f, warmT);
+                streetLampFactor = Mathf.InverseLerp(17.2f, 18.5f, h);
+            }
+            else if (h <= 20.5f)
+            {
+                float t = Mathf.InverseLerp(18.0f, 20.5f, h);
+                skyAmbient = Color.Lerp(sunsetSky, nightSky, t);
+                equatorAmbient = Color.Lerp(sunsetEq, nightEq, t);
+                groundAmbient = Color.Lerp(sunsetGnd, nightGnd, t);
+                fogColor = Color.Lerp(sunsetFog, nightFog, t);
+                fogDensity = Mathf.Lerp(0.0038f, 0.0052f, t);
+                skyTint = Color.Lerp(sunsetTint, nightTint, t);
+                skyExposure = Mathf.Lerp(0.92f, 0.24f, t);
+                atmosphereThickness = Mathf.Lerp(1.55f, 0.65f, t);
+                streetLampFactor = Mathf.Lerp(0.55f, 1.0f, t);
+            }
+            else
+            {
+                skyAmbient = nightSky;
+                equatorAmbient = nightEq;
+                groundAmbient = nightGnd;
+                fogColor = nightFog;
+                fogDensity = 0.0052f;
+                skyTint = nightTint;
+                skyExposure = 0.22f;
+                atmosphereThickness = 0.60f;
+                streetLampFactor = 1.0f;
+            }
+        }
+
+        public void ApplyCurrentAtmosphere()
+        {
+            _lastAppliedHour = -999f;
+            ApplyLighting();
+        }
+
+        private void EnsureStreetLampCache()
+        {
+            if (_streetLampsSearched) return;
+            _streetLampsSearched = true;
+            var allLights = FindObjectsByType<Light>(FindObjectsInactive.Include);
+            var list = new System.Collections.Generic.List<Light>();
+            for (int i = 0; i < allLights.Length; i++)
+            {
+                if (allLights[i] != null && allLights[i].type == LightType.Point &&
+                    allLights[i].name.IndexOf("StreetLampLight", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    list.Add(allLights[i]);
+                }
+            }
+            _streetLampLights = list.ToArray();
+        }
+
         private void ApplyLighting()
         {
             if (sunLight == null || Clock == null) return;
-            EvaluateLighting(Clock.CurrentHour, out Color sCol, out float sInt, out float pitch, out Color amb);
+            float hour = Clock.CurrentHour;
+            if (Mathf.Abs(hour - _lastAppliedHour) < 0.002f && Application.isPlaying) return;
+            _lastAppliedHour = hour;
+
+            EvaluateLighting(hour, out Color sCol, out float sInt, out float pitch, out Color amb);
+            EvaluateAtmosphere(
+                hour,
+                out Color skyAmb,
+                out Color eqAmb,
+                out Color gndAmb,
+                out Color fogCol,
+                out float fogDens,
+                out Color skyTint,
+                out float skyExp,
+                out float atmThick,
+                out float lampFactor);
+
             sunLight.color = sCol;
             sunLight.intensity = sInt;
             sunLight.transform.rotation = Quaternion.Euler(pitch, -32f, 0f);
+            sunLight.shadowStrength = Mathf.Lerp(0.78f, 0.35f, lampFactor);
+
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = skyAmb;
+            RenderSettings.ambientEquatorColor = eqAmb;
+            RenderSettings.ambientGroundColor = gndAmb;
             RenderSettings.ambientLight = amb;
+
+            // Neblina atmosférica sutil en clima despejado (no pisa niebla densa de lluvia/nieve/frío/calor)
+            bool weatherOverridesFog = WeatherSystem.Instance != null && WeatherSystem.Instance.CurrentWeather != WeatherType.Clear;
+            if (!weatherOverridesFog)
+            {
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = fogCol;
+                RenderSettings.fogDensity = fogDens;
+            }
+
+            // Actualizar cielo procedural para que el atardecer y la noche se sientan reales
+            if (RenderSettings.skybox != null && RenderSettings.skybox.HasProperty(ExposureId))
+            {
+                Material skyMat = RenderSettings.skybox;
+                if (Application.isPlaying && _runtimeSkybox == null)
+                {
+                    _runtimeSkybox = new Material(skyMat);
+                    RenderSettings.skybox = _runtimeSkybox;
+                    skyMat = _runtimeSkybox;
+                }
+                if (skyMat.HasProperty(SkyTintId)) skyMat.SetColor(SkyTintId, skyTint);
+                if (skyMat.HasProperty(GroundColorId)) skyMat.SetColor(GroundColorId, gndAmb * 1.4f);
+                skyMat.SetFloat(ExposureId, skyExp);
+                if (skyMat.HasProperty(AtmosphereThicknessId)) skyMat.SetFloat(AtmosphereThicknessId, atmThick);
+            }
+
+            // Faroles cálidos de sodio en Cuadra 1 (apagados de día para 0 costo GPU)
+            EnsureStreetLampCache();
+            if (_streetLampLights != null)
+            {
+                bool lampsOn = lampFactor > 0.02f;
+                for (int i = 0; i < _streetLampLights.Length; i++)
+                {
+                    var l = _streetLampLights[i];
+                    if (l == null) continue;
+                    l.enabled = lampsOn;
+                    if (lampsOn) l.intensity = Mathf.Lerp(0f, 9.5f, lampFactor);
+                }
+            }
         }
     }
 }

@@ -130,6 +130,12 @@ namespace Cuidacoches.Gameplay.Parking
             Position = position;
         }
 
+        public void SetPose(Vector3 position, float yawDegrees)
+        {
+            Position = position;
+            YawDegrees = Mathf.Repeat(yawDegrees, 360f);
+        }
+
         public void ClampToMaxRadius()
         {
             Vector3 offset = Position - OriginPosition;

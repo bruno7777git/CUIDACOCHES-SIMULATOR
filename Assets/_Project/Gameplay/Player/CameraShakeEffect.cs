@@ -11,6 +11,7 @@ namespace Cuidacoches.Gameplay.Player
     public class CameraShakeEffect : MonoBehaviour
     {
         private Vector3 _baseLocalPosition;
+        private Vector3 _externalOffset;
         private bool _baseCaptured;
         private float _remainingDuration;
         private float _totalDuration;
@@ -74,6 +75,16 @@ namespace Cuidacoches.Gameplay.Player
             TickShake(Time.deltaTime);
         }
 
+        public void SetExternalOffset(Vector3 offset)
+        {
+            CaptureBase();
+            _externalOffset = offset;
+            if (_remainingDuration <= 0f)
+            {
+                transform.localPosition = _baseLocalPosition + _externalOffset;
+            }
+        }
+
         public void TickShake(float deltaTime)
         {
             if (_remainingDuration <= 0f) return;
@@ -92,14 +103,14 @@ namespace Cuidacoches.Gameplay.Player
                 Mathf.Sin(t * 1.13f) * amp,
                 Mathf.Cos(t * 1.47f) * amp * 0.75f,
                 0f);
-            transform.localPosition = _baseLocalPosition + offset;
+            transform.localPosition = _baseLocalPosition + _externalOffset + offset;
         }
 
         private void ResetOffset()
         {
             _remainingDuration = 0f;
             _intensity = 0f;
-            if (_baseCaptured) transform.localPosition = _baseLocalPosition;
+            if (_baseCaptured) transform.localPosition = _baseLocalPosition + _externalOffset;
         }
 
         private void HandleNpcDamaged(NpcDamagedEvent evt) => TriggerShake(0.055f, 0.14f);

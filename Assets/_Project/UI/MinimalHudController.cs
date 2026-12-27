@@ -48,6 +48,9 @@ namespace Cuidacoches.UI
         private string _promptHint;
 
         private float _toastTimer;
+        private float _moneyPunchTimer;
+        private CanvasGroup _toastCanvasGroup;
+        private CanvasGroup _promptCanvasGroup;
         private bool _subscribed;
         private bool _localeSubscribed;
 
@@ -111,17 +114,37 @@ namespace Cuidacoches.UI
 
         private void Update()
         {
+            float dt = Time.deltaTime;
             if (_toastTimer > 0f)
             {
-                _toastTimer -= Time.deltaTime;
+                _toastTimer -= dt;
+                if (_toastCanvasGroup != null)
+                {
+                    _toastCanvasGroup.alpha = _toastTimer < 0.45f ? Mathf.Clamp01(_toastTimer / 0.45f) : 1f;
+                }
                 if (_toastTimer <= 0f)
                 {
                     if (toastRoot != null) toastRoot.SetActive(false);
                     if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
+                    if (_toastCanvasGroup != null) _toastCanvasGroup.alpha = 1f;
                 }
             }
 
-            UpdateVitalBarVisuals(Time.deltaTime);
+            if (_moneyPunchTimer > 0f && moneyText != null)
+            {
+                _moneyPunchTimer -= dt;
+                float p = Mathf.Clamp01(_moneyPunchTimer / 0.22f);
+                float scale = 1f + 0.14f * p;
+                moneyText.transform.localScale = new Vector3(scale, scale, 1f);
+                if (_moneyPunchTimer <= 0f) moneyText.transform.localScale = Vector3.one;
+            }
+
+            if (_promptCanvasGroup != null && _promptVisible && _promptCanvasGroup.alpha < 1f)
+            {
+                _promptCanvasGroup.alpha = Mathf.MoveTowards(_promptCanvasGroup.alpha, 1f, dt * 8f);
+            }
+
+            UpdateVitalBarVisuals(dt);
         }
 
         private void UpdateVitalBarVisuals(float dt)
@@ -639,7 +662,15 @@ namespace Cuidacoches.UI
         {
             if (gradeToastText == null) return;
             gradeToastText.text = text;
-            if (toastRoot != null) toastRoot.SetActive(true);
+            if (toastRoot != null)
+            {
+                if (_toastCanvasGroup == null && !toastRoot.TryGetComponent(out _toastCanvasGroup))
+                {
+                    _toastCanvasGroup = toastRoot.AddComponent<CanvasGroup>();
+                }
+                _toastCanvasGroup.alpha = 1f;
+                toastRoot.SetActive(true);
+            }
             gradeToastText.gameObject.SetActive(true);
             _toastTimer = toastDurationSeconds;
         }
@@ -657,6 +688,10 @@ namespace Cuidacoches.UI
             if (moneyText != null)
             {
                 moneyText.text = $"${evt.NewBalance}";
+                if (evt.Delta > 0 && Application.isPlaying)
+                {
+                    _moneyPunchTimer = 0.22f;
+                }
             }
         }
 
@@ -738,7 +773,19 @@ namespace Cuidacoches.UI
 
             string localized = _locale != null ? _locale.GetString(_promptTable, _promptKey) : _promptKey;
             promptText.text = string.IsNullOrEmpty(_promptHint) ? localized : $"[{_promptHint}] {localized}";
-            if (promptRoot != null) promptRoot.SetActive(true);
+            if (promptRoot != null)
+            {
+                bool wasInactive = !promptRoot.activeSelf;
+                promptRoot.SetActive(true);
+                if (Application.isPlaying)
+                {
+                    if (_promptCanvasGroup == null && !promptRoot.TryGetComponent(out _promptCanvasGroup))
+                    {
+                        _promptCanvasGroup = promptRoot.AddComponent<CanvasGroup>();
+                    }
+                    if (wasInactive) _promptCanvasGroup.alpha = 0f;
+                }
+            }
             promptText.gameObject.SetActive(true);
         }
     }

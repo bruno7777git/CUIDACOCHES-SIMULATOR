@@ -65,7 +65,15 @@ namespace Cuidacoches.Gameplay.World
                     break;
                 default:
                     PlayOnly(null);
-                    ApplyFog(false, Color.gray, 0f);
+                    var tod = FindAnyObjectByType<TimeOfDaySystem>();
+                    if (tod != null)
+                    {
+                        tod.ApplyCurrentAtmosphere();
+                    }
+                    else
+                    {
+                        ApplyFog(true, new Color(0.72f, 0.77f, 0.84f), 0.0024f);
+                    }
                     break;
             }
         }

@@ -183,36 +183,47 @@ namespace Cuidacoches.Gameplay.Vehicles
                 _currentSpeed = Mathf.MoveTowards(_currentSpeed, 0f, 8f * Time.deltaTime);
             }
 
+            Vector3 prevPos = _activeCar.transform.position;
+            Quaternion prevRot = _activeCar.transform.rotation;
+            Quaternion nextRot = prevRot;
+
             // Arcade steering proportional to movement speed (supports drifting with handbrake)
             if (Mathf.Abs(_currentSpeed) > 0.15f)
             {
                 float dirSign = _currentSpeed >= 0f ? 1f : -1f;
                 float speedFactor = Mathf.Clamp01(Mathf.Abs(_currentSpeed) / 3.5f);
                 float driftBoost = handbrake ? 1.55f : 1.0f;
-                _activeCar.transform.Rotate(Vector3.up, steer * steerSpeedDegrees * driftBoost * speedFactor * dirSign * Time.deltaTime);
+                float deltaYaw = steer * steerSpeedDegrees * driftBoost * speedFactor * dirSign * Time.deltaTime;
+                nextRot = prevRot * Quaternion.Euler(0f, deltaYaw, 0f);
             }
 
-            Vector3 deltaMove = _activeCar.transform.forward * (_currentSpeed * Time.deltaTime);
-            // Simple collision probe ahead to simulate minor bumper bumps
-            if (deltaMove.sqrMagnitude > 0.0001f &&
-                Physics.SphereCast(_activeCar.transform.position + Vector3.up * 1.1f, 0.55f, deltaMove.normalized, out RaycastHit hit, deltaMove.magnitude + 0.9f, ~0, QueryTriggerInteraction.Ignore))
+            Vector3 deltaMove = (nextRot * Vector3.forward) * (_currentSpeed * Time.deltaTime);
+            Vector3 nextPos = prevPos + deltaMove;
+
+            Transform playerRoot = playerController != null ? playerController.transform : null;
+            bool blocked = (deltaMove.sqrMagnitude > 0.00001f || Quaternion.Angle(prevRot, nextRot) > 0.05f)
+                && VehicleHitboxUtility.IsMoveBlockedByWorld(
+                    _activeCar,
+                    prevPos,
+                    prevRot,
+                    nextPos,
+                    nextRot,
+                    ~0,
+                    ignoredExtraRoot: playerRoot,
+                    extraFrontPadding: 0.05f);
+
+            if (blocked)
             {
-                if (!hit.transform.IsChildOf(_activeCar.transform) && hit.collider.gameObject != _activeCar.gameObject)
+                if (Mathf.Abs(_currentSpeed) > 2.2f)
                 {
-                    if (Mathf.Abs(_currentSpeed) > 2.2f)
-                    {
-                        _damageRatio = Mathf.Clamp01(_damageRatio + 0.25f);
-                    }
-                    _currentSpeed = -_currentSpeed * 0.25f;
+                    _damageRatio = Mathf.Clamp01(_damageRatio + 0.25f);
                 }
-                else
-                {
-                    _activeCar.transform.position += deltaMove;
-                }
+                _currentSpeed = -_currentSpeed * 0.25f;
             }
             else
             {
-                _activeCar.transform.position += deltaMove;
+                _activeCar.transform.position = nextPos;
+                _activeCar.transform.rotation = nextRot;
             }
 
             // Subtle cabin head look

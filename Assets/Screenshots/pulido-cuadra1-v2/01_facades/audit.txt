@@ -1,0 +1,35 @@
+=== CUADRA 1 POLISH AUDIT (01_FACADES) ===
+[RenderPipeline] PC_RPAsset
+  HDR=True MSAA=2 ShadowDist=85 Cascades=4 MainShadowRes=2048 SoftShadows=True
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Color=RGBA(0.633, 0.690, 0.773, 1.000)
+  AmbientMode=Trilight Sky=RGBA(0.462, 0.467, 0.500, 1.000) Equator=RGBA(0.627, 0.607, 0.595, 1.000) Ground=RGBA(0.253, 0.242, 0.228, 1.000) Flat=RGBA(0.462, 0.467, 0.500, 1.000)
+  Skybox=Mat_UrbanSkybox
+[Volumes] Count=1
+  Volume 'GlobalVolume_Atmosphere' active=True global=True weight=1 profile=Cuadra1_VolumeProfile
+[Lights] Count=7
+  Light 'Cuadra1_StreetLampLight_0' type=Point active=True int=9,50 col=RGBA(1.000, 0.720, 0.360, 1.000) shadows=None strength=1,00 bias=0,050 normalBias=0,400 rot=(0.00, 0.00, 0.00)
+  Light 'Cuadra1_StreetLampLight_2' type=Point active=True int=9,50 col=RGBA(1.000, 0.720, 0.360, 1.000) shadows=None strength=1,00 bias=0,050 normalBias=0,400 rot=(0.00, 0.00, 0.00)
+  Light 'Cuadra1_StreetLampLight_3' type=Point active=True int=9,50 col=RGBA(1.000, 0.720, 0.360, 1.000) shadows=None strength=1,00 bias=0,050 normalBias=0,400 rot=(0.00, 0.00, 0.00)
+  Light 'Cuadra1_StreetLampLight_1' type=Point active=True int=9,50 col=RGBA(1.000, 0.720, 0.360, 1.000) shadows=None strength=1,00 bias=0,050 normalBias=0,400 rot=(0.00, 0.00, 0.00)
+  Light 'Directional Light' type=Directional active=True int=1,17 col=RGBA(0.993, 0.923, 0.826, 1.000) shadows=Soft strength=0,35 bias=0,040 normalBias=0,300 rot=(48.00, 328.00, 0.00)
+[Camera.main] 'Main Camera' fov=66 near=0,12 far=420 hdr=True msaa=True postProc=True aa=FastApproximateAntialiasing
+[Player] pos=(-40.40, 0.26, 26.00) cc.height=1,8 cc.radius=0,35 cc.stepOffset=0,35 cc.slopeLimit=48 cc.skinWidth=0,08
+[AudioManager] 'AudioManager' enableProceduralAudio=True pos=(0.00, 0.00, 0.00)
+[DiegeticRadios] Count=2
+  Radio 'Radio_Almacen' active=True pos=(-40.80, 0.26, 22.00) freq=180
+  Radio 'Radio_Boliche' active=True pos=(7.80, 0.26, -34.00) freq=300
+[TextMeshes] Total=14
+  TextMesh 'Cuadra1_Polish_Root/Cuadra1_Facades_Root/Sign_Almacen_Facade_Board/Sign_Almacen_Facade_Text' text='ALMACEN' pos=(-41.83, 3.82, 12.20) scale=(2.55, 0.52, 0.12) charSize=0,048 fontSize=52 color=RGBA(0.980, 0.922, 0.761, 1.000)
+  TextMesh 'Cuadra1_Polish_Root/Cuadra1_Facades_Root/Sign_Panaderia_Facade_Board/Sign_Panaderia_Facade_Text' text='PANADERIA' pos=(-26.00, 3.68, 20.50) scale=(2.95, 0.54, 0.12) charSize=0,048 fontSize=52 color=RGBA(0.980, 0.929, 0.800, 1.000)
+  TextMesh 'CityWorldRoot/Distrito_Urbano/Sign_CafeteriaUrbana' text='CAFETERIA' pos=(-41.92, 3.68, 21.40) scale=(1.00, 1.00, 1.00) charSize=0,055 fontSize=56 color=RGBA(0.980, 0.902, 0.702, 1.000)
+  TextMesh 'CityWorldRoot/Environment_Hito6/Sign_Contacto' text='CONTACTO' pos=(-41.92, 3.55, 37.70) scale=(1.00, 1.00, 1.00) charSize=0,052 fontSize=56 color=RGBA(0.961, 0.761, 0.259, 1.000)
+  TextMesh 'CityWorldRoot/Distrito_Ricos/Sign_Ricos' text='BARRIO DE LOS RICOS' pos=(48.00, 5.00, 8.50) scale=(1.00, 1.00, 1.00) charSize=0,055 fontSize=64 color=RGBA(0.941, 0.902, 0.800, 0.902)
+  TextMesh 'Cuadra1_Polish_Root/Cuadra1_Facades_Root/Sign_Ferreteria_Facade_Board/Sign_Ferreteria_Facade_Text' text='FERRETERIA' pos=(-26.00, 3.68, 36.90) scale=(3.10, 0.54, 0.12) charSize=0,048 fontSize=52 color=RGBA(0.961, 0.922, 0.780, 1.000)
+  TextMesh 'Cuadra1_Polish_Root/Cuadra1_Facades_Root/Sign_Kiosco_Facade_Board/Sign_Kiosco_Facade_Text' text='KIOSCO 24HS' pos=(-42.01, 3.68, 29.55) scale=(3.05, 0.54, 0.12) charSize=0,048 fontSize=52 color=RGBA(0.988, 0.878, 0.420, 1.000)
+  TextMesh 'CityWorldRoot/Distrito_Peligroso/Sign_Peligroso' text='BARRIO PELIGROSO' pos=(-48.00, 4.50, -7.20) scale=(1.00, 1.00, 1.00) charSize=0,055 fontSize=64 color=RGBA(0.941, 0.902, 0.800, 0.902)
+[Cuadra1 Objects Groundedness Check]
+  OFFSET 'Tree_UrbE_2' pos=(-39.70, 0.26, 41.20) boundsMinY=0,260 expectedY=0,160 delta=+0,100
+  OFFSET 'Tree_UrbE_0' pos=(-39.70, 0.26, 17.20) boundsMinY=0,260 expectedY=0,160 delta=+0,100
+  OFFSET 'NPC_Hair' pos=(-40.40, 0.26, 16.00) boundsMinY=1,801 expectedY=0,160 delta=+1,641
+  OFFSET 'NPC_Hair' pos=(-40.40, 0.26, 16.00) boundsMinY=1,830 expectedY=0,160 delta=+1,670
+  Cuadra1 Renderers=289, Static=280, GroundingWarnings=4

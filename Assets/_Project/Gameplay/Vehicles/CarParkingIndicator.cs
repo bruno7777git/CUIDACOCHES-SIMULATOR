@@ -103,18 +103,20 @@ namespace Cuidacoches.Gameplay.Vehicles
                 }
             }
 
-            string key = ResolveLabelKey(_car != null && _car.IsValetOffered);
+            bool isValet = _car != null && _car.IsValetOffered;
+            string key = ResolveLabelKey(isValet);
             if (label == null || key == _lastLabelKey) return;
             _lastLabelKey = key;
+            string fallback = isValet ? "VALET" : "ESTACIONAR";
             var locale = CoreServices.LocaleService;
             if (locale != null)
             {
                 string localized = locale.GetString("UI_Strings", key);
-                label.text = localized.StartsWith("[") ? key : localized;
+                label.text = (string.IsNullOrEmpty(localized) || localized.StartsWith("[")) ? fallback : localized;
             }
             else
             {
-                label.text = key;
+                label.text = fallback;
             }
         }
 
@@ -148,17 +150,32 @@ namespace Cuidacoches.Gameplay.Vehicles
                 if (label == null) label = visualRoot.AddComponent<TextMesh>();
                 label.anchor = TextAnchor.MiddleCenter;
                 label.alignment = TextAlignment.Center;
-                label.characterSize = 0.35f;
+                label.characterSize = 0.055f;
                 label.fontSize = 48;
-                label.color = new Color(1f, 0.82f, 0.15f, 1f);
+                label.fontStyle = FontStyle.Bold;
+                label.color = new Color(1f, 0.86f, 0.24f, 1f);
                 var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 if (font != null)
                 {
                     label.font = font;
                     var renderer = label.GetComponent<MeshRenderer>();
-                    if (renderer != null) renderer.sharedMaterial = font.material;
+                    if (renderer != null)
+                    {
+                        var depthShader = Shader.Find("Cuidacoches/WorldTextDepthTested");
+                        if (depthShader != null && font.material != null)
+                        {
+                            var mat = new Material(depthShader);
+                            mat.mainTexture = font.material.mainTexture;
+                            mat.color = Color.white;
+                            renderer.sharedMaterial = mat;
+                        }
+                        else
+                        {
+                            renderer.sharedMaterial = font.material;
+                        }
+                    }
                 }
-                label.text = ResolveLabelKey(false);
+                label.text = "ESTACIONAR";
             }
             if (!_hasBasePosition && visualRoot != null)
             {

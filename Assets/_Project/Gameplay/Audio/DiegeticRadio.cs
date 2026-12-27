@@ -11,6 +11,7 @@ namespace Cuidacoches.Gameplay.Audio
         [SerializeField] private float minDistance = 2f;
         [SerializeField] private float maxDistance = 18f;
         [SerializeField] private float volume = 0.22f;
+        [SerializeField] private bool muteOnStart = false;
 
         private float _clipFrequencyHz = -1f;
 
@@ -20,6 +21,12 @@ namespace Cuidacoches.Gameplay.Audio
         private void Awake()
         {
             EnsureSource();
+        }
+
+        private void Start()
+        {
+            if (!muteOnStart && Application.isPlaying)
+                PlayRadio();
         }
 
         public void Configure(float frequency, float minDist = 2f, float maxDist = 18f, float radioVolume = 0.22f)
@@ -62,15 +69,32 @@ namespace Cuidacoches.Gameplay.Audio
 
         private AudioClip GenerateLoopClip()
         {
-            int sampleCount = SampleRate;
+            // Groove cálido lo-fi de radio de almacén de barrio (bajo cumbiero suave + acorde a contratiempo, loop de 2 s)
+            const float duration = 2.0f;
+            int sampleCount = Mathf.CeilToInt(duration * SampleRate);
             var data = new float[sampleCount];
+            float root = Mathf.Clamp(frequencyHz * 0.5f, 75f, 165f);
+            float fifth = root * 1.498f;
+            float third = root * 1.189f; // menor cálida
             for (int i = 0; i < sampleCount; i++)
             {
                 float t = i / (float)SampleRate;
-                float tone = Mathf.Sin(2f * Mathf.PI * frequencyHz * t) * 0.6f
-                    + Mathf.Sin(2f * Mathf.PI * frequencyHz * 1.5f * t) * 0.25f
-                    + Mathf.Sin(2f * Mathf.PI * frequencyHz * 2f * t) * 0.15f;
-                data[i] = tone * 0.35f;
+                float beat = (t * 2f) % 1f; // 120 BPM suave
+                bool secondHalf = t >= 1.0f;
+                float bassFreq = secondHalf ? fifth : root;
+                float bassEnv = Mathf.Exp(-beat * 6.5f);
+                float bass = Mathf.Sin(2f * Mathf.PI * bassFreq * t) * bassEnv * 0.42f;
+
+                // Acorde suave en el contratiempo (típico pulso de radio callejera)
+                float offbeat = ((t * 2f) + 0.5f) % 1f;
+                float chordEnv = Mathf.Exp(-offbeat * 11f);
+                float chord = (Mathf.Sin(2f * Mathf.PI * (root * 2f) * t) * 0.5f
+                             + Mathf.Sin(2f * Mathf.PI * (third * 2f) * t) * 0.35f
+                             + Mathf.Sin(2f * Mathf.PI * (fifth * 2f) * t) * 0.25f) * chordEnv * 0.24f;
+
+                // Suave fade en extremos para loop sin clicks
+                float edge = Mathf.Clamp01(t * 40f) * Mathf.Clamp01((duration - t) * 40f);
+                data[i] = Mathf.Clamp((bass + chord) * edge * 0.45f, -0.75f, 0.75f);
             }
             var clip = AudioClip.Create("radio_" + Mathf.RoundToInt(frequencyHz), sampleCount, 1, SampleRate, false);
             clip.SetData(data, 0);

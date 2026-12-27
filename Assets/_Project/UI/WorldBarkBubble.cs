@@ -15,6 +15,7 @@ namespace Cuidacoches.UI
         private Vector3 _worldAnchor;
         private float _remainingSeconds;
         private LocaleService _locale;
+        private CanvasGroup _canvasGroup;
         private bool _subscribed;
 
         private void OnEnable()
@@ -65,6 +66,11 @@ namespace Cuidacoches.UI
             _worldAnchor = evt.WorldPosition;
             _remainingSeconds = evt.DurationSeconds;
             barkText.text = _locale != null ? _locale.GetString(evt.TableName, evt.EntryKey) : evt.EntryKey;
+            if (_canvasGroup == null && !bubbleRect.TryGetComponent(out _canvasGroup))
+            {
+                _canvasGroup = bubbleRect.gameObject.AddComponent<CanvasGroup>();
+            }
+            _canvasGroup.alpha = 1f;
             bubbleRect.gameObject.SetActive(true);
             UpdateScreenPosition();
         }
@@ -85,6 +91,10 @@ namespace Cuidacoches.UI
                 bubbleRect.gameObject.SetActive(false);
                 return;
             }
+            if (_canvasGroup != null)
+            {
+                _canvasGroup.alpha = _remainingSeconds < 0.35f ? Mathf.Clamp01(_remainingSeconds / 0.35f) : 1f;
+            }
 
             UpdateScreenPosition();
         }
@@ -99,6 +109,10 @@ namespace Cuidacoches.UI
             bubbleRect.gameObject.SetActive(inFront);
             if (inFront)
             {
+                float padX = Mathf.Min(72f, Screen.width * 0.1f);
+                float padY = Mathf.Min(48f, Screen.height * 0.1f);
+                screenPos.x = Mathf.Clamp(screenPos.x, padX, Mathf.Max(padX, Screen.width - padX));
+                screenPos.y = Mathf.Clamp(screenPos.y, padY, Mathf.Max(padY, Screen.height - padY));
                 bubbleRect.position = screenPos;
             }
         }

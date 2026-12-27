@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using Cuidacoches.Core.Events;
@@ -31,6 +32,10 @@ namespace Cuidacoches.Gameplay.Vehicles
         [SerializeField] private float autoParkDurationSeconds = 3.0f;
         [SerializeField] private float parkedStaySeconds = 45f;
 
+        public const float DefaultQueueSpacingMeters = 7.5f;
+        public const float MinQueueBumperGapMeters = 2.0f;
+        public const float ApproachStopBumperGapMeters = 1.4f;
+
         private StreetZone _zone;
         private WalletSystem _autoParkWallet;
         private CurbSpotQueryResult _assignedSpot;
@@ -38,11 +43,14 @@ namespace Cuidacoches.Gameplay.Vehicles
         private float _waitTimer;
         private float _stayTimer;
         private float _autoParkElapsed;
+        private float _leavingBlockedTimer;
         private Vector3 _autoParkStartPos;
         private Vector3 _autoParkTargetPos;
         private Vector3 _alignTargetPos;
         private Vector3 _waitTargetPos;
+        private float _waitTargetCurbMeters;
         private float _curbPositionMeters;
+        private IReadOnlyList<CarAIController> _peerCars;
 
         private string _carId;
         public string CarId => !string.IsNullOrEmpty(_carId) ? _carId : gameObject.name;
@@ -52,6 +60,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         public CurbSpotQueryResult AssignedSpot => _assignedSpot;
         public float CurbPositionMeters => _curbPositionMeters;
         public Vector3 WaitTargetPosition => _waitTargetPos;
+        public float WaitTargetCurbMeters => _waitTargetCurbMeters;
         public bool IsValetOffered { get; private set; }
         public bool IsScratched { get; private set; }
         public bool AshtrayLooted { get; set; }
@@ -74,11 +83,18 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 obstacle = gameObject.AddComponent<NavMeshObstacle>();
                 obstacle.shape = NavMeshObstacleShape.Box;
-                obstacle.size = new Vector3(2.1f, 1.6f, 4.4f);
+                float w = VehicleHitboxUtility.GetVehicleWidth(this) + 0.2f;
+                float l = VehicleHitboxUtility.GetVehicleLength(this) + 0.1f;
+                obstacle.size = new Vector3(w, 1.6f, l);
                 obstacle.center = new Vector3(0f, 0.8f, 0f);
                 obstacle.carving = true;
                 obstacle.carveOnlyStationary = true;
             }
+        }
+
+        public void SetPeerCarsProvider(IReadOnlyList<CarAIController> peerCars)
+        {
+            _peerCars = peerCars;
         }
 
         /// <summary>Marks the car as an ambient parked vehicle managed by AmbientParkedCarSpawner.</summary>
@@ -104,6 +120,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             _waitTimer = 0f;
             _stayTimer = 0f;
             _autoParkElapsed = 0f;
+            _leavingBlockedTimer = 0f;
             _hasReservation = false;
             IsScratched = false;
             AshtrayLooted = false;
@@ -112,11 +129,14 @@ namespace Cuidacoches.Gameplay.Vehicles
             IsAmbient = false;
             IsValetOffered = offerValet ?? (driver != null && UnityEngine.Random.value < Mathf.Clamp01(driver.ValetOfferChance + CityEventSystem.GlobalValetChanceBonus));
 
+            VehicleHitboxUtility.EnsureRootBodyCollider(this);
+
             if (_zone != null)
             {
                 float waitZ = ComputeWaitQueueOffsetMeters(_zone.CurbLengthMeters, waitQueueIndex);
+                _waitTargetCurbMeters = waitZ;
                 _waitTargetPos = _zone.CurbMetersToWorld(waitZ, _zone.LaneOffsetX);
-                float spawnZ = Mathf.Max(0f, waitZ - 12f);
+                float spawnZ = Mathf.Max(-8f, waitZ - 10f);
                 transform.position = _zone.CurbMetersToWorld(spawnZ, _zone.LaneOffsetX);
                 transform.rotation = _zone.CurbOrigin.rotation;
             }
@@ -126,6 +146,34 @@ namespace Cuidacoches.Gameplay.Vehicles
         {
             float maxWaitZ = Mathf.Max(3.0f, curbLengthMeters - 4.0f);
             return Mathf.Clamp(14f - Mathf.Max(0, waitQueueIndex) * 6.5f, 3.0f, maxWaitZ);
+        }
+
+        /// <summary>
+        /// Actualiza el punto de espera de este auto en la cola (por ejemplo cuando el auto de adelante
+        /// se estaciona o se va). No reinicia el temporizador de paciencia.
+        /// </summary>
+        public void SetWaitTargetMeters(float waitMeters)
+        {
+            if (_zone == null) return;
+            _waitTargetCurbMeters = waitMeters;
+            _waitTargetPos = _zone.CurbMetersToWorld(waitMeters, _zone.LaneOffsetX);
+            if (State == CarState.WaitingForSpot && Vector3.Distance(transform.position, _waitTargetPos) > 0.35f)
+            {
+                State = CarState.Approaching;
+            }
+        }
+
+        public void SetInitialSpawnMeters(float spawnMeters)
+        {
+            if (_zone == null) return;
+            transform.position = _zone.CurbMetersToWorld(spawnMeters, _zone.LaneOffsetX);
+            transform.rotation = _zone.CurbOrigin.rotation;
+        }
+
+        public float GetCurrentCurbMetersUnclamped()
+        {
+            if (_zone == null) return 0f;
+            return _zone.CurbOrigin.InverseTransformPoint(transform.position).z;
         }
 
         public bool StartAutoPark(CurbSpotQueryResult spot, WalletSystem wallet)
@@ -359,28 +407,46 @@ namespace Cuidacoches.Gameplay.Vehicles
         public void CancelAndDepart()
         {
             ReleaseReservation();
+            _leavingBlockedTimer = 0f;
             State = CarState.Leaving;
         }
 
         private void Update()
         {
-            if (_zone == null) return;
+            TickMovement(Time.deltaTime);
+        }
+
+        public void TickMovement(float deltaTime)
+        {
+            if (_zone == null || deltaTime <= 0f) return;
 
             switch (State)
             {
                 case CarState.Approaching:
                 {
-                    transform.position = Vector3.MoveTowards(transform.position, _waitTargetPos, approachSpeed * Time.deltaTime);
-                    if (Vector3.Distance(transform.position, _waitTargetPos) <= 0.15f)
+                    Vector3 toWait = _waitTargetPos - transform.position;
+                    toWait.y = 0f;
+                    if (toWait.sqrMagnitude <= 0.15f * 0.15f)
                     {
                         State = CarState.WaitingForSpot;
-                        _waitTimer = 0f;
+                        break;
+                    }
+
+                    Vector3 nextPos = Vector3.MoveTowards(transform.position, _waitTargetPos, approachSpeed * deltaTime);
+                    Vector3 moveDir = toWait.normalized;
+                    if (!IsBlockedAhead(nextPos, moveDir, ApproachStopBumperGapMeters))
+                    {
+                        transform.position = nextPos;
+                        if (Vector3.Distance(transform.position, _waitTargetPos) <= 0.15f)
+                        {
+                            State = CarState.WaitingForSpot;
+                        }
                     }
                     break;
                 }
                 case CarState.WaitingForSpot:
                 {
-                    _waitTimer += Time.deltaTime;
+                    _waitTimer += deltaTime;
                     float patience = Driver != null ? Driver.PatienceSeconds : 18f;
                     if (_waitTimer >= patience)
                     {
@@ -390,8 +456,8 @@ namespace Cuidacoches.Gameplay.Vehicles
                 }
                 case CarState.Aligning:
                 {
-                    transform.position = Vector3.MoveTowards(transform.position, _alignTargetPos, alignSpeed * Time.deltaTime);
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, _zone.CurbOrigin.rotation, 120f * Time.deltaTime);
+                    transform.position = Vector3.MoveTowards(transform.position, _alignTargetPos, alignSpeed * deltaTime);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, _zone.CurbOrigin.rotation, 120f * deltaTime);
                     if (Vector3.Distance(transform.position, _alignTargetPos) <= 0.12f)
                     {
                         State = CarState.GuidedReversing;
@@ -401,14 +467,14 @@ namespace Cuidacoches.Gameplay.Vehicles
                 }
                 case CarState.AutoParking:
                 {
-                    TickAutoPark(Time.deltaTime);
+                    TickAutoPark(deltaTime);
                     break;
                 }
                 case CarState.Parked:
                 {
                     if (!SuppressAutoDespawn)
                     {
-                        _stayTimer += Time.deltaTime;
+                        _stayTimer += deltaTime;
                         if (_stayTimer >= parkedStaySeconds)
                         {
                             CancelAndDepart();
@@ -418,8 +484,25 @@ namespace Cuidacoches.Gameplay.Vehicles
                 }
                 case CarState.Leaving:
                 {
-                    Vector3 exitPos = _zone.CurbMetersToWorld(_zone.CurbLengthMeters + 12f, _zone.LaneOffsetX);
-                    transform.position = Vector3.MoveTowards(transform.position, exitPos, approachSpeed * Time.deltaTime);
+                    float lateralOffset = _leavingBlockedTimer >= 2.2f ? _zone.LaneOffsetX + 2.4f : _zone.LaneOffsetX;
+                    Vector3 exitPos = _zone.CurbMetersToWorld(_zone.CurbLengthMeters + 12f, lateralOffset);
+                    Vector3 toExit = exitPos - transform.position;
+                    toExit.y = 0f;
+                    Vector3 nextPos = Vector3.MoveTowards(transform.position, exitPos, approachSpeed * deltaTime);
+
+                    bool blocked = _leavingBlockedTimer < 2.2f
+                        && toExit.sqrMagnitude > 0.01f
+                        && IsBlockedAhead(nextPos, toExit.normalized, ApproachStopBumperGapMeters);
+
+                    if (blocked)
+                    {
+                        _leavingBlockedTimer += deltaTime;
+                    }
+                    else
+                    {
+                        transform.position = nextPos;
+                    }
+
                     if (Vector3.Distance(transform.position, exitPos) <= 0.25f)
                     {
                         State = CarState.Despawned;
@@ -429,6 +512,47 @@ namespace Cuidacoches.Gameplay.Vehicles
                     break;
                 }
             }
+        }
+
+        private bool IsBlockedAhead(Vector3 nextPos, Vector3 moveDirFlat, float minBumperGap)
+        {
+            float myLen = VehicleHitboxUtility.GetVehicleLength(this);
+            float myWidth = VehicleHitboxUtility.GetVehicleWidth(this);
+
+            if (_peerCars != null)
+            {
+                for (int i = 0; i < _peerCars.Count; i++)
+                {
+                    var other = _peerCars[i];
+                    if (other == null || other == this || other.State == CarState.Despawned) continue;
+
+                    float otherLen = VehicleHitboxUtility.GetVehicleLength(other);
+                    float otherWidth = VehicleHitboxUtility.GetVehicleWidth(other);
+                    if (VehicleHitboxUtility.IsPointAheadBlockedByVehicle(
+                        transform.position,
+                        moveDirFlat,
+                        myLen,
+                        myWidth,
+                        other.transform.position,
+                        otherLen,
+                        otherWidth,
+                        minBumperGap))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            // Protección física adicional contra otros vehículos en escena (tránsito, autos ambientales, etc.)
+            return VehicleHitboxUtility.IsMoveBlockedByWorld(
+                this,
+                transform.position,
+                transform.rotation,
+                nextPos,
+                transform.rotation,
+                ~0,
+                ignoredExtraRoot: null,
+                extraFrontPadding: Mathf.Max(0.25f, minBumperGap * 0.5f));
         }
 
         private void OnDestroy()
