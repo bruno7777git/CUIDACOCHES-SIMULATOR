@@ -68,8 +68,7 @@ namespace Cuidacoches.Gameplay.Parking
                 _activeZone = null;
                 _cleaningSessionActive = false;
                 _lastReportedPercent = -1;
-                _cleanMap?.Disable();
-                _onFootMap?.Enable();
+                if (_cleanMap != null && _cleanMap.enabled) _cleanMap.Disable();
                 return;
             }
             ForceCancel(honk: false);
