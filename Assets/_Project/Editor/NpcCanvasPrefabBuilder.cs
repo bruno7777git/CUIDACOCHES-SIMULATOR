@@ -10,7 +10,7 @@ namespace Cuidacoches.Editor
         public const string CanvasPrefabFolder = "Assets/_Project/Prefabs/NPCs";
         public const string CanvasPrefabPath = "Assets/_Project/Prefabs/NPCs/NPC_Canvas_Empty.prefab";
 
-        [MenuItem("Cuidacoches/NPC/Crear Prefab Lienzo Vacío (NPC_Canvas_Empty)")]
+        [MenuItem("Cuidacoches/Debug y Capturas/Crear Prefab NPC Lienzo Vacio", priority = 120)]
         public static void CreateOrUpdateCanvasPrefabMenu()
         {
             GameObject prefab = CreateOrUpdateCanvasPrefab();

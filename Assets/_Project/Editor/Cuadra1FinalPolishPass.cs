@@ -29,7 +29,6 @@ namespace Cuidacoches.EditorTools
         private const float RoadTopY = 0.015f;
         private const float SidewalkTopY = 0.16f;
 
-        [MenuItem("Cuidacoches/Pulido Cuadra 1/Última Pasada - Completa")]
         public static void ApplyAllFromMenu()
         {
             string s1 = ApplyStage1Facades();

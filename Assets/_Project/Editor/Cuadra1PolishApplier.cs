@@ -30,7 +30,7 @@ namespace Cuidacoches.EditorTools
         private const float RoadTopY = 0.015f;
         private const float SidewalkTopY = 0.16f;
 
-        [MenuItem("Cuidacoches/Pulido Cuadra 1/Aplicar Pulido Completo")]
+        [MenuItem("Cuidacoches/Debug y Capturas/Reaplicar Pulido Cuadra 1", priority = 110)]
         public static void ApplyFromMenu()
         {
             ApplyToOpenScene();

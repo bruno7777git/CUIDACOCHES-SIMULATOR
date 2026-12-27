@@ -102,21 +102,21 @@ namespace Cuidacoches.EditorTools
             };
         }
 
-        [MenuItem("Cuidacoches/Pulido Barrio Urbano/Capturar Before (cuadra_2 y cuadra_3)")]
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar Before (cuadra_2 y cuadra_3)", priority = 100)]
         public static void CaptureBarrioUrbanoBefore()
         {
             RunAuditAndCapture(GetCuadra2Spec(), "00_before");
             RunAuditAndCapture(GetCuadra3Spec(), "00_before");
         }
 
-        [MenuItem("Cuidacoches/Pulido Barrio Urbano/Capturar After (cuadra_2 y cuadra_3)")]
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar After (cuadra_2 y cuadra_3)", priority = 101)]
         public static void CaptureBarrioUrbanoAfter()
         {
             RunAuditAndCapture(GetCuadra2Spec(), "01_after");
             RunAuditAndCapture(GetCuadra3Spec(), "01_after");
         }
 
-        [MenuItem("Cuidacoches/Pulido Barrio Urbano/Capturar Comisaria 4 Perspectivas")]
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar Comisaria 4 Perspectivas", priority = 102)]
         public static void CaptureComisaria4PerspectivesMenu()
         {
             CaptureComisaria4Perspectives("current");

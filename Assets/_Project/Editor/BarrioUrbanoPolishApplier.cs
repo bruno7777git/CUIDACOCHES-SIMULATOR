@@ -18,21 +18,12 @@ namespace Cuidacoches.EditorTools
         private const string DistrictMatDir = CityPolishToolkit.DistrictMatRoot + "/Urbano";
         private static readonly Color UrbanSodiumColor = StreetLampProfile.DefaultSodiumColor;
 
-        [MenuItem("Cuidacoches/Pulido Barrio Urbano/Aplicar Pulido Completo (cuadra_2 y cuadra_3)")]
+        [MenuItem("Cuidacoches/Aplicar Pulido Barrio Urbano", priority = 10)]
         public static void ApplyFromMenu()
         {
             string summary = ApplyToOpenScene();
             CityPolishToolkit.ApplyMorningAtmosphereAndSave();
             Debug.Log($"[BarrioUrbanoPolishApplier] {summary}");
-        }
-
-        [MenuItem("Cuidacoches/Fixes Rapidos/Aplicar Fixes (Comisaria + Plaza Neon)")]
-        public static void ApplyQuickSceneFixesFromMenu()
-        {
-            int cleaned = DisableFloatingPlazaArtifacts();
-            string summary = ApplyToOpenScene();
-            CityPolishToolkit.ApplyMorningAtmosphereAndSave();
-            Debug.Log($"[BarrioUrbanoPolishApplier] QuickFixes OK | plazaCleaned={cleaned} | {summary}");
         }
 
         public static string ApplyToOpenScene()

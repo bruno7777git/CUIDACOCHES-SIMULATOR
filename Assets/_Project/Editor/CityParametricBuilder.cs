@@ -46,7 +46,7 @@ namespace Cuidacoches.EditorTools
 
         private static readonly Dictionary<GameObject, LocalBoundsCache> BoundsCache = new Dictionary<GameObject, LocalBoundsCache>();
 
-        [MenuItem("Cuidacoches/Fase 4/Rebuild Parametric City (Master)")]
+        [MenuItem("Cuidacoches/Rebuild Mapa Parametrico", priority = 30)]
         public static void BuildFromMenu()
         {
             string result = Build();

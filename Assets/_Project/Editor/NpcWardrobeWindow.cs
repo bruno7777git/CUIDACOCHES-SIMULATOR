@@ -55,7 +55,7 @@ namespace Cuidacoches.Editor
         private double _lastEditorTime;
         private bool _showPerPartMaterials;
 
-        [MenuItem("Cuidacoches/Vestidor NPC")]
+        [MenuItem("Cuidacoches/Vestidor NPC", priority = 20)]
         public static void ShowWindow()
         {
             var window = GetWindow<NpcWardrobeWindow>("Vestidor NPC");
