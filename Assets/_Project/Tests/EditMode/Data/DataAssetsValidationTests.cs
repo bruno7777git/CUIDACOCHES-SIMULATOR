@@ -81,19 +81,25 @@ namespace Cuidacoches.Tests.EditMode.Data
             var compact = AssetDatabase.LoadAssetAtPath<VehicleArchetypeSO>("Assets/_Project/ScriptableObjects/Vehicles/Vehicle_Compact.asset");
             var sedan = AssetDatabase.LoadAssetAtPath<VehicleArchetypeSO>("Assets/_Project/ScriptableObjects/Vehicles/Vehicle_Sedan.asset");
             var suv = AssetDatabase.LoadAssetAtPath<VehicleArchetypeSO>("Assets/_Project/ScriptableObjects/Vehicles/Vehicle_SUV.asset");
+            var fiorino = AssetDatabase.LoadAssetAtPath<VehicleArchetypeSO>("Assets/_Project/ScriptableObjects/Vehicles/Vehicle_Fiorino.asset");
 
             Assert.IsNotNull(compact);
             Assert.IsNotNull(sedan);
             Assert.IsNotNull(suv);
+            Assert.IsNotNull(fiorino);
+            Assert.IsNotNull(fiorino.Prefab);
 
             Assert.Less(compact.LengthMeters, sedan.LengthMeters);
             Assert.Less(sedan.LengthMeters, suv.LengthMeters);
+            Assert.Less(suv.LengthMeters, fiorino.LengthMeters);
             Assert.Greater(compact.BaseTipAmount, 0);
             Assert.Greater(sedan.BaseTipAmount, 0);
             Assert.Greater(suv.BaseTipAmount, 0);
+            Assert.Greater(fiorino.BaseTipAmount, 0);
             Assert.IsFalse(compact.DisplayName.IsEmpty);
             Assert.IsFalse(sedan.DisplayName.IsEmpty);
             Assert.IsFalse(suv.DisplayName.IsEmpty);
+            Assert.IsFalse(fiorino.DisplayName.IsEmpty);
         }
 
         [Test]
@@ -130,7 +136,7 @@ namespace Cuidacoches.Tests.EditMode.Data
             Assert.AreEqual("cuadra_1", zone.ZoneId);
             Assert.AreEqual("Player", zone.DefaultOwnerId);
             Assert.AreEqual(6, zone.DriverPool.Length);
-            Assert.AreEqual(3, zone.VehiclePool.Length);
+            Assert.AreEqual(4, zone.VehiclePool.Length);
             Assert.IsTrue(zone.DriverPool.All(d => d != null));
             Assert.IsTrue(zone.VehiclePool.All(v => v != null));
         }

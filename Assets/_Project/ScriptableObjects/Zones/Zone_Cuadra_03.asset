@@ -43,6 +43,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e9ff8d99b9a7b524a885943efae116e7, type: 2}
   - {fileID: 11400000, guid: d8bc6933446ef864495749fcf17673f4, type: 2}
   - {fileID: 11400000, guid: e3973b56702bc14489411b84f48396e3, type: 2}
+  - {fileID: 11400000, guid: 6b87da5cfd398eb4d9d7d4c8f1e9537d, type: 2}
   references:
     version: 2
     RefIds: []

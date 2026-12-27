@@ -121,7 +121,8 @@ namespace Cuidacoches.Tests.EditMode.Hito2
             string[] paths = {
                 "Assets/_Project/Prefabs/Vehicles/Car_Compact.prefab",
                 "Assets/_Project/Prefabs/Vehicles/Car_Sedan.prefab",
-                "Assets/_Project/Prefabs/Vehicles/Car_SUV.prefab"
+                "Assets/_Project/Prefabs/Vehicles/Car_SUV.prefab",
+                "Assets/_Project/Prefabs/Vehicles/Car_Fiorino.prefab"
             };
             foreach (var p in paths)
             {

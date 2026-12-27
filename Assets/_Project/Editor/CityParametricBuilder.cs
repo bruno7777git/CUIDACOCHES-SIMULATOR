@@ -2666,7 +2666,7 @@ namespace Cuidacoches.EditorTools
         private static GameObject[] LoadCarPrefabs()
         {
             var list = new List<GameObject>();
-            string[] names = { "Car_Compact", "Car_Sedan", "Car_SUV" };
+            string[] names = { "Car_Compact", "Car_Sedan", "Car_SUV", "Car_Fiorino" };
             for (int i = 0; i < names.Length; i++)
             {
                 var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{VehicleDir}/{names[i]}.prefab");

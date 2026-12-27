@@ -282,6 +282,7 @@ namespace Cuidacoches.EditorTools
             AddPrefabIfExists(prefabs, "Assets/_Project/Prefabs/Vehicles/Car_Compact.prefab");
             AddPrefabIfExists(prefabs, "Assets/_Project/Prefabs/Vehicles/Car_Sedan.prefab");
             AddPrefabIfExists(prefabs, "Assets/_Project/Prefabs/Vehicles/Car_SUV.prefab");
+            AddPrefabIfExists(prefabs, "Assets/_Project/Prefabs/Vehicles/Car_Fiorino.prefab");
             manager.Configure(prefabs.ToArray(), allNodes, 18);
 
             EditorSceneManager.MarkSceneDirty(scene);

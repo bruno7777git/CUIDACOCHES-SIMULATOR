@@ -55,6 +55,10 @@ MonoBehaviour:
     m_Key: driver_stingy
     m_Metadata:
       m_Items: []
+  - m_Id: 1815144726319104
+    m_Key: vehicle_fiorino
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

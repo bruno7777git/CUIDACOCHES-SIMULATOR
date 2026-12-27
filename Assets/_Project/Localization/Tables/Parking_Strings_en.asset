@@ -58,6 +58,10 @@ MonoBehaviour:
     m_Localized: Stingy Cheapskate
     m_Metadata:
       m_Items: []
+  - m_Id: 1815144726319104
+    m_Localized: Fiorino Utility Van
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
