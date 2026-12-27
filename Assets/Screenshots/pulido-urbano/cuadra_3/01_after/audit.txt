@@ -2,18 +2,18 @@
 [RenderPipeline] PC_RPAsset
 [RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
 [Lights in Block]
-  Light 'Cuadra3_StreetLampLight_0' pos=(-39.08, 4.95, 62.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
-  Light 'Cuadra3_StreetLampLight_3' pos=(-29.07, 4.95, 68.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
   Light 'Cuadra3_StreetLampLight_1' pos=(-39.08, 4.95, 74.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
+  Light 'Cuadra3_StreetLampLight_0' pos=(-39.08, 4.95, 62.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
   Light 'Cuadra3_StreetLampLight_2' pos=(-39.08, 4.95, 86.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
+  Light 'Cuadra3_StreetLampLight_3' pos=(-29.07, 4.95, 68.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
   BlockPointLights=4
 [StreetLampCulling] TotalSceneLamps=12 | ActiveDay(10:30)=0 | ActiveNight(21:30 at cuadra_3)=12
 [cuadra_3 Renderers & Groundedness]
   OFFSET 'Tree_UrbE_4' pos=(-39.70, 0.26, 77.20) boundsMinY=0,260 expectedY=0,160 delta=+0,100
-  Renderers=290, Static=276 (95,2%), GroundingWarnings=1
+  Renderers=330, Static=316 (95,8%), GroundingWarnings=1
 [TextMeshes in Block]
   TextMesh 'Sign_Comisaria_Anexo_Text' text='COMISARIA 4a - SALIDA PATRULLEROS' pos=(-26.04, 3.14, 67.20) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_C3_Farmacia_Facade_Text' text='FARMACIA' pos=(-42.02, 3.68, 61.50) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Comisaria' text='COMISARIA' pos=(-7.60, 4.50, 66.00) shader=Cuidacoches/WorldTextDepthTested
   TextMesh 'Sign_C3_Libreria_Facade_Text' text='LIBRERIA' pos=(-41.97, 3.68, 77.50) shader=Cuidacoches/WorldTextDepthTested
   TextMesh 'Sign_C3_BarEsquina_Facade_Text' text='GESTORIA - BAR' pos=(-26.04, 3.68, 82.00) shader=Cuidacoches/WorldTextDepthTested
-  TextMesh 'Sign_Comisaria' text='COMISARIA' pos=(-7.60, 4.50, 66.00) shader=Cuidacoches/WorldTextDepthTested
-  TextMesh 'Sign_C3_Farmacia_Facade_Text' text='FARMACIA' pos=(-42.02, 3.68, 61.50) shader=Cuidacoches/WorldTextDepthTested

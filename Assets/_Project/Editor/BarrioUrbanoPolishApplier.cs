@@ -396,87 +396,89 @@ namespace Cuidacoches.EditorTools
             CityPolishToolkit.PlaceGroundedBox(intRoot, "C3_Libreria_Box0", new Vector3(-41.72f, CityPolishToolkit.SidewalkTopY, 74.15f), new Vector3(0.42f, 0.36f, 0.44f), 8f, s.Cardboard);
             CityPolishToolkit.PlaceGroundedBox(intRoot, "C3_Libreria_Box1", new Vector3(-41.74f, CityPolishToolkit.SidewalkTopY + 0.36f, 74.18f), new Vector3(0.34f, 0.26f, 0.36f), -12f, s.Cardboard);
 
-            // Arreglar Sign_Comisaria (tenía GUI/Text Shader atravesando el edificio!)
+            // Arreglar Sign_Comisaria (tenía GUI/Text Shader atravesando el edificio y flotaba en x=-7.6 sobre la vereda -> montar sobre fachada Este x=-9.72)
+            var signComGo = GameObject.Find("Sign_Comisaria");
+            if (signComGo != null)
+            {
+                signComGo.transform.position = new Vector3(-9.72f, 4.55f, 66.00f);
+                signComGo.transform.rotation = Quaternion.Euler(0f, 270f, 0f);
+                EditorUtility.SetDirty(signComGo);
+            }
             CityPolishToolkit.UpgradeExistingWorldSign(intRoot, "Sign_Comisaria", m.ComisariaGateBlue, s.SignTrimBrass, 3.60f, 0.72f, 0.062f);
 
             return $"Cuadra3 OK(mats={matsVaried}, arch={archPieces}, trees={trees}, lamps={lamps})";
         }
 
         // =====================================================================
-        // REMATE PERIMETRAL LATERAL DE COMISARÍA (Vereda Este de cuadra_3)
+        // REMATE PERIMETRAL COMPLETO DE COMISARÍA (4 LADOS CERRADOS EN U_NE)
         // =====================================================================
         private static int BuildComisariaPerimeterWall(GameObject parent, SharedPalette s, DistrictPalette m)
         {
             int count = 0;
-            const float wallX = -25.80f; // Alineado a la línea municipal de Bld3D_U_NE_W0 (deja 3.7m de vereda libre)
+            const float westX = -25.80f;  // Alineado a la línea municipal de Bld3D_U_NE_W0 (deja 3.7m de vereda libre)
+            const float eastX = -9.50f;   // Alineado al frente Este de Bld3D_U_NE_Comisaria y Bld3D_U_NE_N0
+            const float southZ = 57.60f;  // Alineado a 3.6m del cordón Sur (z = 54.00)
+            const float northZ = 77.60f;  // Límite Norte del predio, lindero a Bld3D_U_NE_W0 y Bld3D_U_NE_N0
             const float baseY = CityPolishToolkit.SidewalkTopY;
             const float wallHeight = 1.18f;
             const float fenceTopY = baseY + 2.58f;
 
-            // Tramo Sur (z = 57.6 .. 64.6) y Tramo Norte (z = 69.8 .. 77.5) con muro bajo + zócalo + reja + collider
-            (string tag, float zA, float zB)[] segments =
-            {
-                ("South", 57.6f, 64.6f),
-                ("North", 69.8f, 77.5f),
-            };
+            // 0. Patio interno de Comisaría (piso diferenciado dentro del perímetro cerrado)
+            CityPolishToolkit.CreateBox(
+                parent, "Comisaria_Courtyard_Floor",
+                new Vector3((westX + eastX) * 0.5f, baseY + 0.004f, (southZ + northZ) * 0.5f),
+                new Vector3(eastX - westX - 0.16f, 0.008f, northZ - southZ - 0.16f),
+                m.BaseConcreteGray);
+            count++;
 
-            foreach (var seg in segments)
-            {
-                float zMid = (seg.zA + seg.zB) * 0.5f;
-                float zLen = seg.zB - seg.zA;
+            // 1. LADO OESTE (cuadra_3, X = -25.80): Tramo Sur + Portón Vehicular Cerrado + Tramo Norte
+            count += BuildFenceSegmentAlongZ(parent, "WestSouth", westX, southZ, 64.60f, baseY, wallHeight, fenceTopY, s, m);
+            count += BuildFenceSegmentAlongZ(parent, "WestNorth", westX, 69.80f, northZ, baseY, wallHeight, fenceTopY, s, m);
 
-                // Zócalo de granito hundido 2cm en vereda
-                CityPolishToolkit.CreateBox(parent, $"Comisaria_Plinth_{seg.tag}", new Vector3(wallX - 0.02f, baseY + 0.22f, zMid), new Vector3(0.32f, 0.46f, zLen), s.PlinthDark);
-                // Muro revocado con collider sólido para que el jugador no lo atraviese
-                CityPolishToolkit.CreateBox(parent, $"Comisaria_Wall_{seg.tag}", new Vector3(wallX, baseY + wallHeight * 0.5f, zMid), new Vector3(0.28f, wallHeight, zLen), m.ComisariaWallPlaster, keepCollider: true);
-                // Albardilla superior de piedra
-                CityPolishToolkit.CreateBox(parent, $"Comisaria_WallCap_{seg.tag}", new Vector3(wallX, baseY + wallHeight + 0.04f, zMid), new Vector3(0.36f, 0.08f, zLen + 0.04f), s.Cornice);
-
-                // Reja metálica superior (travesaño inferior + superior + barrotes verticales)
-                float railBotY = baseY + wallHeight + 0.20f;
-                float railTopY = fenceTopY - 0.10f;
-                CityPolishToolkit.CreateBox(parent, $"Comisaria_FenceRailBot_{seg.tag}", new Vector3(wallX, railBotY, zMid), new Vector3(0.06f, 0.06f, zLen), s.FrameDark);
-                CityPolishToolkit.CreateBox(parent, $"Comisaria_FenceRailTop_{seg.tag}", new Vector3(wallX, railTopY, zMid), new Vector3(0.06f, 0.06f, zLen), s.FrameDark);
-                count += 5;
-
-                // Barrotes cada 0.40 m
-                float barH = fenceTopY - (baseY + wallHeight + 0.08f);
-                float barMidY = baseY + wallHeight + 0.08f + barH * 0.5f;
-                int barIdx = 0;
-                for (float z = seg.zA + 0.35f; z < seg.zB - 0.25f; z += 0.40f)
-                {
-                    CityPolishToolkit.CreateBox(parent, $"Comisaria_Bar_{seg.tag}_{barIdx++}", new Vector3(wallX, barMidY, z), new Vector3(0.035f, barH, 0.035f), s.FrameDark);
-                    count++;
-                }
-            }
-
-            // Pilares estructurales de mampostería con capitel
-            float[] pillarZs = { 57.6f, 61.1f, 64.6f, 69.8f, 73.7f, 77.5f };
-            for (int i = 0; i < pillarZs.Length; i++)
-            {
-                float pz = pillarZs[i];
-                CityPolishToolkit.CreateBox(parent, $"Comisaria_Pillar_{i}", new Vector3(wallX, baseY + 1.36f, pz), new Vector3(0.42f, 2.74f, 0.42f), m.ComisariaWallPlaster, keepCollider: true);
-                CityPolishToolkit.CreateBox(parent, $"Comisaria_PillarPlinth_{i}", new Vector3(wallX, baseY + 0.23f, pz), new Vector3(0.46f, 0.48f, 0.46f), s.PlinthDark);
-                CityPolishToolkit.CreateBox(parent, $"Comisaria_PillarCap_{i}", new Vector3(wallX, baseY + 2.78f, pz), new Vector3(0.50f, 0.10f, 0.50f), s.Cornice);
-                count += 3;
-            }
+            // Pilares Oeste
+            float[] westPillarZs = { southZ, 61.10f, 64.60f, 69.80f, 73.70f, northZ };
+            for (int i = 0; i < westPillarZs.Length; i++)
+                count += BuildComisariaPillar(parent, $"West_{i}", westX, westPillarZs[i], baseY, s, m);
 
             // Portón metálico vehicular de servicio cerrado (z = 64.8 .. 69.6) con collider sólido
             const float gateZMid = 67.20f;
             const float gateWidth = 4.76f;
             const float gateHeight = 2.48f;
-            CityPolishToolkit.CreateBox(parent, "Comisaria_ServiceGate_Body", new Vector3(wallX + 0.04f, baseY + gateHeight * 0.5f + 0.02f, gateZMid), new Vector3(0.12f, gateHeight, gateWidth), m.ComisariaGateBlue, keepCollider: true);
-            // Marco perimetral + división central de dos hojas + franja institucional blanca/celeste
-            CityPolishToolkit.CreateBox(parent, "Comisaria_ServiceGate_CenterSeam", new Vector3(wallX - 0.03f, baseY + gateHeight * 0.5f + 0.02f, gateZMid), new Vector3(0.05f, gateHeight, 0.08f), s.FrameDark);
-            CityPolishToolkit.CreateBox(parent, "Comisaria_ServiceGate_TopFrame", new Vector3(wallX - 0.02f, baseY + gateHeight + 0.04f, gateZMid), new Vector3(0.18f, 0.12f, gateWidth + 0.10f), s.FrameDark);
-            CityPolishToolkit.CreateBox(parent, "Comisaria_ServiceGate_Stripe", new Vector3(wallX - 0.03f, baseY + 1.28f, gateZMid), new Vector3(0.03f, 0.16f, gateWidth - 0.16f), m.AwningWhiteClean);
+            CityPolishToolkit.CreateBox(parent, "Comisaria_ServiceGate_Body", new Vector3(westX + 0.04f, baseY + gateHeight * 0.5f + 0.02f, gateZMid), new Vector3(0.12f, gateHeight, gateWidth), m.ComisariaGateBlue, keepCollider: true);
+            CityPolishToolkit.CreateBox(parent, "Comisaria_ServiceGate_CenterSeam", new Vector3(westX - 0.03f, baseY + gateHeight * 0.5f + 0.02f, gateZMid), new Vector3(0.05f, gateHeight, 0.08f), s.FrameDark);
+            CityPolishToolkit.CreateBox(parent, "Comisaria_ServiceGate_TopFrame", new Vector3(westX - 0.02f, baseY + gateHeight + 0.04f, gateZMid), new Vector3(0.18f, 0.12f, gateWidth + 0.10f), s.FrameDark);
+            CityPolishToolkit.CreateBox(parent, "Comisaria_ServiceGate_Stripe", new Vector3(westX - 0.03f, baseY + 1.28f, gateZMid), new Vector3(0.03f, 0.16f, gateWidth - 0.16f), m.AwningWhiteClean);
             count += 4;
 
             // Cartel institucional de chapa sobre el portón vehicular (WorldTextDepthTested)
             count += CityPolishToolkit.BuildFacadeSign(
                 parent, "Sign_Comisaria_Anexo", "COMISARIA 4a - SALIDA PATRULLEROS",
-                wallX - 0.06f, -1f, gateZMid, baseY + 2.98f, 4.90f, 0.52f,
+                westX - 0.06f, -1f, gateZMid, baseY + 2.98f, 4.90f, 0.52f,
                 m.ComisariaGateBlue, s.Cornice, new Color(0.96f, 0.98f, 1.00f), charSize: 0.036f);
+
+            // 2. LADO SUR (Z = 57.60): Cierra por completo el frente Sur desde esquina SO (-25.80) hasta SE (-9.50)
+            count += BuildFenceSegmentAlongX(parent, "South", southZ, westX, eastX, baseY, wallHeight, fenceTopY, s, m);
+            float[] southPillarXs = { -21.72f, -17.65f, -13.58f, eastX };
+            for (int i = 0; i < southPillarXs.Length; i++)
+                count += BuildComisariaPillar(parent, $"South_{i}", southPillarXs[i], southZ, baseY, s, m);
+
+            // 3. LADO ESTE (Av_NS_North, X = -9.50): Alas Sur y Norte conectando con la fachada de Bld3D_U_NE_Comisaria (z = 61.01..70.99 queda libre para acceso principal y ComisariaExitSpawn)
+            count += BuildFenceSegmentAlongZ(parent, "EastSouth", eastX, southZ, 61.10f, baseY, wallHeight, fenceTopY, s, m);
+            count += BuildComisariaPillar(parent, "EastSouth_Join", eastX, 61.10f, baseY, s, m);
+            // Retorno corto para cerrar 100% contra el muro de Bld3D_U_NE_Comisaria
+            count += BuildFenceSegmentAlongX(parent, "EastSouth_Return", 61.10f, -10.55f, eastX, baseY, wallHeight, fenceTopY, s, m);
+
+            count += BuildFenceSegmentAlongZ(parent, "EastNorth", eastX, 70.90f, northZ, baseY, wallHeight, fenceTopY, s, m);
+            count += BuildComisariaPillar(parent, "EastNorth_Join", eastX, 70.90f, baseY, s, m);
+            count += BuildFenceSegmentAlongX(parent, "EastNorth_Return", 70.90f, -10.55f, eastX, baseY, wallHeight, fenceTopY, s, m);
+            count += BuildComisariaPillar(parent, "EastNorth_Mid", eastX, 74.25f, baseY, s, m);
+            count += BuildComisariaPillar(parent, "EastNorth_Corner", eastX, northZ, baseY, s, m);
+
+            // 4. LADO NORTE (Z = 77.60): Cierra el fondo Norte entre Bld3D_U_NE_W0 y Bld3D_U_NE_N0
+            count += BuildFenceSegmentAlongX(parent, "North", northZ, westX, eastX, baseY, wallHeight, fenceTopY, s, m);
+            float[] northPillarXs = { -21.72f, -17.65f, -13.58f };
+            for (int i = 0; i < northPillarXs.Length; i++)
+                count += BuildComisariaPillar(parent, $"North_{i}", northPillarXs[i], northZ, baseY, s, m);
 
             // Bolardos discretos flanqueando el portón + 2 macetones con arbusto facetado
             float[] bollardZs = { 64.45f, 69.95f };
@@ -485,17 +487,79 @@ namespace Cuidacoches.EditorTools
                 var bol = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 bol.name = $"Comisaria_Bollard_{i}";
                 bol.transform.SetParent(parent.transform, false);
-                bol.transform.position = new Vector3(wallX - 0.55f, baseY + 0.36f, bollardZs[i]);
+                bol.transform.position = new Vector3(westX - 0.55f, baseY + 0.36f, bollardZs[i]);
                 bol.transform.localScale = new Vector3(0.16f, 0.36f, 0.16f);
                 bol.GetComponent<Renderer>().sharedMaterial = s.FrameDark;
                 UnityEngine.Object.DestroyImmediate(bol.GetComponent<Collider>());
                 count++;
             }
 
-            CityPolishToolkit.PlacePlanterWithBush(parent, "Comisaria_Planter_South", new Vector3(wallX - 0.48f, baseY, 63.45f), s.PlanterConcrete, s.PlanterSoil, s.LeafDeep, 1);
-            CityPolishToolkit.PlacePlanterWithBush(parent, "Comisaria_Planter_North", new Vector3(wallX - 0.48f, baseY, 71.15f), s.PlanterConcrete, s.PlanterSoil, s.LeafMid, 2);
+            CityPolishToolkit.PlacePlanterWithBush(parent, "Comisaria_Planter_South", new Vector3(westX - 0.48f, baseY, 63.45f), s.PlanterConcrete, s.PlanterSoil, s.LeafDeep, 1);
+            CityPolishToolkit.PlacePlanterWithBush(parent, "Comisaria_Planter_North", new Vector3(westX - 0.48f, baseY, 71.15f), s.PlanterConcrete, s.PlanterSoil, s.LeafMid, 2);
             count += 6;
 
+            return count;
+        }
+
+        private static int BuildComisariaPillar(GameObject parent, string tag, float px, float pz, float baseY, SharedPalette s, DistrictPalette m)
+        {
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_Pillar_{tag}", new Vector3(px, baseY + 1.36f, pz), new Vector3(0.42f, 2.74f, 0.42f), m.ComisariaWallPlaster, keepCollider: true);
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_PillarPlinth_{tag}", new Vector3(px, baseY + 0.23f, pz), new Vector3(0.46f, 0.48f, 0.46f), s.PlinthDark);
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_PillarCap_{tag}", new Vector3(px, baseY + 2.78f, pz), new Vector3(0.50f, 0.10f, 0.50f), s.Cornice);
+            return 3;
+        }
+
+        private static int BuildFenceSegmentAlongZ(GameObject parent, string tag, float wallX, float zA, float zB, float baseY, float wallHeight, float fenceTopY, SharedPalette s, DistrictPalette m)
+        {
+            int count = 0;
+            float zMid = (zA + zB) * 0.5f;
+            float zLen = zB - zA;
+
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_Plinth_{tag}", new Vector3(wallX, baseY + 0.22f, zMid), new Vector3(0.32f, 0.46f, zLen), s.PlinthDark);
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_Wall_{tag}", new Vector3(wallX, baseY + wallHeight * 0.5f, zMid), new Vector3(0.28f, wallHeight, zLen), m.ComisariaWallPlaster, keepCollider: true);
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_WallCap_{tag}", new Vector3(wallX, baseY + wallHeight + 0.04f, zMid), new Vector3(0.36f, 0.08f, zLen + 0.04f), s.Cornice);
+
+            float railBotY = baseY + wallHeight + 0.20f;
+            float railTopY = fenceTopY - 0.10f;
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_FenceRailBot_{tag}", new Vector3(wallX, railBotY, zMid), new Vector3(0.06f, 0.06f, zLen), s.FrameDark);
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_FenceRailTop_{tag}", new Vector3(wallX, railTopY, zMid), new Vector3(0.06f, 0.06f, zLen), s.FrameDark);
+            count += 5;
+
+            float barH = fenceTopY - (baseY + wallHeight + 0.08f);
+            float barMidY = baseY + wallHeight + 0.08f + barH * 0.5f;
+            int barIdx = 0;
+            for (float z = zA + 0.35f; z < zB - 0.25f; z += 0.40f)
+            {
+                CityPolishToolkit.CreateBox(parent, $"Comisaria_Bar_{tag}_{barIdx++}", new Vector3(wallX, barMidY, z), new Vector3(0.035f, barH, 0.035f), s.FrameDark);
+                count++;
+            }
+            return count;
+        }
+
+        private static int BuildFenceSegmentAlongX(GameObject parent, string tag, float wallZ, float xA, float xB, float baseY, float wallHeight, float fenceTopY, SharedPalette s, DistrictPalette m)
+        {
+            int count = 0;
+            float xMid = (xA + xB) * 0.5f;
+            float xLen = xB - xA;
+
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_Plinth_{tag}", new Vector3(xMid, baseY + 0.22f, wallZ), new Vector3(xLen, 0.46f, 0.32f), s.PlinthDark);
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_Wall_{tag}", new Vector3(xMid, baseY + wallHeight * 0.5f, wallZ), new Vector3(xLen, wallHeight, 0.28f), m.ComisariaWallPlaster, keepCollider: true);
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_WallCap_{tag}", new Vector3(xMid, baseY + wallHeight + 0.04f, wallZ), new Vector3(xLen + 0.04f, 0.08f, 0.36f), s.Cornice);
+
+            float railBotY = baseY + wallHeight + 0.20f;
+            float railTopY = fenceTopY - 0.10f;
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_FenceRailBot_{tag}", new Vector3(xMid, railBotY, wallZ), new Vector3(xLen, 0.06f, 0.06f), s.FrameDark);
+            CityPolishToolkit.CreateBox(parent, $"Comisaria_FenceRailTop_{tag}", new Vector3(xMid, railTopY, wallZ), new Vector3(xLen, 0.06f, 0.06f), s.FrameDark);
+            count += 5;
+
+            float barH = fenceTopY - (baseY + wallHeight + 0.08f);
+            float barMidY = baseY + wallHeight + 0.08f + barH * 0.5f;
+            int barIdx = 0;
+            for (float x = xA + 0.35f; x < xB - 0.25f; x += 0.40f)
+            {
+                CityPolishToolkit.CreateBox(parent, $"Comisaria_Bar_{tag}_{barIdx++}", new Vector3(x, barMidY, wallZ), new Vector3(0.035f, barH, 0.035f), s.FrameDark);
+                count++;
+            }
             return count;
         }
 

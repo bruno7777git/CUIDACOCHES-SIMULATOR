@@ -116,6 +116,65 @@ namespace Cuidacoches.EditorTools
             RunAuditAndCapture(GetCuadra3Spec(), "01_after");
         }
 
+        [MenuItem("Cuidacoches/Pulido Barrio Urbano/Capturar Comisaria 4 Perspectivas")]
+        public static void CaptureComisaria4PerspectivesMenu()
+        {
+            CaptureComisaria4Perspectives("current");
+        }
+
+        public static void BatchAuditAndFixComisaria()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Neighborhood_01.unity", OpenSceneMode.Single);
+            if (!Directory.Exists("Assets/Screenshots/audit-comisaria/00_before"))
+                CaptureComisaria4Perspectives("00_before");
+            string summary = BarrioUrbanoPolishApplier.ApplyToOpenScene();
+            CityPolishToolkit.ApplyMorningAtmosphereAndSave();
+            CaptureComisaria4Perspectives("01_after");
+            string c3After = RunAuditAndCapture(GetCuadra3Spec(), "01_after");
+            Debug.Log($"[BatchAuditAndFixComisaria] {summary} || {c3After}");
+        }
+
+        public static void CaptureComisaria4Perspectives(string stageFolder)
+        {
+            string outDir = Path.Combine("Assets/Screenshots/audit-comisaria", stageFolder);
+            Directory.CreateDirectory(outDir);
+
+            var tod = UnityEngine.Object.FindAnyObjectByType<TimeOfDaySystem>();
+            var sun = RenderSettings.sun;
+            if (sun == null)
+            {
+                var allL = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+                foreach (var l in allL) { if (l.type == LightType.Directional) { sun = l; break; } }
+            }
+            ApplyPreviewTime(tod, sun, 10.5f, null);
+
+            var camGo = new GameObject("Comisaria_4Views_Cam");
+            var cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 62f;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 300f;
+            cam.allowHDR = true;
+            cam.allowMSAA = true;
+            var ucd = camGo.AddComponent<UniversalAdditionalCameraData>();
+            ucd.renderPostProcessing = true;
+            ucd.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+
+            WarmupRender(cam, new Vector3(-31.5f, 3.0f, 51.0f), new Vector3(-16.5f, 2.2f, 67.5f));
+            // 1. Perspectiva Sur-Oeste (esquina cuadra_3 + lateral sur)
+            RenderToPng(cam, new Vector3(-31.5f, 3.0f, 51.0f), new Vector3(-16.5f, 2.2f, 67.5f), Path.Combine(outDir, "01_southwest.png"));
+            // 2. Perspectiva Sur-Este (frente Av_NS_North + lateral sur)
+            RenderToPng(cam, new Vector3(-1.5f, 3.0f, 51.5f), new Vector3(-16.5f, 2.2f, 67.0f), Path.Combine(outDir, "02_southeast.png"));
+            // 3. Perspectiva Nor-Este (frente Av_NS_North + encuentro norte con Bld3D_U_NE_N0)
+            RenderToPng(cam, new Vector3(-1.5f, 3.4f, 83.5f), new Vector3(-17.0f, 2.2f, 67.5f), Path.Combine(outDir, "03_northeast.png"));
+            // 4. Perspectiva Nor-Oeste (cuadra_3 + encuentro norte con Bld3D_U_NE_W0)
+            RenderToPng(cam, new Vector3(-32.5f, 3.4f, 82.0f), new Vector3(-17.5f, 2.2f, 67.5f), Path.Combine(outDir, "04_northwest.png"));
+            // 5. Vista aérea oblicua de la manzana completa U_NE
+            RenderToPng(cam, new Vector3(-17.5f, 30.0f, 44.0f), new Vector3(-17.5f, 0.5f, 70.0f), Path.Combine(outDir, "05_overhead.png"));
+
+            UnityEngine.Object.DestroyImmediate(camGo);
+            Debug.Log($"[CityPolishInspector] Comisaria 4 perspectives + overhead saved to {outDir}");
+        }
+
         public static string RunAuditAndCapture(BlockCaptureSpec spec, string stageFolder)
         {
             string outputDir = Path.Combine(spec.ScreenshotRoot, stageFolder);
