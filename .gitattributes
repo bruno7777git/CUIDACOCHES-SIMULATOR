@@ -1,6 +1,6 @@
 # Unity YAML merge & line endings
 *.cs diff=csharp text
-*.unity merge=unityyamlmerge eol=lf
+*.unity binary
 *.prefab merge=unityyamlmerge eol=lf
 *.asset merge=unityyamlmerge eol=lf
 *.mat merge=unityyamlmerge eol=lf
