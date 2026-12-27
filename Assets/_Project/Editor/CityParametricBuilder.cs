@@ -157,11 +157,11 @@ namespace Cuidacoches.EditorTools
             // 8. Pintura horizontal en el 100% de las calles
             BuildRoadMarkings(grpMarkings, matYellow, matWhite, matCurbVip);
 
-            // 9. Semáforos en las 4 esquinas de la rotonda (Lamp_* está en +Z local, mirando hacia el tránsito que llega)
-            var lightNW = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NW", new Vector3(-13.5f, 0f, 13.5f), 0f, matPole);
-            var lightNE = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NE", new Vector3(13.5f, 0f, 13.5f), 90f, matPole);
-            var lightSW = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_SW", new Vector3(-13.5f, 0f, -13.5f), 270f, matPole);
-            var lightSE = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_SE", new Vector3(13.5f, 0f, -13.5f), 180f, matPole);
+            // 9. Semáforos en las 4 esquinas de la rotonda (Lamp_* está en +Z local, sobre cordón junto a cada senda peatonal)
+            var lightNW = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NW", new Vector3(-6.90f, 0.16f, 15.30f), 0f, matPole);
+            var lightNE = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_NE", new Vector3(15.30f, 0.16f, 6.90f), 90f, matPole);
+            var lightSW = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_SW", new Vector3(-15.30f, 0.16f, -6.90f), 270f, matPole);
+            var lightSE = CreateTrafficLightPole(grpLights, "TrafficLight_Roundabout_SE", new Vector3(6.90f, 0.16f, -15.30f), 180f, matPole);
 
             // 10. Cartelería vertical con texturas PNG legibles
             BuildVerticalSigns(grpSigns, zoneSpecs, matPole, matSignP, matSignNoPark, matSignOneWay, matSignWrongWay, matSignVip);
