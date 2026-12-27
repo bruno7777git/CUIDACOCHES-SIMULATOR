@@ -482,7 +482,7 @@ namespace Cuidacoches.Tests.EditMode.World
             ctrl.Configure(prefabs: null, maxTotal: 24);
             InvokeOnEnable(ctrl);
 
-            EventBus.Publish(new CityEventStartedEvent("event_match_day", "cuadra_3"));
+            EventBus.Publish(new CityEventStartedEvent("event_match_day", "zone_estadio_01"));
             Assert.AreEqual(14, ctrl.ActiveCrowdCount);
 
             for (int i = 0; i < ctrl.Entries.Count; i++)

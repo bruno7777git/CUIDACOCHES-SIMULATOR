@@ -163,5 +163,110 @@ namespace Cuidacoches.Tests.EditMode.World
                 Object.DestroyImmediate(cfg);
             }
         }
+
+        [Test]
+        public void StreetLamps_CullByDistanceFadeAndShutOffDuringDaytime()
+        {
+            var cfg = MakeConfig();
+            var systemGo = new GameObject("TimeOfDaySystem_LampTest");
+            var nearGo = new GameObject("Test_StreetLampLight_Near");
+            var fadeGo = new GameObject("Test_StreetLampLight_Fade");
+            var farGo = new GameObject("Test_StreetLampLight_Far");
+            try
+            {
+                var nearLight = nearGo.AddComponent<Light>();
+                nearLight.type = LightType.Point;
+                nearGo.transform.position = new Vector3(0f, 5f, 10f);
+                var nearProfile = nearGo.AddComponent<StreetLampProfile>();
+                nearProfile.Configure(12f, new Color(0.95f, 0.85f, 0.70f, 1f), 60f);
+
+                var fadeLight = fadeGo.AddComponent<Light>();
+                fadeLight.type = LightType.Point;
+                fadeGo.transform.position = new Vector3(0f, 5f, 52.5f); // mitad de la zona de fade [45..60]
+                var fadeProfile = fadeGo.AddComponent<StreetLampProfile>();
+                fadeProfile.Configure(10f, StreetLampProfile.DefaultSodiumColor, 60f);
+
+                var farLight = farGo.AddComponent<Light>();
+                farLight.type = LightType.Point;
+                farGo.transform.position = new Vector3(0f, 5f, 95f);
+                var farProfile = farGo.AddComponent<StreetLampProfile>();
+                farProfile.Configure(10f, StreetLampProfile.DefaultSodiumColor, 60f);
+
+                var system = systemGo.AddComponent<TimeOfDaySystem>();
+                system.Configure(cfg, null, null);
+
+                // Noche (21:30) con foco en (0, 5, 0)
+                system.Clock.SetTime(1, 21.5f);
+                system.ApplyCurrentAtmosphere(new Vector3(0f, 5f, 0f));
+
+                Assert.IsTrue(nearLight.enabled, "Farol cercano debe encenderse de noche.");
+                Assert.AreEqual(12f, nearLight.intensity, 0.05f, "Debe respetar maxIntensity del StreetLampProfile.");
+                Assert.AreEqual(0.95f, nearLight.color.r, 0.01f, "Debe aplicar lampColor del StreetLampProfile.");
+
+                Assert.IsTrue(fadeLight.enabled, "Farol en zona de transición debe seguir encendido.");
+                Assert.Greater(fadeLight.intensity, 0.5f, "Intensidad en fade debe ser positiva.");
+                Assert.Less(fadeLight.intensity, 9.5f, "Intensidad en fade debe estar atenuada respecto a maxIntensity.");
+
+                Assert.IsFalse(farLight.enabled, "Farol fuera de cullDistance debe apagarse.");
+                Assert.AreEqual(0f, farLight.intensity, 0.001f);
+
+                // Día (10:30) -> todos apagados independientemente de la distancia
+                system.Clock.SetTime(1, 10.5f);
+                system.ApplyCurrentAtmosphere(new Vector3(0f, 5f, 0f));
+
+                Assert.IsFalse(nearLight.enabled, "De día todos los faroles deben quedar apagados.");
+                Assert.IsFalse(fadeLight.enabled, "De día todos los faroles deben quedar apagados.");
+                Assert.IsFalse(farLight.enabled, "De día todos los faroles deben quedar apagados.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(farGo);
+                Object.DestroyImmediate(fadeGo);
+                Object.DestroyImmediate(nearGo);
+                Object.DestroyImmediate(systemGo);
+                Object.DestroyImmediate(cfg);
+            }
+        }
+
+        [Test]
+        public void StreetLamps_WithoutProfile_UseDefaultFallbackIntensityColorAndDistance()
+        {
+            var cfg = MakeConfig();
+            var systemGo = new GameObject("TimeOfDaySystem_FallbackTest");
+            var legacyNearGo = new GameObject("Legacy_StreetLampLight_Near");
+            var legacyFarGo = new GameObject("Legacy_StreetLampLight_Far");
+            try
+            {
+                Color customLegacyColor = new Color(1f, 0.68f, 0.30f, 1f);
+                var nearLight = legacyNearGo.AddComponent<Light>();
+                nearLight.type = LightType.Point;
+                nearLight.color = customLegacyColor;
+                legacyNearGo.transform.position = new Vector3(0f, 5f, 20f);
+
+                var farLight = legacyFarGo.AddComponent<Light>();
+                farLight.type = LightType.Point;
+                farLight.color = customLegacyColor;
+                legacyFarGo.transform.position = new Vector3(0f, 5f, 100f); // > 88m default
+
+                var system = systemGo.AddComponent<TimeOfDaySystem>();
+                system.Configure(cfg, null, null);
+
+                system.Clock.SetTime(1, 22.0f);
+                system.ApplyCurrentAtmosphere(new Vector3(0f, 5f, 0f));
+
+                Assert.IsTrue(nearLight.enabled, "Farol legacy sin StreetLampProfile dentro de 88m debe encenderse.");
+                Assert.AreEqual(StreetLampProfile.DefaultMaxIntensity, nearLight.intensity, 0.05f);
+                Assert.AreEqual(customLegacyColor.g, nearLight.color.g, 0.01f, "Sin StreetLampProfile debe conservar su color original.");
+
+                Assert.IsFalse(farLight.enabled, "Farol legacy fuera de 88m por defecto debe apagarse.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(legacyFarGo);
+                Object.DestroyImmediate(legacyNearGo);
+                Object.DestroyImmediate(systemGo);
+                Object.DestroyImmediate(cfg);
+            }
+        }
     }
 }

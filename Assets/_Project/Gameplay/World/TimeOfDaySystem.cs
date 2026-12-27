@@ -16,10 +16,17 @@ namespace Cuidacoches.Gameplay.World
         [SerializeField] private Color afternoonColor = new Color(1f, 0.82f, 0.62f);
         [SerializeField] private Color nightColor = new Color(0.28f, 0.34f, 0.55f);
 
+        public const float LampCullFadeDistance = 15f;
+        private const float LampFocusMoveThresholdSqr = 9f; // 3 metros
+
         public TimeOfDayClock Clock { get; private set; }
         private bool _subscribed;
         private Light[] _streetLampLights;
+        private StreetLampProfile[] _streetLampProfiles;
         private bool _streetLampsSearched;
+        private Transform _lampFocusTransform;
+        private Vector3 _lastLampFocusPos = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        private float _lastLampFactor = -1f;
         private Material _runtimeSkybox;
         private float _lastAppliedHour = -999f;
 
@@ -329,10 +336,17 @@ namespace Cuidacoches.Gameplay.World
             }
         }
 
-        public void ApplyCurrentAtmosphere()
+        public void ApplyCurrentAtmosphere(Vector3? focusPosition = null)
         {
             _lastAppliedHour = -999f;
-            ApplyLighting();
+            _streetLampsSearched = false;
+            ApplyLighting(focusPosition);
+        }
+
+        public void RefreshStreetLampCache()
+        {
+            _streetLampsSearched = false;
+            EnsureStreetLampCache();
         }
 
         private void EnsureStreetLampCache()
@@ -341,22 +355,129 @@ namespace Cuidacoches.Gameplay.World
             _streetLampsSearched = true;
             var allLights = FindObjectsByType<Light>(FindObjectsInactive.Include);
             var list = new System.Collections.Generic.List<Light>();
+            var profiles = new System.Collections.Generic.List<StreetLampProfile>();
             for (int i = 0; i < allLights.Length; i++)
             {
                 if (allLights[i] != null && allLights[i].type == LightType.Point &&
                     allLights[i].name.IndexOf("StreetLampLight", System.StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     list.Add(allLights[i]);
+                    profiles.Add(allLights[i].GetComponent<StreetLampProfile>());
                 }
             }
             _streetLampLights = list.ToArray();
+            _streetLampProfiles = profiles.ToArray();
         }
 
-        private void ApplyLighting()
+        private Vector3? ResolveLampFocusPosition(Vector3? explicitFocus)
         {
-            if (sunLight == null || Clock == null) return;
+            if (explicitFocus.HasValue) return explicitFocus.Value;
+            if (!Application.isPlaying) return null;
+
+            if (_lampFocusTransform == null)
+            {
+                var cam = Camera.main;
+                if (cam != null)
+                {
+                    _lampFocusTransform = cam.transform;
+                }
+                else
+                {
+                    var player = GameObject.FindWithTag("Player");
+                    if (player != null) _lampFocusTransform = player.transform;
+                }
+            }
+            return _lampFocusTransform != null ? (Vector3?)_lampFocusTransform.position : null;
+        }
+
+        private void UpdateStreetLamps(float lampFactor, Vector3? explicitFocus, bool forceUpdate)
+        {
+            EnsureStreetLampCache();
+            if (_streetLampLights == null || _streetLampLights.Length == 0) return;
+
+            bool lampsOn = lampFactor > 0.02f;
+            Vector3? focusPos = lampsOn ? ResolveLampFocusPosition(explicitFocus) : null;
+
+            if (!forceUpdate && Application.isPlaying)
+            {
+                bool factorChanged = Mathf.Abs(lampFactor - _lastLampFactor) >= 0.005f;
+                bool focusMoved = focusPos.HasValue && (focusPos.Value - _lastLampFocusPos).sqrMagnitude >= LampFocusMoveThresholdSqr;
+                if (!factorChanged && !focusMoved) return;
+            }
+
+            _lastLampFactor = lampFactor;
+            if (focusPos.HasValue) _lastLampFocusPos = focusPos.Value;
+
+            for (int i = 0; i < _streetLampLights.Length; i++)
+            {
+                var l = _streetLampLights[i];
+                if (l == null) continue;
+
+                var profile = (_streetLampProfiles != null && i < _streetLampProfiles.Length) ? _streetLampProfiles[i] : null;
+                float maxIntensity = profile != null ? profile.MaxIntensity : StreetLampProfile.DefaultMaxIntensity;
+                float cullDist = profile != null ? profile.CullDistance : StreetLampProfile.DefaultCullDistance;
+
+                if (profile != null)
+                {
+                    l.color = profile.LampColor;
+                }
+
+                if (!lampsOn)
+                {
+                    l.enabled = false;
+                    l.intensity = 0f;
+                    continue;
+                }
+
+                float distAttenuation = 1f;
+                if (focusPos.HasValue)
+                {
+                    float dist = Vector3.Distance(l.transform.position, focusPos.Value);
+                    if (dist >= cullDist)
+                    {
+                        l.enabled = false;
+                        l.intensity = 0f;
+                        continue;
+                    }
+
+                    float fadeStart = Mathf.Max(0f, cullDist - LampCullFadeDistance);
+                    if (dist > fadeStart && cullDist > fadeStart)
+                    {
+                        float t = Mathf.InverseLerp(cullDist, fadeStart, dist);
+                        distAttenuation = Mathf.SmoothStep(0f, 1f, t);
+                    }
+                }
+
+                float finalIntensity = Mathf.Lerp(0f, maxIntensity, lampFactor) * distAttenuation;
+                bool shouldEnable = finalIntensity > 0.01f;
+                l.enabled = shouldEnable;
+                l.intensity = shouldEnable ? finalIntensity : 0f;
+            }
+        }
+
+        private void ApplyLighting(Vector3? focusPosition = null)
+        {
+            if (sunLight == null || Clock == null)
+            {
+                if (Clock != null)
+                {
+                    EvaluateAtmosphere(Clock.CurrentHour, out _, out _, out _, out _, out _, out _, out _, out _, out float fallbackLampFactor);
+                    UpdateStreetLamps(fallbackLampFactor, focusPosition, forceUpdate: focusPosition.HasValue);
+                }
+                return;
+            }
+
             float hour = Clock.CurrentHour;
-            if (Mathf.Abs(hour - _lastAppliedHour) < 0.002f && Application.isPlaying) return;
+            bool hourUnchanged = Mathf.Abs(hour - _lastAppliedHour) < 0.002f && Application.isPlaying && !focusPosition.HasValue;
+            if (hourUnchanged)
+            {
+                // Incluso si la hora casi no cambió en este frame, actualizar culling de faroles si el jugador/cámara se movió > 3m de noche
+                if (_lastLampFactor > 0.02f)
+                {
+                    UpdateStreetLamps(_lastLampFactor, null, forceUpdate: false);
+                }
+                return;
+            }
             _lastAppliedHour = hour;
 
             EvaluateLighting(hour, out Color sCol, out float sInt, out float pitch, out Color amb);
@@ -409,19 +530,8 @@ namespace Cuidacoches.Gameplay.World
                 if (skyMat.HasProperty(AtmosphereThicknessId)) skyMat.SetFloat(AtmosphereThicknessId, atmThick);
             }
 
-            // Faroles cálidos de sodio en Cuadra 1 (apagados de día para 0 costo GPU)
-            EnsureStreetLampCache();
-            if (_streetLampLights != null)
-            {
-                bool lampsOn = lampFactor > 0.02f;
-                for (int i = 0; i < _streetLampLights.Length; i++)
-                {
-                    var l = _streetLampLights[i];
-                    if (l == null) continue;
-                    l.enabled = lampsOn;
-                    if (lampsOn) l.intensity = Mathf.Lerp(0f, 9.5f, lampFactor);
-                }
-            }
+            // Faroles nocturnos con perfil por barrio y culling por distancia (0 costo GPU de día)
+            UpdateStreetLamps(lampFactor, focusPosition, forceUpdate: true);
         }
     }
 }
