@@ -1,0 +1,23 @@
+=== CUADRA_2 POLISH AUDIT (01_AFTER) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  Light 'Cuadra2_StreetLampLight_0' pos=(-61.42, 4.95, 14.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
+  Light 'Cuadra2_StreetLampLight_2' pos=(-61.42, 4.95, 38.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
+  Light 'Cuadra2_StreetLampLight_3' pos=(-71.58, 4.95, 26.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
+  Light 'Cuadra2_StreetLampLight_1' pos=(-61.42, 4.95, 26.00) range=15,5 shadows=None profile(max=9,5,cull=88m)
+  BlockPointLights=4
+[StreetLampCulling] TotalSceneLamps=12 | ActiveDay(10:30)=0 | ActiveNight(21:30 at cuadra_2)=12
+[cuadra_2 Renderers & Groundedness]
+  OFFSET 'Tree_UrbW_1' pos=(-60.80, 0.26, 29.20) boundsMinY=0,260 expectedY=0,160 delta=+0,100
+  Renderers=280, Static=269 (96,1%), GroundingWarnings=1
+[TextMeshes in Block]
+  TextMesh 'Sign_C2_Verduleria_Facade_Text' text='VERDULERIA' pos=(-58.49, 3.68, 21.50) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_C2_Rotiseria_Facade_Text' text='ROTISERIA' pos=(-58.54, 3.68, 37.50) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Almacen_Facade_Text' text='ALMACEN' pos=(-41.83, 3.82, 12.20) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_C2_Peluqueria_Facade_Text' text='PELUQUERIA' pos=(-74.52, 3.68, 37.50) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Kiosco_Facade_Text' text='KIOSCO 24HS' pos=(-42.01, 3.68, 29.55) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_C2_Lavadero_Facade_Text' text='LAVADERO' pos=(-74.47, 3.68, 13.50) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_CafeteriaUrbana' text='CAFETERIA' pos=(-41.92, 3.68, 21.40) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Contacto' text='CONTACTO' pos=(-41.92, 3.55, 37.70) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Feria' text='FERIA' pos=(-84.00, 3.80, 25.50) shader=Cuidacoches/WorldTextDepthTested

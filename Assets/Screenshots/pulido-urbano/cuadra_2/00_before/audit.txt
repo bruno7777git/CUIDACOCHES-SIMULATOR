@@ -1,0 +1,15 @@
+=== CUADRA_2 POLISH AUDIT (00_BEFORE) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=Linear Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  BlockPointLights=0
+[StreetLampCulling] TotalSceneLamps=4 | ActiveDay(10:30)=0 | ActiveNight(21:30 at cuadra_2)=4
+[cuadra_2 Renderers & Groundedness]
+  OFFSET 'Tree_UrbW_1' pos=(-60.80, 0.26, 29.20) boundsMinY=0,260 expectedY=0,160 delta=+0,100
+  Renderers=64, Static=53 (82,8%), GroundingWarnings=1
+[TextMeshes in Block]
+  TextMesh 'Sign_Almacen_Facade_Text' text='ALMACEN' pos=(-41.83, 3.82, 12.20) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Kiosco_Facade_Text' text='KIOSCO 24HS' pos=(-42.01, 3.68, 29.55) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_CafeteriaUrbana' text='CAFETERIA' pos=(-41.92, 3.68, 21.40) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Contacto' text='CONTACTO' pos=(-41.92, 3.55, 37.70) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Feria' text='FERIA' pos=(-84.00, 3.80, 25.50) shader=Cuidacoches/WorldTextDepthTested

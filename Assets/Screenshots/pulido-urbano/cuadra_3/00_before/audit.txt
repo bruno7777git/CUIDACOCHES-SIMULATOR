@@ -1,0 +1,11 @@
+=== CUADRA_3 POLISH AUDIT (00_BEFORE) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  BlockPointLights=0
+[StreetLampCulling] TotalSceneLamps=4 | ActiveDay(10:30)=0 | ActiveNight(21:30 at cuadra_3)=4
+[cuadra_3 Renderers & Groundedness]
+  OFFSET 'Tree_UrbE_4' pos=(-39.70, 0.26, 77.20) boundsMinY=0,260 expectedY=0,160 delta=+0,100
+  Renderers=61, Static=47 (77,0%), GroundingWarnings=1
+[TextMeshes in Block]
+  TextMesh 'Sign_Comisaria' text='COMISARIA' pos=(-7.60, 4.50, 66.00) shader=GUI/Text Shader
