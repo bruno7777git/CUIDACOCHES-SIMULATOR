@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Cuidacoches.Gameplay.Parking;
 
 namespace Cuidacoches.Gameplay.Vehicles
 {
@@ -24,10 +25,15 @@ namespace Cuidacoches.Gameplay.Vehicles
         private float _currentSpeed;
         private Transform _playerTransform;
         private IReadOnlyList<RoadTrafficAgent> _peerAgents;
+        private WindshieldZone _windshieldZone;
+        private bool _isStoppedAtTrafficLight;
+        private Vector3 _lastTrafficLightStopPos;
+        private bool _hasStoppedAtTrafficLightBefore;
 
         public RoadWaypointNode CurrentNode => _currentNode;
         public RoadWaypointNode TargetNode => _targetNode;
         public float CurrentSpeed => _currentSpeed;
+        public bool IsStoppedAtTrafficLight => _isStoppedAtTrafficLight;
 
         public void Initialize(RoadWaypointNode startNode, float initialSpeed = 4.5f, IReadOnlyList<RoadTrafficAgent> peerAgents = null)
         {
@@ -35,6 +41,14 @@ namespace Cuidacoches.Gameplay.Vehicles
             _targetNode = startNode != null ? startNode.PickNextNode() : null;
             _currentSpeed = Mathf.Max(0f, initialSpeed);
             _peerAgents = peerAgents;
+            _isStoppedAtTrafficLight = false;
+            _hasStoppedAtTrafficLightBefore = false;
+
+            _windshieldZone = GetComponentInChildren<WindshieldZone>(true);
+            if (_windshieldZone != null)
+            {
+                _windshieldZone.Configure(gameObject.name, isAtTrafficLight: false, tipAmount: 18, dirtRenderer: _windshieldZone.GetComponent<Renderer>());
+            }
 
             if (_currentNode != null)
             {
@@ -84,17 +98,20 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
 
             // Frenado progresivo ante línea de detención en rojo/amarillo
-            if (_targetNode.IsStopLine && !_targetNode.CanProceed() && distToTarget < 12f)
+            bool stoppingForRedLight = _targetNode.IsStopLine && !_targetNode.CanProceed() && distToTarget < 12f;
+            if (stoppingForRedLight)
             {
                 if (distToTarget < 3.2f) desiredSpeed = 0f;
                 else desiredSpeed = Mathf.Min(desiredSpeed, (distToTarget - 2.8f) * 0.85f);
             }
 
             // Colas ordenadas detrás de otro vehículo en el mismo carril
-            if (HasBlockingVehicleAhead(out float blockerDist))
+            bool queuedBehindRedLight = false;
+            if (HasBlockingVehicleAhead(out float blockerDist, out bool blockerStoppedAtLight))
             {
                 if (blockerDist <= safeFollowDistance * 0.72f) desiredSpeed = 0f;
                 else desiredSpeed = Mathf.Min(desiredSpeed, (blockerDist - safeFollowDistance * 0.65f) * 1.1f);
+                queuedBehindRedLight = blockerStoppedAtLight && blockerDist <= safeFollowDistance * 0.90f;
             }
 
             // Ceder paso al jugador si cruza delante
@@ -105,6 +122,8 @@ namespace Cuidacoches.Gameplay.Vehicles
 
             float rate = desiredSpeed < _currentSpeed ? brakeDeceleration : acceleration;
             _currentSpeed = Mathf.MoveTowards(_currentSpeed, Mathf.Max(0f, desiredSpeed), rate * deltaTime);
+
+            UpdateWindshieldTrafficLightState((stoppingForRedLight || queuedBehindRedLight) && _currentSpeed < 0.35f);
 
             // Giro suave hacia el nodo objetivo
             if (distToTarget > 0.15f)
@@ -133,11 +152,44 @@ namespace Cuidacoches.Gameplay.Vehicles
                 if (_targetNode.IsStopLine && !_targetNode.CanProceed())
                 {
                     _currentSpeed = 0f;
+                    UpdateWindshieldTrafficLightState(true);
                     return;
                 }
 
                 _currentNode = _targetNode;
                 _targetNode = _currentNode.PickNextNode();
+            }
+        }
+
+        private void UpdateWindshieldTrafficLightState(bool stoppedAtLight)
+        {
+            bool wasStopped = _isStoppedAtTrafficLight;
+            _isStoppedAtTrafficLight = stoppedAtLight;
+
+            if (_windshieldZone == null)
+            {
+                _windshieldZone = GetComponentInChildren<WindshieldZone>(true);
+            }
+            if (_windshieldZone == null) return;
+
+            if (stoppedAtLight && !wasStopped)
+            {
+                // Si el auto ya fue limpiado en otro semáforo lejano (>= 25m), volver a ensuciarlo para el nuevo cruce
+                if (_windshieldZone.IsCleaned && _hasStoppedAtTrafficLightBefore &&
+                    (transform.position - _lastTrafficLightStopPos).sqrMagnitude >= 625f)
+                {
+                    _windshieldZone.Configure(gameObject.name, isAtTrafficLight: true, tipAmount: 18, dirtRenderer: _windshieldZone.GetComponent<Renderer>());
+                }
+                else
+                {
+                    _windshieldZone.SetAtTrafficLight(true);
+                }
+                _lastTrafficLightStopPos = transform.position;
+                _hasStoppedAtTrafficLightBefore = true;
+            }
+            else if (!stoppedAtLight && wasStopped)
+            {
+                _windshieldZone.SetAtTrafficLight(false);
             }
         }
 
@@ -174,9 +226,10 @@ namespace Cuidacoches.Gameplay.Vehicles
             return _cachedParkCars;
         }
 
-        private bool HasBlockingVehicleAhead(out float nearestDist)
+        private bool HasBlockingVehicleAhead(out float nearestDist, out bool nearestStoppedAtLight)
         {
             nearestDist = float.MaxValue;
+            nearestStoppedAtLight = false;
             Vector3 myPos = transform.position;
             Vector3 myFwd = transform.forward;
             myFwd.y = 0f;
@@ -190,7 +243,12 @@ namespace Cuidacoches.Gameplay.Vehicles
                 {
                     var other = _peerAgents[i];
                     if (other == null || other == this) continue;
+                    float prevDist = nearestDist;
                     EvaluateBlockerCandidate(other.transform.position, myPos, myFwd, myRight, ref nearestDist);
+                    if (nearestDist < prevDist)
+                    {
+                        nearestStoppedAtLight = other.IsStoppedAtTrafficLight;
+                    }
                 }
             }
 
@@ -201,7 +259,12 @@ namespace Cuidacoches.Gameplay.Vehicles
                 {
                     var car = parkCars[i];
                     if (car == null || !IsManeuveringState(car.State)) continue;
+                    float prevDist = nearestDist;
                     EvaluateBlockerCandidate(car.transform.position, myPos, myFwd, myRight, ref nearestDist);
+                    if (nearestDist < prevDist)
+                    {
+                        nearestStoppedAtLight = false;
+                    }
                 }
             }
 
