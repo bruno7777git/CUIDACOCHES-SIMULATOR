@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Gambling;
+using Cuidacoches.UI;
 
 namespace Cuidacoches.Tests.EditMode.Hito12
 {
@@ -158,6 +160,45 @@ namespace Cuidacoches.Tests.EditMode.Hito12
             Assert.AreEqual(2, stands.DealerHand.Count);
             Assert.AreEqual(BlackjackOutcome.PlayerWin, standResult.Outcome);
             Assert.AreEqual(200, standResult.Payout);
+        }
+
+        [Test]
+        public void BlackjackPanelUI_AutoClearsTableAfterThreeSeconds_OnWinOrLoss()
+        {
+            var canvasGo = new GameObject("BJ_TestCanvas");
+            try
+            {
+                var panel = canvasGo.AddComponent<BlackjackPanelUI>();
+                var engine = new BlackjackEngine();
+                engine.LoadDeckForTesting(new[]
+                {
+                    C(PlayingCardRank.Ten), C(PlayingCardRank.Ten),
+                    C(PlayingCardRank.Nine), C(PlayingCardRank.Seven)
+                });
+                var wallet = new WalletSystem(200);
+                panel.Configure(engine, wallet);
+                panel.Open();
+
+                Assert.IsTrue(panel.StartBet(25));
+                Assert.IsTrue(panel.Stand());
+                Assert.IsFalse(engine.IsRoundActive);
+                Assert.Greater(panel.PlayerCardCount, 0);
+                Assert.Greater(panel.DealerCardCount, 0);
+
+                // Antes de los 3 segundos las cartas siguen visibles para leer el resultado
+                panel.TickAutoClear(2.5f);
+                Assert.Greater(panel.PlayerCardCount, 0);
+                Assert.Greater(panel.DealerCardCount, 0);
+
+                // Al cumplirse los 3 segundos la mesa se limpia automáticamente
+                panel.TickAutoClear(0.6f);
+                Assert.AreEqual(0, panel.PlayerCardCount);
+                Assert.AreEqual(0, panel.DealerCardCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvasGo);
+            }
         }
     }
 }

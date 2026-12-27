@@ -26,6 +26,15 @@ namespace Cuidacoches.EditorTools
             Debug.Log($"[BarrioUrbanoPolishApplier] {summary}");
         }
 
+        [MenuItem("Cuidacoches/Fixes Rapidos/Aplicar Fixes (Comisaria + Plaza Neon)")]
+        public static void ApplyQuickSceneFixesFromMenu()
+        {
+            int cleaned = DisableFloatingPlazaArtifacts();
+            string summary = ApplyToOpenScene();
+            CityPolishToolkit.ApplyMorningAtmosphereAndSave();
+            Debug.Log($"[BarrioUrbanoPolishApplier] QuickFixes OK | plazaCleaned={cleaned} | {summary}");
+        }
+
         public static string ApplyToOpenScene()
         {
             var scene = SceneManager.GetActiveScene();
@@ -50,13 +59,14 @@ namespace Cuidacoches.EditorTools
 
             string s2 = ApplyCuadra2(c2Root, shared, mats);
             string s3 = ApplyCuadra3(c3Root, shared, mats);
+            int plazaCleaned = DisableFloatingPlazaArtifacts();
 
             int staticMarked = CityPolishToolkit.MarkBranchStatic(root);
             // Marcar también los edificios y dressing de cuadra_2 y cuadra_3 ya existentes como estáticos si faltara alguno
             staticMarked += MarkExistingBlockEnvironmentStatic();
 
             AssetDatabase.SaveAssets();
-            return $"{s2} || {s3} || staticMarked={staticMarked}";
+            return $"{s2} || {s3} || plazaCleaned={plazaCleaned} || staticMarked={staticMarked}";
         }
 
         // =====================================================================
@@ -396,11 +406,11 @@ namespace Cuidacoches.EditorTools
             CityPolishToolkit.PlaceGroundedBox(intRoot, "C3_Libreria_Box0", new Vector3(-41.72f, CityPolishToolkit.SidewalkTopY, 74.15f), new Vector3(0.42f, 0.36f, 0.44f), 8f, s.Cardboard);
             CityPolishToolkit.PlaceGroundedBox(intRoot, "C3_Libreria_Box1", new Vector3(-41.74f, CityPolishToolkit.SidewalkTopY + 0.36f, 74.18f), new Vector3(0.34f, 0.26f, 0.36f), -12f, s.Cardboard);
 
-            // Arreglar Sign_Comisaria (tenía GUI/Text Shader atravesando el edificio y flotaba en x=-7.6 sobre la vereda -> montar sobre fachada Este x=-9.72)
+            // Arreglar Sign_Comisaria (montar al ras del parapeto azul superior Este de Bld3D_U_NE_Comisaria, sin flotar sobre vereda ni tapar ventanas)
             var signComGo = GameObject.Find("Sign_Comisaria");
             if (signComGo != null)
             {
-                signComGo.transform.position = new Vector3(-9.72f, 4.55f, 66.00f);
+                signComGo.transform.position = new Vector3(-9.65f, 7.00f, 66.00f);
                 signComGo.transform.rotation = Quaternion.Euler(0f, 270f, 0f);
                 EditorUtility.SetDirty(signComGo);
             }
@@ -561,6 +571,53 @@ namespace Cuidacoches.EditorTools
                 count++;
             }
             return count;
+        }
+
+        // =====================================================================
+        // LIMPIEZA DE CARTELES NEÓN FLOTANTES HEREDADOS EN PLAZA R_SW
+        // =====================================================================
+        public static int DisableFloatingPlazaArtifacts()
+        {
+            int disabled = 0;
+            var allT = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude);
+            for (int i = 0; i < allT.Length; i++)
+            {
+                var t = allT[i];
+                if (t == null || !t.gameObject.activeInHierarchy) continue;
+                string n = t.name;
+
+                // Carteles neón legacy de Hito 6 que flotaban sobre la plaza de Ricos (R_SW)
+                if (n.IndexOf("Boliche_Neon_Sign", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("Boliche_Neon_Body", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    t.gameObject.SetActive(false);
+                    EditorUtility.SetDirty(t.gameObject);
+                    disabled++;
+                    continue;
+                }
+
+                // Red de seguridad: cualquier objeto suelto con material NeonPink/NeonCyan flotando sobre la plaza R_SW (x=8..28, z=10..42, y>3.2)
+                var p = t.position;
+                if (p.x >= 8f && p.x <= 28f && p.z >= 10f && p.z <= 42f && p.y >= 3.2f)
+                {
+                    if (n.StartsWith("Bld_R_SW_") || n.StartsWith("Bld3D_")) continue;
+                    var mr = t.GetComponent<MeshRenderer>();
+                    if (mr != null && mr.sharedMaterial != null)
+                    {
+                        string mn = mr.sharedMaterial.name;
+                        if (mn.IndexOf("Neon", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            mn.IndexOf("Pink", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            mn.IndexOf("Cyan", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            mn.IndexOf("Magenta", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            t.gameObject.SetActive(false);
+                            EditorUtility.SetDirty(t.gameObject);
+                            disabled++;
+                        }
+                    }
+                }
+            }
+            return disabled;
         }
 
         // =====================================================================

@@ -21,6 +21,7 @@ namespace Cuidacoches.UI
         private const float FlyDuration = 0.30f;
         private const float FlipDuration = 0.28f;
         private const float DealStagger = 0.07f;
+        public const float AutoClearDelaySeconds = 3.0f;
 
         private static readonly int[] BetAmounts = { 10, 25, 50, 100, 250 };
         private static readonly Color[] BetChipColors =
@@ -53,6 +54,7 @@ namespace Cuidacoches.UI
         private int _selectedBet = 25;
         private int _lastDisplayedPot;
         private float _uiClock;
+        private float _autoClearTimer = -1f;
         private Font _activeFont;
 
         // UI refs
@@ -180,6 +182,7 @@ namespace Cuidacoches.UI
             ResolveDependencies();
             if (_engine == null) _engine = new BlackjackEngine();
             _isOpen = true;
+            _autoClearTimer = -1f;
             if (_fps != null)
             {
                 _savedMovementLocked = _fps.IsMovementLocked;
@@ -197,6 +200,7 @@ namespace Cuidacoches.UI
             if (!_isOpen) return;
             if (_engine != null && _engine.IsRoundActive) _engine.CancelOrAbandonRound();
             _isOpen = false;
+            _autoClearTimer = -1f;
             ClearCardList(_dealerCardViews);
             ClearCardList(_playerCardViews);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
@@ -229,7 +233,9 @@ namespace Cuidacoches.UI
             }
             _selectedBet = bet;
             _lastDisplayedPot = bet;
+            _autoClearTimer = -1f;
             RefreshUi(true);
+            NotifyRoundIfResolved();
             return true;
         }
 
@@ -275,9 +281,50 @@ namespace Cuidacoches.UI
 
         private void NotifyRoundIfResolved()
         {
-            if (_raid != null && _engine != null && !_engine.IsRoundActive)
+            if (_engine != null && !_engine.IsRoundActive)
             {
-                _raid.NotifyRoundPlayed();
+                _autoClearTimer = AutoClearDelaySeconds;
+                if (_raid != null)
+                {
+                    _raid.NotifyRoundPlayed();
+                }
+            }
+        }
+
+        public void TickAutoClear(float deltaTime)
+        {
+            if (_autoClearTimer <= 0f || _engine == null || _engine.IsRoundActive) return;
+            _autoClearTimer -= Mathf.Max(0f, deltaTime);
+            if (_autoClearTimer <= 0f)
+            {
+                _autoClearTimer = -1f;
+                ClearTable();
+            }
+        }
+
+        public void ClearTable()
+        {
+            _autoClearTimer = -1f;
+            _lastDisplayedPot = 0;
+            ClearCardList(_dealerCardViews);
+            ClearCardList(_playerCardViews);
+
+            if (_dealerScoreText != null)
+            {
+                _dealerScoreText.text = "-";
+                if (_dealerScoreOutline != null) _dealerScoreOutline.effectColor = new Color(0.85f, 0.72f, 0.35f, 0.45f);
+            }
+            if (_playerScoreText != null)
+            {
+                _playerScoreText.text = "-";
+                if (_playerScoreOutline != null) _playerScoreOutline.effectColor = new Color(0.85f, 0.72f, 0.35f, 0.45f);
+            }
+            if (_potChipImage != null) _potChipImage.gameObject.SetActive(false);
+            if (_potText != null) _potText.text = string.Empty;
+            if (_resultText != null)
+            {
+                _resultText.text = "Elegi una ficha para apostar";
+                _resultText.color = new Color(0.95f, 0.86f, 0.58f, 1f);
             }
         }
 
@@ -296,6 +343,7 @@ namespace Cuidacoches.UI
             _uiClock += dt;
             AnimateCardList(_dealerCardViews, dt);
             AnimateCardList(_playerCardViews, dt);
+            TickAutoClear(dt);
 
             // Subtle golden shimmer on player badge when holding 21
             if (_playerScoreOutline != null && _engine != null && _engine.PlayerScore == 21 && _engine.PlayerHand.Count >= 2)
