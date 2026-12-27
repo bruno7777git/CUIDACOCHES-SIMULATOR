@@ -91,7 +91,7 @@ MonoBehaviour:
   visionRange: 14
   visionAngle: 110
   hearingRadius: 7.5
-  eyeHeight: 1.55
+  eyeHeight: 0.65
   occlusionMask:
     serializedVersion: 2
     m_Bits: 4294967295

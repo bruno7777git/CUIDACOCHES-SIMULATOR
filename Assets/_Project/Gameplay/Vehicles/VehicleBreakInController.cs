@@ -53,6 +53,9 @@ namespace Cuidacoches.Gameplay.Vehicles
         private bool _movementCaptured;
         private int _interiorEnteredFrame = -1;
         private bool _prisonEventSubscribed;
+        private Cuidacoches.Gameplay.Parking.WindshieldCleaner _cleaner;
+        private Cuidacoches.Gameplay.Parking.ExternalFirstPersonParkController _extPark;
+        private Cuidacoches.Gameplay.Parking.ParkingGuideController _guide;
 
         public bool IsInInterior => _phase == BreakInPhase.Interior;
         public bool IsLockpicking => _phase == BreakInPhase.Lockpicking;
@@ -355,6 +358,30 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void TickAimForBreakIn()
         {
+            if (firstPersonController != null && firstPersonController.IsMovementLocked)
+            {
+                ClearPrompt();
+                return;
+            }
+            if (_cleaner == null) _cleaner = FindAnyObjectByType<Cuidacoches.Gameplay.Parking.WindshieldCleaner>();
+            if (_cleaner != null && _cleaner.IsCleaning)
+            {
+                ClearPrompt();
+                return;
+            }
+            if (_extPark == null) _extPark = FindAnyObjectByType<Cuidacoches.Gameplay.Parking.ExternalFirstPersonParkController>();
+            if (_extPark != null && _extPark.IsActive)
+            {
+                ClearPrompt();
+                return;
+            }
+            if (_guide == null) _guide = FindAnyObjectByType<Cuidacoches.Gameplay.Parking.ParkingGuideController>();
+            if (_guide != null && _guide.IsBusy)
+            {
+                ClearPrompt();
+                return;
+            }
+
             var equipment = ResolveEquipment();
             if (playerCamera == null || equipment == null || !equipment.IsLockpickActive)
             {

@@ -32,10 +32,14 @@ namespace Cuidacoches.Gameplay.Crime
         {
             int notified = 0;
             int visualWitnesses = 0;
-            for (int i = 0; i < _witnesses.Count; i++)
+            for (int i = _witnesses.Count - 1; i >= 0; i--)
             {
                 var w = _witnesses[i];
-                if (w == null) continue;
+                if (IsDeadWitness(w))
+                {
+                    _witnesses.RemoveAt(i);
+                    continue;
+                }
                 bool sees = w.CanSeeEvent(evt.Position, evt.VisibilityRadius);
                 if (w.CanPerceiveEvent(evt.Position, evt.VisibilityRadius))
                 {
@@ -50,22 +54,38 @@ namespace Cuidacoches.Gameplay.Crime
 
         public bool AnyWitnessCanPerceive(Vector3 position, float radius)
         {
-            for (int i = 0; i < _witnesses.Count; i++)
+            for (int i = _witnesses.Count - 1; i >= 0; i--)
             {
                 var w = _witnesses[i];
-                if (w != null && w.CanPerceiveEvent(position, radius)) return true;
+                if (IsDeadWitness(w))
+                {
+                    _witnesses.RemoveAt(i);
+                    continue;
+                }
+                if (w.CanPerceiveEvent(position, radius)) return true;
             }
             return false;
         }
 
         public bool AnyWitnessCanSee(Vector3 position, float radius)
         {
-            for (int i = 0; i < _witnesses.Count; i++)
+            for (int i = _witnesses.Count - 1; i >= 0; i--)
             {
                 var w = _witnesses[i];
-                if (w != null && w.CanSeeEvent(position, radius)) return true;
+                if (IsDeadWitness(w))
+                {
+                    _witnesses.RemoveAt(i);
+                    continue;
+                }
+                if (w.CanSeeEvent(position, radius)) return true;
             }
             return false;
+        }
+
+        private static bool IsDeadWitness(IPerceptionWitness witness)
+        {
+            if (witness == null) return true;
+            return witness is UnityEngine.Object unityObj && unityObj == null;
         }
 
         public void RecoveryClear()

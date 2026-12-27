@@ -31,20 +31,38 @@ namespace Cuidacoches.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            foreach (var kv in RoundedCache) DestroySprite(kv.Value);
             RoundedCache.Clear();
+            foreach (var kv in ItemIconCache) DestroySprite(kv.Value);
             ItemIconCache.Clear();
-            _circleSprite = null;
-            _wallpaperSprite = null;
-            _screenCrackSprite = null;
-            _ductTapeSprite = null;
-            _wetCardboardSprite = null;
-            _chalkboardSprite = null;
-            _wornFeltSprite = null;
-            _slotFrameSprite = null;
-            _barFrameSprite = null;
-            _barFillSprite = null;
-            _heartIcon = null;
-            _boltIcon = null;
+            DestroySprite(_circleSprite); _circleSprite = null;
+            DestroySprite(_wallpaperSprite); _wallpaperSprite = null;
+            DestroySprite(_screenCrackSprite); _screenCrackSprite = null;
+            DestroySprite(_ductTapeSprite); _ductTapeSprite = null;
+            DestroySprite(_wetCardboardSprite); _wetCardboardSprite = null;
+            DestroySprite(_chalkboardSprite); _chalkboardSprite = null;
+            DestroySprite(_wornFeltSprite); _wornFeltSprite = null;
+            DestroySprite(_slotFrameSprite); _slotFrameSprite = null;
+            DestroySprite(_barFrameSprite); _barFrameSprite = null;
+            DestroySprite(_barFillSprite); _barFillSprite = null;
+            DestroySprite(_heartIcon); _heartIcon = null;
+            DestroySprite(_boltIcon); _boltIcon = null;
+        }
+
+        private static void DestroySprite(Sprite s)
+        {
+            if (s == null) return;
+            var tex = s.texture;
+            if (Application.isPlaying)
+            {
+                Object.Destroy(s);
+                if (tex != null) Object.Destroy(tex);
+            }
+            else
+            {
+                Object.DestroyImmediate(s);
+                if (tex != null) Object.DestroyImmediate(tex);
+            }
         }
 
         public static Sprite GetRoundedRect(int radiusPx)

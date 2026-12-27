@@ -202,6 +202,10 @@ namespace Cuidacoches.UI
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
+                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                {
+                    _fps.SuppressPauseForCurrentFrame();
+                }
                 _fps.SetPauseSuppressed(_savedPauseSuppressed);
                 _fps.SetMovementLocked(_savedMovementLocked);
             }

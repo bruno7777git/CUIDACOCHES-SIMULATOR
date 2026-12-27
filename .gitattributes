@@ -1,0 +1,14 @@
+# Unity YAML merge & line endings
+*.cs diff=csharp text
+*.unity merge=unityyamlmerge eol=lf
+*.prefab merge=unityyamlmerge eol=lf
+*.asset merge=unityyamlmerge eol=lf
+*.mat merge=unityyamlmerge eol=lf
+*.meta -text
+*.controller merge=unityyamlmerge eol=lf
+*.anim merge=unityyamlmerge eol=lf
+*.shader text
+*.hlsl text
+*.asmdef text
+*.json text
+*.md text

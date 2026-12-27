@@ -106,7 +106,29 @@ namespace Cuidacoches.Gameplay.Parking
             ResolveReferences();
         }
 
+        private void OnEnable()
+        {
+            EventBus.Subscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+        }
+
         private void OnDisable()
+        {
+            EventBus.Unsubscribe<PrisonEnteredEvent>(HandlePrisonEntered);
+            if (IsActive)
+            {
+                CancelPark(deferPauseRestore: false);
+            }
+            else if (_session != null)
+            {
+                RestorePlayerState(deferPauseRestore: false);
+            }
+            if (_restorePauseNextFrame)
+            {
+                FlushPendingPauseRestore();
+            }
+        }
+
+        private void HandlePrisonEntered(PrisonEnteredEvent evt)
         {
             if (IsActive)
             {

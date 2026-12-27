@@ -9,6 +9,7 @@ using Cuidacoches.Gameplay.Camp;
 using Cuidacoches.Gameplay.Combat;
 using Cuidacoches.Gameplay.Crime;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Jobs;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Progression;
 using Cuidacoches.Gameplay.Save;
@@ -39,6 +40,9 @@ namespace Cuidacoches.Gameplay.Core
         public LocaleService LocaleService { get; private set; }
         public TentStash TentStash { get; private set; }
         public SaveManager SaveManager { get; private set; }
+        public StreetJobsRuntime StreetJobsRuntime { get; private set; }
+        public PoliceBribeRuntime PoliceBribeRuntime { get; private set; }
+        public DoubleParkClampRuntime DoubleParkClampRuntime { get; private set; }
         public StartingTraitId StartingTrait => startingTrait;
         public int TimesArrested => _timesArrested;
         public int CarsSavedCount => _carsSavedCount;
@@ -136,6 +140,11 @@ namespace Cuidacoches.Gameplay.Core
                 {
                     Player = playerKo.transform,
                     CityWorldRoot = GameObject.Find("CityWorldRoot"),
+                    AdditionalRootsToSuspend = new[]
+                    {
+                        GameObject.Find("CityParametric_Root"),
+                        GameObject.Find("Hito22_RoadWaypointGraph")
+                    },
                     EmpireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>(),
                     PlayerZones = FindObjectsByType<Cuidacoches.Gameplay.Parking.StreetZone>()
                 };
@@ -151,6 +160,44 @@ namespace Cuidacoches.Gameplay.Core
                 }
                 playerKo.Configure(survivalRuntime, Wallet, prisonHandler);
             }
+
+            WireTrack7Runtimes(FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>());
+        }
+
+        private void WireTrack7Runtimes(Cuidacoches.Gameplay.Crime.CrimeWitnessSystem witnessSystem)
+        {
+            var inv = survivalRuntime != null ? survivalRuntime.Inventory : null;
+            var sharedTrust = new ContactTrustState();
+
+            StreetJobsRuntime = GetComponent<StreetJobsRuntime>() ?? gameObject.AddComponent<StreetJobsRuntime>();
+            StreetJobsRuntime.Configure(Wallet, sharedTrust, null, progressionRuntime);
+
+            PoliceBribeRuntime = GetComponent<PoliceBribeRuntime>() ?? gameObject.AddComponent<PoliceBribeRuntime>();
+            PoliceBribeRuntime.Configure(Wallet, inv, sharedTrust, witnessSystem);
+
+            DoubleParkClampRuntime = GetComponent<DoubleParkClampRuntime>() ?? gameObject.AddComponent<DoubleParkClampRuntime>();
+            DoubleParkClampRuntime.Configure(Wallet, inv, PoliceBribeRuntime.Ledger, witnessSystem);
+
+            if (timeOfDaySystem != null && timeOfDaySystem.Clock != null)
+            {
+                int day = timeOfDaySystem.Clock.DayNumber;
+                TimeBlock block = timeOfDaySystem.Clock.CurrentBlock;
+                PoliceBribeRuntime.SetCurrentTime(day, block);
+                DoubleParkClampRuntime.SetWorldContext(
+                    block,
+                    false,
+                    false,
+                    weatherSystem != null && weatherSystem.CurrentWeather == WeatherType.Rain);
+            }
+        }
+
+        private void Update()
+        {
+            var prison = Cuidacoches.Gameplay.Prison.PrisonSceneJailHandler.ActiveInstance;
+            if (prison != null && prison.IsPlayerInPrison)
+            {
+                prison.TickSession(Time.deltaTime);
+            }
         }
 
         private void Start()
@@ -158,6 +205,12 @@ namespace Cuidacoches.Gameplay.Core
             if (autoLoadOnStart && Application.isPlaying && LoadCurrentState())
             {
                 return;
+            }
+            if (StreetJobsRuntime != null)
+            {
+                int day = timeOfDaySystem != null && timeOfDaySystem.Clock != null ? timeOfDaySystem.Clock.DayNumber : 1;
+                TimeBlock block = timeOfDaySystem != null && timeOfDaySystem.Clock != null ? timeOfDaySystem.Clock.CurrentBlock : TimeBlock.Morning;
+                StreetJobsRuntime.TriggerInitialRotation(day, block);
             }
             if (startingTrait == StartingTraitId.None) return;
             var spots = FindObjectsByType<SleepSpotInteractable>();
@@ -294,6 +347,28 @@ namespace Cuidacoches.Gameplay.Core
             data.timesArrested = _timesArrested;
             data.carsSavedCount = _carsSavedCount;
             data.carsLootedCount = _carsLootedCount;
+            data.contactTrusts.Clear();
+            if (StreetJobsRuntime != null && StreetJobsRuntime.TrustState != null)
+            {
+                foreach (var kvp in StreetJobsRuntime.TrustState.ExportSnapshot())
+                {
+                    data.contactTrusts.Add(new SavedContactTrust { contactId = kvp.Key, trustValue = kvp.Value });
+                }
+            }
+            data.zoneProtections.Clear();
+            if (PoliceBribeRuntime != null && PoliceBribeRuntime.Ledger != null)
+            {
+                var protections = PoliceBribeRuntime.Ledger.ExportSnapshot();
+                for (int i = 0; i < protections.Count; i++)
+                {
+                    data.zoneProtections.Add(new SavedZoneProtection
+                    {
+                        zoneId = protections[i].ZoneId,
+                        blocksRemaining = protections[i].BlocksRemaining,
+                        lastPaidAmount = protections[i].LastPaidAmount
+                    });
+                }
+            }
             if (TentStash != null && TentStash.Items != null)
             {
                 var stashSlots = TentStash.Items.Slots;
@@ -531,6 +606,29 @@ namespace Cuidacoches.Gameplay.Core
             _timesArrested = data.timesArrested;
             _carsSavedCount = data.carsSavedCount;
             _carsLootedCount = data.carsLootedCount;
+            if (StreetJobsRuntime != null && StreetJobsRuntime.TrustState != null && data.contactTrusts != null && data.contactTrusts.Count > 0)
+            {
+                var trustMap = new System.Collections.Generic.Dictionary<string, int>(data.contactTrusts.Count);
+                for (int i = 0; i < data.contactTrusts.Count; i++)
+                {
+                    var ct = data.contactTrusts[i];
+                    if (!string.IsNullOrEmpty(ct.contactId)) trustMap[ct.contactId] = ct.trustValue;
+                }
+                StreetJobsRuntime.TrustState.RestoreSnapshot(trustMap);
+            }
+            if (PoliceBribeRuntime != null && PoliceBribeRuntime.Ledger != null && data.zoneProtections != null)
+            {
+                var protections = new System.Collections.Generic.List<ZoneProtectionRecord>(data.zoneProtections.Count);
+                for (int i = 0; i < data.zoneProtections.Count; i++)
+                {
+                    var p = data.zoneProtections[i];
+                    if (!string.IsNullOrEmpty(p.zoneId) && p.blocksRemaining > 0)
+                    {
+                        protections.Add(new ZoneProtectionRecord(p.zoneId, p.blocksRemaining, p.lastPaidAmount));
+                    }
+                }
+                PoliceBribeRuntime.Ledger.RestoreSnapshot(protections);
+            }
             return true;
         }
 
