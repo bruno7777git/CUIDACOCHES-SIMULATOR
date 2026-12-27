@@ -1,0 +1,17 @@
+=== ZONE_RICOS_01 POLISH AUDIT (01_AFTER) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  Light 'Ricos01_StreetLampLight_0' pos=(39.16, 5.21, 13.00) range=19,0 shadows=None profile(max=15,0,cull=88m)
+  Light 'Ricos01_StreetLampLight_2' pos=(39.16, 5.21, 38.00) range=19,0 shadows=None profile(max=15,0,cull=88m)
+  Light 'Ricos01_StreetLampLight_1' pos=(39.16, 5.21, 20.80) range=19,0 shadows=None profile(max=15,0,cull=88m)
+  Light 'Ricos01_StreetLampLight_3' pos=(28.85, 5.21, 21.50) range=19,0 shadows=None profile(max=15,0,cull=88m)
+  BlockPointLights=4
+[StreetLampCulling] TotalSceneLamps=20 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_ricos_01)=14
+[zone_ricos_01 Renderers & Groundedness]
+  Renderers=599, Static=591 (98,7%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'Sign_ResidenciaBelgrano_Text' text='RESIDENCIA BELGRANO' pos=(42.22, 3.02, 25.50) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Ricos' text='BARRIO DE LOS RICOS' pos=(43.20, 2.02, 8.05) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_R1_Garita_Text' text='SEGURIDAD PRIVADA' pos=(25.90, 2.84, 38.00) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_R1_Bistro_Text' text='BISTRO BELGRANO' pos=(24.94, 4.66, 26.00) shader=Cuidacoches/WorldTextDepthTested

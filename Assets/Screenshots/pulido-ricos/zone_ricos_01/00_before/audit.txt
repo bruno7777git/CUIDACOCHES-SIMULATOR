@@ -1,0 +1,10 @@
+=== ZONE_RICOS_01 POLISH AUDIT (00_BEFORE) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  BlockPointLights=0
+[StreetLampCulling] TotalSceneLamps=12 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_ricos_01)=6
+[zone_ricos_01 Renderers & Groundedness]
+  Renderers=63, Static=54 (85,7%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'Sign_Ricos' text='BARRIO DE LOS RICOS' pos=(48.00, 5.00, 8.50) shader=Cuidacoches/WorldTextDepthTested

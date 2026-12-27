@@ -1,0 +1,550 @@
+=== BARRIO DE LOS RICOS SCENE DUMP ===
+Generated: 2026-12-27 17:33:24
+
+--- BLOQUES, VEREDAS, CALLES Y VIP ---
+OBJECT: Road_Ricos_EW_Mid | active=True | isStatic=True | parent=CityParametric_Root/01_Roads
+  pos=(50.25, -0.09, 49.50) | rot=(0.0, 0.0, 0.0) | scale=(88.50, 0.20, 9.00)
+  boundsMin=(6.00, -0.19, 45.00) | boundsMax=(94.50, 0.01, 54.00) | size=(88.50, 0.20, 9.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_H21_Asphalt]
+OBJECT: Road_Ricos_NS_East | active=True | isStatic=True | parent=CityParametric_Root/01_Roads
+  pos=(66.50, -0.09, 49.50) | rot=(0.0, 0.0, 0.0) | scale=(9.00, 0.20, 87.00)
+  boundsMin=(62.00, -0.19, 6.00) | boundsMax=(71.00, 0.01, 93.00) | size=(9.00, 0.20, 87.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_H21_Asphalt]
+OBJECT: Road_Ricos_NS_West | active=True | isStatic=True | parent=CityParametric_Root/01_Roads
+  pos=(34.00, -0.09, 49.50) | rot=(0.0, 0.0, 0.0) | scale=(9.00, 0.20, 87.00)
+  boundsMin=(29.50, -0.19, 6.00) | boundsMax=(38.50, 0.01, 93.00) | size=(9.00, 0.20, 87.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_H21_Asphalt]
+OBJECT: Road_Ricos_VIP_Bay | active=True | isStatic=True | parent=CityParametric_Root/01_Roads
+  pos=(50.25, -0.09, 80.00) | rot=(0.0, 0.0, 0.0) | scale=(18.50, 0.20, 16.00)
+  boundsMin=(41.00, -0.19, 72.00) | boundsMax=(59.50, 0.01, 88.00) | size=(18.50, 0.20, 16.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_H21_Asphalt]
+OBJECT: Road_Ricos_VIP_Bay_ApronE | active=True | isStatic=True | parent=CityParametric_Root/01_Roads
+  pos=(60.75, -0.09, 80.00) | rot=(0.0, 0.0, 0.0) | scale=(2.50, 0.20, 8.00)
+  boundsMin=(59.50, -0.19, 76.00) | boundsMax=(62.00, 0.01, 84.00) | size=(2.50, 0.20, 8.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_H21_Asphalt]
+OBJECT: Road_Ricos_VIP_Bay_ApronW | active=True | isStatic=True | parent=CityParametric_Root/01_Roads
+  pos=(39.75, -0.09, 80.00) | rot=(0.0, 0.0, 0.0) | scale=(2.50, 0.20, 8.00)
+  boundsMin=(38.50, -0.19, 76.00) | boundsMax=(41.00, 0.01, 84.00) | size=(2.50, 0.20, 8.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_H21_Asphalt]
+OBJECT: Sidewalk_Block_R_NC_East_N | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(60.75, 0.08, 86.00) | rot=(0.0, 0.0, 0.0) | scale=(2.50, 0.16, 4.00)
+  boundsMin=(59.50, 0.00, 84.00) | boundsMax=(62.00, 0.16, 88.00) | size=(2.50, 0.16, 4.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_NC_East_S | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(60.75, 0.08, 74.00) | rot=(0.0, 0.0, 0.0) | scale=(2.50, 0.16, 4.00)
+  boundsMin=(59.50, 0.00, 72.00) | boundsMax=(62.00, 0.16, 76.00) | size=(2.50, 0.16, 4.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_NC_North | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(50.25, 0.08, 90.50) | rot=(0.0, 0.0, 0.0) | scale=(23.50, 0.16, 5.00)
+  boundsMin=(38.50, 0.00, 88.00) | boundsMax=(62.00, 0.16, 93.00) | size=(23.50, 0.16, 5.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_NC_South | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(50.25, 0.08, 63.00) | rot=(0.0, 0.0, 0.0) | scale=(23.50, 0.16, 18.00)
+  boundsMin=(38.50, 0.00, 54.00) | boundsMax=(62.00, 0.16, 72.00) | size=(23.50, 0.16, 18.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_NC_West_N | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(39.75, 0.08, 86.00) | rot=(0.0, 0.0, 0.0) | scale=(2.50, 0.16, 4.00)
+  boundsMin=(38.50, 0.00, 84.00) | boundsMax=(41.00, 0.16, 88.00) | size=(2.50, 0.16, 4.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_NC_West_S | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(39.75, 0.08, 74.00) | rot=(0.0, 0.0, 0.0) | scale=(2.50, 0.16, 4.00)
+  boundsMin=(38.50, 0.00, 72.00) | boundsMax=(41.00, 0.16, 76.00) | size=(2.50, 0.16, 4.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_NE | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(82.75, 0.08, 73.50) | rot=(0.0, 0.0, 0.0) | scale=(23.50, 0.16, 39.00)
+  boundsMin=(71.00, 0.00, 54.00) | boundsMax=(94.50, 0.16, 93.00) | size=(23.50, 0.16, 39.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_NW | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(17.75, 0.08, 73.50) | rot=(0.0, 0.0, 0.0) | scale=(23.50, 0.16, 39.00)
+  boundsMin=(6.00, 0.00, 54.00) | boundsMax=(29.50, 0.16, 93.00) | size=(23.50, 0.16, 39.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_SC | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(50.25, 0.08, 25.50) | rot=(0.0, 0.0, 0.0) | scale=(23.50, 0.16, 39.00)
+  boundsMin=(38.50, 0.00, 6.00) | boundsMax=(62.00, 0.16, 45.00) | size=(23.50, 0.16, 39.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_SE | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(82.75, 0.08, 25.50) | rot=(0.0, 0.0, 0.0) | scale=(23.50, 0.16, 39.00)
+  boundsMin=(71.00, 0.00, 6.00) | boundsMax=(94.50, 0.16, 45.00) | size=(23.50, 0.16, 39.00) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: Sidewalk_Block_R_SW | active=True | isStatic=True | parent=CityParametric_Root/03_Sidewalks_And_Blocks
+  pos=(0.00, 0.00, 0.00) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(6.00, 0.00, 6.00) | boundsMax=(29.50, 0.16, 45.00) | size=(23.50, 0.16, 39.00) | renderers=1
+  colliders(1)=[MeshCollider]
+  materials(1)=[Mat_Param_Sw_Ricos]
+OBJECT: VIP_BayDiv_0 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(42.20, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(42.09, 0.02, 72.75) | boundsMax=(42.31, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_BayDiv_1 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(46.23, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(46.12, 0.02, 72.75) | boundsMax=(46.34, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_BayDiv_2 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(50.25, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(50.14, 0.02, 72.75) | boundsMax=(50.36, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_BayDiv_3 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(54.28, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(54.17, 0.02, 72.75) | boundsMax=(54.39, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_BayDiv_4 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(58.30, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(58.19, 0.02, 72.75) | boundsMax=(58.41, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_Border_S | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(50.25, 0.03, 72.20) | rot=(0.0, 0.0, 0.0) | scale=(18.50, 0.02, 0.35)
+  boundsMin=(41.00, 0.02, 72.02) | boundsMax=(59.50, 0.04, 72.38) | size=(18.50, 0.02, 0.35) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_Curb_VIP]
+
+--- OBJETOS OBJETIVO (x >= 4 && z >= 4) ---
+OBJECT: VIP_BayDiv_0 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(42.20, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(42.09, 0.02, 72.75) | boundsMax=(42.31, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_BayDiv_1 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(46.23, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(46.12, 0.02, 72.75) | boundsMax=(46.34, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_BayDiv_2 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(50.25, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(50.14, 0.02, 72.75) | boundsMax=(50.36, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_BayDiv_3 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(54.28, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(54.17, 0.02, 72.75) | boundsMax=(54.39, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_BayDiv_4 | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(58.30, 0.03, 76.50) | rot=(0.0, 0.0, 0.0) | scale=(0.22, 0.02, 7.50)
+  boundsMin=(58.19, 0.02, 72.75) | boundsMax=(58.41, 0.04, 80.25) | size=(0.22, 0.02, 7.50) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_WhitePaint]
+OBJECT: VIP_Border_S | active=True | isStatic=True | parent=CityParametric_Root/05_RoadMarkings
+  pos=(50.25, 0.03, 72.20) | rot=(0.0, 0.0, 0.0) | scale=(18.50, 0.02, 0.35)
+  boundsMin=(41.00, 0.02, 72.02) | boundsMax=(59.50, 0.04, 72.38) | size=(18.50, 0.02, 0.35) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_Curb_VIP]
+OBJECT: Bld_R_NC_CafeCheto | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(46.50, 0.16, 67.09) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(42.24, 0.16, 63.15) | boundsMax=(50.76, 6.28, 71.02) | size=(8.52, 6.12, 7.87) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(9)=[Mat_Bld_AwningWhite, Mat_Bld_ConcreteDark, Mat_Bld_GlassDark, Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_HedgeGreen, Mat_Bld_MarbleWhite, Mat_Bld_RoofTar, Mat_Bld_StoneTrim]
+OBJECT: Bld_R_NC_Garita | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(56.50, 0.16, 69.20) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(54.95, 0.16, 67.65) | boundsMax=(58.05, 3.27, 70.75) | size=(3.10, 3.11, 3.10) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(5)=[Mat_Bld_GlassDark, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_NeonCyan, Mat_Bld_PoliceBlue]
+OBJECT: Bld_R_NE_MansionN | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(79.90, 0.16, 82.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(74.97, 0.16, 76.02) | boundsMax=(84.83, 11.46, 87.98) | size=(9.86, 11.30, 11.96) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(8)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_HedgeGreen, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_StoneTrim, Mat_Bld_WoodWarm]
+OBJECT: Bld_R_NE_MansionS | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(79.90, 0.16, 64.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(74.97, 0.16, 58.02) | boundsMax=(84.83, 10.86, 69.98) | size=(9.86, 10.70, 11.96) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(8)=[Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_HedgeGreen, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_RoofTile, Mat_Bld_StoneTrim, Mat_Bld_WoodWarm]
+OBJECT: Bld_R_NW_TorreN | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(14.19, 0.16, 82.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(9.50, 0.16, 77.02) | boundsMax=(18.87, 18.27, 86.98) | size=(9.36, 18.11, 9.96) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(8)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassDark, Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_RoofTar, Mat_Bld_StoneTrim]
+OBJECT: Bld_R_NW_TorreS | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(14.19, 0.16, 64.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(9.50, 0.16, 59.02) | boundsMax=(18.87, 18.27, 68.98) | size=(9.36, 18.11, 9.96) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(8)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassDark, Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_RoofTar, Mat_Bld_StoneTrim]
+OBJECT: Bld_R_SC_MansionN | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(50.25, 0.16, 36.10) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(44.27, 0.16, 31.17) | boundsMax=(56.23, 10.86, 41.03) | size=(11.96, 10.70, 9.86) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(8)=[Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_HedgeGreen, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_RoofTile, Mat_Bld_StoneTrim, Mat_Bld_WoodWarm]
+OBJECT: Bld_R_SC_MansionS | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(50.25, 0.16, 14.90) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(44.27, 0.16, 9.97) | boundsMax=(56.23, 11.46, 19.83) | size=(11.96, 11.30, 9.86) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(8)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_HedgeGreen, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_StoneTrim, Mat_Bld_WoodWarm]
+OBJECT: Bld_R_SE_TorreN | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(79.19, 0.16, 34.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(74.51, 0.16, 29.02) | boundsMax=(83.87, 18.27, 38.98) | size=(9.36, 18.11, 9.96) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(8)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassDark, Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_RoofTar, Mat_Bld_StoneTrim]
+OBJECT: Bld_R_SE_TorreS | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(79.19, 0.16, 17.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(74.51, 0.16, 12.02) | boundsMax=(83.87, 18.27, 21.98) | size=(9.36, 18.11, 9.96) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(8)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassDark, Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_RoofTar, Mat_Bld_StoneTrim]
+OBJECT: Bld_R_SW_CafeCheto | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(22.09, 0.16, 26.00) | rot=(0.0, 270.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(18.15, 0.16, 21.74) | boundsMax=(26.02, 6.28, 30.26) | size=(7.87, 6.12, 8.52) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(9)=[Mat_Bld_AwningWhite, Mat_Bld_ConcreteDark, Mat_Bld_GlassDark, Mat_Bld_GlassLit, Mat_Bld_GoldTrim, Mat_Bld_HedgeGreen, Mat_Bld_MarbleWhite, Mat_Bld_RoofTar, Mat_Bld_StoneTrim]
+OBJECT: Bld_R_SW_Garita | active=True | isStatic=False | parent=CityParametric_Root/06_Buildings/Ricos
+  pos=(24.20, 0.16, 38.00) | rot=(0.0, 270.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(22.65, 0.16, 36.45) | boundsMax=(25.75, 3.27, 39.55) | size=(3.10, 3.11, 3.10) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(5)=[Mat_Bld_GlassDark, Mat_Bld_MarbleWhite, Mat_Bld_MetalDark, Mat_Bld_NeonCyan, Mat_Bld_PoliceBlue]
+OBJECT: BusStop_Ricos | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(48.00, 0.16, 7.60) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(46.22, 0.16, 6.13) | boundsMax=(49.78, 2.89, 7.78) | size=(3.56, 2.73, 1.65) | renderers=1
+  colliders(3)=[BoxCollider, BoxCollider, BoxCollider]
+  materials(4)=[Mat_Bld_AwningBlue, Mat_Bld_GlassDark, Mat_Bld_MetalDark, Mat_Bld_WoodWarm]
+OBJECT: Lamp_AvN_3 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(24.00, 0.16, 7.10) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(23.82, 0.16, 6.37) | boundsMax=(24.18, 5.67, 7.84) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_AvN_4 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(52.00, 0.16, 7.10) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(51.82, 0.16, 6.37) | boundsMax=(52.18, 5.67, 7.84) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_AvN_5 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(78.00, 0.16, 7.10) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(77.82, 0.16, 6.37) | boundsMax=(78.18, 5.67, 7.84) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Ricos_Tree_0 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(18.00, 0.16, 88.00) | rot=(0.0, 0.0, 0.0) | scale=(1.15, 1.15, 1.15)
+  boundsMin=(16.51, 0.16, 86.50) | boundsMax=(19.50, 6.08, 89.50) | size=(2.99, 5.92, 2.99) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Ricos_Tree_1 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(18.00, 0.16, 60.00) | rot=(0.0, 0.0, 0.0) | scale=(1.15, 1.15, 1.15)
+  boundsMin=(16.51, 0.16, 58.51) | boundsMax=(19.50, 6.08, 61.50) | size=(2.99, 5.92, 2.99) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Ricos_Tree_2 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(83.00, 0.16, 88.00) | rot=(0.0, 0.0, 0.0) | scale=(1.15, 1.15, 1.15)
+  boundsMin=(81.50, 0.16, 86.50) | boundsMax=(84.50, 6.08, 89.50) | size=(2.99, 5.92, 2.99) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Ricos_Tree_3 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(83.00, 0.16, 60.00) | rot=(0.0, 0.0, 0.0) | scale=(1.15, 1.15, 1.15)
+  boundsMin=(81.50, 0.16, 58.51) | boundsMax=(84.50, 6.08, 61.50) | size=(2.99, 5.92, 2.99) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Ricos_Tree_4 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(50.00, 0.16, 41.00) | rot=(0.0, 0.0, 0.0) | scale=(1.15, 1.15, 1.15)
+  boundsMin=(48.51, 0.16, 39.51) | boundsMax=(51.50, 6.08, 42.50) | size=(2.99, 5.92, 2.99) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Ricos_Tree_5 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(50.00, 0.16, 10.00) | rot=(0.0, 0.0, 0.0) | scale=(1.15, 1.15, 1.15)
+  boundsMin=(48.51, 0.16, 8.51) | boundsMax=(51.50, 6.08, 11.50) | size=(2.99, 5.92, 2.99) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Ricos_Tree_6 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(83.00, 0.16, 40.00) | rot=(0.0, 0.0, 0.0) | scale=(1.15, 1.15, 1.15)
+  boundsMin=(81.50, 0.16, 38.51) | boundsMax=(84.50, 6.08, 41.50) | size=(2.99, 5.92, 2.99) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Ricos_Tree_7 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(83.00, 0.16, 10.00) | rot=(0.0, 0.0, 0.0) | scale=(1.15, 1.15, 1.15)
+  boundsMin=(81.50, 0.16, 8.51) | boundsMax=(84.50, 6.08, 11.50) | size=(2.99, 5.92, 2.99) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Tree_AvN_4 | active=True | isStatic=False | parent=CityParametric_Root/07_SidewalkDressing
+  pos=(56.00, 0.16, 8.20) | rot=(0.0, 0.0, 0.0) | scale=(0.92, 0.92, 0.92)
+  boundsMin=(54.80, 0.16, 7.00) | boundsMax=(57.20, 4.90, 9.40) | size=(2.39, 4.74, 2.39) | renderers=3
+  colliders(1)=[CapsuleCollider]
+  materials(3)=[Mat_H24_LeafLight, Mat_H24_LeafRich, Mat_H24_TreeTrunk]
+OBJECT: Sign_NoPark_zone_ricos_01_0 | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(39.35, 0.16, 28.65) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(38.91, 0.16, 28.61) | boundsMax=(39.79, 3.35, 28.70) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_NoPark]
+OBJECT: Sign_NoPark_zone_ricos_02_0 | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(61.15, 0.16, 76.35) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(60.71, 0.16, 76.31) | boundsMax=(61.59, 3.35, 76.40) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_NoPark]
+OBJECT: Sign_OneWay_Road_Ricos_EW_Mid | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(8.50, 0.16, 44.35) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(8.46, 0.16, 43.91) | boundsMax=(8.55, 3.35, 44.79) | size=(0.09, 3.19, 0.88) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_OneWay]
+OBJECT: Sign_OneWay_Road_Ricos_NS_East | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(71.65, 0.16, 90.50) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(71.21, 0.16, 90.46) | boundsMax=(72.09, 3.35, 90.55) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_OneWay]
+OBJECT: Sign_OneWay_Road_Ricos_NS_West | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(39.15, 0.16, 8.50) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(38.71, 0.16, 8.46) | boundsMax=(39.59, 3.35, 8.55) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_OneWay]
+OBJECT: Sign_P_zone_ricos_01 | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(39.35, 0.16, 14.50) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(38.91, 0.16, 14.46) | boundsMax=(39.79, 3.35, 14.55) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_P]
+OBJECT: Sign_P_zone_ricos_02 | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(61.15, 0.16, 84.50) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(60.71, 0.16, 84.46) | boundsMax=(61.59, 3.35, 84.55) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_P]
+OBJECT: Sign_VIP_Ricos_Darsena | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(50.25, 0.16, 71.20) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(49.81, 0.16, 71.16) | boundsMax=(50.69, 3.35, 71.25) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_VIP]
+OBJECT: Sign_WrongWay_Road_Ricos_EW_Mid | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(92.00, 0.16, 54.65) | rot=(0.0, 270.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(91.96, 0.16, 54.21) | boundsMax=(92.05, 3.35, 55.09) | size=(0.09, 3.19, 0.88) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_WrongWay]
+OBJECT: Sign_WrongWay_Road_Ricos_NS_East | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(61.35, 0.16, 8.50) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(60.91, 0.16, 8.46) | boundsMax=(61.79, 3.35, 8.55) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_WrongWay]
+OBJECT: Sign_WrongWay_Road_Ricos_NS_West | active=True | isStatic=False | parent=CityParametric_Root/08_VerticalSigns
+  pos=(28.85, 0.16, 90.50) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(28.41, 0.16, 90.46) | boundsMax=(29.29, 3.35, 90.55) | size=(0.88, 3.19, 0.09) | renderers=4
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_Sign_WrongWay]
+OBJECT: Lamp_Green | active=True | isStatic=False | parent=CityParametric_Root/09_TrafficLights/TrafficLight_Roundabout_NE
+  pos=(15.74, 4.21, 6.90) | rot=(0.0, 90.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(15.61, 4.08, 6.77) | boundsMax=(15.87, 4.34, 7.03) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Lamp_Red | active=True | isStatic=False | parent=CityParametric_Root/09_TrafficLights/TrafficLight_Roundabout_NE
+  pos=(15.74, 4.91, 6.90) | rot=(0.0, 90.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(15.61, 4.78, 6.77) | boundsMax=(15.87, 5.04, 7.03) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Lamp_Yellow | active=True | isStatic=False | parent=CityParametric_Root/09_TrafficLights/TrafficLight_Roundabout_NE
+  pos=(15.74, 4.56, 6.90) | rot=(0.0, 90.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(15.61, 4.43, 6.77) | boundsMax=(15.87, 4.69, 7.03) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Broker_zone_ricos_01 | active=True | isStatic=False | parent=CityWorldRoot/Distrito_Ricos
+  pos=(40.50, 0.96, 25.50) | rot=(0.0, 90.0, 0.0) | scale=(0.90, 1.60, 0.90)
+  boundsMin=(40.05, 0.16, 25.05) | boundsMax=(40.95, 1.76, 25.95) | size=(0.90, 1.60, 0.90) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_ContactoPurple]
+OBJECT: Broker_zone_ricos_02 | active=True | isStatic=False | parent=CityWorldRoot/Distrito_Ricos
+  pos=(59.50, 0.96, 70.50) | rot=(0.0, 270.0, 0.0) | scale=(0.90, 1.60, 0.90)
+  boundsMin=(59.05, 0.16, 70.05) | boundsMax=(59.95, 1.76, 70.95) | size=(0.90, 1.60, 0.90) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(1)=[Mat_ContactoPurple]
+OBJECT: Sign_Ricos | active=True | isStatic=False | parent=CityWorldRoot/Distrito_Ricos
+  pos=(48.00, 5.00, 8.50) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(46.02, 4.80, 8.50) | boundsMax=(49.98, 5.20, 8.50) | size=(3.97, 0.39, 0.00) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_WorldText_LegacyRuntime]
+OBJECT: Homeless_Ricos_1 | active=True | isStatic=False | parent=CityWorldRoot/Homeless_Population
+  pos=(40.50, 1.26, 16.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(40.35, 0.16, 15.64) | boundsMax=(40.73, 2.94, 16.36) | size=(0.38, 2.78, 0.72) | renderers=3
+  colliders(2)=[CapsuleCollider, CapsuleCollider(trigger)]
+  materials(17)=[Mat_RecruitMarker, NPC_Belt, NPC_Brow, NPC_Buckle, NPC_Cap_Brim, NPC_Cap_Main, NPC_Collar, NPC_Eye_Pupil, NPC_Eye_White, NPC_Hair, NPC_Mouth, NPC_Pants, NPC_Shirt, NPC_Shoe, NPC_Skin, NPC_Skin_Warm, NPC_Sole]
+OBJECT: Homeless_Ricos_2 | active=True | isStatic=False | parent=CityWorldRoot/Homeless_Population
+  pos=(60.00, 1.26, 62.00) | rot=(0.0, 270.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(59.80, 0.16, 61.64) | boundsMax=(60.13, 2.94, 62.36) | size=(0.33, 2.78, 0.72) | renderers=3
+  colliders(2)=[CapsuleCollider, CapsuleCollider(trigger)]
+  materials(15)=[Mat_RecruitMarker, NPC_Belt, NPC_Brow, NPC_Buckle, NPC_Collar, NPC_Eye_Pupil, NPC_Eye_White, NPC_Hair, NPC_Mouth, NPC_Pants, NPC_Shirt, NPC_Shoe, NPC_Skin, NPC_Skin_Warm, NPC_Sole]
+OBJECT: Lamp_Green | active=False | isStatic=False | parent=Hito21_RoadNetwork/07_TrafficLights/TrafficLight_Roundabout_NE
+  pos=(19.06, 4.05, 80.00) | rot=(0.0, 270.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(18.93, 3.92, 79.87) | boundsMax=(19.19, 4.18, 80.13) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Lamp_Red | active=False | isStatic=False | parent=Hito21_RoadNetwork/07_TrafficLights/TrafficLight_Roundabout_NE
+  pos=(19.06, 4.75, 80.00) | rot=(0.0, 270.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(18.93, 4.62, 79.87) | boundsMax=(19.19, 4.88, 80.13) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Lamp_Yellow | active=False | isStatic=False | parent=Hito21_RoadNetwork/07_TrafficLights/TrafficLight_Roundabout_NE
+  pos=(19.06, 4.40, 80.00) | rot=(0.0, 270.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(18.93, 4.27, 79.87) | boundsMax=(19.19, 4.53, 80.13) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Lamp_Green | active=False | isStatic=False | parent=Hito21_RoadNetwork/07_TrafficLights/TrafficLight_Roundabout_SE
+  pos=(19.50, 4.05, 48.44) | rot=(0.0, 0.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(19.37, 3.92, 48.31) | boundsMax=(19.63, 4.18, 48.57) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Lamp_Red | active=False | isStatic=False | parent=Hito21_RoadNetwork/07_TrafficLights/TrafficLight_Roundabout_SE
+  pos=(19.50, 4.75, 48.44) | rot=(0.0, 0.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(19.37, 4.62, 48.31) | boundsMax=(19.63, 4.88, 48.57) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Lamp_Yellow | active=False | isStatic=False | parent=Hito21_RoadNetwork/07_TrafficLights/TrafficLight_Roundabout_SE
+  pos=(19.50, 4.40, 48.44) | rot=(0.0, 0.0, 0.0) | scale=(0.26, 0.26, 0.26)
+  boundsMin=(19.37, 4.27, 48.31) | boundsMax=(19.63, 4.53, 48.57) | size=(0.26, 0.26, 0.26) | renderers=1
+  colliders(0)=[]
+  materials(1)=[Mat_H21_LampBase]
+OBJECT: Sign_NoPark_Estadio | active=False | isStatic=False | parent=Hito21_RoadNetwork/08_VerticalSigns
+  pos=(63.00, 0.00, 54.80) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(62.58, 0.00, 54.75) | boundsMax=(63.43, 3.18, 54.85) | size=(0.85, 3.18, 0.10) | renderers=2
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_H21_Sign_Red]
+OBJECT: Sign_VIP_Ricos | active=False | isStatic=False | parent=Hito21_RoadNetwork/08_VerticalSigns
+  pos=(59.50, 0.00, 73.20) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(59.08, 0.00, 73.15) | boundsMax=(59.93, 3.18, 73.25) | size=(0.85, 3.18, 0.10) | renderers=2
+  colliders(2)=[CapsuleCollider, BoxCollider]
+  materials(2)=[Mat_H21_MetalPole, Mat_H21_Sign_Green]
+OBJECT: BusStop_Ricos | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(58.00, 0.16, 72.10) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(56.22, 0.16, 70.63) | boundsMax=(59.78, 2.89, 72.27) | size=(3.56, 2.73, 1.65) | renderers=1
+  colliders(3)=[BoxCollider, BoxCollider, BoxCollider]
+  materials(4)=[Mat_Bld_AwningBlue, Mat_Bld_GlassDark, Mat_Bld_MetalDark, Mat_Bld_WoodWarm]
+OBJECT: Lamp_EW_N_5 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(28.00, 0.16, 71.10) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(27.82, 0.16, 70.37) | boundsMax=(28.18, 5.67, 71.84) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_EW_N_6 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(50.00, 0.16, 71.10) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(49.82, 0.16, 70.37) | boundsMax=(50.18, 5.67, 71.84) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_EW_N_7 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(68.00, 0.16, 71.10) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(67.82, 0.16, 70.37) | boundsMax=(68.18, 5.67, 71.84) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_EW_N_8 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(88.00, 0.16, 71.10) | rot=(0.0, 0.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(87.82, 0.16, 70.37) | boundsMax=(88.18, 5.67, 71.84) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_EW_S_5 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(28.00, 0.16, 56.90) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(27.82, 0.16, 56.17) | boundsMax=(28.18, 5.67, 57.64) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_EW_S_6 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(50.00, 0.16, 56.90) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(49.82, 0.16, 56.17) | boundsMax=(50.18, 5.67, 57.64) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_EW_S_7 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(68.00, 0.16, 56.90) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(67.82, 0.16, 56.17) | boundsMax=(68.18, 5.67, 57.64) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_EW_S_8 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(88.00, 0.16, 56.90) | rot=(0.0, 180.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(87.82, 0.16, 56.17) | boundsMax=(88.18, 5.67, 57.64) | size=(0.36, 5.51, 1.47) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_NS_E_2 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(10.60, 0.16, 16.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(9.87, 0.16, 15.82) | boundsMax=(11.34, 5.67, 16.18) | size=(1.47, 5.51, 0.36) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_NS_E_3 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(10.60, 0.16, 34.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(9.87, 0.16, 33.82) | boundsMax=(11.34, 5.67, 34.18) | size=(1.47, 5.51, 0.36) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_NS_E_4 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(10.60, 0.16, 94.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(9.87, 0.16, 93.82) | boundsMax=(11.34, 5.67, 94.18) | size=(1.47, 5.51, 0.36) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_NS_E_5 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(10.60, 0.16, 108.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(9.87, 0.16, 107.82) | boundsMax=(11.34, 5.67, 108.18) | size=(1.47, 5.51, 0.36) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_NS_E_6 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(10.60, 0.16, 128.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(9.87, 0.16, 127.82) | boundsMax=(11.34, 5.67, 128.18) | size=(1.47, 5.51, 0.36) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+OBJECT: Lamp_NS_E_7 | active=False | isStatic=False | parent=Hito24_CityDressing/03_StreetFurniture_Lights_BusStops
+  pos=(10.60, 0.16, 150.00) | rot=(0.0, 90.0, 0.0) | scale=(1.00, 1.00, 1.00)
+  boundsMin=(9.87, 0.16, 149.82) | boundsMax=(11.34, 5.67, 150.18) | size=(1.47, 5.51, 0.36) | renderers=1
+  colliders(1)=[BoxCollider]
+  materials(3)=[Mat_Bld_ConcreteDark, Mat_Bld_GlassLit, Mat_Bld_MetalDark]
+
+--- TEXTMESHES (x >= 4 && z >= 4) ---
+  [CityWorldRoot/Distrito_Ricos/Sign_Ricos] active=True pos=(48.00, 5.00, 8.50) rot=(0.0, 0.0, 0.0) text='BARRIO DE LOS RICOS' mat=Mat_WorldText_LegacyRuntime (Cuidacoches/WorldTextDepthTested)
+
+--- OBJETOS POTENCIALMENTE FLOTANTES (bounds.min.y > 3.2, fuera de Bld_R_/Bld3D_/Lamp_/Tree_/Ricos_Tree_) ---
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_E_20/CrownTop] active=True static=True pos=(113.90, 5.53, 19.75) rot=(0.0, 0.0, 0.0) boundsMin=(112.84, 4.59, 18.69) boundsMax=(114.96, 6.47, 20.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_E_38/CrownTop] active=True static=True pos=(113.90, 5.53, 37.75) rot=(0.0, 0.0, 0.0) boundsMin=(112.84, 4.59, 36.69) boundsMax=(114.96, 6.47, 38.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_E_56/CrownTop] active=True static=True pos=(113.90, 5.53, 55.75) rot=(0.0, 0.0, 0.0) boundsMin=(112.84, 4.59, 54.69) boundsMax=(114.96, 6.47, 56.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_E_74/CrownTop] active=True static=True pos=(113.90, 5.53, 73.75) rot=(0.0, 0.0, 0.0) boundsMin=(112.84, 4.59, 72.69) boundsMax=(114.96, 6.47, 74.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_N_21/CrownTop] active=True static=True pos=(20.90, 5.53, 111.75) rot=(0.0, 0.0, 0.0) boundsMin=(19.84, 4.59, 110.69) boundsMax=(21.96, 6.47, 112.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_N_39/CrownTop] active=True static=True pos=(38.90, 5.53, 111.75) rot=(0.0, 0.0, 0.0) boundsMin=(37.84, 4.59, 110.69) boundsMax=(39.96, 6.47, 112.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_N_57/CrownTop] active=True static=True pos=(56.90, 5.53, 111.75) rot=(0.0, 0.0, 0.0) boundsMin=(55.84, 4.59, 110.69) boundsMax=(57.96, 6.47, 112.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_N_75/CrownTop] active=True static=True pos=(74.90, 5.53, 111.75) rot=(0.0, 0.0, 0.0) boundsMin=(73.84, 4.59, 110.69) boundsMax=(75.96, 6.47, 112.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/00_Ground_And_Perimeter/PerimTree_N_93/CrownTop] active=True static=True pos=(92.90, 5.53, 111.75) rot=(0.0, 0.0, 0.0) boundsMin=(91.84, 4.59, 110.69) boundsMax=(93.96, 6.47, 112.81) size=(2.13, 1.88, 2.13)
+  [CityParametric_Root/09_TrafficLights/TrafficLight_Roundabout_NE/Housing] active=True static=False pos=(15.55, 4.56, 6.90) rot=(0.0, 90.0, 0.0) boundsMin=(15.37, 3.99, 6.67) boundsMax=(15.73, 5.14, 7.13) size=(0.36, 1.15, 0.46)
+  [CityWorldRoot/Distrito_Ricos/Sign_Ricos] active=True static=False pos=(48.00, 5.00, 8.50) rot=(0.0, 0.0, 0.0) boundsMin=(46.02, 4.80, 8.50) boundsMax=(49.98, 5.20, 8.50) size=(3.97, 0.39, 0.00)
+  [CityWorldRoot/Environment_Hito6/Boliche_Neon/Boliche_Neon_Sign] active=False static=False pos=(13.38, 4.40, 36.00) rot=(0.0, 0.0, 0.0) boundsMin=(13.31, 3.80, 32.80) boundsMax=(13.45, 5.00, 39.20) size=(0.14, 1.20, 6.40)
+  [CityWorldRoot/Environment_Hito6/Comisaria_BeaconBlue] active=False static=False pos=(13.20, 4.30, 58.20) rot=(0.0, 0.0, 0.0) boundsMin=(13.03, 4.13, 58.03) boundsMax=(13.38, 4.48, 58.38) size=(0.35, 0.35, 0.35)
+  [CityWorldRoot/Environment_Hito6/Comisaria_BeaconRed] active=False static=False pos=(18.80, 4.30, 58.20) rot=(0.0, 0.0, 0.0) boundsMin=(18.63, 4.13, 58.03) boundsMax=(18.98, 4.48, 58.38) size=(0.35, 0.35, 0.35)
+  [Hito21_MasterCityBlocks/04_SE_Estadio/Estadio_LightHead_0] active=False static=False pos=(71.00, 22.40, 39.00) rot=(0.0, 0.0, 0.0) boundsMin=(69.40, 21.90, 38.20) boundsMax=(72.60, 22.90, 39.80) size=(3.20, 1.00, 1.60)
+  [Hito21_MasterCityBlocks/04_SE_Estadio/Estadio_LightHead_1] active=False static=False pos=(97.00, 22.40, 39.00) rot=(0.0, 0.0, 0.0) boundsMin=(95.40, 21.90, 38.20) boundsMax=(98.60, 22.90, 39.80) size=(3.20, 1.00, 1.60)
+  [Hito21_MasterCityBlocks/04_SE_Estadio/Estadio_Rim_E] active=False static=False pos=(95.50, 13.30, 11.00) rot=(0.0, 0.0, 0.0) boundsMin=(92.30, 12.95, -19.20) boundsMax=(98.70, 13.65, 41.20) size=(6.40, 0.70, 60.40)
+  [Hito21_MasterCityBlocks/04_SE_Estadio/Estadio_Rim_N] active=False static=False pos=(84.00, 13.30, 38.00) rot=(0.0, 0.0, 0.0) boundsMin=(69.30, 12.95, 34.80) boundsMax=(98.70, 13.65, 41.20) size=(29.40, 0.70, 6.40)
+  [Hito21_MasterCityBlocks/04_SE_Estadio/Estadio_Rim_W] active=False static=False pos=(72.50, 13.30, 11.00) rot=(0.0, 0.0, 0.0) boundsMin=(69.30, 12.95, -19.20) boundsMax=(75.70, 13.65, 41.20) size=(6.40, 0.70, 60.40)
+  [Hito21_RoadNetwork/07_TrafficLights/TrafficLight_Roundabout_NE/Housing] active=False static=False pos=(19.25, 4.40, 80.00) rot=(0.0, 270.0, 0.0) boundsMin=(19.07, 3.83, 79.77) boundsMax=(19.43, 4.98, 80.23) size=(0.36, 1.15, 0.46)
+  [Hito21_RoadNetwork/07_TrafficLights/TrafficLight_Roundabout_SE/Housing] active=False static=False pos=(19.50, 4.40, 48.25) rot=(0.0, 0.0, 0.0) boundsMin=(19.27, 3.83, 48.07) boundsMax=(19.73, 4.98, 48.43) size=(0.46, 1.15, 0.36)
+  [Hito24_CityDressing/02_Trees_And_Greenery/Plaza_Tree_0/CrownTop] active=False static=False pos=(7.83, 5.01, 67.75) rot=(0.0, 0.0, 0.0) boundsMin=(6.88, 4.17, 66.80) boundsMax=(8.77, 5.85, 68.69) size=(1.89, 1.68, 1.89)
+  [Hito24_CityDressing/02_Trees_And_Greenery/Plaza_Tree_3/CrownTop] active=False static=False pos=(7.83, 5.01, 59.83) rot=(0.0, 0.0, 0.0) boundsMin=(6.88, 4.17, 58.89) boundsMax=(8.77, 5.85, 60.78) size=(1.89, 1.68, 1.89)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_0/CrownTop] active=False static=False pos=(17.90, 5.47, 154.77) rot=(0.0, 0.0, 0.0) boundsMin=(16.87, 4.55, 153.74) boundsMax=(18.94, 6.39, 155.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_1/CrownTop] active=False static=False pos=(33.90, 5.47, 154.77) rot=(0.0, 0.0, 0.0) boundsMin=(32.87, 4.55, 153.74) boundsMax=(34.94, 6.39, 155.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_10/CrownTop] active=False static=False pos=(85.90, 5.47, 105.77) rot=(0.0, 0.0, 0.0) boundsMin=(84.87, 4.55, 104.74) boundsMax=(86.94, 6.39, 106.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_11/CrownTop] active=False static=False pos=(97.90, 5.47, 79.77) rot=(0.0, 0.0, 0.0) boundsMin=(96.87, 4.55, 78.73) boundsMax=(98.94, 6.39, 80.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_2/CrownTop] active=False static=False pos=(17.90, 5.47, 124.77) rot=(0.0, 0.0, 0.0) boundsMin=(16.87, 4.55, 123.74) boundsMax=(18.94, 6.39, 125.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_3/CrownTop] active=False static=False pos=(33.90, 5.47, 124.77) rot=(0.0, 0.0, 0.0) boundsMin=(32.87, 4.55, 123.74) boundsMax=(34.94, 6.39, 125.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_4/CrownTop] active=False static=False pos=(85.90, 5.47, 154.77) rot=(0.0, 0.0, 0.0) boundsMin=(84.87, 4.55, 153.74) boundsMax=(86.94, 6.39, 155.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_5/CrownTop] active=False static=False pos=(97.90, 5.47, 124.77) rot=(0.0, 0.0, 0.0) boundsMin=(96.87, 4.55, 123.74) boundsMax=(98.94, 6.39, 125.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_6/CrownTop] active=False static=False pos=(50.40, 5.47, 105.77) rot=(0.0, 0.0, 0.0) boundsMin=(49.37, 4.55, 104.74) boundsMax=(51.44, 6.39, 106.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_7/CrownTop] active=False static=False pos=(69.40, 5.47, 105.77) rot=(0.0, 0.0, 0.0) boundsMin=(68.37, 4.55, 104.74) boundsMax=(70.44, 6.39, 106.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_8/CrownTop] active=False static=False pos=(50.40, 5.47, 79.77) rot=(0.0, 0.0, 0.0) boundsMin=(49.37, 4.55, 78.73) boundsMax=(51.44, 6.39, 80.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/02_Trees_And_Greenery/RicosGarden_Tree_9/CrownTop] active=False static=False pos=(69.40, 5.47, 79.77) rot=(0.0, 0.0, 0.0) boundsMin=(68.37, 4.55, 78.73) boundsMax=(70.44, 6.39, 80.81) size=(2.07, 1.84, 2.07)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_E_110/CrownTop] active=False static=False pos=(120.44, 5.78, 109.75) rot=(0.0, 0.0, 0.0) boundsMin=(119.31, 4.78, 108.63) boundsMax=(121.56, 6.78, 110.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_E_128/CrownTop] active=False static=False pos=(120.44, 5.78, 127.75) rot=(0.0, 0.0, 0.0) boundsMin=(119.31, 4.78, 126.63) boundsMax=(121.56, 6.78, 128.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_E_146/CrownTop] active=False static=False pos=(120.44, 5.78, 145.75) rot=(0.0, 0.0, 0.0) boundsMin=(119.31, 4.78, 144.63) boundsMax=(121.56, 6.78, 146.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_E_20/CrownTop] active=False static=False pos=(120.44, 5.78, 19.75) rot=(0.0, 0.0, 0.0) boundsMin=(119.31, 4.78, 18.63) boundsMax=(121.56, 6.78, 20.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_E_38/CrownTop] active=False static=False pos=(120.44, 5.78, 37.75) rot=(0.0, 0.0, 0.0) boundsMin=(119.31, 4.78, 36.63) boundsMax=(121.56, 6.78, 38.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_E_56/CrownTop] active=False static=False pos=(120.44, 5.78, 55.75) rot=(0.0, 0.0, 0.0) boundsMin=(119.31, 4.78, 54.63) boundsMax=(121.56, 6.78, 56.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_E_74/CrownTop] active=False static=False pos=(120.44, 5.78, 73.75) rot=(0.0, 0.0, 0.0) boundsMin=(119.31, 4.78, 72.63) boundsMax=(121.56, 6.78, 74.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_E_92/CrownTop] active=False static=False pos=(120.44, 5.78, 91.75) rot=(0.0, 0.0, 0.0) boundsMin=(119.31, 4.78, 90.63) boundsMax=(121.56, 6.78, 92.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_N_112/CrownTop] active=False static=False pos=(112.44, 5.78, 178.75) rot=(0.0, 0.0, 0.0) boundsMin=(111.31, 4.78, 177.63) boundsMax=(113.56, 6.78, 179.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_N_22/CrownTop] active=False static=False pos=(22.44, 5.78, 178.75) rot=(0.0, 0.0, 0.0) boundsMin=(21.31, 4.78, 177.63) boundsMax=(23.56, 6.78, 179.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_N_4/CrownTop] active=False static=False pos=(4.44, 5.78, 178.75) rot=(0.0, 0.0, 0.0) boundsMin=(3.31, 4.78, 177.63) boundsMax=(5.56, 6.78, 179.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_N_40/CrownTop] active=False static=False pos=(40.44, 5.78, 178.75) rot=(0.0, 0.0, 0.0) boundsMin=(39.31, 4.78, 177.63) boundsMax=(41.56, 6.78, 179.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_N_58/CrownTop] active=False static=False pos=(58.44, 5.78, 178.75) rot=(0.0, 0.0, 0.0) boundsMin=(57.31, 4.78, 177.63) boundsMax=(59.56, 6.78, 179.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_N_76/CrownTop] active=False static=False pos=(76.44, 5.78, 178.75) rot=(0.0, 0.0, 0.0) boundsMin=(75.31, 4.78, 177.63) boundsMax=(77.56, 6.78, 179.88) size=(2.25, 2.00, 2.25)
+  [Hito24_CityDressing/06_OuterPerimeterFraming/PerimTree_N_94/CrownTop] active=False static=False pos=(94.44, 5.78, 178.75) rot=(0.0, 0.0, 0.0) boundsMin=(93.31, 4.78, 177.63) boundsMax=(95.56, 6.78, 179.88) size=(2.25, 2.00, 2.25)
+  [WorldExpansion_Fase4/Estadio_Tower_NW_Light] active=False static=False pos=(75.50, 28.50, 44.00) rot=(0.0, 90.0, 0.0) boundsMin=(74.50, 27.75, 41.75) boundsMax=(76.50, 29.25, 46.25) size=(2.00, 1.50, 4.50)
+  [WorldExpansion_Fase4/Estadio_Trim_Band] active=False static=False pos=(74.80, 13.50, 12.00) rot=(0.0, 90.0, 0.0) boundsMin=(74.40, 12.40, -21.20) boundsMax=(75.20, 14.60, 45.20) size=(0.80, 2.20, 66.40)
+
+=== STATIC BATCHING BASELINE (NO-REGRESION) ===
+  cuadra_1: Static=295/308 (95,8%) [bounds x=-49,5..-19, z=5..46]
+  cuadra_2: Static=269/280 (96,1%) [bounds x=-82..-51, z=5..46]
+  cuadra_3: Static=316/330 (95,8%) [bounds x=-49,5..-19, z=53..94]
+  zone_ricos_01: Static=54/63 (85,7%) [bounds x=18..57, z=5..46]
+  zone_ricos_02: Static=67/71 (94,4%) [bounds x=40..88, z=53..94]

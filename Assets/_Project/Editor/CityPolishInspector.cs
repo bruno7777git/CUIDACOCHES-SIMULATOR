@@ -102,6 +102,58 @@ namespace Cuidacoches.EditorTools
             };
         }
 
+        public static BlockCaptureSpec GetZoneRicos01Spec()
+        {
+            return new BlockCaptureSpec
+            {
+                BlockId = "zone_ricos_01",
+                ScreenshotRoot = "Assets/Screenshots/pulido-ricos/zone_ricos_01",
+                XMin = 18.0f,
+                XMax = 57.0f,
+                ZMin = 5.0f,
+                ZMax = 46.0f,
+                RoadXMin = 29.5f,
+                RoadXMax = 38.5f,
+                BlockCenter = new Vector3(34.0f, 1.8f, 25.5f),
+                Shots = new[]
+                {
+                    new CameraShot("01_ricos01_north_morning.png",     10.5f, new Vector3(31.8f, 1.75f,  9.5f), new Vector3(34.5f, 2.5f, 35.0f)),
+                    new CameraShot("02_ricos01_sidewalk_focal.png",    10.5f, new Vector3(36.8f, 1.80f, 14.5f), new Vector3(25.5f, 2.5f, 29.0f)),
+                    new CameraShot("03_ricos01_south_view.png",        10.5f, new Vector3(32.8f, 1.75f, 42.0f), new Vector3(35.0f, 2.3f, 12.0f)),
+                    new CameraShot("04_ricos01_sunset.png",            18.0f, new Vector3(31.8f, 1.75f,  9.5f), new Vector3(34.5f, 2.5f, 35.0f), true),
+                    new CameraShot("05_ricos01_night.png",             21.5f, new Vector3(31.8f, 1.75f,  9.5f), new Vector3(34.5f, 2.5f, 35.0f), true),
+                    new CameraShot("06_ricos01_east_facades_noon.png", 12.5f, new Vector3(31.5f, 2.1f,  24.5f), new Vector3(45.0f, 3.2f, 25.5f)),
+                    new CameraShot("07_ricos01_west_facades_noon.png", 12.5f, new Vector3(37.0f, 2.1f,  31.0f), new Vector3(24.0f, 2.8f, 28.0f)),
+                }
+            };
+        }
+
+        public static BlockCaptureSpec GetZoneRicos02Spec()
+        {
+            return new BlockCaptureSpec
+            {
+                BlockId = "zone_ricos_02",
+                ScreenshotRoot = "Assets/Screenshots/pulido-ricos/zone_ricos_02",
+                XMin = 40.0f,
+                XMax = 88.0f,
+                ZMin = 53.0f,
+                ZMax = 94.0f,
+                RoadXMin = 62.0f,
+                RoadXMax = 71.0f,
+                BlockCenter = new Vector3(66.5f, 1.8f, 73.5f),
+                Shots = new[]
+                {
+                    new CameraShot("01_ricos02_north_morning.png",     10.5f, new Vector3(68.5f, 1.75f, 57.5f), new Vector3(65.5f, 2.5f, 83.0f)),
+                    new CameraShot("02_ricos02_vip_focal.png",         10.5f, new Vector3(68.2f, 2.00f, 82.0f), new Vector3(51.5f, 2.4f, 71.5f)),
+                    new CameraShot("03_ricos02_south_view.png",        10.5f, new Vector3(64.8f, 1.75f, 90.0f), new Vector3(67.0f, 2.4f, 59.0f)),
+                    new CameraShot("04_ricos02_sunset.png",            18.0f, new Vector3(68.5f, 1.75f, 57.5f), new Vector3(65.5f, 2.5f, 83.0f), true),
+                    new CameraShot("05_ricos02_night.png",             21.5f, new Vector3(68.5f, 1.75f, 57.5f), new Vector3(65.5f, 2.5f, 83.0f), true),
+                    new CameraShot("06_ricos02_east_facades_noon.png", 12.5f, new Vector3(63.8f, 2.2f,  72.5f), new Vector3(77.5f, 3.6f, 73.0f)),
+                    new CameraShot("07_ricos02_west_facades_noon.png", 12.5f, new Vector3(69.5f, 2.2f,  74.5f), new Vector3(52.0f, 2.6f, 73.5f)),
+                }
+            };
+        }
+
         [MenuItem("Cuidacoches/Debug y Capturas/Capturar Before (cuadra_2 y cuadra_3)", priority = 100)]
         public static void CaptureBarrioUrbanoBefore()
         {
@@ -120,6 +172,336 @@ namespace Cuidacoches.EditorTools
         public static void CaptureComisaria4PerspectivesMenu()
         {
             CaptureComisaria4Perspectives("current");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar Before (zone_ricos_01 y zone_ricos_02)", priority = 103)]
+        public static void CaptureBarrioRicosBeforeMenu()
+        {
+            RunAuditAndCapture(GetZoneRicos01Spec(), "00_before");
+            RunAuditAndCapture(GetZoneRicos02Spec(), "00_before");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar After (zone_ricos_01 y zone_ricos_02)", priority = 104)]
+        public static void CaptureBarrioRicosAfterMenu()
+        {
+            RunAuditAndCapture(GetZoneRicos01Spec(), "01_after");
+            RunAuditAndCapture(GetZoneRicos02Spec(), "01_after");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar Landmarks Ricos (Darsena VIP y Perimetros)", priority = 105)]
+        public static void CaptureRicosLandmarksPerspectivesMenu()
+        {
+            CaptureRicosLandmarksPerspectives("current");
+        }
+
+        public static void BatchCaptureBarrioRicosBefore()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Neighborhood_01.unity", OpenSceneMode.Single);
+            Directory.CreateDirectory("Assets/Screenshots/pulido-ricos");
+
+            string dumpPath = "Assets/Screenshots/pulido-ricos/ricos_scene_dump.txt";
+            WriteRicosSceneDump(dumpPath);
+
+            string r1 = RunAuditAndCapture(GetZoneRicos01Spec(), "00_before");
+            string r2 = RunAuditAndCapture(GetZoneRicos02Spec(), "00_before");
+            CaptureRicosLandmarksPerspectives("00_before");
+
+            var baselineSb = new StringBuilder();
+            baselineSb.AppendLine();
+            baselineSb.AppendLine("=== STATIC BATCHING BASELINE (NO-REGRESION) ===");
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_1", -49.5f, -19.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_2", -82.0f, -51.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_3", -49.5f, -19.0f, 53.0f, 94.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_ricos_01", 18.0f, 57.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_ricos_02", 40.0f, 88.0f, 53.0f, 94.0f));
+
+            File.AppendAllText(dumpPath, baselineSb.ToString());
+            Debug.Log($"[BatchCaptureBarrioRicosBefore] {r1} || {r2}\n{baselineSb}");
+        }
+
+        public static void CaptureRicosLandmarksPerspectives(string stageFolder)
+        {
+            string outDir = Path.Combine("Assets/Screenshots/pulido-ricos/landmarks", stageFolder);
+            Directory.CreateDirectory(outDir);
+
+            var tod = UnityEngine.Object.FindAnyObjectByType<TimeOfDaySystem>();
+            var sun = RenderSettings.sun;
+            if (sun == null)
+            {
+                var allL = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+                foreach (var l in allL) { if (l.type == LightType.Directional) { sun = l; break; } }
+            }
+            ApplyPreviewTime(tod, sun, 10.5f, null);
+
+            // Detectar centros reales en escena con fallbacks robustos
+            Vector3 vipCenter = new Vector3(50.5f, 1.8f, 71.5f);
+            Vector3 rncCenter = new Vector3(50.5f, 1.0f, 71.5f);
+            Vector3 rscCenter = new Vector3(17.5f, 1.0f, 25.5f);
+            Vector3 rneCenter = new Vector3(82.5f, 1.0f, 73.5f);
+
+            var vipBoundsList = new List<Bounds>();
+            var rscBoundsList = new List<Bounds>();
+            var rneBoundsList = new List<Bounds>();
+            var rncBoundsList = new List<Bounds>();
+
+            var allTransforms = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude);
+            foreach (var t in allTransforms)
+            {
+                if (t.name == "Bld_R_NC_Garita" || t.name == "Bld_R_NC_CafeCheto" || t.name.StartsWith("VIP_"))
+                {
+                    Bounds b = CalculateCombinedBounds(t.gameObject);
+                    if (b.size.sqrMagnitude > 0.01f) vipBoundsList.Add(b);
+                }
+                if (t.name == "R_NC" || t.name == "Sidewalk_Block_R_NC")
+                {
+                    Bounds b = CalculateCombinedBounds(t.gameObject);
+                    if (b.size.sqrMagnitude > 0.01f) rncBoundsList.Add(b);
+                }
+                if (t.name == "R_SC" || t.name == "Sidewalk_Block_R_SC")
+                {
+                    Bounds b = CalculateCombinedBounds(t.gameObject);
+                    if (b.size.sqrMagnitude > 0.01f) rscBoundsList.Add(b);
+                }
+                if (t.name == "R_NE" || t.name == "Sidewalk_Block_R_NE")
+                {
+                    Bounds b = CalculateCombinedBounds(t.gameObject);
+                    if (b.size.sqrMagnitude > 0.01f) rneBoundsList.Add(b);
+                }
+            }
+
+            if (vipBoundsList.Count > 0)
+            {
+                Bounds vb = vipBoundsList[0];
+                for (int i = 1; i < vipBoundsList.Count; i++) vb.Encapsulate(vipBoundsList[i]);
+                vipCenter = new Vector3(vb.center.x, 1.8f, vb.center.z);
+            }
+            if (rncBoundsList.Count > 0)
+            {
+                Bounds rb = rncBoundsList[0];
+                for (int i = 1; i < rncBoundsList.Count; i++) rb.Encapsulate(rncBoundsList[i]);
+                rncCenter = new Vector3(rb.center.x, 1.0f, rb.center.z);
+            }
+            if (rscBoundsList.Count > 0)
+            {
+                Bounds rb = rscBoundsList[0];
+                for (int i = 1; i < rscBoundsList.Count; i++) rb.Encapsulate(rscBoundsList[i]);
+                rscCenter = new Vector3(rb.center.x, 1.0f, rb.center.z);
+            }
+            if (rneBoundsList.Count > 0)
+            {
+                Bounds rb = rneBoundsList[0];
+                for (int i = 1; i < rneBoundsList.Count; i++) rb.Encapsulate(rneBoundsList[i]);
+                rneCenter = new Vector3(rb.center.x, 1.0f, rb.center.z);
+            }
+
+            var camGo = new GameObject("Ricos_Landmarks_Cam");
+            var cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 62f;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 350f;
+            cam.allowHDR = true;
+            cam.allowMSAA = true;
+            var ucd = camGo.AddComponent<UniversalAdditionalCameraData>();
+            ucd.renderPostProcessing = true;
+            ucd.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+
+            Vector3 pSe = vipCenter + new Vector3(17.5f, 3.2f, -15.5f);
+            Vector3 pNe = vipCenter + new Vector3(18.5f, 3.2f,  15.5f);
+            Vector3 pNw = vipCenter + new Vector3(-16.5f, 3.8f, 15.5f);
+            Vector3 pSw = vipCenter + new Vector3(-16.5f, 3.8f, -15.5f);
+
+            WarmupRender(cam, pSe, vipCenter);
+            // 1. Vista SE hacia Darsena VIP y Bld_R_NC_Garita / CafeCheto
+            RenderToPng(cam, pSe, vipCenter, Path.Combine(outDir, "01_vip_se.png"));
+            // 2. Vista NE hacia Darsena VIP y entrada Este
+            RenderToPng(cam, pNe, vipCenter, Path.Combine(outDir, "02_vip_ne.png"));
+            // 3. Vista NW hacia Darsena VIP
+            RenderToPng(cam, pNw, vipCenter, Path.Combine(outDir, "03_vip_nw.png"));
+            // 4. Vista SW hacia Darsena VIP
+            RenderToPng(cam, pSw, vipCenter, Path.Combine(outDir, "04_vip_sw.png"));
+            // 5. Vista aerea oblicua de R_NC y la Darsena VIP
+            RenderToPng(cam, rncCenter + new Vector3(18.0f, 28.0f, -24.0f), rncCenter, Path.Combine(outDir, "05_vip_overhead.png"));
+            // 6. Vista aerea/oblicua del perimetro completo de R_SC (mansiones)
+            RenderToPng(cam, rscCenter + new Vector3(-22.0f, 28.0f, 26.0f), rscCenter, Path.Combine(outDir, "06_rsc_perimeter_nw.png"));
+            // 7. Vista aerea/oblicua del perimetro completo de R_NE (mansiones)
+            RenderToPng(cam, rneCenter + new Vector3(-24.0f, 28.0f, -26.0f), rneCenter, Path.Combine(outDir, "07_rne_perimeter_sw.png"));
+
+            UnityEngine.Object.DestroyImmediate(camGo);
+            Debug.Log($"[CityPolishInspector] Ricos landmarks (vipCenter={vipCenter:F1}, rnc={rncCenter:F1}, rsc={rscCenter:F1}, rne={rneCenter:F1}) saved to {outDir}");
+        }
+
+        private static string FormatStaticBatchingBaseline(string blockId, float xMin, float xMax, float zMin, float zMax)
+        {
+            var allRenderers = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude);
+            int total = 0;
+            int isStatic = 0;
+            foreach (var r in allRenderers)
+            {
+                var p = r.bounds.center;
+                if (p.x < xMin || p.x > xMax || p.z < zMin || p.z > zMax) continue;
+                total++;
+                if (r.gameObject.isStatic) isStatic++;
+            }
+            float pct = total > 0 ? (isStatic * 100f / total) : 100f;
+            return $"  {blockId}: Static={isStatic}/{total} ({pct:F1}%) [bounds x={xMin}..{xMax}, z={zMin}..{zMax}]";
+        }
+
+        private static void WriteRicosSceneDump(string dumpPath)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("=== BARRIO DE LOS RICOS SCENE DUMP ===");
+            sb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            sb.AppendLine();
+
+            var allTransforms = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include);
+            var matched = new List<Transform>();
+            var blocks = new List<Transform>();
+            var floating = new List<Transform>();
+            var textMeshes = new List<TextMesh>();
+
+            string[] blockExactNames = { "R_SC", "R_NE", "R_NC", "R_SW", "R_NW", "R_SE" };
+
+            foreach (var t in allTransforms)
+            {
+                string n = t.name;
+                Vector3 p = t.position;
+
+                bool isBlockNode = Array.IndexOf(blockExactNames, n) >= 0 ||
+                                   n.StartsWith("Sidewalk_Block_R_") ||
+                                   n.StartsWith("Road_Ricos_") ||
+                                   n.StartsWith("VIP_");
+                if (isBlockNode)
+                {
+                    blocks.Add(t);
+                }
+
+                if (p.x < 4f || p.z < 4f) continue;
+
+                bool matchesTarget =
+                    n.StartsWith("Bld_R_") ||
+                    n.StartsWith("Ricos_Tree_") ||
+                    n.StartsWith("Tree_AvN_") ||
+                    n.StartsWith("Lamp_") ||
+                    n.StartsWith("Sign_") ||
+                    n.StartsWith("Broker_zone_ricos_") ||
+                    n.StartsWith("Homeless_Ricos_") ||
+                    n == "BusStop_Ricos" ||
+                    n.StartsWith("VIP_") ||
+                    n.StartsWith("zone_ricos");
+
+                if (matchesTarget)
+                {
+                    matched.Add(t);
+                }
+
+                var tm = t.GetComponent<TextMesh>();
+                if (tm != null)
+                {
+                    textMeshes.Add(tm);
+                }
+
+                var r = t.GetComponent<Renderer>();
+                if (r != null && r.bounds.min.y > 3.2f && !HasExcludedFloatingAncestor(t))
+                {
+                    floating.Add(t);
+                }
+            }
+
+            blocks.Sort((a, b) => string.CompareOrdinal(GetHierarchyPath(a), GetHierarchyPath(b)));
+            matched.Sort((a, b) => string.CompareOrdinal(GetHierarchyPath(a), GetHierarchyPath(b)));
+            floating.Sort((a, b) => string.CompareOrdinal(GetHierarchyPath(a), GetHierarchyPath(b)));
+
+            sb.AppendLine("--- BLOQUES, VEREDAS, CALLES Y VIP ---");
+            foreach (var t in blocks)
+            {
+                AppendTransformDump(sb, t);
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("--- OBJETOS OBJETIVO (x >= 4 && z >= 4) ---");
+            foreach (var t in matched)
+            {
+                AppendTransformDump(sb, t);
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("--- TEXTMESHES (x >= 4 && z >= 4) ---");
+            foreach (var tm in textMeshes)
+            {
+                var mr = tm.GetComponent<MeshRenderer>();
+                string matInfo = mr != null && mr.sharedMaterial != null ? $"{mr.sharedMaterial.name} ({(mr.sharedMaterial.shader != null ? mr.sharedMaterial.shader.name : "null")})" : "null";
+                sb.AppendLine($"  [{GetHierarchyPath(tm.transform)}] active={tm.gameObject.activeInHierarchy} pos={tm.transform.position:F2} rot={tm.transform.eulerAngles:F1} text='{tm.text.Replace("\n", " | ")}' mat={matInfo}");
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("--- OBJETOS POTENCIALMENTE FLOTANTES (bounds.min.y > 3.2, fuera de Bld_R_/Bld3D_/Lamp_/Tree_/Ricos_Tree_) ---");
+            foreach (var t in floating)
+            {
+                var r = t.GetComponent<Renderer>();
+                Bounds b = r.bounds;
+                sb.AppendLine($"  [{GetHierarchyPath(t)}] active={t.gameObject.activeInHierarchy} static={t.gameObject.isStatic} pos={t.position:F2} rot={t.eulerAngles:F1} boundsMin={b.min:F2} boundsMax={b.max:F2} size={b.size:F2}");
+            }
+
+            File.WriteAllText(dumpPath, sb.ToString());
+            Debug.Log($"[CityPolishInspector] Ricos scene dump written to {dumpPath} (blocks={blocks.Count}, matched={matched.Count}, textMeshes={textMeshes.Count}, floating={floating.Count})");
+        }
+
+        private static bool HasExcludedFloatingAncestor(Transform t)
+        {
+            Transform cur = t;
+            while (cur != null)
+            {
+                string n = cur.name;
+                if (n.StartsWith("Bld_R_") || n.StartsWith("Bld3D_") || n.StartsWith("Lamp_") || n.StartsWith("Tree_") || n.StartsWith("Ricos_Tree_"))
+                    return true;
+                cur = cur.parent;
+            }
+            return false;
+        }
+
+        private static void AppendTransformDump(StringBuilder sb, Transform t)
+        {
+            Bounds b = CalculateCombinedBounds(t.gameObject);
+            var cols = t.GetComponentsInChildren<Collider>(true);
+            var colTypes = new List<string>();
+            foreach (var c in cols)
+            {
+                if (c != null) colTypes.Add(c.GetType().Name + (c.isTrigger ? "(trigger)" : ""));
+            }
+            var rends = t.GetComponentsInChildren<Renderer>(true);
+            var matNames = new HashSet<string>();
+            foreach (var r in rends)
+            {
+                if (r == null) continue;
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m != null) matNames.Add(m.name);
+                }
+            }
+            var sortedMats = new List<string>(matNames);
+            sortedMats.Sort(StringComparer.Ordinal);
+
+            string parentPath = t.parent != null ? GetHierarchyPath(t.parent) : "<root>";
+            sb.AppendLine($"OBJECT: {t.name} | active={t.gameObject.activeInHierarchy} | isStatic={t.gameObject.isStatic} | parent={parentPath}");
+            sb.AppendLine($"  pos={t.position:F2} | rot={t.eulerAngles:F1} | scale={t.localScale:F2}");
+            if (rends.Length > 0)
+            {
+                sb.AppendLine($"  boundsMin={b.min:F2} | boundsMax={b.max:F2} | size={b.size:F2} | renderers={rends.Length}");
+            }
+            sb.AppendLine($"  colliders({colTypes.Count})=[{string.Join(", ", colTypes)}]");
+            sb.AppendLine($"  materials({sortedMats.Count})=[{string.Join(", ", sortedMats)}]");
+        }
+
+        private static string GetHierarchyPath(Transform t)
+        {
+            var stack = new Stack<string>();
+            Transform cur = t;
+            while (cur != null)
+            {
+                stack.Push(cur.name);
+                cur = cur.parent;
+            }
+            return string.Join("/", stack);
         }
 
         public static void BatchAuditAndFixComisaria()
@@ -251,12 +633,12 @@ namespace Cuidacoches.EditorTools
                 Transform root = r.transform;
                 while (root.parent != null && root.parent.name != "07_SidewalkDressing" && root.parent.name != "Environment_Buildings3D" && root.parent.name != "08_VerticalSigns" && root.parent.parent != null)
                 {
-                    if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Sign_"))
+                    if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_") || root.name.StartsWith("Sign_"))
                         break;
                     root = root.parent;
                 }
                 if (checkedRoots.Contains(root)) continue;
-                if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_"))
+                if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_"))
                 {
                     checkedRoots.Add(root);
                     Bounds b = CalculateCombinedBounds(root.gameObject);

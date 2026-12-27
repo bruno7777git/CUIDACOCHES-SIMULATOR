@@ -1,0 +1,19 @@
+=== ZONE_RICOS_02 POLISH AUDIT (01_AFTER) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  Light 'Ricos02_StreetLampLight_0' pos=(61.40, 5.21, 60.50) range=19,0 shadows=None profile(max=15,0,cull=88m)
+  Light 'Ricos02_StreetLampLight_3' pos=(71.61, 5.21, 68.20) range=19,0 shadows=None profile(max=15,0,cull=88m)
+  Light 'Ricos02_StreetLampLight_2' pos=(61.40, 5.21, 86.80) range=19,0 shadows=None profile(max=15,0,cull=88m)
+  Light 'Ricos02_StreetLampLight_1' pos=(61.40, 5.21, 73.20) range=19,0 shadows=None profile(max=15,0,cull=88m)
+  BlockPointLights=4
+[StreetLampCulling] TotalSceneLamps=20 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_ricos_02)=8
+[zone_ricos_02 Renderers & Groundedness]
+  Renderers=890, Static=886 (99,6%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'Sign_DarsenaVIP_East_Text' text='DARSENA VIP' pos=(60.48, 4.62, 80.00) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_R2_Lounge_Text' text='LOUNGE DARSENA' pos=(46.50, 4.66, 69.94) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_ResidenciaLasHeras_Text' text='RESIDENCIA LAS HERAS' pos=(73.82, 2.64, 82.00) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_R2_Garita_Text' text='CONTROL VIP' pos=(56.50, 2.84, 70.90) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_PalacioAlvear_Text' text='PALACIO ALVEAR' pos=(73.82, 2.64, 64.00) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_DarsenaVIP_West_Text' text='DARSENA VIP' pos=(59.72, 4.62, 80.00) shader=Cuidacoches/WorldTextDepthTested

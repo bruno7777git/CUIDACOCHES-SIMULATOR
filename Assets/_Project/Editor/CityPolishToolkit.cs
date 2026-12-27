@@ -300,8 +300,8 @@ namespace Cuidacoches.EditorTools
 
             var tm = textGo.AddComponent<TextMesh>();
             tm.text = label;
-            tm.fontSize = 52;
-            tm.characterSize = charSize;
+            tm.fontSize = 84;
+            tm.characterSize = charSize * (52f / 84f);
             tm.fontStyle = FontStyle.Bold;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
@@ -387,6 +387,334 @@ namespace Cuidacoches.EditorTools
             UnityEngine.Object.DestroyImmediate(botTrim.GetComponent<Collider>());
 
             return 3;
+        }
+
+        // =====================================================================
+        // PRIMITIVAS ORIENTADAS (CUALQUIER FACHADA N/S/E/O)
+        // yawOutward: 0=+Z (Norte), 90=+X (Este), 180=-Z (Sur), 270=-X (Oeste)
+        // =====================================================================
+        public static GameObject CreateOrientedBox(GameObject parent, string name, Vector3 worldPos, Quaternion rot, Vector3 scale, Material mat, bool keepCollider = false)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent.transform, false);
+            go.transform.position = worldPos;
+            go.transform.rotation = rot;
+            go.transform.localScale = scale;
+            if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
+            if (!keepCollider)
+            {
+                var col = go.GetComponent<Collider>();
+                if (col != null) UnityEngine.Object.DestroyImmediate(col);
+            }
+            return go;
+        }
+
+        public static int BuildOrientedPlinth(GameObject parent, string name, Vector3 facadeCenterBase, float yawOutward, float width, float height, Material bodyMat, Material capMat)
+        {
+            Quaternion rot = Quaternion.Euler(0f, yawOutward, 0f);
+            Vector3 outward = rot * Vector3.forward;
+            float depth = 0.14f;
+            float baseY = facadeCenterBase.y;
+            Vector3 bodyPos = new Vector3(facadeCenterBase.x, baseY + height * 0.5f - 0.01f, facadeCenterBase.z) + outward * (depth * 0.42f);
+            Vector3 capPos = new Vector3(facadeCenterBase.x, baseY + height + 0.025f, facadeCenterBase.z) + outward * (depth * 0.50f);
+            // Hundido 0.02 m en la vereda/base para contacto 0-gap
+            CreateOrientedBox(parent, name, bodyPos, rot, new Vector3(width, height + 0.02f, depth), bodyMat);
+            CreateOrientedBox(parent, name + "_Cap", capPos, rot, new Vector3(width + 0.04f, 0.05f, depth + 0.04f), capMat);
+            return 2;
+        }
+
+        public static int BuildOrientedCornice(GameObject parent, string name, Vector3 facadeCenterPos, float yawOutward, float width, Material mat)
+        {
+            Quaternion rot = Quaternion.Euler(0f, yawOutward, 0f);
+            Vector3 outward = rot * Vector3.forward;
+            CreateOrientedBox(parent, name + "_Lower", facadeCenterPos + Vector3.down * 0.08f + outward * 0.09f, rot, new Vector3(width + 0.08f, 0.10f, 0.18f), mat);
+            CreateOrientedBox(parent, name + "_Upper", facadeCenterPos + Vector3.up * 0.03f + outward * 0.14f, rot, new Vector3(width + 0.18f, 0.12f, 0.28f), mat);
+            return 2;
+        }
+
+        public static int BuildOrientedWindowFrame(GameObject parent, string name, Vector3 windowCenterPos, float yawOutward, float width, float height, Material frameMat, Material sillMat)
+        {
+            Quaternion rot = Quaternion.Euler(0f, yawOutward, 0f);
+            Vector3 outward = rot * Vector3.forward;
+            Vector3 right = rot * Vector3.right;
+            float frameDepth = 0.13f;
+            float frameThick = 0.09f;
+            Vector3 fCenter = windowCenterPos + outward * (frameDepth * 0.42f);
+
+            CreateOrientedBox(parent, name + "_JambL", fCenter - right * (width * 0.5f + frameThick * 0.30f), rot, new Vector3(frameThick, height + 0.10f, frameDepth), frameMat);
+            CreateOrientedBox(parent, name + "_JambR", fCenter + right * (width * 0.5f + frameThick * 0.30f), rot, new Vector3(frameThick, height + 0.10f, frameDepth), frameMat);
+            CreateOrientedBox(parent, name + "_Lintel", windowCenterPos + Vector3.up * (height * 0.5f + 0.055f) + outward * 0.085f, rot, new Vector3(width + 0.24f, 0.11f, 0.18f), sillMat);
+            CreateOrientedBox(parent, name + "_Sill", windowCenterPos + Vector3.down * (height * 0.5f + 0.05f) + outward * 0.10f, rot, new Vector3(width + 0.28f, 0.10f, 0.22f), sillMat);
+            return 4;
+        }
+
+        public static int BuildOrientedDoorFrame(GameObject parent, string name, Vector3 doorCenterBase, float yawOutward, float width, float height, Material frameMat, Material thresholdMat, Material handleMat)
+        {
+            Quaternion rot = Quaternion.Euler(0f, yawOutward, 0f);
+            Vector3 outward = rot * Vector3.forward;
+            Vector3 right = rot * Vector3.right;
+            float yMid = doorCenterBase.y + height * 0.5f;
+            Vector3 centerMid = new Vector3(doorCenterBase.x, yMid, doorCenterBase.z);
+
+            CreateOrientedBox(parent, name + "_JambL", centerMid - right * (width * 0.5f + 0.045f) + outward * 0.07f, rot, new Vector3(0.10f, height + 0.06f, 0.15f), frameMat);
+            CreateOrientedBox(parent, name + "_JambR", centerMid + right * (width * 0.5f + 0.045f) + outward * 0.07f, rot, new Vector3(0.10f, height + 0.06f, 0.15f), frameMat);
+            CreateOrientedBox(parent, name + "_Header", new Vector3(doorCenterBase.x, doorCenterBase.y + height + 0.06f, doorCenterBase.z) + outward * 0.085f, rot, new Vector3(width + 0.24f, 0.13f, 0.18f), frameMat);
+            CreateOrientedBox(parent, name + "_Step", new Vector3(doorCenterBase.x, doorCenterBase.y + 0.04f, doorCenterBase.z) + outward * 0.16f, rot, new Vector3(width + 0.18f, 0.10f, 0.34f), thresholdMat);
+            CreateOrientedBox(parent, name + "_Handle", new Vector3(doorCenterBase.x, doorCenterBase.y + 1.08f, doorCenterBase.z) - right * (width * 0.5f - 0.22f) + outward * 0.09f, rot, new Vector3(0.045f, 0.34f, 0.055f), handleMat);
+            return 5;
+        }
+
+        public static int BuildOrientedFacadeSign(
+            GameObject parent,
+            string name,
+            string label,
+            Vector3 signCenterPos,
+            float yawOutward,
+            float width,
+            float height,
+            Material boardMat,
+            Material trimMat,
+            Color textColor,
+            float charSize = 0.044f)
+        {
+            var signRoot = new GameObject(name);
+            signRoot.transform.SetParent(parent.transform, false);
+
+            Quaternion rot = Quaternion.Euler(0f, yawOutward, 0f);
+            Vector3 outward = rot * Vector3.forward;
+            Vector3 boardPos = signCenterPos + outward * 0.07f;
+
+            CreateOrientedBox(signRoot, name + "_Board", boardPos, rot, new Vector3(width, height, 0.12f), boardMat);
+            CreateOrientedBox(signRoot, name + "_TrimTop", boardPos + Vector3.up * (height * 0.5f + 0.03f) + outward * 0.02f, rot, new Vector3(width + 0.09f, 0.06f, 0.16f), trimMat);
+            CreateOrientedBox(signRoot, name + "_TrimBot", boardPos + Vector3.down * (height * 0.5f + 0.03f) + outward * 0.02f, rot, new Vector3(width + 0.09f, 0.06f, 0.16f), trimMat);
+
+            var textGo = new GameObject(name + "_Text");
+            textGo.transform.SetParent(signRoot.transform, false);
+            textGo.transform.position = boardPos + outward * 0.072f;
+            // En TextMesh el frente del texto mira hacia -transform.forward
+            textGo.transform.rotation = Quaternion.Euler(0f, yawOutward + 180f, 0f);
+            textGo.transform.localScale = Vector3.one;
+
+            var tm = textGo.AddComponent<TextMesh>();
+            tm.text = label;
+            tm.fontSize = 84;
+            tm.characterSize = charSize * (52f / 84f);
+            tm.fontStyle = FontStyle.Bold;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = textColor;
+
+            ApplyDepthTestedTextMaterial(tm);
+            return 4;
+        }
+
+        // =====================================================================
+        // CERCOS PERIMETRALES Y PILARES SEÑORIALES (CERRADOS, CON COLLIDER)
+        // =====================================================================
+        public static int BuildEstateFenceSegmentAlongX(
+            GameObject parent,
+            string tag,
+            float wallZ,
+            float xA,
+            float xB,
+            float baseY,
+            float wallHeight,
+            float fenceTopY,
+            Material plinthMat,
+            Material wallMat,
+            Material capMat,
+            Material ironMat)
+        {
+            float lo = Mathf.Min(xA, xB);
+            float hi = Mathf.Max(xA, xB);
+            float len = hi - lo;
+            if (len < 0.05f) return 0;
+
+            float mid = (lo + hi) * 0.5f;
+            int count = 0;
+
+            CreateBox(parent, $"Estate_Plinth_{tag}", new Vector3(mid, baseY + 0.18f - 0.01f, wallZ), new Vector3(len, 0.38f, 0.34f), plinthMat);
+            CreateBox(parent, $"Estate_Wall_{tag}", new Vector3(mid, baseY + wallHeight * 0.5f, wallZ), new Vector3(len, wallHeight, 0.28f), wallMat, keepCollider: true);
+            CreateBox(parent, $"Estate_WallCap_{tag}", new Vector3(mid, baseY + wallHeight + 0.045f, wallZ), new Vector3(len + 0.05f, 0.09f, 0.38f), capMat);
+            count += 3;
+
+            float railBotY = baseY + wallHeight + 0.20f;
+            float railTopY = fenceTopY - 0.12f;
+            if (railTopY > railBotY + 0.10f)
+            {
+                CreateBox(parent, $"Estate_RailBot_{tag}", new Vector3(mid, railBotY, wallZ), new Vector3(len, 0.055f, 0.055f), ironMat);
+                CreateBox(parent, $"Estate_RailTop_{tag}", new Vector3(mid, railTopY, wallZ), new Vector3(len, 0.055f, 0.055f), ironMat);
+                count += 2;
+
+                float barStart = baseY + wallHeight + 0.08f;
+                float barH = fenceTopY - barStart;
+                float barMidY = barStart + barH * 0.5f;
+                int idx = 0;
+                for (float x = lo + 0.30f; x < hi - 0.22f; x += 0.38f)
+                {
+                    CreateBox(parent, $"Estate_Bar_{tag}_{idx++}", new Vector3(x, barMidY, wallZ), new Vector3(0.032f, barH, 0.032f), ironMat);
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public static int BuildEstateFenceSegmentAlongZ(
+            GameObject parent,
+            string tag,
+            float wallX,
+            float zA,
+            float zB,
+            float baseY,
+            float wallHeight,
+            float fenceTopY,
+            Material plinthMat,
+            Material wallMat,
+            Material capMat,
+            Material ironMat)
+        {
+            float lo = Mathf.Min(zA, zB);
+            float hi = Mathf.Max(zA, zB);
+            float len = hi - lo;
+            if (len < 0.05f) return 0;
+
+            float mid = (lo + hi) * 0.5f;
+            int count = 0;
+
+            CreateBox(parent, $"Estate_Plinth_{tag}", new Vector3(wallX, baseY + 0.18f - 0.01f, mid), new Vector3(0.34f, 0.38f, len), plinthMat);
+            CreateBox(parent, $"Estate_Wall_{tag}", new Vector3(wallX, baseY + wallHeight * 0.5f, mid), new Vector3(0.28f, wallHeight, len), wallMat, keepCollider: true);
+            CreateBox(parent, $"Estate_WallCap_{tag}", new Vector3(wallX, baseY + wallHeight + 0.045f, mid), new Vector3(0.38f, 0.09f, len + 0.05f), capMat);
+            count += 3;
+
+            float railBotY = baseY + wallHeight + 0.20f;
+            float railTopY = fenceTopY - 0.12f;
+            if (railTopY > railBotY + 0.10f)
+            {
+                CreateBox(parent, $"Estate_RailBot_{tag}", new Vector3(wallX, railBotY, mid), new Vector3(0.055f, 0.055f, len), ironMat);
+                CreateBox(parent, $"Estate_RailTop_{tag}", new Vector3(wallX, railTopY, mid), new Vector3(0.055f, 0.055f, len), ironMat);
+                count += 2;
+
+                float barStart = baseY + wallHeight + 0.08f;
+                float barH = fenceTopY - barStart;
+                float barMidY = barStart + barH * 0.5f;
+                int idx = 0;
+                for (float z = lo + 0.30f; z < hi - 0.22f; z += 0.38f)
+                {
+                    CreateBox(parent, $"Estate_Bar_{tag}_{idx++}", new Vector3(wallX, barMidY, z), new Vector3(0.032f, barH, 0.032f), ironMat);
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public static int BuildEstatePillar(
+            GameObject parent,
+            string tag,
+            float px,
+            float pz,
+            float baseY,
+            float pillarHeight,
+            Material plinthMat,
+            Material bodyMat,
+            Material capMat,
+            Material finialMat)
+        {
+            CreateBox(parent, $"Estate_PillarPlinth_{tag}", new Vector3(px, baseY + 0.22f - 0.01f, pz), new Vector3(0.52f, 0.46f, 0.52f), plinthMat);
+            CreateBox(parent, $"Estate_Pillar_{tag}", new Vector3(px, baseY + pillarHeight * 0.5f, pz), new Vector3(0.44f, pillarHeight, 0.44f), bodyMat, keepCollider: true);
+            CreateBox(parent, $"Estate_PillarCap_{tag}", new Vector3(px, baseY + pillarHeight + 0.06f, pz), new Vector3(0.56f, 0.12f, 0.56f), capMat);
+            CreateBox(parent, $"Estate_PillarCapTop_{tag}", new Vector3(px, baseY + pillarHeight + 0.145f, pz), new Vector3(0.40f, 0.055f, 0.40f), capMat);
+
+            var finial = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            finial.name = $"Estate_PillarFinial_{tag}";
+            finial.transform.SetParent(parent.transform, false);
+            finial.transform.position = new Vector3(px, baseY + pillarHeight + 0.255f, pz);
+            finial.transform.localScale = new Vector3(0.19f, 0.19f, 0.19f);
+            if (finialMat != null) finial.GetComponent<Renderer>().sharedMaterial = finialMat;
+            UnityEngine.Object.DestroyImmediate(finial.GetComponent<Collider>());
+            return 5;
+        }
+
+        // =====================================================================
+        // MOBILIARIO ELEGANTE (BOLARDOS, MACETONES CON ARBUSTO FACETADO)
+        // =====================================================================
+        public static GameObject PlaceOrnateBollard(GameObject parent, string name, Vector3 groundPos, Material bodyMat, Material ringMat, bool keepCollider = false)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent.transform, false);
+            root.transform.position = groundPos;
+
+            var baseFoot = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            baseFoot.name = name + "_Base";
+            baseFoot.transform.SetParent(root.transform, false);
+            baseFoot.transform.localPosition = new Vector3(0f, 0.04f, 0f);
+            baseFoot.transform.localScale = new Vector3(0.22f, 0.04f, 0.22f);
+            if (bodyMat != null) baseFoot.GetComponent<Renderer>().sharedMaterial = bodyMat;
+            UnityEngine.Object.DestroyImmediate(baseFoot.GetComponent<Collider>());
+
+            var shaft = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            shaft.name = name + "_Shaft";
+            shaft.transform.SetParent(root.transform, false);
+            shaft.transform.localPosition = new Vector3(0f, 0.40f, 0f);
+            shaft.transform.localScale = new Vector3(0.14f, 0.38f, 0.14f);
+            if (bodyMat != null) shaft.GetComponent<Renderer>().sharedMaterial = bodyMat;
+            if (!keepCollider) UnityEngine.Object.DestroyImmediate(shaft.GetComponent<Collider>());
+
+            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ring.name = name + "_Ring";
+            ring.transform.SetParent(root.transform, false);
+            ring.transform.localPosition = new Vector3(0f, 0.68f, 0f);
+            ring.transform.localScale = new Vector3(0.165f, 0.032f, 0.165f);
+            if (ringMat != null) ring.GetComponent<Renderer>().sharedMaterial = ringMat;
+            UnityEngine.Object.DestroyImmediate(ring.GetComponent<Collider>());
+
+            var cap = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            cap.name = name + "_Cap";
+            cap.transform.SetParent(root.transform, false);
+            cap.transform.localPosition = new Vector3(0f, 0.80f, 0f);
+            cap.transform.localScale = new Vector3(0.16f, 0.11f, 0.16f);
+            if (bodyMat != null) cap.GetComponent<Renderer>().sharedMaterial = bodyMat;
+            UnityEngine.Object.DestroyImmediate(cap.GetComponent<Collider>());
+
+            return root;
+        }
+
+        public static void PlaceLuxuryPlanterWithShrub(
+            GameObject parent,
+            string name,
+            Vector3 groundPos,
+            Material potMat,
+            Material trimMat,
+            Material soilMat,
+            Material leafMat,
+            int canopyIndex = 2,
+            float scale = 1.0f)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent.transform, false);
+            root.transform.position = groundPos;
+
+            float w = 0.62f * scale;
+            float h = 0.56f * scale;
+            CreateBox(root, name + "_Base", groundPos + new Vector3(0f, 0.045f * scale, 0f), new Vector3(w + 0.08f * scale, 0.09f * scale, w + 0.08f * scale), trimMat);
+            CreateBox(root, name + "_Pot", groundPos + new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, w), potMat);
+            CreateBox(root, name + "_Rim", groundPos + new Vector3(0f, h + 0.03f * scale, 0f), new Vector3(w + 0.09f * scale, 0.07f * scale, w + 0.09f * scale), trimMat);
+            CreateBox(root, name + "_Soil", groundPos + new Vector3(0f, h + 0.02f * scale, 0f), new Vector3(w - 0.10f * scale, 0.05f * scale, w - 0.10f * scale), soilMat);
+
+            Mesh[] canopies = LoadCanopyMeshes();
+            if (canopies != null && canopies.Length > 0)
+            {
+                Mesh mesh = canopies[Mathf.Clamp(canopyIndex, 0, canopies.Length - 1)];
+                if (mesh != null)
+                {
+                    var shrub = new GameObject(name + "_Shrub");
+                    shrub.transform.SetParent(root.transform, false);
+                    shrub.transform.position = groundPos + new Vector3(0f, h + 0.34f * scale, 0f);
+                    shrub.transform.localScale = new Vector3(0.46f * scale, 0.44f * scale, 0.46f * scale);
+                    shrub.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    shrub.AddComponent<MeshRenderer>().sharedMaterial = leafMat;
+                }
+            }
         }
 
         // =====================================================================
@@ -514,7 +842,9 @@ namespace Cuidacoches.EditorTools
             Material matLeafMid,
             Material matLeafSun,
             Material matLeafDeep,
-            Material matLeafOlive)
+            Material matLeafOlive,
+            float scale = 1.0f,
+            Vector3? positionOverride = null)
         {
             var origTree = GameObject.Find(origTreeName);
             if (origTree == null) return false;
@@ -522,8 +852,10 @@ namespace Cuidacoches.EditorTools
             var oldRends = origTree.GetComponentsInChildren<MeshRenderer>(true);
             for (int i = 0; i < oldRends.Length; i++) oldRends[i].enabled = false;
 
-            Vector3 basePos = new Vector3(origTree.transform.position.x, 0.20f, origTree.transform.position.z);
-            BuildFacetedUrbanTree(parent, newTreeName, basePos, variant, matTrunk, matLeafMid, matLeafSun, matLeafDeep, matLeafOlive, createPlanter: false);
+            Vector3 basePos = positionOverride.HasValue
+                ? positionOverride.Value
+                : new Vector3(origTree.transform.position.x, 0.20f, origTree.transform.position.z);
+            BuildFacetedUrbanTree(parent, newTreeName, basePos, variant, matTrunk, matLeafMid, matLeafSun, matLeafDeep, matLeafOlive, createPlanter: false, scale: scale);
             return true;
         }
 
@@ -539,7 +871,8 @@ namespace Cuidacoches.EditorTools
             Material matLeafOlive,
             bool createPlanter = false,
             Material matRim = null,
-            Material matSoil = null)
+            Material matSoil = null,
+            float scale = 1.0f)
         {
             Mesh trunkMesh = LoadTrunkMesh();
             Mesh[] canopyMeshes = LoadCanopyMeshes();
@@ -561,6 +894,7 @@ namespace Cuidacoches.EditorTools
             treeBody.transform.SetParent(root.transform, false);
             treeBody.transform.localPosition = Vector3.zero;
             treeBody.transform.localRotation = Quaternion.Euler(0f, (variant % 2 == 0) ? 18f + variant * 23f : 124f + variant * 19f, 0f);
+            treeBody.transform.localScale = Vector3.one * scale;
 
             var trunk = new GameObject("Trunk_Main");
             trunk.transform.SetParent(treeBody.transform, false);
@@ -644,16 +978,71 @@ namespace Cuidacoches.EditorTools
         {
             if (lampGo == null) return false;
 
-            // En Prop_PosteLuz local: la luminaria está en (0, 5.01, ±0.52) hacia el lado de la calzada (bajo la carcasa 4.99..5.26)
-            Vector3 pNeg = lampGo.transform.TransformPoint(new Vector3(0f, 5.01f, -0.52f));
-            Vector3 pPos = lampGo.transform.TransformPoint(new Vector3(0f, 5.01f, +0.52f));
-            Vector3 headCenter = (Mathf.Abs(pNeg.x - roadCenterX) < Mathf.Abs(pPos.x - roadCenterX)) ? pNeg : pPos;
+            // Calcular centro real de la luminaria (submesh GlassLit) en coordenadas mundo para 0-gap con la carcasa
+            Vector3 headCenter;
+            Vector3 bulbSize = new Vector3(0.24f, 0.045f, 0.16f);
+            bool resolvedFromMesh = false;
+            var mf = lampGo.GetComponentInChildren<MeshFilter>();
+            var mr = lampGo.GetComponentInChildren<MeshRenderer>();
+            if (mf != null && mr != null && mf.sharedMesh != null)
+            {
+                var mesh = mf.sharedMesh;
+                var mats = mr.sharedMaterials;
+                int glassSub = -1;
+                for (int s = 0; s < mats.Length && s < mesh.subMeshCount; s++)
+                {
+                    if (mats[s] != null && mats[s].name.IndexOf("GlassLit", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        glassSub = s;
+                        break;
+                    }
+                }
+                if (glassSub >= 0)
+                {
+                    var verts = mesh.vertices;
+                    var tris = mesh.GetTriangles(glassSub);
+                    if (tris.Length > 0)
+                    {
+                        Vector3 wMin = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                        Vector3 wMax = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+                        for (int i = 0; i < tris.Length; i++)
+                        {
+                            Vector3 wp = mf.transform.TransformPoint(verts[tris[i]]);
+                            wMin = Vector3.Min(wMin, wp);
+                            wMax = Vector3.Max(wMax, wp);
+                        }
+                        Vector3 center = (wMin + wMax) * 0.5f;
+                        headCenter = new Vector3(center.x, wMin.y - 0.012f, center.z);
+                        bulbSize = new Vector3(Mathf.Clamp((wMax.x - wMin.x) * 0.78f, 0.18f, 0.42f), 0.032f, Mathf.Clamp((wMax.z - wMin.z) * 0.78f, 0.16f, 0.42f));
+                        resolvedFromMesh = true;
+                    }
+                    else
+                    {
+                        headCenter = Vector3.zero;
+                    }
+                }
+                else
+                {
+                    headCenter = Vector3.zero;
+                }
+            }
+            else
+            {
+                headCenter = Vector3.zero;
+            }
 
-            CreateBox(parent, bulbName, headCenter, new Vector3(0.24f, 0.045f, 0.16f), matBulbGlow);
+            if (!resolvedFromMesh)
+            {
+                Vector3 pNeg = lampGo.transform.TransformPoint(new Vector3(0f, 5.01f, -0.52f));
+                Vector3 pPos = lampGo.transform.TransformPoint(new Vector3(0f, 5.01f, +0.52f));
+                headCenter = (Mathf.Abs(pNeg.x - roadCenterX) < Mathf.Abs(pPos.x - roadCenterX)) ? pNeg : pPos;
+            }
+
+            CreateBox(parent, bulbName, headCenter, bulbSize, matBulbGlow);
 
             var lgo = new GameObject(lightName);
             lgo.transform.SetParent(parent.transform, false);
-            lgo.transform.position = headCenter + Vector3.down * 0.22f;
+            lgo.transform.position = headCenter + Vector3.down * 0.18f;
 
             var light = lgo.AddComponent<Light>();
             light.type = LightType.Point;
