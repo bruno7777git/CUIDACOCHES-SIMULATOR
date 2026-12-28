@@ -1519,7 +1519,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2517152106774528
-    m_Localized: Seleccionar auto
+    m_Localized: "Seleccionar auto \xB7 [Q] Ac\xE1 no"
     m_Metadata:
       m_Items: []
   references:

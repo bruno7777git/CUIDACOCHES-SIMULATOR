@@ -97,6 +97,19 @@ namespace Cuidacoches.Gameplay.Parking
             SetCarHighlight(prev, prev == _hoveredCar ? CarHighlightMode.Hovered : CarHighlightMode.None);
         }
 
+        public bool DismissCar(CarAIController car)
+        {
+            if (!IsCarSelectable(car)) return false;
+            if (_selectedCar == car) ClearSelectedCar();
+            if (_hoveredCar == car) ClearHoveredCar();
+            SetCarHighlight(car, CarHighlightMode.None);
+            EventBus.Publish(new DriverBarkEvent(car.transform.position + Vector3.up * 2.1f, "Barks_Strings", "bark_car_dismissed", 2.4f));
+            car.CancelAndDepart();
+            ghostPreview?.Hide();
+            ClearPrompt();
+            return true;
+        }
+
         public void ValidateSelection()
         {
             if (_selectedCar != null && !IsCarSelectable(_selectedCar))
@@ -371,10 +384,14 @@ namespace Cuidacoches.Gameplay.Parking
             if (_hoveredCar != null)
             {
                 ghostPreview?.Hide();
-                PublishPrompt("prompt_select_car", "LMB");
+                PublishPrompt("prompt_select_car", "LMB/Q");
                 if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                 {
                     SelectCar(_hoveredCar);
+                }
+                else if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame)
+                {
+                    DismissCar(_hoveredCar);
                 }
                 return;
             }

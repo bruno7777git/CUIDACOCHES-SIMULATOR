@@ -1521,7 +1521,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2517152106774528
-    m_Localized: Select car
+    m_Localized: "Select car \xB7 [Q] Send away"
     m_Metadata:
       m_Items: []
   references:

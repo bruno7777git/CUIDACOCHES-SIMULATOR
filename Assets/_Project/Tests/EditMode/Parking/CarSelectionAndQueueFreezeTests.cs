@@ -191,6 +191,39 @@ namespace Cuidacoches.Tests.EditMode.Parking
         }
 
         [Test]
+        public void DismissCar_SendsCarToLeaving_AndClearsHighlightAndSelection()
+        {
+            var (zone, spawner, car1, car2, veh, drv) = CreateTwoCarQueue();
+            var playerGo = new GameObject("Player");
+            try
+            {
+                var dispatch = playerGo.AddComponent<ParkingDispatchController>();
+                dispatch.ConfigureRuntime(zone, new WalletSystem(0), spawner, null, null, null);
+
+                Assert.IsTrue(dispatch.SelectCar(car1));
+                var hl = car1.GetComponent<CarSelectionHighlight>();
+                Assert.IsNotNull(hl);
+                Assert.AreEqual(CarHighlightMode.Selected, hl.CurrentMode);
+
+                Assert.IsTrue(dispatch.DismissCar(car1));
+                Assert.AreEqual(CarState.Leaving, car1.State);
+                Assert.IsNull(dispatch.SelectedCar);
+                Assert.AreEqual(CarHighlightMode.None, hl.CurrentMode);
+                Assert.IsFalse(dispatch.DismissCar(car1));
+            }
+            finally
+            {
+                Object.DestroyImmediate(playerGo);
+                Object.DestroyImmediate(car1.gameObject);
+                Object.DestroyImmediate(car2.gameObject);
+                Object.DestroyImmediate(spawner.gameObject);
+                Object.DestroyImmediate(zone.gameObject);
+                Object.DestroyImmediate(veh);
+                Object.DestroyImmediate(drv);
+            }
+        }
+
+        [Test]
         public void CityLayoutSpec_Cuadra1_SpansFullBlockAndPreservesNoParkingWorldCoords()
         {
             Assert.IsTrue(CityLayoutSpec.TryGetStreetZone("cuadra_1", out var c1));
