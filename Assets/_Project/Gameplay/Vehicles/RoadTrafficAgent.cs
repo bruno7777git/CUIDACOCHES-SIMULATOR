@@ -204,7 +204,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             _lastParkCacheTime = -10f;
         }
 
-        private static bool IsManeuveringState(CarState state)
+        public static bool IsManeuveringState(CarState state)
         {
             return state == CarState.Approaching
                 || state == CarState.WaitingForSpot
@@ -212,6 +212,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                 || state == CarState.AutoParking
                 || state == CarState.GuidedReversing
                 || state == CarState.ValetActive
+                || state == CarState.OfferingPayment
                 || state == CarState.Leaving;
         }
 
