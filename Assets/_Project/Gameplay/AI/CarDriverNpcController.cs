@@ -164,6 +164,10 @@ namespace Cuidacoches.Gameplay.AI
                 }
                 case OwnerPhase.KnockedOutPendingClear:
                 {
+                    if (_car.SuppressAutoDespawn || _car.State == CarState.GuidedExiting)
+                    {
+                        break;
+                    }
                     _koClearTimerRemaining = Mathf.Max(0f, _koClearTimerRemaining - deltaTime);
                     if (_koClearTimerRemaining <= 0f)
                     {

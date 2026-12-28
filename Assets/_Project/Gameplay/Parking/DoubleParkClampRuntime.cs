@@ -212,6 +212,7 @@ namespace Cuidacoches.Gameplay.Parking
             if (_subscribed) return;
             _subscribed = true;
             EventBus.Subscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+            EventBus.Subscribe<ParkingTipCollectedEvent>(HandleParkingTipCollected);
             EventBus.Subscribe<TimeBlockChangedEvent>(HandleTimeBlockChanged);
             EventBus.Subscribe<WeatherChangedEvent>(HandleWeatherChanged);
             EventBus.Subscribe<CityEventStartedEvent>(HandleCityEventStarted);
@@ -223,6 +224,7 @@ namespace Cuidacoches.Gameplay.Parking
             if (!_subscribed) return;
             _subscribed = false;
             EventBus.Unsubscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+            EventBus.Unsubscribe<ParkingTipCollectedEvent>(HandleParkingTipCollected);
             EventBus.Unsubscribe<TimeBlockChangedEvent>(HandleTimeBlockChanged);
             EventBus.Unsubscribe<WeatherChangedEvent>(HandleWeatherChanged);
             EventBus.Unsubscribe<CityEventStartedEvent>(HandleCityEventStarted);
@@ -266,6 +268,18 @@ namespace Cuidacoches.Gameplay.Parking
                         rec.RemainingWarningSeconds,
                         false));
                 }
+            }
+        }
+
+        private void HandleParkingTipCollected(ParkingTipCollectedEvent evt)
+        {
+            if (!evt.IsIllegalZone || evt.TipAmount <= 0) return;
+            EnsureInitialized();
+            int bonus = DoubleParkPolicy.CalculateBonusTip(evt.TipAmount, _currentBlock, _isMatchDay);
+            _lastBonusTip = bonus;
+            if (bonus > 0)
+            {
+                _wallet?.AddMoney(bonus, TransactionSource.ParkingTip);
             }
         }
 

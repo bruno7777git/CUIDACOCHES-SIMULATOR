@@ -190,7 +190,7 @@ namespace Cuidacoches.Gameplay.Parking
             _isBeckoning = beckonPressed;
             Func<Vector3, Quaternion, Vector3, Quaternion, bool> checkBlocked = isMoveBlockedOverride ??
                 ((prevPos, prevRot, nextPos, nextRot) =>
-                    VehicleHitboxUtility.IsMoveBlockedByWorld(car, prevPos, prevRot, nextPos, nextRot, collisionMask));
+                    VehicleHitboxUtility.IsMoveBlockedByWorld(car, prevPos, prevRot, nextPos, nextRot, collisionMask, ignoredExtraRoot: transform));
 
             car.TickGuidedExit(deltaTime, beckonPressed, checkBlocked);
 

@@ -932,13 +932,15 @@ namespace Cuidacoches.Core.Events
         public readonly string CarId;
         public readonly int TipAmount;
         public readonly bool WasDefended;
+        public readonly bool IsIllegalZone;
 
-        public ParkingTipCollectedEvent(string zoneId, string carId, int tipAmount, bool wasDefended)
+        public ParkingTipCollectedEvent(string zoneId, string carId, int tipAmount, bool wasDefended, bool isIllegalZone = false)
         {
             ZoneId = zoneId;
             CarId = carId;
             TipAmount = tipAmount;
             WasDefended = wasDefended;
+            IsIllegalZone = isIllegalZone;
         }
     }
 

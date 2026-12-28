@@ -16,6 +16,7 @@ namespace Cuidacoches.Gameplay.Player
         private InputAction _interactAction;
         private FirstPersonController _fps;
         private ParkingGuideController _guide;
+        private CarExitGuideController _exitGuide;
         private bool _promptVisible;
         private string _lastTable;
         private string _lastKey;
@@ -54,8 +55,22 @@ namespace Cuidacoches.Gameplay.Player
             _interactAction = map?.FindAction("Interact", false);
         }
 
+        public bool ShouldYieldToExitGuide()
+        {
+            if (_exitGuide == null) _exitGuide = GetComponent<CarExitGuideController>() ?? FindAnyObjectByType<CarExitGuideController>();
+            return _exitGuide != null && _exitGuide.IsGuiding;
+        }
+
         private void Update()
         {
+            if (ShouldYieldToExitGuide())
+            {
+                // La guía de salida maneja su propio prompt ("LMB") mientras mantiene bloqueado
+                // el movimiento del jugador: no pisamos ese prompt con EvaluateTarget(null).
+                ClearTargetSilently();
+                return;
+            }
+
             if (_fps == null) _fps = GetComponent<FirstPersonController>();
             if (_fps != null && _fps.IsMovementLocked)
             {

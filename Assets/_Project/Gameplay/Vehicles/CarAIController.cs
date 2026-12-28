@@ -581,8 +581,46 @@ namespace Cuidacoches.Gameplay.Vehicles
                 : transform.position + transform.right * 2.6f + transform.forward * exitForwardRunwayMeters;
             Quaternion targetLaneRot = _zone != null ? _zone.CurbOrigin.rotation : transform.rotation;
             float brakeDelay = Driver != null ? Driver.BrakeDelaySeconds : 0.15f;
-            _exitSession = new CarExitSession(transform.position, transform.rotation, targetLanePos, targetLaneRot, exitSpeedMetersPerSec, brakeDelay);
+            float reversePullOut = ComputeReversePullOutMeters();
+            _exitSession = new CarExitSession(transform.position, transform.rotation, targetLanePos, targetLaneRot, exitSpeedMetersPerSec, brakeDelay, reversePullOut);
             return _exitSession;
+        }
+
+        private float ComputeReversePullOutMeters()
+        {
+            float myLen = VehicleHitboxUtility.GetVehicleLength(this);
+            float myWidth = VehicleHitboxUtility.GetVehicleWidth(this);
+            Vector3 fwd = transform.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude < 0.001f) fwd = Vector3.forward;
+            fwd.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, fwd);
+
+            float minFrontGap = float.MaxValue;
+            if (_peerCars != null)
+            {
+                for (int i = 0; i < _peerCars.Count; i++)
+                {
+                    var other = _peerCars[i];
+                    if (other == null || other == this || other.State == CarState.Despawned) continue;
+                    Vector3 delta = other.transform.position - transform.position;
+                    delta.y = 0f;
+                    float along = Vector3.Dot(delta, fwd);
+                    if (along <= 0f) continue;
+                    float lateral = Mathf.Abs(Vector3.Dot(delta, right));
+                    float otherWidth = VehicleHitboxUtility.GetVehicleWidth(other);
+                    if (lateral >= (myWidth + otherWidth) * 0.5f + 0.15f) continue;
+                    float otherLen = VehicleHitboxUtility.GetVehicleLength(other);
+                    float gap = along - (myLen + otherLen) * 0.5f;
+                    if (gap < minFrontGap) minFrontGap = gap;
+                }
+            }
+
+            if (minFrontGap < 1.35f)
+            {
+                return Mathf.Clamp(1.35f - Mathf.Max(0f, minFrontGap), 0.7f, 1.3f);
+            }
+            return 0f;
         }
 
         public bool StartGuidedExit()
@@ -596,13 +634,20 @@ namespace Cuidacoches.Gameplay.Vehicles
         public void CancelGuidedExit()
         {
             if (State != CarState.GuidedExiting) return;
+            if (_exitSession != null && _exitSession.Progress01 >= 0.35f)
+            {
+                _autonomousExiting = true;
+            }
             State = CarState.WaitingForExitGuide;
         }
 
         public void BeginAutonomousClearAfterOwnerKo()
         {
             MarkOwnerAttacked();
-            if (State == CarState.Leaving || State == CarState.Despawned) return;
+            if (SuppressAutoDespawn || State == CarState.GuidedExiting || State == CarState.Leaving || State == CarState.Despawned)
+            {
+                return;
+            }
             EnsureExitSession();
             _autonomousExiting = true;
             State = CarState.WaitingForExitGuide;
@@ -679,7 +724,8 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
 
             string zoneId = _zone != null ? _zone.ZoneId : string.Empty;
-            EventBus.Publish(new ParkingTipCollectedEvent(zoneId, CarId, paidAmount, PendingPayment.WasDefendedByPlayer));
+            bool isIllegal = PendingPayment.HasEvaluation && PendingPayment.BaseEvaluation.IsIllegalZone;
+            EventBus.Publish(new ParkingTipCollectedEvent(zoneId, CarId, paidAmount, PendingPayment.WasDefendedByPlayer, isIllegal));
             _leavingBlockedTimer = 0f;
             State = CarState.Leaving;
             return true;
@@ -773,9 +819,16 @@ namespace Cuidacoches.Gameplay.Vehicles
                 }
                 case CarState.OwnerReturning:
                 {
-                    if (_driverNpcController != null && _driverNpcController.IsReturning)
+                    if (_driverNpcController != null)
                     {
-                        _driverNpcController.TickOwner(deltaTime);
+                        if (_driverNpcController.IsReturning || _driverNpcController.IsOwnerKnockedOut)
+                        {
+                            _driverNpcController.TickOwner(deltaTime);
+                        }
+                        else
+                        {
+                            NotifyOwnerBoarded();
+                        }
                     }
                     else
                     {
@@ -841,6 +894,12 @@ namespace Cuidacoches.Gameplay.Vehicles
                     else
                     {
                         transform.position = nextPos;
+                    }
+
+                    if (toExit.sqrMagnitude > 0.01f)
+                    {
+                        Quaternion targetRot = Quaternion.LookRotation(toExit.normalized, Vector3.up);
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, 180f * deltaTime);
                     }
 
                     if (Vector3.Distance(transform.position, exitPos) <= 0.25f)

@@ -24,6 +24,7 @@ namespace Cuidacoches.Tests.PlayMode
             GameObject playerGo, VehicleArchetypeSO veh, DriverProfileSO drv) BuildFlowRig()
         {
             var root = new GameObject("ExitFlowRig");
+            root.transform.position = new Vector3(500f, 0f, 500f);
             var zoneGo = new GameObject("Zone");
             zoneGo.transform.SetParent(root.transform, false);
             var zone = zoneGo.AddComponent<StreetZone>();
@@ -46,7 +47,7 @@ namespace Cuidacoches.Tests.PlayMode
 
             var playerGo = new GameObject("Player");
             playerGo.transform.SetParent(root.transform, false);
-            playerGo.transform.position = new Vector3(-2.5f, 0f, 12f);
+            playerGo.transform.position = root.transform.position + new Vector3(-2.5f, 0f, 12f);
             var camGo = new GameObject("Cam");
             camGo.transform.SetParent(playerGo.transform, false);
             var cam = camGo.AddComponent<Camera>();

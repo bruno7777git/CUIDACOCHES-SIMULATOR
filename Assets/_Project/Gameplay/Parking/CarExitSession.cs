@@ -4,11 +4,15 @@ using UnityEngine;
 namespace Cuidacoches.Gameplay.Parking
 {
     /// <summary>
-    /// Simulates a 2D exit curve from a parked curb pose into the active traffic lane.
+    /// Simulates a 2D exit trajectory from a parked curb pose into the active traffic lane.
+    /// Supports an optional straight reverse pull-out segment when parked closely behind another vehicle.
     /// Advances only while the player beckons ("dale, dale") and checks collision before each move.
     /// </summary>
     public sealed class CarExitSession
     {
+        private readonly Vector3 _startPos;
+        private readonly Vector3 _reverseEndPos;
+        private readonly float _reverseLengthMeters;
         private readonly Vector3 _p0;
         private readonly Vector3 _p1;
         private readonly Vector3 _p2;
@@ -16,6 +20,7 @@ namespace Cuidacoches.Gameplay.Parking
         private readonly Quaternion _startRot;
         private readonly Quaternion _targetRot;
         private readonly float _curveLengthMeters;
+        private readonly float _totalLengthMeters;
         private readonly float _exitSpeedMetersPerSec;
         private readonly float _brakeDelaySeconds;
 
@@ -24,13 +29,14 @@ namespace Cuidacoches.Gameplay.Parking
         private float _brakeTimer;
         private bool _wasBeckoning;
 
-        public float Progress01 => _curveLengthMeters > 0.001f ? Mathf.Clamp01(_distanceTraveled / _curveLengthMeters) : 1f;
+        public float Progress01 => _totalLengthMeters > 0.001f ? Mathf.Clamp01(_distanceTraveled / _totalLengthMeters) : 1f;
         public Vector3 CurrentPosition { get; private set; }
         public Quaternion CurrentRotation { get; private set; }
         public bool IsCompleted { get; private set; }
         public bool Collided { get; private set; }
         public bool IsMoving { get; private set; }
-        public float CurveLengthMeters => _curveLengthMeters;
+        public bool HasReversePullOut => _reverseLengthMeters > 0.01f;
+        public float CurveLengthMeters => _totalLengthMeters;
 
         public CarExitSession(
             Vector3 startPos,
@@ -38,17 +44,16 @@ namespace Cuidacoches.Gameplay.Parking
             Vector3 targetLanePos,
             Quaternion targetLaneRot,
             float exitSpeedMetersPerSec = 2.8f,
-            float brakeDelaySeconds = 0.15f)
+            float brakeDelaySeconds = 0.15f,
+            float reversePullOutMeters = 0f)
         {
-            _p0 = startPos;
+            _startPos = startPos;
             _p3 = targetLanePos;
             _startRot = startRot;
             _targetRot = targetLaneRot;
             _exitSpeedMetersPerSec = Mathf.Max(0.5f, exitSpeedMetersPerSec);
             _brakeDelaySeconds = Mathf.Max(0f, brakeDelaySeconds);
 
-            float straightDist = Vector3.Distance(startPos, targetLanePos);
-            float handleLen = Mathf.Max(1.2f, straightDist * 0.42f);
             Vector3 startFwd = startRot * Vector3.forward;
             Vector3 endFwd = targetLaneRot * Vector3.forward;
             startFwd.y = 0f;
@@ -58,10 +63,18 @@ namespace Cuidacoches.Gameplay.Parking
             startFwd.Normalize();
             endFwd.Normalize();
 
+            _reverseLengthMeters = Mathf.Max(0f, reversePullOutMeters);
+            _reverseEndPos = _startPos - startFwd * _reverseLengthMeters;
+            _p0 = _reverseEndPos;
+
+            float straightDist = Vector3.Distance(_p0, targetLanePos);
+            float handleLen = Mathf.Max(1.0f, straightDist * (_reverseLengthMeters > 0.01f ? 0.34f : 0.42f));
+
             _p1 = _p0 + startFwd * handleLen;
             _p2 = _p3 - endFwd * handleLen;
 
             _curveLengthMeters = EstimateLength(16);
+            _totalLengthMeters = _reverseLengthMeters + _curveLengthMeters;
             CurrentPosition = startPos;
             CurrentRotation = startRot;
         }
@@ -107,13 +120,26 @@ namespace Cuidacoches.Gameplay.Parking
                 return;
             }
 
-            float nextDist = Mathf.Min(_curveLengthMeters, _distanceTraveled + _currentSpeed * deltaTime);
-            float nextT = _curveLengthMeters > 0.001f ? nextDist / _curveLengthMeters : 1f;
-            Vector3 nextPos = EvaluateBezier(nextT);
-            Vector3 tangent = EvaluateTangent(nextT);
-            Quaternion nextRot = tangent.sqrMagnitude > 0.0001f
-                ? Quaternion.LookRotation(new Vector3(tangent.x, 0f, tangent.z).normalized, Vector3.up)
-                : Quaternion.Slerp(_startRot, _targetRot, nextT);
+            float nextDist = Mathf.Min(_totalLengthMeters, _distanceTraveled + _currentSpeed * deltaTime);
+            Vector3 nextPos;
+            Quaternion nextRot;
+
+            if (nextDist <= _reverseLengthMeters && _reverseLengthMeters > 0.001f)
+            {
+                float revT = nextDist / _reverseLengthMeters;
+                nextPos = Vector3.Lerp(_startPos, _reverseEndPos, revT);
+                nextRot = _startRot;
+            }
+            else
+            {
+                float curveDist = nextDist - _reverseLengthMeters;
+                float nextT = _curveLengthMeters > 0.001f ? curveDist / _curveLengthMeters : 1f;
+                nextPos = EvaluateBezier(nextT);
+                Vector3 tangent = EvaluateTangent(nextT);
+                nextRot = tangent.sqrMagnitude > 0.0001f
+                    ? Quaternion.LookRotation(new Vector3(tangent.x, 0f, tangent.z).normalized, Vector3.up)
+                    : Quaternion.Slerp(_startRot, _targetRot, nextT);
+            }
 
             if (isMoveBlocked != null && isMoveBlocked(CurrentPosition, CurrentRotation, nextPos, nextRot))
             {
@@ -128,7 +154,7 @@ namespace Cuidacoches.Gameplay.Parking
             CurrentRotation = nextRot;
             IsMoving = true;
 
-            if (_distanceTraveled >= _curveLengthMeters - 0.001f)
+            if (_distanceTraveled >= _totalLengthMeters - 0.001f)
             {
                 CurrentPosition = _p3;
                 CurrentRotation = _targetRot;
