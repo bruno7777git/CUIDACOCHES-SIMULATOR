@@ -101,15 +101,17 @@ namespace Cuidacoches.Tests.EditMode.Hito8
                 Assert.IsTrue(system.StartTheftAttempt(car, zone, 12f));
                 Assert.IsTrue(system.InterruptByPlayer(car.CarId, wallet));
 
-                Assert.GreaterOrEqual(wallet.Balance, 30);
-                Assert.LessOrEqual(wallet.Balance, 80);
+                Assert.AreEqual(0, wallet.Balance);
+                Assert.IsTrue(car.PendingPayment.WasDefendedByPlayer);
+                Assert.GreaterOrEqual(car.PendingPayment.DefenseBonusAmount, 30);
+                Assert.LessOrEqual(car.PendingPayment.DefenseBonusAmount, 80);
                 Assert.Greater(zone.StreetReputation, 0f);
                 Assert.AreEqual(1, resolved.Count);
                 Assert.IsTrue(resolved[0].PreventedByPlayer);
                 Assert.IsFalse(resolved[0].PreventedByWorker);
 
                 system.Tick(30f);
-                Assert.GreaterOrEqual(wallet.Balance, 30);
+                Assert.AreEqual(0, wallet.Balance);
                 Assert.AreEqual(1, resolved.Count);
                 EventBus.Unsubscribe<CarTheftAttemptResolvedEvent>(resolved.Add);
             }

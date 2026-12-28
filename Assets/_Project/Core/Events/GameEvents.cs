@@ -925,4 +925,36 @@ namespace Cuidacoches.Core.Events
             NewContactTrust = newContactTrust;
         }
     }
+
+    public readonly struct ParkingTipCollectedEvent
+    {
+        public readonly string ZoneId;
+        public readonly string CarId;
+        public readonly int TipAmount;
+        public readonly bool WasDefended;
+
+        public ParkingTipCollectedEvent(string zoneId, string carId, int tipAmount, bool wasDefended)
+        {
+            ZoneId = zoneId;
+            CarId = carId;
+            TipAmount = tipAmount;
+            WasDefended = wasDefended;
+        }
+    }
+
+    public readonly struct CarExitCompletedEvent
+    {
+        public readonly string ZoneId;
+        public readonly string CarId;
+        public readonly bool Crashed;
+        public readonly bool OfferedPayment;
+
+        public CarExitCompletedEvent(string zoneId, string carId, bool crashed, bool offeredPayment)
+        {
+            ZoneId = zoneId;
+            CarId = carId;
+            Crashed = crashed;
+            OfferedPayment = offeredPayment;
+        }
+    }
 }

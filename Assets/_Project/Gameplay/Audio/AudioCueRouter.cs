@@ -29,7 +29,13 @@ namespace Cuidacoches.Gameplay.Audio
             if (evt == null) return SfxCueId.None;
             if (evt is ParkingCompletedEvent parking)
             {
-                return parking.Grade == ParkingGrade.Crashed ? SfxCueId.CarCrash : SfxCueId.Coin;
+                if (parking.Grade == ParkingGrade.Crashed) return SfxCueId.CarCrash;
+                return parking.TipAmount > 0 ? SfxCueId.Coin : SfxCueId.None;
+            }
+            if (evt is ParkingTipCollectedEvent tip)
+            {
+                if (tip.TipAmount >= 50) return SfxCueId.CashRegister;
+                return tip.TipAmount > 0 ? SfxCueId.Coin : SfxCueId.None;
             }
             if (evt is ValetCompletedEvent valet)
             {

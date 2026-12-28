@@ -125,6 +125,7 @@ namespace Cuidacoches.Gameplay.Audio
             if (_subscribed) return;
             _subscribed = true;
             EventBus.Subscribe<ParkingCompletedEvent>(HandleParking);
+            EventBus.Subscribe<ParkingTipCollectedEvent>(HandleParkingTipCollected);
             EventBus.Subscribe<ValetCompletedEvent>(HandleValet);
             EventBus.Subscribe<WindshieldCleanedEvent>(HandleWindshield);
             EventBus.Subscribe<CarScratchedEvent>(HandleScratch);
@@ -150,6 +151,7 @@ namespace Cuidacoches.Gameplay.Audio
             if (!_subscribed) return;
             _subscribed = false;
             EventBus.Unsubscribe<ParkingCompletedEvent>(HandleParking);
+            EventBus.Unsubscribe<ParkingTipCollectedEvent>(HandleParkingTipCollected);
             EventBus.Unsubscribe<ValetCompletedEvent>(HandleValet);
             EventBus.Unsubscribe<WindshieldCleanedEvent>(HandleWindshield);
             EventBus.Unsubscribe<CarScratchedEvent>(HandleScratch);
@@ -491,6 +493,7 @@ namespace Cuidacoches.Gameplay.Audio
         }
 
         private void HandleParking(ParkingCompletedEvent evt) => PlayMoneyCue(AudioCueRouter.Resolve(evt), transform.position, 1f);
+        private void HandleParkingTipCollected(ParkingTipCollectedEvent evt) => PlayMoneyCue(AudioCueRouter.Resolve(evt), transform.position, 1f);
         private void HandleValet(ValetCompletedEvent evt) => PlayMoneyCue(AudioCueRouter.Resolve(evt), transform.position, 1f);
         private void HandleWindshield(WindshieldCleanedEvent evt) => PlayCue(AudioCueRouter.Resolve(evt), transform.position);
         private void HandleScratch(CarScratchedEvent evt) => PlayCue(AudioCueRouter.Resolve(evt), evt.Position);

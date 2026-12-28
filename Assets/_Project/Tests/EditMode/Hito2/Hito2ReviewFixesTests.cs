@@ -54,9 +54,11 @@ namespace Cuidacoches.Tests.EditMode.Hito2
                 zone.ConfigureForSetup(null, zoneGo.transform, 36f, new List<CurbSegmentDef>());
                 var wallet = new WalletSystem();
                 var car = carGo.AddComponent<CarAIController>();
+                car.SetValetOffersEnabled(true);
                 car.Initialize(zone, veh, drv, 0, offerValet: true);
 
                 dispatch.ConfigureRuntime(zone, wallet, null, null, cam, null);
+                dispatch.SetValetOffersEnabled(true);
                 valet.ConfigureRuntime(fps, cam, dispatch, null, wallet);
 
                 Assert.IsTrue(dispatch.AcceptValetOffer(car));

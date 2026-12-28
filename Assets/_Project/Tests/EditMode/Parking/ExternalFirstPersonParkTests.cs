@@ -360,8 +360,9 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 Assert.IsTrue(raycaster.enabled);
                 Assert.AreEqual(CarState.Parked, car.State);
                 Assert.AreEqual(1, completedCount);
-                Assert.Greater(lastCompleted.TipAmount, 0);
-                Assert.AreEqual(lastCompleted.TipAmount, wallet.Balance);
+                Assert.AreEqual(0, lastCompleted.TipAmount);
+                Assert.AreEqual(0, wallet.Balance);
+                Assert.Greater(car.PendingPayment.BaseEvaluation.TipAmount, 0);
 
                 // Second car: verify clean cancellation
                 var car2Go = new GameObject("Car2");

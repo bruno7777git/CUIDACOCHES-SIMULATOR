@@ -15,7 +15,10 @@ namespace Cuidacoches.Tests.EditMode.Audio
         public void Router_MapsGameEventsToExpectedCues()
         {
             Assert.AreEqual(SfxCueId.CarCrash, AudioCueRouter.Resolve(new ParkingCompletedEvent("z", ParkingGrade.Crashed, 0, 0, false)));
+            Assert.AreEqual(SfxCueId.None, AudioCueRouter.Resolve(new ParkingCompletedEvent("z", ParkingGrade.Millimetric, 0, 25, false)));
             Assert.AreEqual(SfxCueId.Coin, AudioCueRouter.Resolve(new ParkingCompletedEvent("z", ParkingGrade.Millimetric, 30, 25, false)));
+            Assert.AreEqual(SfxCueId.Coin, AudioCueRouter.Resolve(new ParkingTipCollectedEvent("z", "car", 30, false)));
+            Assert.AreEqual(SfxCueId.CashRegister, AudioCueRouter.Resolve(new ParkingTipCollectedEvent("z", "car", 60, true)));
             Assert.AreEqual(SfxCueId.Coin, AudioCueRouter.Resolve(new ValetCompletedEvent("car", ParkingGrade.Good, 20, 40, false)));
             Assert.AreEqual(SfxCueId.Thump, AudioCueRouter.Resolve(new ValetCompletedEvent("car", ParkingGrade.Good, 0, 0, true)));
             Assert.AreEqual(SfxCueId.ClothWipe, AudioCueRouter.Resolve(new WindshieldCleanedEvent("car", 10, false, false)));

@@ -403,10 +403,10 @@ namespace Cuidacoches.Gameplay.Parking
                 baseTip: car.Archetype.BaseTipAmount,
                 vehicleTipMult: car.Archetype.BaseTipMultiplier,
                 driverTipMult: car.Driver.TipMultiplier,
-                refusePayChance: car.Driver.RefusePayChance,
+                refusePayChance: 0f,
                 insultChance: car.Driver.InsultChance,
                 vestEquipped: hasVest,
-                rngRoll01Pay: Random.value,
+                rngRoll01Pay: 1f,
                 rngRoll01Insult: Random.value);
             ParkingEvaluationResult eval = new ParkingEvaluationResult(
                 rawEval.Grade,
@@ -414,23 +414,18 @@ namespace Cuidacoches.Gameplay.Parking
                 rawEval.IsIllegalZone,
                 ProgressionRuntime.ApplyTipModifiers(rawEval.TipAmount),
                 rawEval.XpAwarded,
-                rawEval.RefusedPayment,
+                refusedPayment: false,
                 rawEval.Insulted);
 
             car.CompleteParking(eval);
 
-            if (eval.TipAmount > 0 && _wallet != null)
-            {
-                _wallet.AddMoney(eval.TipAmount, TransactionSource.ParkingTip);
-            }
-
             EventBus.Publish(new ParkingCompletedEvent(
                 activeZone.ZoneId,
                 eval.Grade,
-                eval.TipAmount,
+                0,
                 eval.XpAwarded,
                 eval.IsIllegalZone,
-                eval.RefusedPayment,
+                refusedPayment: false,
                 hasVest,
                 ProgressionRuntime.GlobalTipMultiplier,
                 Cuidacoches.Gameplay.World.CityEventSystem.GlobalTipMultiplier));

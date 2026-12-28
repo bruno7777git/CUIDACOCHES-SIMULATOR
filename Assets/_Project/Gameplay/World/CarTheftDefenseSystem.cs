@@ -99,12 +99,13 @@ namespace Cuidacoches.Gameplay.World
             }
             session.IsActive = false;
             var zone = GetZone(carId);
+            CarAIController car = _cars.TryGetValue(carId, out var foundCar) ? foundCar : null;
             SetCarUnderAttack(carId, false);
             if (zone != null) zone.AddReputation(10f);
-            if (wallet != null)
+            int bonus = Mathf.Clamp(30 + Mathf.RoundToInt(session.DurationSeconds * 2f), 30, 80);
+            if (car != null)
             {
-                int bonus = Mathf.Clamp(30 + Mathf.RoundToInt(session.DurationSeconds * 2f), 30, 80);
-                wallet.AddMoney(bonus, TransactionSource.ParkingTip);
+                car.MarkDefendedByPlayer(bonus);
             }
             EventBus.Publish(new CarTheftAttemptResolvedEvent(session.CarId, session.ZoneId, true, false));
             RemoveSession(carId);
@@ -155,6 +156,10 @@ namespace Cuidacoches.Gameplay.World
         private void ResolveExpired(CarTheftDefenseSession session)
         {
             session.IsActive = false;
+            if (_cars.TryGetValue(session.CarId, out var car) && car != null)
+            {
+                car.MarkTheftSucceeded();
+            }
             SetCarUnderAttack(session.CarId, false);
             var zone = GetZone(session.CarId);
             if (zone != null) zone.AddReputation(-15f);

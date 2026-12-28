@@ -21,6 +21,7 @@ namespace Cuidacoches.Gameplay.Parking
         [SerializeField] private ParkingGuideController manualGuideController;
         [SerializeField] private ExternalFirstPersonParkController externalParkController;
         [SerializeField] private bool preferExternalFirstPersonPark = false;
+        [SerializeField] private bool enableValetOffers = false;
 
         private WalletSystem _wallet;
         private InputActionMap _onFootMap;
@@ -35,6 +36,7 @@ namespace Cuidacoches.Gameplay.Parking
         private Player.FirstPersonController _fps;
 
         public bool AutoParkUnlocked => autoParkUnlocked;
+        public bool ValetOffersEnabled => enableValetOffers;
         public bool IsValetDriving => _isValetDriving;
         public bool IsManualGuideBusy => manualGuideController != null && manualGuideController.IsBusy;
         public event Action<CarAIController> OnValetAccepted;
@@ -73,6 +75,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         public void SetWallet(WalletSystem wallet) => _wallet = wallet;
         public void SetAutoParkUnlocked(bool unlocked) => autoParkUnlocked = unlocked;
+        public void SetValetOffersEnabled(bool enabled) => enableValetOffers = enabled;
         public void SetManualGuideController(ParkingGuideController guide) => manualGuideController = guide;
         public void SetExternalParkController(ExternalFirstPersonParkController controller) => externalParkController = controller;
         public void SetPreferExternalFirstPersonPark(bool prefer) => preferExternalFirstPersonPark = prefer;
@@ -142,7 +145,7 @@ namespace Cuidacoches.Gameplay.Parking
 
         public bool AcceptValetOffer(CarAIController car)
         {
-            if (_isValetDriving || car == null || !car.IsValetOffered) return false;
+            if (!enableValetOffers || _isValetDriving || car == null || !car.IsValetOffered) return false;
             if (car.State != CarState.Approaching && car.State != CarState.WaitingForSpot) return false;
             if (OnValetAccepted == null) return false;
 
@@ -228,7 +231,7 @@ namespace Cuidacoches.Gameplay.Parking
             }
             StreetZone zone = activeZone ?? streetZone;
 
-            if (waitingCar.IsValetOffered && waitingCar.State == CarState.WaitingForSpot)
+            if (enableValetOffers && waitingCar.IsValetOffered && waitingCar.State == CarState.WaitingForSpot)
             {
                 Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
                 CurbSpotQueryResult spot = default;

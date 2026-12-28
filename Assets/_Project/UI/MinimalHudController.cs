@@ -248,6 +248,7 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<MoneyChangedEvent>(HandleMoneyChanged);
             EventBus.Subscribe<InteractionPromptEvent>(HandlePromptChanged);
             EventBus.Subscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+            EventBus.Subscribe<ParkingTipCollectedEvent>(HandleParkingTipCollected);
             EventBus.Subscribe<ValetCompletedEvent>(HandleValetCompleted);
             EventBus.Subscribe<WindshieldCleanedEvent>(HandleWindshieldCleaned);
             EventBus.Subscribe<CarScratchedEvent>(HandleCarScratched);
@@ -294,6 +295,7 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<MoneyChangedEvent>(HandleMoneyChanged);
             EventBus.Unsubscribe<InteractionPromptEvent>(HandlePromptChanged);
             EventBus.Unsubscribe<ParkingCompletedEvent>(HandleParkingCompleted);
+            EventBus.Unsubscribe<ParkingTipCollectedEvent>(HandleParkingTipCollected);
             EventBus.Unsubscribe<ValetCompletedEvent>(HandleValetCompleted);
             EventBus.Unsubscribe<WindshieldCleanedEvent>(HandleWindshieldCleaned);
             EventBus.Unsubscribe<CarScratchedEvent>(HandleCarScratched);
@@ -889,11 +891,16 @@ namespace Cuidacoches.UI
                 ShowToastText(label);
                 return;
             }
-            if (evt.RefusedPayment || evt.TipAmount <= 0)
+            if (evt.RefusedPayment)
             {
                 string refused = ResolveLocaleEntry("toast_parking_refused_pay")
                     ?? (isEn ? "Refused to pay" : "No te quiso pagar");
                 ShowToastText($"{label} · {refused} ($0)");
+                return;
+            }
+            if (evt.TipAmount <= 0)
+            {
+                ShowToastText(label);
                 return;
             }
 
@@ -927,6 +934,16 @@ namespace Cuidacoches.UI
             {
                 ShowToastText($"{label} +${evt.TipAmount}");
             }
+        }
+
+        private void HandleParkingTipCollected(ParkingTipCollectedEvent evt)
+        {
+            if (gradeToastText == null || evt.TipAmount <= 0) return;
+            bool isEn = IsEnglishLocale();
+            string label = evt.WasDefended
+                ? (isEn ? "Tip + defense bonus" : "Propina + defensa")
+                : (isEn ? "Tip collected" : "Propina cobrada");
+            ShowToastText($"{label} +${evt.TipAmount}");
         }
 
         private void HandleLocaleChanged(string _)

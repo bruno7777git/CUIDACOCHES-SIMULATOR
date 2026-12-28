@@ -335,7 +335,7 @@ namespace Cuidacoches.Gameplay.Parking
                 car.Archetype,
                 car.Driver,
                 hasVest,
-                UnityEngine.Random.value,
+                1f,
                 UnityEngine.Random.value,
                 lateralTolerance,
                 angleToleranceDeg,
@@ -347,26 +347,21 @@ namespace Cuidacoches.Gameplay.Parking
                 rawEval.IsIllegalZone,
                 ProgressionRuntime.ApplyTipModifiers(rawEval.TipAmount),
                 rawEval.XpAwarded,
-                rawEval.RefusedPayment,
+                refusedPayment: false,
                 rawEval.Insulted);
 
             CurbSpotQueryResult? parkedSpot = ComputeActualParkedSpot(car, zone, spot, eval);
             car.CompleteExternalFirstPersonPark(eval, parkedSpot);
-
-            if (eval.TipAmount > 0 && _wallet != null)
-            {
-                _wallet.AddMoney(eval.TipAmount, TransactionSource.ParkingTip);
-            }
 
             if (zone != null)
             {
                 EventBus.Publish(new ParkingCompletedEvent(
                     zone.ZoneId,
                     eval.Grade,
-                    eval.TipAmount,
+                    0,
                     eval.XpAwarded,
                     eval.IsIllegalZone,
-                    eval.RefusedPayment,
+                    refusedPayment: false,
                     hasVest,
                     ProgressionRuntime.GlobalTipMultiplier,
                     Cuidacoches.Gameplay.World.CityEventSystem.GlobalTipMultiplier));

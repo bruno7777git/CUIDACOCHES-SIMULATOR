@@ -31,6 +31,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         [SerializeField] private float alignSpeed = 3.5f;
         [SerializeField] private float autoParkDurationSeconds = 3.0f;
         [SerializeField] private float parkedStaySeconds = 45f;
+        [SerializeField] private bool enableValetOffers = false;
 
         public const float DefaultQueueSpacingMeters = 7.5f;
         public const float MinQueueBumperGapMeters = 2.0f;
@@ -63,6 +64,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         public float WaitTargetCurbMeters => _waitTargetCurbMeters;
         public bool IsValetOffered { get; private set; }
         public bool IsScratched { get; private set; }
+        public PendingParkingData PendingPayment { get; private set; }
         public bool AshtrayLooted { get; set; }
         public bool AtTrafficLight { get; set; }
         public bool IsBeingLooted { get; set; }
@@ -109,6 +111,8 @@ namespace Cuidacoches.Gameplay.Vehicles
         public event Action<CarAIController> OnReadyForGuidedReverse;
         public event Action<CarAIController> OnDespawned;
 
+        public void SetValetOffersEnabled(bool enabled) => enableValetOffers = enabled;
+
         public void Initialize(StreetZone zone, VehicleArchetypeSO archetype, DriverProfileSO driver, int waitQueueIndex = 0, bool? offerValet = null)
         {
             ReleaseReservation();
@@ -123,11 +127,13 @@ namespace Cuidacoches.Gameplay.Vehicles
             _leavingBlockedTimer = 0f;
             _hasReservation = false;
             IsScratched = false;
+            PendingPayment = default;
             AshtrayLooted = false;
             IsBeingLooted = false;
             IsUnderTheftAttack = false;
             IsAmbient = false;
-            IsValetOffered = offerValet ?? (driver != null && UnityEngine.Random.value < Mathf.Clamp01(driver.ValetOfferChance + CityEventSystem.GlobalValetChanceBonus));
+            IsValetOffered = enableValetOffers
+                && (offerValet ?? (driver != null && UnityEngine.Random.value < Mathf.Clamp01(driver.ValetOfferChance + CityEventSystem.GlobalValetChanceBonus)));
 
             VehicleHitboxUtility.EnsureRootBodyCollider(this);
 
@@ -268,6 +274,12 @@ namespace Cuidacoches.Gameplay.Vehicles
         public void CompleteExternalFirstPersonPark(ParkingEvaluationResult result, CurbSpotQueryResult? parkedSpot = null)
         {
             if (State != CarState.ValetActive) return;
+            if (result.Grade == ParkingGrade.Crashed)
+            {
+                EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(result), 3.0f));
+                CancelAndDepart();
+                return;
+            }
             if (_zone != null && Archetype != null && parkedSpot.HasValue)
             {
                 _curbPositionMeters = (parkedSpot.Value.StartMeters + parkedSpot.Value.EndMeters) * 0.5f;
@@ -278,14 +290,53 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 ReleaseReservation();
             }
+            SetPendingParkingEvaluation(result);
             State = CarState.Parked;
             _stayTimer = 0f;
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(result), 3.0f));
         }
 
+        public void SetPendingParkingEvaluation(ParkingEvaluationResult eval)
+        {
+            var data = new PendingParkingData(eval)
+            {
+                IsScratched = IsScratched,
+                WasDefendedByPlayer = PendingPayment.WasDefendedByPlayer,
+                DefenseBonusAmount = PendingPayment.DefenseBonusAmount,
+                OwnerAttacked = PendingPayment.OwnerAttacked,
+                TheftSucceeded = PendingPayment.TheftSucceeded
+            };
+            PendingPayment = data;
+        }
+
+        public void MarkDefendedByPlayer(int bonusAmount)
+        {
+            var data = PendingPayment;
+            data.WasDefendedByPlayer = true;
+            data.DefenseBonusAmount += Mathf.Max(0, bonusAmount);
+            PendingPayment = data;
+        }
+
+        public void MarkOwnerAttacked()
+        {
+            var data = PendingPayment;
+            data.OwnerAttacked = true;
+            PendingPayment = data;
+        }
+
+        public void MarkTheftSucceeded()
+        {
+            var data = PendingPayment;
+            data.TheftSucceeded = true;
+            PendingPayment = data;
+        }
+
         public void MarkScratched()
         {
             IsScratched = true;
+            var data = PendingPayment;
+            data.IsScratched = true;
+            PendingPayment = data;
         }
 
         private void FinishAutoPark()
@@ -295,9 +346,6 @@ namespace Cuidacoches.Gameplay.Vehicles
             float actualEnd = _curbPositionMeters + halfLen;
             _zone.CurbSolver.ConfirmParked(CarId, actualStart, actualEnd);
             _hasReservation = true;
-
-            State = CarState.Parked;
-            _stayTimer = 0f;
 
             float simulatedGap = _assignedSpot.ClearanceMeters < 0.5f ? 0.25f : 0.60f;
             var playerSurvival = FindAnyObjectByType<Cuidacoches.Gameplay.Survival.SurvivalRuntime>();
@@ -309,10 +357,10 @@ namespace Cuidacoches.Gameplay.Vehicles
                 baseTip: Archetype.BaseTipAmount,
                 vehicleTipMult: Archetype.BaseTipMultiplier,
                 driverTipMult: Driver != null ? Driver.TipMultiplier : 1f,
-                refusePayChance: Driver != null ? Driver.RefusePayChance : 0.05f,
+                refusePayChance: 0f,
                 insultChance: Driver != null ? Driver.InsultChance : 0.1f,
                 vestEquipped: playerHasVest,
-                rngRoll01Pay: UnityEngine.Random.value,
+                rngRoll01Pay: 1f,
                 rngRoll01Insult: UnityEngine.Random.value);
             var eval = new ParkingEvaluationResult(
                 rawEval.Grade,
@@ -320,22 +368,21 @@ namespace Cuidacoches.Gameplay.Vehicles
                 rawEval.IsIllegalZone,
                 ProgressionRuntime.ApplyTipModifiers(rawEval.TipAmount),
                 rawEval.XpAwarded,
-                rawEval.RefusedPayment,
+                refusedPayment: false,
                 rawEval.Insulted);
 
-            if (eval.TipAmount > 0 && _autoParkWallet != null)
-            {
-                _autoParkWallet.AddMoney(eval.TipAmount, TransactionSource.ParkingTip);
-            }
+            SetPendingParkingEvaluation(eval);
+            State = CarState.Parked;
+            _stayTimer = 0f;
 
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(eval), 2.8f));
             EventBus.Publish(new ParkingCompletedEvent(
                 _zone.ZoneId,
                 eval.Grade,
-                eval.TipAmount,
+                0,
                 eval.XpAwarded,
                 eval.IsIllegalZone,
-                eval.RefusedPayment,
+                refusedPayment: false,
                 playerHasVest,
                 ProgressionRuntime.GlobalTipMultiplier,
                 Cuidacoches.Gameplay.World.CityEventSystem.GlobalTipMultiplier));
@@ -395,22 +442,26 @@ namespace Cuidacoches.Gameplay.Vehicles
             if (State != CarState.GuidedReversing) return;
             if (_zone == null || Archetype == null) return;
 
+            if (result.Grade == ParkingGrade.Crashed)
+            {
+                EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(result), 3.0f));
+                EventBus.Publish(new CrimeCommittedEvent(CrimeType.Vandalism, transform.position, "Player", 14f, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
+                CancelAndDepart();
+                return;
+            }
+
             float halfLen = Archetype.LengthMeters * 0.5f;
             float actualStart = _curbPositionMeters - halfLen;
             float actualEnd = _curbPositionMeters + halfLen;
             _zone.CurbSolver.ConfirmParked(CarId, actualStart, actualEnd);
             _hasReservation = true;
 
+            SetPendingParkingEvaluation(result);
             State = CarState.Parked;
             _stayTimer = 0f;
 
             string barkKey = ResolveBarkKey(result);
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", barkKey, 3.0f));
-
-            if (result.Grade == ParkingGrade.Crashed)
-            {
-                EventBus.Publish(new CrimeCommittedEvent(CrimeType.Vandalism, transform.position, "Player", 14f, Cuidacoches.Gameplay.Crime.CrimeMaskUtility.IsPlayerMasked()));
-            }
         }
 
         public void CancelAndDepart()

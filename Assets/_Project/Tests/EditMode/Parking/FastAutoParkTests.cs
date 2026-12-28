@@ -45,12 +45,13 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 car.TickAutoPark(1.5f);
                 Assert.AreEqual(CarState.AutoParking, car.State);
 
-                // After ~3.0s total -> parked, event fired, tip paid
+                // After ~3.0s total -> parked, event fired, tip deferred until exit window collection
                 car.TickAutoPark(1.6f);
                 Assert.AreEqual(CarState.Parked, car.State);
                 Assert.AreEqual(1, completedCount);
-                Assert.Greater(wallet.Balance, 0);
-                Assert.AreEqual(wallet.Balance, completedEvt.TipAmount);
+                Assert.AreEqual(0, wallet.Balance);
+                Assert.AreEqual(0, completedEvt.TipAmount);
+                Assert.Greater(car.PendingPayment.BaseEvaluation.TipAmount, 0);
                 Assert.IsFalse(zone.CurbSolver.TryReserveSpot("overlap_car", spot.StartMeters, spot.EndMeters));
             }
             finally
