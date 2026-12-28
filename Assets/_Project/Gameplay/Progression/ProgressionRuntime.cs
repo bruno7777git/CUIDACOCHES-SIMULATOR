@@ -21,6 +21,8 @@ namespace Cuidacoches.Gameplay.Progression
         private bool _wasPoliceAlerted;
         private bool _arrestedDuringAlert;
         private int _matchDayEarnings;
+        private readonly HashSet<string> _activeCityEvents = new HashSet<string>();
+        private readonly HashSet<string> _participatedCityEvents = new HashSet<string>();
 
         public static ProgressionRuntime Instance { get; private set; }
 
@@ -126,7 +128,35 @@ namespace Cuidacoches.Gameplay.Progression
             int xp,
             int skillPoints,
             IEnumerable<string> unlockedSkillIds,
-            IEnumerable<string> completedMilestoneIds = null)
+            IEnumerable<string> completedMilestoneIds = null,
+            IEnumerable<KeyValuePair<string, int>> milestoneProgress = null)
+        {
+            RestoreProgressInternal(level, xp, skillPoints, unlockedSkillIds, completedMilestoneIds, milestoneProgress, grantMaxHealthIncrease: true);
+        }
+
+        /// <summary>
+        /// Restaura progreso al cargar una partida: recalcula MaxHealth pero no otorga vida extra
+        /// (el clamp evita que "Continuar" cure al jugador, E16).
+        /// </summary>
+        public void RestoreProgressForLoad(
+            int level,
+            int xp,
+            int skillPoints,
+            IEnumerable<string> unlockedSkillIds,
+            IEnumerable<string> completedMilestoneIds = null,
+            IEnumerable<KeyValuePair<string, int>> milestoneProgress = null)
+        {
+            RestoreProgressInternal(level, xp, skillPoints, unlockedSkillIds, completedMilestoneIds, milestoneProgress, grantMaxHealthIncrease: false);
+        }
+
+        private void RestoreProgressInternal(
+            int level,
+            int xp,
+            int skillPoints,
+            IEnumerable<string> unlockedSkillIds,
+            IEnumerable<string> completedMilestoneIds,
+            IEnumerable<KeyValuePair<string, int>> milestoneProgress,
+            bool grantMaxHealthIncrease)
         {
             EnsureState();
             State.SetRaw(level, xp, skillPoints);
@@ -136,11 +166,27 @@ namespace Cuidacoches.Gameplay.Progression
             {
                 EnsureMilestones();
                 Milestones.RestoreCompleted(completedMilestoneIds);
+                if (milestoneProgress != null)
+                {
+                    Milestones.RestoreProgress(milestoneProgress);
+                }
+                _matchDayEarnings = Milestones.GetProgress("milestone_match_day_5000");
             }
-            ApplySkillEffects();
+            else if (milestoneProgress != null)
+            {
+                EnsureMilestones();
+                Milestones.RestoreProgress(milestoneProgress);
+                _matchDayEarnings = Milestones.GetProgress("milestone_match_day_5000");
+            }
+            ApplySkillEffects(grantMaxHealthIncrease);
         }
 
         private void ApplySkillEffects()
+        {
+            ApplySkillEffects(grantMaxHealthIncrease: true);
+        }
+
+        private void ApplySkillEffects(bool grantMaxHealthIncrease)
         {
             EnsureState();
             EnsureSkillTree();
@@ -152,7 +198,7 @@ namespace Cuidacoches.Gameplay.Progression
             if (survivalRuntime != null && survivalRuntime.Survival != null)
             {
                 float targetMax = 100f + StartingTraitApplier.AppliedMaxHealthBonus + SkillTree.Modifiers.MaxHealthBonus;
-                if (targetMax > survivalRuntime.Survival.MaxHealth)
+                if (grantMaxHealthIncrease && targetMax > survivalRuntime.Survival.MaxHealth)
                 {
                     float delta = targetMax - survivalRuntime.Survival.MaxHealth;
                     survivalRuntime.Survival.Health = Mathf.Min(targetMax, survivalRuntime.Survival.Health + delta);
@@ -174,6 +220,7 @@ namespace Cuidacoches.Gameplay.Progression
             EventBus.Subscribe<WindshieldCleanedEvent>(HandleWindshieldCleaned);
             EventBus.Subscribe<CarScratchedEvent>(HandleCarScratched);
             EventBus.Subscribe<NpcDamagedEvent>(HandleNpcDamaged);
+            EventBus.Subscribe<CityEventStartedEvent>(HandleCityEventStarted);
             EventBus.Subscribe<CityEventEndedEvent>(HandleCityEventEnded);
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Subscribe<PoliceAlertChangedEvent>(HandlePoliceAlertChanged);
@@ -192,6 +239,7 @@ namespace Cuidacoches.Gameplay.Progression
             EventBus.Unsubscribe<WindshieldCleanedEvent>(HandleWindshieldCleaned);
             EventBus.Unsubscribe<CarScratchedEvent>(HandleCarScratched);
             EventBus.Unsubscribe<NpcDamagedEvent>(HandleNpcDamaged);
+            EventBus.Unsubscribe<CityEventStartedEvent>(HandleCityEventStarted);
             EventBus.Unsubscribe<CityEventEndedEvent>(HandleCityEventEnded);
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Unsubscribe<PoliceAlertChangedEvent>(HandlePoliceAlertChanged);
@@ -241,7 +289,8 @@ namespace Cuidacoches.Gameplay.Progression
         private void HandleValetCompleted(ValetCompletedEvent evt)
         {
             if (evt.CaughtStealing || evt.Grade == ParkingGrade.Crashed) return;
-            AwardXp(config != null ? config.XpValet : 40);
+            int xp = evt.XpAwarded > 0 ? evt.XpAwarded : (config != null ? config.XpValet : 40);
+            AwardXp(xp);
         }
 
         private void HandleWindshieldCleaned(WindshieldCleanedEvent evt)
@@ -260,8 +309,20 @@ namespace Cuidacoches.Gameplay.Progression
             AwardXp(config != null ? config.XpRivalKo : 35);
         }
 
+        private void HandleCityEventStarted(CityEventStartedEvent evt)
+        {
+            if (string.IsNullOrEmpty(evt.EventId)) return;
+            _activeCityEvents.Add(evt.EventId);
+            _participatedCityEvents.Remove(evt.EventId);
+        }
+
         private void HandleCityEventEnded(CityEventEndedEvent evt)
         {
+            // E27: si el evento se inicio en esta sesion y el jugador no gano plata durante la ventana,
+            // no corresponde otorgar XP. Los Ended sin Started previo (tests/eventos directos) conservan el comportamiento anterior.
+            bool sawStart = !string.IsNullOrEmpty(evt.EventId) && _activeCityEvents.Remove(evt.EventId);
+            bool participated = !string.IsNullOrEmpty(evt.EventId) && _participatedCityEvents.Remove(evt.EventId);
+            if (sawStart && !participated) return;
             AwardXp(config != null ? config.XpCityEvent : 60);
         }
 
@@ -323,6 +384,13 @@ namespace Cuidacoches.Gameplay.Progression
         private void HandleMoneyChanged(MoneyChangedEvent evt)
         {
             if (evt.Delta <= 0) return;
+            if (_activeCityEvents.Count > 0)
+            {
+                foreach (var eventId in _activeCityEvents)
+                {
+                    _participatedCityEvents.Add(eventId);
+                }
+            }
             var events = Cuidacoches.Gameplay.World.CityEventSystem.Instance;
             if (events == null || events.Scheduler == null) return;
             bool matchActive = false;

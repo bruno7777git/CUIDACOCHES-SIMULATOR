@@ -6,6 +6,7 @@ using Cuidacoches.Core.Interfaces;
 using Cuidacoches.Data.Economy;
 using Cuidacoches.Data.Vehicles;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Survival;
 
@@ -92,6 +93,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         public void Mount(Transform rider)
         {
             if (IsMounted || rider == null || vehicleData == null) return;
+            if (IsMountBlockedByConflictingActivity()) return;
             EnsureState();
 
             _rider = rider;
@@ -119,6 +121,20 @@ namespace Cuidacoches.Gameplay.Vehicles
                     EventBus.Publish(new PoorVehicleStateEvent(VehicleId, vehicleData.VehicleType, State.Fuel01, key));
                 }
             }
+        }
+
+        private bool IsMountBlockedByConflictingActivity()
+        {
+            // No se monta durante guía manual, limpieza de parabrisas, valet ni estacionamiento externo.
+            var guide = FindAnyObjectByType<ParkingGuideController>();
+            if (guide != null && guide.IsBusy) return true;
+            var cleaner = FindAnyObjectByType<WindshieldCleaner>();
+            if (cleaner != null && cleaner.IsCleaning) return true;
+            var valet = FindAnyObjectByType<ValetDriveController>();
+            if (valet != null && valet.IsDriving) return true;
+            var externalPark = FindAnyObjectByType<ExternalFirstPersonParkController>();
+            if (externalPark != null && externalPark.IsActive) return true;
+            return false;
         }
 
         public void Dismount()

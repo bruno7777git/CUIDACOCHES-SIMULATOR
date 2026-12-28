@@ -25,6 +25,9 @@ namespace Cuidacoches.UI
         private readonly List<string> _buyRowLabels = new List<string>();
         private readonly List<string> _sellRowLabels = new List<string>();
         private RectTransform _panelRoot;
+        private GameObject _backdropRoot;
+        private Button _closeButton;
+        private LocaleService _boundLocale;
         private RectTransform _buyRowsContainer;
         private RectTransform _sellRowsContainer;
         private GameObject _buySection;
@@ -76,6 +79,21 @@ namespace Cuidacoches.UI
         public void SetLocaleService(LocaleService locale)
         {
             _locale = locale;
+            BindLocale();
+            if (_isOpen) RefreshUi();
+        }
+
+        private void BindLocale()
+        {
+            var target = _locale != null ? _locale : CoreServices.LocaleService;
+            if (ReferenceEquals(_boundLocale, target)) return;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+            _boundLocale = target;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged += HandleLocaleChanged;
+        }
+
+        private void HandleLocaleChanged(string _)
+        {
             if (_isOpen) RefreshUi();
         }
 
@@ -102,6 +120,11 @@ namespace Cuidacoches.UI
                 EventBus.Unsubscribe<ShopToggledEvent>(HandleShopToggled);
                 EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
                 EventBus.Unsubscribe<MoneyChangedEvent>(HandleMoneyChanged);
+            }
+            if (_boundLocale != null)
+            {
+                _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+                _boundLocale = null;
             }
         }
 
@@ -169,6 +192,7 @@ namespace Cuidacoches.UI
             _buyTabActive = true;
             _feedbackMessage = string.Empty;
             EnsureBuilt();
+            BindLocale();
             SubscribeEvents();
             _isOpen = true;
             if (Application.isPlaying && _fps == null) _fps = FindAnyObjectByType<FirstPersonController>();
@@ -179,6 +203,7 @@ namespace Cuidacoches.UI
                 _fps.SetMovementLocked(true);
                 _fps.SetPauseSuppressed(true);
             }
+            if (_backdropRoot != null) _backdropRoot.SetActive(true);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             RefreshUi();
         }
@@ -192,6 +217,7 @@ namespace Cuidacoches.UI
         {
             if (!_isOpen) return;
             _isOpen = false;
+            if (_backdropRoot != null) _backdropRoot.SetActive(false);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
@@ -233,7 +259,7 @@ namespace Cuidacoches.UI
                 {
                     int price = _shop.GetBuyPrice(item, _isDirty);
                     if (_wallet == null || _wallet.Balance < price) _feedbackMessage = Loc("shop_feedback_no_money");
-                    else _feedbackMessage = Loc("shop_feedback_cannot_sell");
+                    else _feedbackMessage = Loc("shop_feedback_cannot_buy", "No se puede comprar");
                 }
             }
             if (_isOpen) RefreshUi();
@@ -288,6 +314,8 @@ namespace Cuidacoches.UI
                 _buyTabButton.GetComponentInChildren<Text>().text = Loc("shop_tab_buy");
             if (_sellTabButton != null && _sellTabButton.GetComponentInChildren<Text>() != null)
                 _sellTabButton.GetComponentInChildren<Text>().text = Loc("shop_tab_sell");
+            if (_closeButton != null && _closeButton.GetComponentInChildren<Text>() != null)
+                _closeButton.GetComponentInChildren<Text>().text = Loc("shop_close", "Cerrar");
 
             _buySection.SetActive(_buyTabActive);
             _sellSection.SetActive(!_buyTabActive);
@@ -349,7 +377,7 @@ namespace Cuidacoches.UI
                 if (slot == null || slot.Item == null || slot.Count <= 0) continue;
                 int price = _shop != null ? _shop.GetSellPrice(slot.Item) : 0;
                 if (price <= 0) continue;
-                string label = $"{ShortName(slot.Item)} x{slot.Count}  ${price}";
+                string label = Format(Loc("shop_sell_row_price", "{0} x{1}  ${2} c/u"), ShortName(slot.Item), slot.Count, price);
                 _sellRowLabels.Add(label);
                 var rowGo = CreateRowRoot(_sellRowsContainer, $"SellRow_{i}", row * 30f, 520f);
                 var text = CreateRowText(rowGo.transform, label, 0f);
@@ -376,6 +404,7 @@ namespace Cuidacoches.UI
             _built = true;
             Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+            _backdropRoot = CreateModalBackdrop();
             var panelGo = new GameObject("ShopPanel", typeof(RectTransform));
             panelGo.layer = gameObject.layer;
             panelGo.transform.SetParent(transform, false);
@@ -465,7 +494,7 @@ namespace Cuidacoches.UI
             sellScroll.content = _sellRowsContainer;
 
             _feedbackText = CreateText(panelGo.transform, "Feedback", string.Empty, new Vector2(0f, -180f), new Vector2(560f, 24f), 14, font, new Color(0.95f, 0.9f, 0.55f));
-            CreateActionButton(panelGo.transform, "CloseButton", "Cerrar", new Vector2(0f, -215f), new Vector2(130f, 28f), Close);
+            _closeButton = CreateActionButton(panelGo.transform, "CloseButton", Loc("shop_close", "Cerrar"), new Vector2(0f, -215f), new Vector2(130f, 28f), Close);
 
             _panelRoot.gameObject.SetActive(false);
         }
@@ -592,12 +621,29 @@ namespace Cuidacoches.UI
             }
         }
 
-        private string Loc(string key)
+        private GameObject CreateModalBackdrop()
+        {
+            var go = new GameObject("ShopModalBackdrop", typeof(RectTransform));
+            go.layer = gameObject.layer;
+            go.transform.SetParent(transform, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var img = go.AddComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.55f);
+            img.raycastTarget = true;
+            go.SetActive(false);
+            return go;
+        }
+
+        private string Loc(string key, string fallback = null)
         {
             var locale = _locale != null ? _locale : CoreServices.LocaleService;
-            if (locale == null) return key;
+            if (locale == null) return fallback ?? key;
             string value = locale.GetString("UI_Strings", key);
-            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? key : value;
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? (fallback ?? key) : value;
         }
 
         private string Format(string key, params object[] args)

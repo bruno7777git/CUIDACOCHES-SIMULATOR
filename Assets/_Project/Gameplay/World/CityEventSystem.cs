@@ -7,6 +7,7 @@ using Cuidacoches.Gameplay.Core;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Empire;
 using Cuidacoches.Gameplay.Parking;
+using Cuidacoches.Gameplay.Save;
 
 namespace Cuidacoches.Gameplay.World
 {
@@ -500,6 +501,77 @@ namespace Cuidacoches.Gameplay.World
                 return true;
             }
             return false;
+        }
+
+        /// <summary>Vuelca los eventos activos (id + horas de juego restantes) al payload de save.</summary>
+        public void ExportActiveEvents(List<SavedActiveCityEvent> target)
+        {
+            if (target == null) return;
+            target.Clear();
+            EnsureScheduler();
+            var active = Scheduler.ActiveEvents;
+            for (int i = 0; i < active.Count; i++)
+            {
+                var def = active[i].Definition;
+                if (def == null || string.IsNullOrEmpty(def.EventId)) continue;
+                target.Add(new SavedActiveCityEvent
+                {
+                    eventId = def.EventId,
+                    remainingGameHours = active[i].RemainingGameHours
+                });
+            }
+        }
+
+        /// <summary>
+        /// Reemplaza los eventos activos por los del save. Debe llamarse despues de restaurar el reloj:
+        /// publica Started para los restaurados (para crowds/raid/Progression) y Ended para los que ya no estan.
+        /// </summary>
+        public void RestoreActiveEvents(IReadOnlyList<SavedActiveCityEvent> saved, int dayNumber, TimeBlock block)
+        {
+            EnsureScheduler();
+            var previous = new List<CityEventSO>();
+            var active = Scheduler.ActiveEvents;
+            for (int i = 0; i < active.Count; i++)
+            {
+                if (active[i].Definition != null) previous.Add(active[i].Definition);
+            }
+
+            Scheduler.ClearActive();
+            var restoredIds = new HashSet<string>();
+            if (saved != null)
+            {
+                for (int i = 0; i < saved.Count; i++)
+                {
+                    var entry = saved[i];
+                    if (string.IsNullOrEmpty(entry.eventId)) continue;
+                    if (!Scheduler.RestoreActive(entry.eventId, entry.remainingGameHours)) continue;
+                    restoredIds.Add(entry.eventId);
+                    var def = Scheduler.FindActive(entry.eventId);
+                    if (def == null) continue;
+                    if (def.EventId == "event_match_day" && dayNumber > 0) _matchDayTriggeredForDay = dayNumber;
+                    EventBus.Publish(new CityEventStartedEvent(def.EventId, def.TargetZoneId));
+                }
+            }
+
+            for (int i = 0; i < previous.Count; i++)
+            {
+                var def = previous[i];
+                if (def == null || restoredIds.Contains(def.EventId)) continue;
+                EventBus.Publish(new CityEventEndedEvent(def.EventId, def.TargetZoneId));
+            }
+
+            _trackedDay = dayNumber;
+            _trackedBlock = block;
+            _scheduledTriggeredThisBlock.Clear();
+        }
+
+        /// <summary>Deja el calendario de eventos como recién iniciado (partida nueva).</summary>
+        public void ResetForNewGame()
+        {
+            EnsureScheduler();
+            RestoreActiveEvents(System.Array.Empty<SavedActiveCityEvent>(), 1, TimeBlock.Morning);
+            _matchDayTriggeredForDay = -1;
+            _recentCrimeCount = 0;
         }
 
         public bool TryStartStoreRobbery(TimeBlock block)

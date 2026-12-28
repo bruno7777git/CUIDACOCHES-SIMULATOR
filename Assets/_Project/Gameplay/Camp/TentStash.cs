@@ -6,10 +6,22 @@ namespace Cuidacoches.Gameplay.Camp
     public sealed class TentStash
     {
         public int StoredCash { get; private set; }
-        public InventoryBag Items { get; } = new InventoryBag(12);
+        public InventoryBag Items { get; private set; } = new InventoryBag(12);
         public bool HasExtraStash { get; private set; }
         public bool HasPadlock { get; private set; }
         public bool HasMattress { get; private set; }
+
+        /// <summary>
+        /// Restaura mejoras desde un save. Debe llamarse antes de repoblar Items porque el baul
+        /// extendido tiene 24 slots y de lo contrario se descartarian items.
+        /// </summary>
+        public void RestoreUpgrades(bool extraStash, bool padlock, bool mattress)
+        {
+            HasExtraStash = extraStash;
+            HasPadlock = padlock;
+            HasMattress = mattress;
+            Items = new InventoryBag(extraStash ? 24 : 12);
+        }
 
         public bool ApplyUpgrade(string upgradeItemId)
         {

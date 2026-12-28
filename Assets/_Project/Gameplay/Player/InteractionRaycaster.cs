@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Interfaces;
+using Cuidacoches.Gameplay.Parking;
 
 namespace Cuidacoches.Gameplay.Player
 {
@@ -14,6 +15,7 @@ namespace Cuidacoches.Gameplay.Player
 
         private InputAction _interactAction;
         private FirstPersonController _fps;
+        private ParkingGuideController _guide;
         private bool _promptVisible;
         private string _lastTable;
         private string _lastKey;
@@ -57,11 +59,18 @@ namespace Cuidacoches.Gameplay.Player
             if (_fps == null) _fps = GetComponent<FirstPersonController>();
             if (_fps != null && _fps.IsMovementLocked)
             {
-                CurrentTarget = null;
-                _promptVisible = false;
-                _lastTable = null;
-                _lastKey = null;
-                _lastHint = null;
+                // EvaluateTarget(null) publica el ocultamiento. Limpiar el estado a mano dejaba el
+                // último prompt dibujado sobre el inventario, el celular o la pausa.
+                EvaluateTarget(null);
+                return;
+            }
+
+            if (_guide == null) _guide = FindAnyObjectByType<ParkingGuideController>();
+            if (_guide != null && _guide.IsBusy)
+            {
+                // La guía manual maneja su propio prompt y su propia tecla E: no ejecutamos
+                // interacción del mundo ni publicamos un ocultamiento que pise ese prompt.
+                ClearTargetSilently();
                 return;
             }
 
@@ -136,6 +145,37 @@ namespace Cuidacoches.Gameplay.Player
                 _lastHint = hitTarget.KeyHint;
                 EventBus.Publish(new InteractionPromptEvent(true, _lastTable, _lastKey, _lastHint));
             }
+        }
+
+        private void ClearTargetSilently()
+        {
+            CurrentTarget = null;
+            _promptVisible = false;
+            _lastTable = null;
+            _lastKey = null;
+            _lastHint = null;
+        }
+
+        /// <summary>
+        /// Fuerza a republicar el prompt del objetivo actual aunque el estado cacheado coincida.
+        /// Lo usa ZoneBrokerInteractable para restaurar su prompt tras un error temporal sin pisar
+        /// el objetivo que el jugador esté mirando en ese momento.
+        /// </summary>
+        public void RepublishCurrentPrompt()
+        {
+            if (CurrentTarget == null ||
+                (CurrentTarget is UnityEngine.Object unityObj && unityObj == null) ||
+                !CurrentTarget.CanInteract)
+            {
+                EvaluateTarget(null);
+                return;
+            }
+
+            _promptVisible = false;
+            _lastTable = null;
+            _lastKey = null;
+            _lastHint = null;
+            EvaluateTarget(CurrentTarget);
         }
 
         public bool TryInteractCurrent()

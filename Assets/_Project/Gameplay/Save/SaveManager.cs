@@ -41,8 +41,18 @@ namespace Cuidacoches.Gameplay.Save
                     }
                     catch
                     {
-                        File.Copy(tempPath, FilePath, overwrite: true);
-                        if (File.Exists(tempPath)) File.Delete(tempPath);
+                        // Fallback sin File.Copy sobre el principal: se preserva el anterior como .bak
+                        // y se mueve el .tmp completo. Si el move fallara, TryLoad cae a .tmp/.bak.
+                        try
+                        {
+                            File.Copy(FilePath, backupPath, overwrite: true);
+                        }
+                        catch (Exception backupEx)
+                        {
+                            Debug.LogWarning($"[SaveManager] Could not back up '{FilePath}': {backupEx.Message}");
+                        }
+                        File.Delete(FilePath);
+                        File.Move(tempPath, FilePath);
                     }
                 }
                 else
@@ -82,33 +92,30 @@ namespace Cuidacoches.Gameplay.Save
         public bool TryLoad(out GameSaveData data)
         {
             data = null;
-            string pathToRead = FilePath;
-            if (!File.Exists(pathToRead))
+            // Si el principal falta, esta corrupto/vacio o tiene version invalida, se intenta .tmp y luego .bak.
+            string[] candidates = { FilePath, FilePath + ".tmp", FilePath + ".bak" };
+            for (int i = 0; i < candidates.Length; i++)
             {
-                string tmpPath = FilePath + ".tmp";
-                string bakPath = FilePath + ".bak";
-                if (File.Exists(tmpPath)) pathToRead = tmpPath;
-                else if (File.Exists(bakPath)) pathToRead = bakPath;
-                else return false;
-            }
+                string pathToRead = candidates[i];
+                if (!File.Exists(pathToRead)) continue;
+                try
+                {
+                    string json = File.ReadAllText(pathToRead);
+                    if (string.IsNullOrWhiteSpace(json)) continue;
 
-            try
-            {
-                string json = File.ReadAllText(pathToRead);
-                if (string.IsNullOrWhiteSpace(json)) return false;
+                    var parsed = JsonUtility.FromJson<GameSaveData>(json);
+                    if (parsed == null || parsed.saveVersion <= 0 || parsed.saveVersion > CurrentSaveVersion) continue;
 
-                var parsed = JsonUtility.FromJson<GameSaveData>(json);
-                if (parsed == null || parsed.saveVersion <= 0 || parsed.saveVersion > CurrentSaveVersion) return false;
-
-                data = MigrateIfNeeded(parsed);
-                return true;
+                    data = MigrateIfNeeded(parsed);
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[SaveManager] Failed to load candidate '{pathToRead}': {ex.Message}");
+                }
             }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"[SaveManager] Failed to load '{FilePath}': {ex.Message}");
-                data = null;
-                return false;
-            }
+            data = null;
+            return false;
         }
 
         /// <summary>
@@ -127,6 +134,9 @@ namespace Cuidacoches.Gameplay.Save
             if (data.equippedGearIds == null) data.equippedGearIds = new List<string>();
             if (data.hiredWorkers == null) data.hiredWorkers = new List<SavedHiredWorker>();
             if (data.purchasedZoneIds == null) data.purchasedZoneIds = new List<string>();
+            if (data.activeStatusEffects == null) data.activeStatusEffects = new List<SavedActiveStatusEffect>();
+            if (data.activeCityEvents == null) data.activeCityEvents = new List<SavedActiveCityEvent>();
+            if (data.activeStreetJobs == null) data.activeStreetJobs = new List<SavedActiveStreetJob>();
 
             if (data.saveVersion < 2)
             {

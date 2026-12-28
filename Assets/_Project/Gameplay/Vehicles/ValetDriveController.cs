@@ -47,6 +47,12 @@ namespace Cuidacoches.Gameplay.Vehicles
         private Vector3 _savedCameraLocalPos;
         private Quaternion _savedCameraLocalRot;
         private bool _cameraCaptured;
+        private bool _playerStateCaptured;
+        private bool _savedPlayerEnabled;
+        private bool _savedPlayerCCEnabled;
+        private bool _savedRaycasterEnabled;
+        private bool _savedKeyingEnabled;
+        private bool _savedMovementLocked;
 
         public bool IsDriving => _activeCar != null && _session != null;
 
@@ -127,6 +133,13 @@ namespace Cuidacoches.Gameplay.Vehicles
                 _playerCC = playerController.GetComponent<CharacterController>();
                 _playerRaycaster = playerController.GetComponent<InteractionRaycaster>();
                 _playerKeying = playerController.GetComponent<CarKeyingController>();
+                // Guardamos el estado previo para no desbloquear a ciegas si había otro bloqueo activo.
+                _savedPlayerEnabled = playerController.enabled;
+                _savedMovementLocked = playerController.IsMovementLocked;
+                _savedPlayerCCEnabled = _playerCC != null && _playerCC.enabled;
+                _savedRaycasterEnabled = _playerRaycaster != null && _playerRaycaster.enabled;
+                _savedKeyingEnabled = _playerKeying != null && _playerKeying.enabled;
+                _playerStateCaptured = true;
                 playerController.SetMovementLocked(true);
                 playerController.enabled = false;
                 if (_playerCC != null) _playerCC.enabled = false;
@@ -299,11 +312,23 @@ namespace Cuidacoches.Gameplay.Vehicles
                 {
                     playerController.transform.position = car.transform.position - car.transform.right * (car.Archetype != null ? car.Archetype.WidthMeters * 0.85f + 0.6f : 1.8f) + Vector3.up * 0.1f;
                 }
-                if (_playerCC != null) _playerCC.enabled = true;
-                playerController.enabled = true;
-                if (_playerRaycaster != null) _playerRaycaster.enabled = true;
-                if (_playerKeying != null) _playerKeying.enabled = true;
-                playerController.SetMovementLocked(false);
+                if (_playerStateCaptured)
+                {
+                    if (_playerCC != null) _playerCC.enabled = _savedPlayerCCEnabled;
+                    playerController.enabled = _savedPlayerEnabled;
+                    if (_playerRaycaster != null) _playerRaycaster.enabled = _savedRaycasterEnabled;
+                    if (_playerKeying != null) _playerKeying.enabled = _savedKeyingEnabled;
+                    playerController.SetMovementLocked(_savedMovementLocked);
+                    _playerStateCaptured = false;
+                }
+                else
+                {
+                    if (_playerCC != null) _playerCC.enabled = true;
+                    playerController.enabled = true;
+                    if (_playerRaycaster != null) _playerRaycaster.enabled = true;
+                    if (_playerKeying != null) _playerKeying.enabled = true;
+                    playerController.SetMovementLocked(false);
+                }
             }
 
             if (deliver && car != null && session != null && car.Zone != null && car.Archetype != null)

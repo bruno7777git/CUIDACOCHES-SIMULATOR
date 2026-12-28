@@ -146,6 +146,24 @@ namespace Cuidacoches.Gameplay.World
             UpdateShops(reopen: true);
         }
 
+        /// <summary>
+        /// Restaura dia/hora exactos desde un save: sincroniza dia y luz, actualiza tiendas y publica
+        /// TimeBlockChangedEvent una sola vez para que trabajos/eventos queden en el bloque correcto.
+        /// </summary>
+        public void RestoreClock(int day, float hour)
+        {
+            EnsureClock();
+            if (hour <= 0f || float.IsNaN(hour) || float.IsInfinity(hour))
+            {
+                hour = config != null ? config.MorningStartHour : 7f;
+            }
+            Clock.SetTime(Mathf.Max(1, day), hour);
+            SyncDay();
+            ApplyLighting();
+            UpdateShops(reopen: false);
+            EventBus.Publish(new TimeBlockChangedEvent(Clock.DayNumber, Clock.CurrentBlock));
+        }
+
         private void HandlePlayerSlept(PlayerSleptEvent evt)
         {
             EnsureClock();

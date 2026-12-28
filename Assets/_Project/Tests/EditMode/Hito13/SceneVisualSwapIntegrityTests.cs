@@ -11,7 +11,22 @@ namespace Cuidacoches.Tests.EditMode.Hito13
         [Test]
         public void Neighborhood01_BuildingsSwappedTo3DPrefabs_AndInteractablesIntact()
         {
-            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Neighborhood_01.unity", OpenSceneMode.Single);
+            // Se abre de forma aditiva y se cierra al terminar: con OpenSceneMode.Single la escena
+            // quedaba cargada para el resto de la suite EditMode y sus StreetZone contaminaban
+            // tests posteriores que buscan zonas por id con FindObjectsByType.
+            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Neighborhood_01.unity", OpenSceneMode.Additive);
+            try
+            {
+                RunIntegrityChecks(scene);
+            }
+            finally
+            {
+                if (scene.IsValid() && scene.isLoaded) EditorSceneManager.CloseScene(scene, removeScene: true);
+            }
+        }
+
+        private static void RunIntegrityChecks(UnityEngine.SceneManagement.Scene scene)
+        {
             Assert.IsTrue(scene.IsValid(), "Neighborhood_01.unity failed to open.");
 
             // Verify key gameplay interactables and radios remain intact

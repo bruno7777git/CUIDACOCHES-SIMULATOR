@@ -12,6 +12,8 @@ namespace Cuidacoches.Gameplay.Progression
 
     public sealed class BurnerPhoneState
     {
+        public const int MaxPersistedMessages = 40;
+
         private readonly List<BurnerPhoneMessage> _messages = new List<BurnerPhoneMessage>();
 
         public bool IsOpen { get; private set; }
@@ -76,6 +78,29 @@ namespace Cuidacoches.Gameplay.Progression
         public void ClearMessages()
         {
             _messages.Clear();
+        }
+
+        public void RestoreMessages(IEnumerable<BurnerPhoneMessage> messages)
+        {
+            _messages.Clear();
+            if (messages == null) return;
+            var buffer = new List<BurnerPhoneMessage>();
+            foreach (var m in messages)
+            {
+                if (m == null) continue;
+                if (string.IsNullOrEmpty(m.Sender) && string.IsNullOrEmpty(m.MessageKey)) continue;
+                buffer.Add(new BurnerPhoneMessage
+                {
+                    Sender = m.Sender ?? string.Empty,
+                    MessageKey = m.MessageKey ?? string.Empty,
+                    IsRead = m.IsRead
+                });
+            }
+            int start = buffer.Count > MaxPersistedMessages ? buffer.Count - MaxPersistedMessages : 0;
+            for (int i = start; i < buffer.Count; i++)
+            {
+                _messages.Add(buffer[i]);
+            }
         }
     }
 }

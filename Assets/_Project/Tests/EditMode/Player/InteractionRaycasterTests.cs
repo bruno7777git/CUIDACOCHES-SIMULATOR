@@ -63,5 +63,35 @@ namespace Cuidacoches.Tests.EditMode.Player
                 Object.DestroyImmediate(go);
             }
         }
+
+        [Test]
+        public void Update_WhenMovementLocked_PublishesPromptHidden_AndClearsTarget()
+        {
+            var go = new GameObject("RaycasterLockedTest");
+            try
+            {
+                var fps = go.AddComponent<FirstPersonController>();
+                var raycaster = go.AddComponent<InteractionRaycaster>();
+                var target = new FakeInteractable { CanInteract = true };
+
+                InteractionPromptEvent lastEvt = default;
+                EventBus.Subscribe<InteractionPromptEvent>(e => lastEvt = e);
+
+                raycaster.EvaluateTarget(target);
+                Assert.IsTrue(lastEvt.Visible);
+
+                fps.SetMovementLocked(true);
+                typeof(InteractionRaycaster)
+                    .GetMethod("Update", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(raycaster, null);
+
+                Assert.IsNull(raycaster.CurrentTarget);
+                Assert.IsFalse(lastEvt.Visible, "A locked panel must hide the world prompt instead of leaving it on screen.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
     }
 }

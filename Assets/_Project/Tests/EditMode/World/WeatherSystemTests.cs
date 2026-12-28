@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Economy;
@@ -176,6 +177,33 @@ namespace Cuidacoches.Tests.EditMode.World
                 Object.DestroyImmediate(weatherGo);
                 Object.DestroyImmediate(playerGo);
                 Object.DestroyImmediate(cfg);
+            }
+        }
+
+        [Test]
+        public void WeatherSystem_OnDestroy_UnsubscribesFromEventBus()
+        {
+            var weatherGo = new GameObject("WeatherSystem_DisabledLeak");
+            try
+            {
+                var weather = weatherGo.AddComponent<WeatherSystem>();
+                weather.Configure(new[] { _clear }, null, null);
+
+                // En EditMode Unity no llama Awake/OnDestroy al agregar o destruir componentes,
+                // así que se invoca el callback que corre en runtime antes de destruir el objeto.
+                typeof(WeatherSystem)
+                    .GetMethod("OnDestroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(weather, null);
+                Object.DestroyImmediate(weatherGo);
+
+                // Sin el unsubscribe en OnDestroy, el handler muerto queda en el EventBus estático
+                // y este publish loguea MissingReferenceException (el test falla por log inesperado).
+                EventBus.Publish(new InventoryChangedEvent(0, 6));
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                if (weatherGo != null) Object.DestroyImmediate(weatherGo);
             }
         }
     }

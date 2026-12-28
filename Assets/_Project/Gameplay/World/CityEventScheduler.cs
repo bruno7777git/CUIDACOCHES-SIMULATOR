@@ -145,5 +145,27 @@ namespace Cuidacoches.Gameplay.World
             }
             return false;
         }
+
+        /// <summary>Restaura un evento activo guardado sin publicar eventos ni consumir tiempo.</summary>
+        public bool RestoreActive(string eventId, float remainingGameHours)
+        {
+            var evt = FindEvent(eventId);
+            if (evt == null || FindActive(eventId) != null) return false;
+            if (float.IsNaN(remainingGameHours) || float.IsInfinity(remainingGameHours) || remainingGameHours <= 0f)
+            {
+                remainingGameHours = evt.DurationGameHours;
+            }
+            _active.Add(new ActiveCityEvent
+            {
+                Definition = evt,
+                RemainingGameHours = Mathf.Max(0.1f, remainingGameHours)
+            });
+            return true;
+        }
+
+        public void ClearActive()
+        {
+            _active.Clear();
+        }
     }
 }

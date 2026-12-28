@@ -28,6 +28,14 @@ namespace Cuidacoches.Gameplay.Progression
             AppliedMaxHealthBonus = 0f;
         }
 
+        /// <summary>Limpia los estaticos del rasgo para arrancar una partida nueva sin heredar bonificaciones.</summary>
+        public static void ResetForNewGame()
+        {
+            AppliedRuntimeIds.Clear();
+            AppliedMeleeMultiplier = 1f;
+            AppliedMaxHealthBonus = 0f;
+        }
+
         public static StartingTraitEffects GetEffects(StartingTraitId traitId)
         {
             switch (traitId)

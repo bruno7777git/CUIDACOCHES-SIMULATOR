@@ -26,7 +26,12 @@ namespace Cuidacoches.Gameplay.AI
             _lastIllegalParkPenaltyZone = null;
         }
 
-        public static void ResetGlobalHarassCooldownForTest() => _globalLastHarassTime = -9999f;
+        public static void ResetGlobalHarassCooldownForTest()
+        {
+            _globalLastHarassTime = -9999f;
+            _lastIllegalParkPenaltyFrame = -1;
+            _lastIllegalParkPenaltyZone = null;
+        }
 
         [SerializeField] private float arrestDistance = 1.9f;
         [SerializeField] private float batonDamage = 14f;

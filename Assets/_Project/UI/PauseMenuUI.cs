@@ -18,14 +18,21 @@ namespace Cuidacoches.UI
         [SerializeField] private RectTransform pausePanelRoot;
         [SerializeField] private Font uiFont;
 
+        private const string LookSensitivityPrefKey = "cc_look_sensitivity";
+        private const string InvertYPrefKey = "cc_invert_y";
+        private static readonly float[] LookSensitivities = { 0.08f, 0.12f, 0.18f };
+
         private bool _built;
         private bool _subscribed;
         private bool _confirmingNewGame;
+        private bool _timeFrozen;
         private Text _titleText;
         private Text _statusText;
         private Text _resumeLabel;
         private Text _saveLabel;
         private Text _langLabel;
+        private Text _sensitivityLabel;
+        private Text _invertYLabel;
         private Text _newGameLabel;
         private Text _quitLabel;
 
@@ -45,7 +52,13 @@ namespace Cuidacoches.UI
 
         private void OnDisable()
         {
+            RestoreTimeScale();
             Unsubscribe();
+        }
+
+        private void OnDestroy()
+        {
+            RestoreTimeScale();
         }
 
         public void Configure(RectTransform root, Font font = null)
@@ -90,10 +103,28 @@ namespace Cuidacoches.UI
             _confirmingNewGame = false;
             if (evt.IsPaused)
             {
+                FreezeTime();
                 BuildUi();
                 if (_statusText != null) _statusText.text = string.Empty;
                 RefreshLabels();
             }
+            else
+            {
+                RestoreTimeScale();
+            }
+        }
+
+        private void FreezeTime()
+        {
+            _timeFrozen = true;
+            Time.timeScale = 0f;
+        }
+
+        private void RestoreTimeScale()
+        {
+            if (!_timeFrozen) return;
+            _timeFrozen = false;
+            Time.timeScale = 1f;
         }
 
         private void HandleLocaleChanged(string _)
@@ -127,7 +158,7 @@ namespace Cuidacoches.UI
             cardRt.anchorMax = new Vector2(0.5f, 0.5f);
             cardRt.pivot = new Vector2(0.5f, 0.5f);
             cardRt.anchoredPosition = Vector2.zero;
-            cardRt.sizeDelta = new Vector2(360f, 390f);
+            cardRt.sizeDelta = new Vector2(360f, 520f);
 
             var cardBg = cardGo.AddComponent<Image>();
             cardBg.sprite = ProceduralUiSprites.GetWetCardboardSprite();
@@ -154,21 +185,24 @@ namespace Cuidacoches.UI
             trRt.localRotation = Quaternion.Euler(0f, 0f, -30f);
             var trImg = tapeR.AddComponent<Image>(); trImg.sprite = ProceduralUiSprites.GetDuctTapeSprite(); trImg.color = new Color(0.11f, 0.12f, 0.15f, 0.94f); trImg.raycastTarget = false;
 
-            _titleText = CreateText(cardGo.transform, "PauseTitle", "PAUSA", new Vector2(0f, 152f), new Vector2(320f, 36f), 24, font, new Color(1f, 0.86f, 0.28f), FontStyle.Bold);
+            _titleText = CreateText(cardGo.transform, "PauseTitle", "PAUSA", new Vector2(0f, 222f), new Vector2(320f, 36f), 24, font, new Color(1f, 0.86f, 0.28f), FontStyle.Bold);
 
-            _resumeLabel = CreateMenuButton(cardGo.transform, "BtnResume", "Continuar", new Vector2(0f, 88f), font, new Color(0.18f, 0.48f, 0.28f, 0.96f), OnResumeClicked);
-            _saveLabel = CreateMenuButton(cardGo.transform, "BtnSave", "Guardar partida", new Vector2(0f, 32f), font, new Color(0.18f, 0.24f, 0.36f, 0.96f), OnSaveClicked);
-            _langLabel = CreateMenuButton(cardGo.transform, "BtnLanguage", "Idioma: Español", new Vector2(0f, -24f), font, new Color(0.18f, 0.24f, 0.36f, 0.96f), OnLanguageClicked);
-            _newGameLabel = CreateMenuButton(cardGo.transform, "BtnNewGame", "Nueva partida", new Vector2(0f, -80f), font, new Color(0.36f, 0.22f, 0.14f, 0.96f), OnNewGameClicked);
-            _quitLabel = CreateMenuButton(cardGo.transform, "BtnQuit", "Guardar y salir", new Vector2(0f, -136f), font, new Color(0.46f, 0.16f, 0.16f, 0.96f), OnQuitClicked);
+            _resumeLabel = CreateMenuButton(cardGo.transform, "BtnResume", "Continuar", new Vector2(0f, 160f), font, new Color(0.18f, 0.48f, 0.28f, 0.96f), OnResumeClicked);
+            _saveLabel = CreateMenuButton(cardGo.transform, "BtnSave", "Guardar partida", new Vector2(0f, 104f), font, new Color(0.18f, 0.24f, 0.36f, 0.96f), OnSaveClicked);
+            _langLabel = CreateMenuButton(cardGo.transform, "BtnLanguage", "Idioma: Español", new Vector2(0f, 48f), font, new Color(0.18f, 0.24f, 0.36f, 0.96f), OnLanguageClicked);
+            _sensitivityLabel = CreateMenuButton(cardGo.transform, "BtnSensitivity", "Sensibilidad: 0.12", new Vector2(0f, -8f), font, new Color(0.18f, 0.24f, 0.36f, 0.96f), OnSensitivityClicked);
+            _invertYLabel = CreateMenuButton(cardGo.transform, "BtnInvertY", "Invertir eje Y: No", new Vector2(0f, -64f), font, new Color(0.18f, 0.24f, 0.36f, 0.96f), OnInvertYClicked);
+            _newGameLabel = CreateMenuButton(cardGo.transform, "BtnNewGame", "Nueva partida", new Vector2(0f, -120f), font, new Color(0.36f, 0.22f, 0.14f, 0.96f), OnNewGameClicked);
+            _quitLabel = CreateMenuButton(cardGo.transform, "BtnQuit", "Guardar y salir", new Vector2(0f, -176f), font, new Color(0.46f, 0.16f, 0.16f, 0.96f), OnQuitClicked);
 
-            _statusText = CreateText(cardGo.transform, "PauseStatus", string.Empty, new Vector2(0f, -176f), new Vector2(330f, 24f), 13, font, new Color(0.45f, 0.95f, 0.58f), FontStyle.Normal);
+            _statusText = CreateText(cardGo.transform, "PauseStatus", string.Empty, new Vector2(0f, -222f), new Vector2(330f, 24f), 13, font, new Color(0.45f, 0.95f, 0.58f), FontStyle.Normal);
             RefreshLabels();
         }
 
         public void OnResumeClicked()
         {
             _confirmingNewGame = false;
+            RestoreTimeScale();
             var fps = FindAnyObjectByType<FirstPersonController>();
             if (fps != null) fps.ResumeFromPause();
             else EventBus.Publish(new PauseToggledEvent(false));
@@ -201,6 +235,36 @@ namespace Cuidacoches.UI
             RefreshLabels();
         }
 
+        public void OnSensitivityClicked()
+        {
+            _confirmingNewGame = false;
+            float current = PlayerPrefs.GetFloat(LookSensitivityPrefKey, 0.12f);
+            int currentIndex = 1;
+            float bestDelta = float.MaxValue;
+            for (int i = 0; i < LookSensitivities.Length; i++)
+            {
+                float delta = Mathf.Abs(LookSensitivities[i] - current);
+                if (delta < bestDelta)
+                {
+                    bestDelta = delta;
+                    currentIndex = i;
+                }
+            }
+            float next = LookSensitivities[(currentIndex + 1) % LookSensitivities.Length];
+            PlayerPrefs.SetFloat(LookSensitivityPrefKey, next);
+            PlayerPrefs.Save();
+            RefreshLabels();
+        }
+
+        public void OnInvertYClicked()
+        {
+            _confirmingNewGame = false;
+            int current = PlayerPrefs.GetInt(InvertYPrefKey, 0);
+            PlayerPrefs.SetInt(InvertYPrefKey, current != 0 ? 0 : 1);
+            PlayerPrefs.Save();
+            RefreshLabels();
+        }
+
         public void OnNewGameClicked()
         {
             bool isEn = IsEnglish();
@@ -218,6 +282,11 @@ namespace Cuidacoches.UI
             {
                 bootstrap.SaveManager.DeleteSave();
             }
+            // Limpiar estáticos de sesión y restaurar el reloj antes de recargar para caer en el selector de rasgo.
+            Cuidacoches.Gameplay.Progression.StartingTraitApplier.ResetForNewGame();
+            Cuidacoches.Gameplay.World.ZoneAcquisitionService.Shared.ClearPurchasedZones();
+            MainMenuOverlayUI.ResetSessionState();
+            RestoreTimeScale();
             if (Application.isPlaying)
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
@@ -226,8 +295,16 @@ namespace Cuidacoches.UI
 
         public void OnQuitClicked()
         {
+            _confirmingNewGame = false;
+            bool isEn = IsEnglish();
             var bootstrap = FindAnyObjectByType<GameBootstrap>();
-            if (bootstrap != null) bootstrap.SaveCurrentState();
+            bool ok = bootstrap != null && bootstrap.SaveCurrentState();
+            if (!ok)
+            {
+                SetStatus(isEn ? "Could not save." : "No se pudo guardar.", new Color(1f, 0.45f, 0.4f));
+                return;
+            }
+            RestoreTimeScale();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -242,6 +319,19 @@ namespace Cuidacoches.UI
             if (_resumeLabel != null) _resumeLabel.text = isEn ? "Resume" : "Continuar";
             if (_saveLabel != null) _saveLabel.text = isEn ? "Save Game" : "Guardar partida";
             if (_langLabel != null) _langLabel.text = isEn ? "Language: English" : "Idioma: Español";
+            if (_sensitivityLabel != null)
+            {
+                float sensitivity = PlayerPrefs.GetFloat(LookSensitivityPrefKey, 0.12f);
+                string value = sensitivity.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                _sensitivityLabel.text = isEn ? $"Sensitivity: {value}" : $"Sensibilidad: {value}";
+            }
+            if (_invertYLabel != null)
+            {
+                bool invert = PlayerPrefs.GetInt(InvertYPrefKey, 0) != 0;
+                _invertYLabel.text = isEn
+                    ? $"Invert Y axis: {(invert ? "Yes" : "No")}"
+                    : $"Invertir eje Y: {(invert ? "Sí" : "No")}";
+            }
             if (_newGameLabel != null)
             {
                 _newGameLabel.text = _confirmingNewGame

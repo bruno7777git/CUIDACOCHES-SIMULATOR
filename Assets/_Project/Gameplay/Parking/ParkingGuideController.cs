@@ -38,8 +38,10 @@ namespace Cuidacoches.Gameplay.Parking
         private bool _hasValidAimSpot;
         private CurbSpotQueryResult _lastAimSpot;
         private bool _showingGuidePrompt;
+        private string _lastGuidePromptKey;
+        private string _lastGuidePromptHint;
         private bool _savedJumpSuppressed;
-        private bool _savedPauseSuppressed;
+        private bool _pauseSuppressionOwned;
         private bool _controllerFlagsCaptured;
         private int _guideStartedFrame = -1;
         private bool _prisonEventSubscribed;
@@ -173,14 +175,16 @@ namespace Cuidacoches.Gameplay.Parking
             if (firstPersonController != null && !_controllerFlagsCaptured)
             {
                 _savedJumpSuppressed = firstPersonController.IsJumpSuppressed;
-                _savedPauseSuppressed = firstPersonController.IsPauseSuppressed;
+                // Solo tomamos la supresión de pausa si ya no estaba suprimida por otro panel;
+                // si era ajena no la pisamos al terminar la guía.
+                _pauseSuppressionOwned = !firstPersonController.IsPauseSuppressed;
                 _controllerFlagsCaptured = true;
                 firstPersonController.SetJumpSuppressed(true);
-                firstPersonController.SetPauseSuppressed(true);
+                if (_pauseSuppressionOwned) firstPersonController.SetPauseSuppressed(true);
             }
             _guideStartedFrame = Time.frameCount;
             _guideMap?.Enable();
-            PublishGuidePrompt("prompt_beckon_hint", "LMB");
+            PublishGuidePrompt("prompt_beckon_hint", "RMB/Esc: Salir");
         }
 
         public void AbortGuiding()
@@ -215,8 +219,9 @@ namespace Cuidacoches.Gameplay.Parking
             if (firstPersonController != null && _controllerFlagsCaptured)
             {
                 firstPersonController.SetJumpSuppressed(_savedJumpSuppressed);
-                firstPersonController.SetPauseSuppressed(_savedPauseSuppressed);
+                if (_pauseSuppressionOwned) firstPersonController.SetPauseSuppressed(false);
                 _controllerFlagsCaptured = false;
+                _pauseSuppressionOwned = false;
             }
         }
 
@@ -232,40 +237,46 @@ namespace Cuidacoches.Gameplay.Parking
 
             var kb = Keyboard.current;
             var mouse = Mouse.current;
-            if (Time.frameCount > _guideStartedFrame)
+            bool inputBlockedByPanel = firstPersonController != null && firstPersonController.IsMovementLocked;
+            // Con un panel o pausa abierta se ignora el input crudo (ni cancela ni avanza);
+            // más abajo la sesión sigue su tick normal.
+            if (!inputBlockedByPanel)
             {
-                bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
-                bool cancelPressed = escPressed || (mouse != null && mouse.rightButton.wasPressedThisFrame);
-                if (cancelPressed)
+                if (Time.frameCount > _guideStartedFrame)
                 {
-                    if (escPressed) firstPersonController?.SuppressPauseForCurrentFrame();
-                    AbortGuiding();
-                    return;
-                }
-            }
-
-            bool guideMapActive = _guideMap != null && _guideMap.enabled;
-            bool hasInputSource = guideMapActive || mouse != null || kb != null;
-            if (hasInputSource)
-            {
-                bool actionHeld = guideMapActive && _beckonHoldAction != null && _beckonHoldAction.IsPressed();
-                bool fallbackHeld = mouse != null && mouse.leftButton.isPressed;
-                _session.SetBeckonHeld(actionHeld || fallbackHeld);
-
-                bool actionStop = guideMapActive && _stopSignalAction != null && _stopSignalAction.WasPressedThisFrame();
-                bool fallbackStop = kb != null && kb.spaceKey.wasPressedThisFrame;
-                if (actionStop || fallbackStop)
-                {
-                    _session.TriggerStopSignal();
+                    bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
+                    bool cancelPressed = escPressed || (mouse != null && mouse.rightButton.wasPressedThisFrame);
+                    if (cancelPressed)
+                    {
+                        if (escPressed) firstPersonController?.SuppressPauseForCurrentFrame();
+                        AbortGuiding();
+                        return;
+                    }
                 }
 
-                if (_session.State == ParkingGuideState.Reversing)
+                bool guideMapActive = _guideMap != null && _guideMap.enabled;
+                bool hasInputSource = guideMapActive || mouse != null || kb != null;
+                if (hasInputSource)
                 {
-                    PublishGuidePrompt("prompt_stop_hint", "Space · RMB/Esc: Salir");
-                }
-                else if (_session.State == ParkingGuideState.WaitingBeckon || _session.State == ParkingGuideState.PausedByDriver)
-                {
-                    PublishGuidePrompt("prompt_beckon_hint", "LMB · RMB/Esc: Salir");
+                    bool actionHeld = guideMapActive && _beckonHoldAction != null && _beckonHoldAction.IsPressed();
+                    bool fallbackHeld = mouse != null && mouse.leftButton.isPressed;
+                    _session.SetBeckonHeld(actionHeld || fallbackHeld);
+
+                    bool actionStop = guideMapActive && _stopSignalAction != null && _stopSignalAction.WasPressedThisFrame();
+                    bool fallbackStop = kb != null && kb.spaceKey.wasPressedThisFrame;
+                    if (actionStop || fallbackStop)
+                    {
+                        _session.TriggerStopSignal();
+                    }
+
+                    if (_session.State == ParkingGuideState.Reversing)
+                    {
+                        PublishGuidePrompt("prompt_stop_hint", "RMB/Esc: Salir");
+                    }
+                    else if (_session.State == ParkingGuideState.WaitingBeckon || _session.State == ParkingGuideState.PausedByDriver)
+                    {
+                        PublishGuidePrompt("prompt_beckon_hint", "RMB/Esc: Salir");
+                    }
                 }
             }
 
@@ -418,7 +429,11 @@ namespace Cuidacoches.Gameplay.Parking
                 eval.Grade,
                 eval.TipAmount,
                 eval.XpAwarded,
-                eval.IsIllegalZone));
+                eval.IsIllegalZone,
+                eval.RefusedPayment,
+                hasVest,
+                ProgressionRuntime.GlobalTipMultiplier,
+                Cuidacoches.Gameplay.World.CityEventSystem.GlobalTipMultiplier));
         }
 
         private void BindInput()
@@ -434,7 +449,11 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void PublishGuidePrompt(string entryKey, string keyHint)
         {
+            // Deduplicado: el HUD recibe el prompt solo cuando cambia la clave o el hint.
+            if (_showingGuidePrompt && _lastGuidePromptKey == entryKey && _lastGuidePromptHint == keyHint) return;
             _showingGuidePrompt = true;
+            _lastGuidePromptKey = entryKey;
+            _lastGuidePromptHint = keyHint;
             EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", entryKey, keyHint));
         }
 
@@ -448,6 +467,8 @@ namespace Cuidacoches.Gameplay.Parking
         private void ResetGuidePromptSilently()
         {
             _showingGuidePrompt = false;
+            _lastGuidePromptKey = null;
+            _lastGuidePromptHint = null;
         }
     }
 }

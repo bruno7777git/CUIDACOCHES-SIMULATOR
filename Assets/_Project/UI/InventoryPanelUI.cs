@@ -9,6 +9,7 @@ using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Economy;
 using Cuidacoches.Gameplay.Camp;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Player;
 using Cuidacoches.Gameplay.Survival;
 
@@ -39,6 +40,9 @@ namespace Cuidacoches.UI
         [SerializeField] private InputActionAsset inputActions;
 
         private RectTransform _panelRoot;
+        private GameObject _backdropRoot;
+        private Button _closeButton;
+        private Text _bagTitleText;
         private RectTransform _bagScrollRt;
         private ScrollRect _bagScrollRect;
         private GameObject _bagMoreHint;
@@ -70,6 +74,7 @@ namespace Cuidacoches.UI
         private WalletSystem _wallet;
         private SurvivalRuntime _survival;
         private LocaleService _locale;
+        private LocaleService _boundLocale;
         private InputAction _toggleAction;
         private InputAction _closeAction;
         private InputAction _pauseAction;
@@ -105,11 +110,27 @@ namespace Cuidacoches.UI
             _wallet = wallet;
             if (locale != null) _locale = locale;
             if (survival != null) _survival = survival;
+            BindLocale();
         }
 
         public void SetLocaleService(LocaleService locale)
         {
             _locale = locale;
+            BindLocale();
+            if (_isOpen) RefreshUi();
+        }
+
+        private void BindLocale()
+        {
+            var target = _locale != null ? _locale : CoreServices.LocaleService;
+            if (object.ReferenceEquals(_boundLocale, target)) return;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+            _boundLocale = target;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged += HandleLocaleChanged;
+        }
+
+        private void HandleLocaleChanged(string _)
+        {
             if (_isOpen) RefreshUi();
         }
 
@@ -160,6 +181,7 @@ namespace Cuidacoches.UI
                 {
                     if (Application.isPlaying && _fps == null) _fps = FindAnyObjectByType<FirstPersonController>();
                     if (_fps != null && _fps.IsMovementLocked) return;
+                    if (IsParkingGuideBusy()) return;
                     Open(IsNearPitchedTent());
                 }
             }
@@ -192,8 +214,10 @@ namespace Cuidacoches.UI
 
         public void Open(bool includeTentStash)
         {
+            if (IsParkingGuideBusy()) return;
             if (inputActions == null) BindInput(null);
             EnsureBuilt();
+            BindLocale();
             if (!_subscribed)
             {
                 _subscribed = true;
@@ -212,8 +236,16 @@ namespace Cuidacoches.UI
                 _fps.SetMovementLocked(true);
                 _fps.SetPauseSuppressed(true);
             }
+            if (_backdropRoot != null) _backdropRoot.SetActive(true);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             RefreshUi();
+        }
+
+        private static bool IsParkingGuideBusy()
+        {
+            if (!Application.isPlaying) return false;
+            var guide = UnityEngine.Object.FindAnyObjectByType<ParkingGuideController>();
+            return guide != null && guide.IsBusy;
         }
 
         private void OnDisable()
@@ -225,6 +257,7 @@ namespace Cuidacoches.UI
         {
             if (!_isOpen) return;
             _isOpen = false;
+            if (_backdropRoot != null) _backdropRoot.SetActive(false);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
@@ -246,6 +279,11 @@ namespace Cuidacoches.UI
             {
                 _subscribed = false;
                 EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
+            }
+            if (_boundLocale != null)
+            {
+                _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+                _boundLocale = null;
             }
         }
 
@@ -408,6 +446,7 @@ namespace Cuidacoches.UI
             _built = true;
             Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+            _backdropRoot = CreateModalBackdrop();
             var panelGo = new GameObject("InventoryPanel", typeof(RectTransform));
             panelGo.layer = gameObject.layer;
             panelGo.transform.SetParent(transform, false);
@@ -491,7 +530,7 @@ namespace Cuidacoches.UI
 
             // Header bar
             _titleText = CreateText(panelGo.transform, "Title", string.Empty, new Vector2(-56f, 252f), new Vector2(620f, 34f), 21, font, AmberAccentColor, FontStyle.Bold, TextAnchor.MiddleLeft);
-            CreateActionButton(panelGo.transform, "CloseBtn", "Cerrar [Esc]", new Vector2(332f, 252f), new Vector2(114f, 30f), Close, new Color(0.46f, 0.16f, 0.18f, 0.96f), 12);
+            _closeButton = CreateActionButton(panelGo.transform, "CloseBtn", Loc("inventory_close", "Cerrar [Esc]"), new Vector2(332f, 252f), new Vector2(114f, 30f), Close, new Color(0.46f, 0.16f, 0.18f, 0.96f), 12);
 
             // Equipment status pill
             var eqCard = new GameObject("EquipmentCard", typeof(RectTransform));
@@ -511,8 +550,8 @@ namespace Cuidacoches.UI
             _equipmentText = CreateText(eqCard.transform, "Equipment", string.Empty, Vector2.zero, new Vector2(744f, 24f), 12, font, new Color(0.86f, 0.92f, 0.98f), FontStyle.Normal, TextAnchor.MiddleCenter);
 
             // Mochila column header + 4-column GridLayoutGroup scroll view
-            var bagTitle = CreateText(panelGo.transform, "BagColumnTitle", "MOCHILA", new Vector2(-194f, 178f), new Vector2(GridWidthPx, 22f), 13, font, AmberAccentColor, FontStyle.Bold, TextAnchor.MiddleLeft);
-            _bagTitleRt = bagTitle.rectTransform;
+            _bagTitleText = CreateText(panelGo.transform, "BagColumnTitle", Loc("inventory_bag_title", "MOCHILA"), new Vector2(-194f, 178f), new Vector2(GridWidthPx, 22f), 13, font, AmberAccentColor, FontStyle.Bold, TextAnchor.MiddleLeft);
+            _bagTitleRt = _bagTitleText.rectTransform;
             _bagContainer = CreateGridScrollColumn(panelGo.transform, "BagScroll", new Vector2(-194f, 162f), new Vector2(GridWidthPx, 274f), font, out _bagScrollRt, out _bagScrollRect, out _bagMoreHint);
 
             // Carpa column (only shown when _isTentMode)
@@ -527,7 +566,7 @@ namespace Cuidacoches.UI
             stashRt.anchoredPosition = Vector2.zero;
             stashRt.sizeDelta = new Vector2(820f, 572f);
 
-            _stashTitleText = CreateText(stashGo.transform, "StashTitle", "CARPA", new Vector2(194f, 178f), new Vector2(GridWidthPx, 22f), 13, font, AmberAccentColor, FontStyle.Bold, TextAnchor.MiddleLeft);
+            _stashTitleText = CreateText(stashGo.transform, "StashTitle", Loc("inventory_tent_title", "CARPA"), new Vector2(194f, 178f), new Vector2(GridWidthPx, 22f), 13, font, AmberAccentColor, FontStyle.Bold, TextAnchor.MiddleLeft);
             _stashContainer = CreateGridScrollColumn(stashGo.transform, "StashScroll", new Vector2(194f, 162f), new Vector2(GridWidthPx, 270f), font, out _stashScrollRt, out _stashScrollRect, out _stashMoreHint);
 
             var cashGo = new GameObject("CashButtons", typeof(RectTransform));
@@ -586,7 +625,7 @@ namespace Cuidacoches.UI
             _detailIconImage.raycastTarget = false;
             _detailIconImage.enabled = false;
 
-            _detailNameText = CreateText(detailGo.transform, "DetailName", "Seleccioná un slot", new Vector2(-130f, 16f), new Vector2(340f, 28f), 16, font, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
+            _detailNameText = CreateText(detailGo.transform, "DetailName", Loc("inventory_select_slot", "Seleccioná un slot"), new Vector2(-130f, 16f), new Vector2(340f, 28f), 16, font, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
             _detailMetaText = CreateText(detailGo.transform, "DetailMeta", string.Empty, new Vector2(-130f, -14f), new Vector2(340f, 26f), 12, font, new Color(0.68f, 0.77f, 0.88f), FontStyle.Normal, TextAnchor.MiddleLeft);
 
             var actionsGo = new GameObject("DetailActions", typeof(RectTransform));
@@ -733,7 +772,7 @@ namespace Cuidacoches.UI
             hintTxt.alignment = TextAnchor.MiddleCenter;
             hintTxt.color = AmberAccentColor;
             hintTxt.raycastTarget = false;
-            hintTxt.text = "↓ más";
+            hintTxt.text = LocStatic("inventory_scroll_more", "↓ más");
             hintGo.SetActive(false);
             moreHintOut = hintGo;
 
@@ -754,8 +793,13 @@ namespace Cuidacoches.UI
         {
             if (!_built) return;
             _titleText.text = Loc(_isTentMode ? "inventory_tent_title" : "inventory_title");
+            if (_bagTitleText != null) _bagTitleText.text = Loc("inventory_bag_title", "MOCHILA");
+            if (_closeButton != null && _closeButton.GetComponentInChildren<Text>() != null)
+                _closeButton.GetComponentInChildren<Text>().text = Loc("inventory_close", "Cerrar [Esc]");
             _equipmentText.text = BuildEquipmentSummary();
             _stashColumn.SetActive(_isTentMode);
+            SetScrollHintText(_bagMoreHint);
+            SetScrollHintText(_stashMoreHint);
 
             // Center bag grid cleanly when tent stash is closed
             float bagX = _isTentMode ? -194f : 0f;
@@ -786,11 +830,11 @@ namespace Cuidacoches.UI
             {
                 if (_stashTitleText != null && _stash != null && _wallet != null)
                 {
-                    _stashTitleText.text = $"CARPA · ${_stash.StoredCash}  |  MANO · ${_wallet.Balance}";
+                    _stashTitleText.text = Format(Loc("inventory_stash_header", "CARPA · ${0}  |  MANO · ${1}"), _stash.StoredCash, _wallet.Balance);
                 }
                 else if (_stashTitleText != null)
                 {
-                    _stashTitleText.text = "CARPA";
+                    _stashTitleText.text = Loc("inventory_tent_title", "CARPA");
                 }
 
                 ClearChildren(_stashContainer);
@@ -846,8 +890,8 @@ namespace Cuidacoches.UI
             if (IsSlotEmpty(selectedSlot))
             {
                 _detailIconImage.enabled = false;
-                _detailNameText.text = "Seleccioná un slot";
-                _detailMetaText.text = Loc("inventory_empty");
+                _detailNameText.text = Loc("inventory_select_slot", "Seleccioná un slot");
+                _detailMetaText.text = Loc("inventory_empty", "(vacío)");
                 return;
             }
 
@@ -858,29 +902,35 @@ namespace Cuidacoches.UI
             _detailIconImage.enabled = true;
 
             _detailNameText.text = ShortItemName(item);
-            string origin = isStashSelection ? "CARPA" : $"SLOT {selectedIndex + 1}";
-            string state = item.IsStolenGoods ? "ROBADO" : (!isStashSelection && IsBagSlotEquipped(selectedIndex, item) ? "EQUIPADO" : "LEGAL");
-            _detailMetaText.text = $"{origin} · {catKey.ToUpperInvariant()} · x{selectedSlot.Count} · {state}";
+            string origin = isStashSelection ? Loc("inventory_tent_title", "CARPA") : Format(Loc("inventory_slot_origin", "SLOT {0}"), selectedIndex + 1);
+            string category = CategoryLabel(catKey);
+            string state = item.IsStolenGoods
+                ? Loc("inventory_state_stolen", "ROBADO")
+                : (!isStashSelection && IsBagSlotEquipped(selectedIndex, item)
+                    ? Loc("inventory_state_equipped", "EQUIPADO")
+                    : Loc("inventory_state_legal", "LEGAL"));
+            _detailMetaText.text = Format(Loc("inventory_item_meta", "{0} · {1} · x{2} · {3}"), origin, category, selectedSlot.Count, state);
 
             if (isStashSelection)
             {
                 int captured = selectedIndex;
-                CreateActionButton(_detailActionsRoot, "TakeBtn", "SACAR", new Vector2(88f, 0f), new Vector2(126f, 40f), () => MoveFromTent(captured), new Color(0.20f, 0.39f, 0.62f, 0.98f), 13);
+                CreateActionButton(_detailActionsRoot, "TakeBtn", Loc("inventory_take_from_tent", "Retirar"), new Vector2(88f, 0f), new Vector2(126f, 40f), () => MoveFromTent(captured), new Color(0.20f, 0.39f, 0.62f, 0.98f), 13);
             }
             else
             {
                 int captured = selectedIndex;
-                string useLabel = item is ConsumableItemSO ? "USAR" : "EQUIPAR";
+                string useLabel = item is ConsumableItemSO ? Loc("inventory_use", "Usar") : Loc("inventory_equip", "Equipar");
+                string dropLabel = Loc("inventory_drop", "Tirar");
                 if (_isTentMode && _stash != null)
                 {
                     CreateActionButton(_detailActionsRoot, "UseBtn", useLabel, new Vector2(-104f, 0f), new Vector2(96f, 40f), () => UseSlot(captured), new Color(0.16f, 0.46f, 0.28f, 0.98f), 12);
-                    CreateActionButton(_detailActionsRoot, "DropBtn", "TIRAR", new Vector2(0f, 0f), new Vector2(92f, 40f), () => DropSlot(captured), new Color(0.52f, 0.17f, 0.18f, 0.98f), 12);
-                    CreateActionButton(_detailActionsRoot, "StoreBtn", "GUARDAR", new Vector2(104f, 0f), new Vector2(98f, 40f), () => MoveToTent(captured), new Color(0.56f, 0.38f, 0.12f, 0.98f), 12);
+                    CreateActionButton(_detailActionsRoot, "DropBtn", dropLabel, new Vector2(0f, 0f), new Vector2(92f, 40f), () => DropSlot(captured), new Color(0.52f, 0.17f, 0.18f, 0.98f), 12);
+                    CreateActionButton(_detailActionsRoot, "StoreBtn", Loc("inventory_move_to_tent", "Guardar en carpa"), new Vector2(104f, 0f), new Vector2(98f, 40f), () => MoveToTent(captured), new Color(0.56f, 0.38f, 0.12f, 0.98f), 12);
                 }
                 else
                 {
                     CreateActionButton(_detailActionsRoot, "UseBtn", useLabel, new Vector2(-58f, 0f), new Vector2(126f, 40f), () => UseSlot(captured), new Color(0.16f, 0.46f, 0.28f, 0.98f), 12);
-                    CreateActionButton(_detailActionsRoot, "DropBtn", "TIRAR", new Vector2(88f, 0f), new Vector2(114f, 40f), () => DropSlot(captured), new Color(0.52f, 0.17f, 0.18f, 0.98f), 12);
+                    CreateActionButton(_detailActionsRoot, "DropBtn", dropLabel, new Vector2(88f, 0f), new Vector2(114f, 40f), () => DropSlot(captured), new Color(0.52f, 0.17f, 0.18f, 0.98f), 12);
                 }
             }
         }
@@ -1074,7 +1124,7 @@ namespace Cuidacoches.UI
             return s.Substring(0, maxLen - 1) + "…";
         }
 
-        private static string ShortItemName(ItemSO item)
+        private string ShortItemName(ItemSO item)
         {
             if (item == null) return string.Empty;
             try
@@ -1086,6 +1136,16 @@ namespace Cuidacoches.UI
                 }
             }
             catch { }
+            if (!string.IsNullOrEmpty(item.Id))
+            {
+                var locale = _locale != null ? _locale : CoreServices.LocaleService;
+                if (locale != null)
+                {
+                    string key = item.Id.StartsWith("item_") ? item.Id : "item_" + item.Id;
+                    string localized = locale.GetString("Items_Strings", key);
+                    if (!string.IsNullOrEmpty(localized) && !localized.StartsWith("[")) return localized;
+                }
+            }
             return item.Id;
         }
 
@@ -1093,10 +1153,10 @@ namespace Cuidacoches.UI
         {
             string weaponName = _equipment != null && _equipment.HasWeaponEquipped && _equipment.GetEquippedWeapon() != null
                 ? ShortItemName(_equipment.GetEquippedWeapon())
-                : Loc("inventory_empty");
-            string maskState = _equipment != null && _equipment.IsMasked ? Loc("hud_mask_on") : Loc("inventory_empty");
+                : Loc("inventory_empty", "(vacío)");
+            string maskState = _equipment != null && _equipment.IsMasked ? Loc("hud_mask_on", "Máscara") : Loc("inventory_empty", "(vacío)");
             string lockpick = _equipment != null && _equipment.IsLockpickActive ? "ON" : "-";
-            return $"{Loc("inventory_equipment")}  |  {Loc("hud_weapon_active")}: {weaponName}  |  Máscara: {maskState}  |  Ganzúa: {lockpick}";
+            return $"{Loc("inventory_equipment", "EQUIPO")}  |  {Loc("hud_weapon_active", "ARMA")}: {weaponName}  |  {Loc("inventory_mask_label", "Máscara")}: {maskState}  |  {Loc("inventory_lockpick_label", "Ganzúa")}: {lockpick}";
         }
 
         private Button CreateActionButton(
@@ -1213,12 +1273,70 @@ namespace Cuidacoches.UI
             }
         }
 
-        private string Loc(string key)
+        private GameObject CreateModalBackdrop()
+        {
+            var go = new GameObject("InventoryModalBackdrop", typeof(RectTransform));
+            go.layer = gameObject.layer;
+            go.transform.SetParent(transform, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var img = go.AddComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.55f);
+            img.raycastTarget = true;
+            go.SetActive(false);
+            return go;
+        }
+
+        private void SetScrollHintText(GameObject hintGo)
+        {
+            if (hintGo == null) return;
+            var txt = hintGo.GetComponentInChildren<Text>(true);
+            if (txt != null) txt.text = Loc("inventory_scroll_more", "↓ más");
+        }
+
+        private string CategoryLabel(string categoryKey)
+        {
+            switch ((categoryKey ?? "misc").Trim().ToLowerInvariant())
+            {
+                case "consumable": return Loc("item_category_consumable", "CONSUMIBLE");
+                case "weapon": return Loc("item_category_weapon", "ARMA");
+                case "mask": return Loc("item_category_mask", "MÁSCARA");
+                case "lockpick": return Loc("item_category_lockpick", "GANZÚA");
+                case "loot": return Loc("item_category_loot", "BOTÍN");
+                case "gear": return Loc("item_category_gear", "EQUIPO");
+                default: return Loc("item_category_misc", "VARIOS");
+            }
+        }
+
+        private string Format(string pattern, params object[] args)
+        {
+            try
+            {
+                return string.Format(pattern, args);
+            }
+            catch
+            {
+                return pattern;
+            }
+        }
+
+        private static string LocStatic(string key, string fallback)
+        {
+            var locale = CoreServices.LocaleService;
+            if (locale == null) return fallback;
+            string value = locale.GetString("UI_Strings", key);
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? fallback : value;
+        }
+
+        private string Loc(string key, string fallback = null)
         {
             var locale = _locale != null ? _locale : CoreServices.LocaleService;
-            if (locale == null) return key;
+            if (locale == null) return fallback ?? key;
             string value = locale.GetString("UI_Strings", key);
-            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? key : value;
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? (fallback ?? key) : value;
         }
     }
 }

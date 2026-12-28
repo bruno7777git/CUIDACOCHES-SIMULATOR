@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Cuidacoches.Core;
 using Cuidacoches.Core.Events;
+using Cuidacoches.Core.Localization;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.World;
 
@@ -38,6 +40,9 @@ namespace Cuidacoches.UI
         private bool _dirty = true;
         private bool _subscribed;
         private float _pollTimer;
+        private int _ownedCount;
+        private int _totalCount;
+        private LocaleService _boundLocale;
 
         public RectTransform PanelRoot => panelRoot;
         public RawImage MapImage => mapImage;
@@ -81,11 +86,27 @@ namespace Cuidacoches.UI
         private void OnEnable()
         {
             SubscribeEvents();
+            BindLocale();
             _dirty = true;
+        }
+
+        private void BindLocale()
+        {
+            var target = CoreServices.LocaleService;
+            if (ReferenceEquals(_boundLocale, target)) return;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+            _boundLocale = target;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged += HandleLocaleChanged;
+        }
+
+        private void HandleLocaleChanged(string _)
+        {
+            RefreshStatusText();
         }
 
         private void Start()
         {
+            BindLocale();
             RefreshZonesCache();
             RedrawStreetOverlays();
         }
@@ -93,10 +114,20 @@ namespace Cuidacoches.UI
         private void OnDisable()
         {
             UnsubscribeEvents();
+            if (_boundLocale != null)
+            {
+                _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+                _boundLocale = null;
+            }
         }
 
         private void OnDestroy()
         {
+            if (_boundLocale != null)
+            {
+                _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+                _boundLocale = null;
+            }
             if (_mapTexture != null)
             {
                 if (Application.isPlaying) Destroy(_mapTexture);
@@ -120,8 +151,11 @@ namespace Cuidacoches.UI
             if (_pollTimer >= 1.0f)
             {
                 _pollTimer = 0f;
-                if (_zones == null || _zones.Length == 0) RefreshZonesCache();
-                _dirty = true;
+                if (_zones == null || _zones.Length == 0)
+                {
+                    RefreshZonesCache();
+                    if (_zones != null && _zones.Length > 0) _dirty = true;
+                }
             }
 
             if (_dirty)
@@ -178,6 +212,7 @@ namespace Cuidacoches.UI
 
         public void RedrawStreetOverlays()
         {
+            BindLocale();
             if (_mapTexture == null || _basePixels == null || _workPixels == null) return;
 
             Array.Copy(_basePixels, _workPixels, _basePixels.Length);
@@ -209,10 +244,31 @@ namespace Cuidacoches.UI
             _mapTexture.SetPixels32(_workPixels);
             _mapTexture.Apply(false);
 
-            if (statusText != null)
+            _ownedCount = ownedCount;
+            _totalCount = totalCount;
+            RefreshStatusText();
+        }
+
+        private void RefreshStatusText()
+        {
+            if (statusText == null) return;
+            string pattern = Loc("minimap_streets", "TUS CALLES: {0}/{1}");
+            try
             {
-                statusText.text = $"TUS CALLES: {ownedCount}/{totalCount}";
+                statusText.text = string.Format(pattern, _ownedCount, _totalCount);
             }
+            catch
+            {
+                statusText.text = pattern;
+            }
+        }
+
+        private static string Loc(string key, string fallback)
+        {
+            var locale = CoreServices.LocaleService;
+            if (locale == null) return fallback;
+            string value = locale.GetString("UI_Strings", key);
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? fallback : value;
         }
 
         private void EnsureUiBuilt()
@@ -307,7 +363,7 @@ namespace Cuidacoches.UI
             statusText.fontStyle = FontStyle.Bold;
             statusText.alignment = TextAnchor.MiddleCenter;
             statusText.color = new Color(0.28f, 0.92f, 0.48f, 1f);
-            statusText.text = "TUS CALLES: 0/0";
+            statusText.text = Loc("minimap_streets", "TUS CALLES: {0}/{1}").Replace("{0}", "0").Replace("{1}", "0");
             statusText.raycastTarget = false;
         }
 

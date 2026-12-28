@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Cuidacoches.Core.Events;
 using Cuidacoches.Gameplay.Survival;
 using Cuidacoches.Gameplay.Vehicles;
 
@@ -17,6 +18,11 @@ namespace Cuidacoches.Gameplay.Parking
         private WindshieldCleaner _cleaner;
         private SurvivalRuntime _survival;
         private Player.PlayerEquipmentState _boundEquipment;
+        private ParkingGuideController _guide;
+        private ExternalFirstPersonParkController _externalPark;
+        private ValetDriveController _valet;
+        private bool _showingPrompt;
+        private string _lastPromptHint;
 
         public bool ShouldYieldToLockpick
         {
@@ -70,6 +76,7 @@ namespace Cuidacoches.Gameplay.Parking
                 _currentTarget.TickHold(false, 0f);
                 _currentTarget = null;
             }
+            HidePrompt();
         }
 
         public void ConfigureRuntime(Camera cam, InputActionAsset actions)
@@ -81,7 +88,11 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Update()
         {
-            if (playerCamera == null || (_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning) || ShouldYieldToLockpick)
+            if (_fps == null) _fps = GetComponent<Player.FirstPersonController>();
+            if (_cleaner == null) _cleaner = GetComponent<WindshieldCleaner>();
+            if (_survival == null) _survival = GetComponent<SurvivalRuntime>();
+
+            if (playerCamera == null || IsBlockedByConflictingActivity())
             {
                 ClearCurrentTarget();
                 return;
@@ -110,7 +121,60 @@ namespace Cuidacoches.Gameplay.Parking
                 bool actionHeld = _crimeHoldAction != null && _crimeHoldAction.enabled && _crimeHoldAction.IsPressed();
                 bool fallbackHeld = Keyboard.current != null && Keyboard.current.fKey.isPressed;
                 ApplyHold(_currentTarget, actionHeld || fallbackHeld, Time.deltaTime);
+                if (_currentTarget.IsScratched)
+                {
+                    HidePrompt();
+                }
+                else
+                {
+                    PublishKeyingPrompt();
+                }
             }
+            else
+            {
+                HidePrompt();
+            }
+        }
+
+        private bool IsBlockedByConflictingActivity()
+        {
+            if (_fps != null && _fps.IsMovementLocked) return true;
+            if (_cleaner != null && _cleaner.IsCleaning) return true;
+            if (ShouldYieldToLockpick) return true;
+            if (_guide == null) _guide = FindAnyObjectByType<ParkingGuideController>();
+            if (_guide != null && _guide.IsBusy) return true;
+            if (_externalPark == null) _externalPark = FindAnyObjectByType<ExternalFirstPersonParkController>();
+            if (_externalPark != null && _externalPark.IsActive) return true;
+            if (_valet == null) _valet = GetComponent<ValetDriveController>();
+            if (_valet != null && _valet.IsDriving) return true;
+            return false;
+        }
+
+        private void PublishKeyingPrompt()
+        {
+            if (_currentTarget == null)
+            {
+                HidePrompt();
+                return;
+            }
+
+            int pct = Mathf.RoundToInt(Mathf.Clamp01(_currentTarget.Progress01) * 100f);
+            string hint = pct > 0 ? $"{pct}%" : string.Empty;
+            if (_showingPrompt && _lastPromptHint == hint) return;
+
+            _showingPrompt = true;
+            _lastPromptHint = hint;
+            EventBus.Publish(new InteractionPromptEvent(true, "UI_Strings", "prompt_scratch_car", hint));
+        }
+
+        private void HidePrompt()
+        {
+            if (!_showingPrompt) return;
+            _showingPrompt = false;
+            _lastPromptHint = null;
+            // Durante la guía manual el prompt visible es el de la guía: no lo ocultamos.
+            if (_guide != null && _guide.IsBusy) return;
+            EventBus.Publish(new InteractionPromptEvent(false, string.Empty, string.Empty, string.Empty));
         }
 
         private void BindInput()

@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Cuidacoches.Core;
 using Cuidacoches.Core.Interfaces;
+using Cuidacoches.Core.Localization;
 using Cuidacoches.Data.Gambling;
 using Cuidacoches.Gameplay.Core;
 using Cuidacoches.Gameplay.Economy;
@@ -75,6 +77,13 @@ namespace Cuidacoches.UI
 
         // UI references
         private RectTransform _panelRoot;
+        private GameObject _backdropRoot;
+        private Text _titleText;
+        private Text _paytableText;
+        private Text _jackpotPillText;
+        private Text _spinLabelText;
+        private Text _closeLabelText;
+        private LocaleService _boundLocale;
         private Text _balanceText;
         private Text _resultText;
         private RectTransform _resultRect;
@@ -143,6 +152,25 @@ namespace Cuidacoches.UI
         private void OnDestroy()
         {
             UnsubscribeRaid();
+            if (_boundLocale != null)
+            {
+                _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+                _boundLocale = null;
+            }
+        }
+
+        private void BindLocale()
+        {
+            var target = CoreServices.LocaleService;
+            if (ReferenceEquals(_boundLocale, target)) return;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+            _boundLocale = target;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged += HandleLocaleChanged;
+        }
+
+        private void HandleLocaleChanged(string _)
+        {
+            if (_isOpen) RefreshUi(_hasLastResult ? _lastResult : (SlotSpinResult?)null);
         }
 
         private void BindInput()
@@ -195,6 +223,7 @@ namespace Cuidacoches.UI
         public void Open()
         {
             EnsureBuilt();
+            BindLocale();
             ResolveDependencies();
             if (_engine == null) _engine = new SlotMachineEngine(config);
             _isOpen = true;
@@ -220,6 +249,7 @@ namespace Cuidacoches.UI
                 _fps.SetPauseSuppressed(true);
             }
             _overlayMap?.Enable();
+            if (_backdropRoot != null) _backdropRoot.SetActive(true);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             RefreshUi(_hasLastResult ? _lastResult : (SlotSpinResult?)null);
         }
@@ -235,6 +265,7 @@ namespace Cuidacoches.UI
             if (_resultRect != null) _resultRect.localScale = Vector3.one;
             for (int i = 0; i < ReelCountValue; i++) SetReelFrameColor(i, DefaultReelFrameColor);
             _isOpen = false;
+            if (_backdropRoot != null) _backdropRoot.SetActive(false);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
@@ -267,7 +298,9 @@ namespace Cuidacoches.UI
                 RefreshUi(_hasLastResult ? _lastResult : (SlotSpinResult?)null);
                 if (_resultText != null)
                 {
-                    _resultText.text = balanceBefore < _bet ? "Saldo insuficiente" : "Apuesta invalida";
+                    _resultText.text = balanceBefore < _bet
+                        ? Loc("slots_insufficient_funds", "Saldo insuficiente")
+                        : Loc("slots_invalid_bet", "Apuesta invalida");
                     _resultText.color = new Color(1f, 0.42f, 0.35f, 1f);
                 }
                 return false;
@@ -302,7 +335,7 @@ namespace Cuidacoches.UI
             UpdateBalanceText(_displayBalancePrePayout);
             if (_resultText != null)
             {
-                _resultText.text = "GIRANDO...";
+                _resultText.text = Loc("slots_spinning", "GIRANDO...");
                 _resultText.color = new Color(1f, 0.88f, 0.40f, 1f);
             }
             if (_resultRect != null) _resultRect.localScale = Vector3.one;
@@ -546,8 +579,9 @@ namespace Cuidacoches.UI
         {
             if (!_built) return;
 
+            RefreshStaticLabels();
             UpdateBalanceText(_wallet != null ? _wallet.Balance : 0);
-            if (_betText != null) _betText.text = "APUESTA: $" + _bet;
+            if (_betText != null) _betText.text = Format(Loc("slots_bet", "APUESTA: ${0}"), _bet);
 
             for (int i = 0; i < _betButtons.Count; i++)
             {
@@ -576,17 +610,17 @@ namespace Cuidacoches.UI
                 {
                     if (r.IsJackpot)
                     {
-                        _resultText.text = "JACKPOT 777 CROTO! +$" + r.Payout;
+                        _resultText.text = Format(Loc("slots_jackpot", "JACKPOT 777 CROTO! +${0}"), r.Payout);
                         _resultText.color = new Color(1f, 0.88f, 0.22f, 1f);
                     }
                     else if (r.Payout > 0)
                     {
-                        _resultText.text = "GANASTE $" + r.Payout + " (x" + r.Multiplier.ToString("0.##") + ")";
+                        _resultText.text = Format(Loc("slots_win", "GANASTE ${0} (x{1})"), r.Payout, r.Multiplier.ToString("0.##"));
                         _resultText.color = new Color(0.38f, 0.98f, 0.56f, 1f);
                     }
                     else
                     {
-                        _resultText.text = "Sin suerte — proba de nuevo";
+                        _resultText.text = Loc("slots_lose", "Sin suerte — proba de nuevo");
                         _resultText.color = new Color(0.95f, 0.70f, 0.40f, 1f);
                     }
                 }
@@ -600,7 +634,7 @@ namespace Cuidacoches.UI
                 }
                 if (_resultText != null)
                 {
-                    _resultText.text = "Elegi apuesta y tira la palanca";
+                    _resultText.text = Loc("slots_pick_bet", "Elegi apuesta y tira la palanca");
                     _resultText.color = new Color(1f, 0.84f, 0.42f, 1f);
                 }
             }
@@ -608,7 +642,7 @@ namespace Cuidacoches.UI
 
         private void UpdateBalanceText(int amount)
         {
-            if (_balanceText != null) _balanceText.text = "SALDO: $" + amount;
+            if (_balanceText != null) _balanceText.text = Format(Loc("slots_balance", "SALDO: ${0}"), amount);
         }
 
         private void SetSpinControlsInteractable(bool interactable)
@@ -714,13 +748,13 @@ namespace Cuidacoches.UI
         {
             switch (symbol)
             {
-                case SlotSymbol.Limon: return "LIMON";
-                case SlotSymbol.Birra: return "BIRRA";
-                case SlotSymbol.Pucho: return "PUCHO";
-                case SlotSymbol.Auto: return "AUTO";
-                case SlotSymbol.LlaveValet: return "LLAVE";
-                case SlotSymbol.Billete: return "BILLETE";
-                default: return "777";
+                case SlotSymbol.Limon: return Loc("slots_symbol_limon", "LIMON");
+                case SlotSymbol.Birra: return Loc("slots_symbol_birra", "BIRRA");
+                case SlotSymbol.Pucho: return Loc("slots_symbol_pucho", "PUCHO");
+                case SlotSymbol.Auto: return Loc("slots_symbol_auto", "AUTO");
+                case SlotSymbol.LlaveValet: return Loc("slots_symbol_llave", "LLAVE");
+                case SlotSymbol.Billete: return Loc("slots_symbol_billete", "BILLETE");
+                default: return Loc("slots_symbol_777", "777");
             }
         }
 
@@ -731,6 +765,8 @@ namespace Cuidacoches.UI
             if (_built) return;
             _built = true;
             Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            _backdropRoot = CreateModalBackdrop();
 
             // Main Cabinet Root (620x470)
             var panelGo = new GameObject("SlotMachinePanel", typeof(RectTransform));
@@ -763,13 +799,13 @@ namespace Cuidacoches.UI
             // Top Info Strip (Saldo + Jackpot badge)
             var saldoPill = CreateBox(panelGo.transform, "SaldoPill", new Vector2(-170f, 134f), new Vector2(210f, 30f), new Color(0.06f, 0.09f, 0.07f, 0.95f), 10);
             saldoPill.AddComponent<Outline>().effectColor = new Color(0.32f, 0.85f, 0.45f, 0.75f);
-            _balanceText = CreateText(saldoPill.transform, "BalanceText", "SALDO: $0", Vector2.zero, new Vector2(200f, 28f), 14, font, new Color(0.45f, 1f, 0.60f, 1f));
+            _balanceText = CreateText(saldoPill.transform, "BalanceText", Format(Loc("slots_balance", "SALDO: ${0}"), 0), Vector2.zero, new Vector2(200f, 28f), 14, font, new Color(0.45f, 1f, 0.60f, 1f));
             _balanceText.fontStyle = FontStyle.Bold;
 
             var jackpotPill = CreateBox(panelGo.transform, "JackpotPill", new Vector2(115f, 134f), new Vector2(230f, 30f), new Color(0.24f, 0.06f, 0.06f, 0.95f), 10);
             jackpotPill.AddComponent<Outline>().effectColor = new Color(1f, 0.80f, 0.18f, 0.95f);
-            var jackpotTxt = CreateText(jackpotPill.transform, "JackpotText", "JACKPOT 777  x40", Vector2.zero, new Vector2(220f, 28f), 13, font, new Color(1f, 0.88f, 0.24f, 1f));
-            jackpotTxt.fontStyle = FontStyle.Bold;
+            _jackpotPillText = CreateText(jackpotPill.transform, "JackpotText", Loc("slots_jackpot_pill", "JACKPOT 777  x40"), Vector2.zero, new Vector2(220f, 28f), 13, font, new Color(1f, 0.88f, 0.24f, 1f));
+            _jackpotPillText.fontStyle = FontStyle.Bold;
 
             // Reel Bezel Housing (shifted slightly left so lever sits comfortably on the right)
             const float bezelCenterX = -22f;
@@ -797,13 +833,13 @@ namespace Cuidacoches.UI
             CreateText(bezel.transform, "PayArrowR", "◄", new Vector2(209f, 0f), new Vector2(22f, 22f), 16, font, new Color(1f, 0.85f, 0.22f, 1f));
 
             // Mini paytable legend
-            CreateText(panelGo.transform, "PaytableHint", "2x = 1-1.5x   |   3x = 4-8x   |   BILLETE x15   |   777 x40",
+            _paytableText = CreateText(panelGo.transform, "PaytableHint", Loc("slots_paytable", "2x = 1-1.5x   |   3x = 4-8x   |   BILLETE x15   |   777 x40"),
                 new Vector2(bezelCenterX, -101f), new Vector2(460f, 18f), 10, font, new Color(0.84f, 0.78f, 0.68f, 0.85f));
 
             // Result banner strip
             var banner = CreateBox(panelGo.transform, "ResultBanner", new Vector2(bezelCenterX, -130f), new Vector2(442f, 34f), new Color(0.05f, 0.03f, 0.06f, 0.96f), 10);
             banner.AddComponent<Outline>().effectColor = new Color(0.95f, 0.70f, 0.20f, 0.50f);
-            _resultText = CreateText(banner.transform, "Result", "Elegi apuesta y tira la palanca", Vector2.zero, new Vector2(428f, 32f), 15, font, new Color(1f, 0.84f, 0.42f, 1f));
+            _resultText = CreateText(banner.transform, "Result", Loc("slots_pick_bet", "Elegi apuesta y tira la palanca"), Vector2.zero, new Vector2(428f, 32f), 15, font, new Color(1f, 0.84f, 0.42f, 1f));
             _resultText.fontStyle = FontStyle.Bold;
             _resultRect = _resultText.rectTransform;
 
@@ -811,7 +847,7 @@ namespace Cuidacoches.UI
             BuildLever(panelGo.transform, new Vector2(252f, 12f));
 
             // Bottom Controls: Bet chips + SPIN + CLOSE
-            _betText = CreateText(panelGo.transform, "Bet", "APUESTA: $5", new Vector2(-192f, -162f), new Vector2(120f, 18f), 11, font, new Color(0.92f, 0.90f, 0.78f, 1f));
+            _betText = CreateText(panelGo.transform, "Bet", Format(Loc("slots_bet", "APUESTA: ${0}"), 5), new Vector2(-192f, -162f), new Vector2(120f, 18f), 11, font, new Color(0.92f, 0.90f, 0.78f, 1f));
             _betText.fontStyle = FontStyle.Bold;
 
             for (int i = 0; i < BetValues.Length; i++)
@@ -855,8 +891,8 @@ namespace Cuidacoches.UI
             _spinButton = spinGo.AddComponent<Button>();
             _spinButton.targetGraphic = _spinButtonBg;
             _spinButton.onClick.AddListener(() => Spin());
-            var spinLbl = CreateText(spinGo.transform, "Label", "GIRAR", Vector2.zero, new Vector2(146f, 44f), 20, font, new Color(1f, 0.96f, 0.78f, 1f));
-            spinLbl.fontStyle = FontStyle.Bold;
+            _spinLabelText = CreateText(spinGo.transform, "Label", Loc("slots_spin_button", "GIRAR"), Vector2.zero, new Vector2(146f, 44f), 20, font, new Color(1f, 0.96f, 0.78f, 1f));
+            _spinLabelText.fontStyle = FontStyle.Bold;
 
             // CLOSE button
             var closeGo = CreateBox(panelGo.transform, "Close", new Vector2(236f, -195f), new Vector2(106f, 44f), new Color(0.24f, 0.14f, 0.24f, 1f), 12);
@@ -864,8 +900,8 @@ namespace Cuidacoches.UI
             var closeBtn = closeGo.AddComponent<Button>();
             closeBtn.targetGraphic = closeGo.GetComponent<Image>();
             closeBtn.onClick.AddListener(Close);
-            var closeLbl = CreateText(closeGo.transform, "Label", "SALIR", Vector2.zero, new Vector2(100f, 38f), 14, font, Color.white);
-            closeLbl.fontStyle = FontStyle.Bold;
+            _closeLabelText = CreateText(closeGo.transform, "Label", Loc("slots_exit", "SALIR"), Vector2.zero, new Vector2(100f, 38f), 14, font, Color.white);
+            _closeLabelText.fontStyle = FontStyle.Bold;
 
             // Initial pleasant symbols on reels
             SlotSymbol[] initialCenters = { SlotSymbol.SevenCroto, SlotSymbol.Billete, SlotSymbol.Birra };
@@ -883,9 +919,9 @@ namespace Cuidacoches.UI
             rim.effectColor = new Color(1f, 0.76f, 0.20f, 0.95f);
             rim.effectDistance = new Vector2(2f, -2f);
 
-            var title = CreateText(marquee.transform, "Title", "TRAGAPERRAS - GARITO 777", Vector2.zero, new Vector2(490f, 34f), 22, font, new Color(1f, 0.88f, 0.28f, 1f));
-            title.fontStyle = FontStyle.Bold;
-            var titleShadow = title.gameObject.AddComponent<Shadow>();
+            _titleText = CreateText(marquee.transform, "Title", Loc("slots_title", "TRAGAPERRAS - GARITO 777"), Vector2.zero, new Vector2(490f, 34f), 22, font, new Color(1f, 0.88f, 0.28f, 1f));
+            _titleText.fontStyle = FontStyle.Bold;
+            var titleShadow = _titleText.gameObject.AddComponent<Shadow>();
             titleShadow.effectColor = new Color(0.65f, 0.08f, 0.08f, 0.95f);
             titleShadow.effectDistance = new Vector2(0f, -2f);
 
@@ -1048,6 +1084,62 @@ namespace Cuidacoches.UI
             shineImg.sprite = ProceduralUiSprites.GetCircle();
             shineImg.color = new Color(1f, 0.85f, 0.80f, 0.65f);
             shineImg.raycastTarget = false;
+        }
+
+        private void RefreshStaticLabels()
+        {
+            if (_titleText != null) _titleText.text = Loc("slots_title", "TRAGAPERRAS - GARITO 777");
+            if (_jackpotPillText != null) _jackpotPillText.text = Loc("slots_jackpot_pill", "JACKPOT 777  x40");
+            if (_paytableText != null) _paytableText.text = Loc("slots_paytable", "2x = 1-1.5x   |   3x = 4-8x   |   BILLETE x15   |   777 x40");
+            if (_spinLabelText != null) _spinLabelText.text = Loc("slots_spin_button", "GIRAR");
+            if (_closeLabelText != null) _closeLabelText.text = Loc("slots_exit", "SALIR");
+            for (int r = 0; r < ReelCountValue; r++)
+            {
+                var reel = _reels[r];
+                var symbols = _reelSymbols[r];
+                if (reel == null || reel.Cells == null || symbols == null) continue;
+                for (int c = 0; c < reel.Cells.Length && c < symbols.Length; c++)
+                {
+                    if (reel.Cells[c].Label != null) reel.Cells[c].Label.text = SymbolLabel(symbols[c]);
+                }
+            }
+        }
+
+        private GameObject CreateModalBackdrop()
+        {
+            var go = new GameObject("SlotsModalBackdrop", typeof(RectTransform));
+            go.layer = gameObject.layer;
+            go.transform.SetParent(transform, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var img = go.AddComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.55f);
+            img.raycastTarget = true;
+            go.SetActive(false);
+            return go;
+        }
+
+        private static string Loc(string key, string fallback)
+        {
+            var locale = CoreServices.LocaleService;
+            if (locale == null) return fallback;
+            string value = locale.GetString("UI_Strings", key);
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? fallback : value;
+        }
+
+        private static string Format(string pattern, params object[] args)
+        {
+            try
+            {
+                return string.Format(pattern, args);
+            }
+            catch
+            {
+                return pattern;
+            }
         }
 
         private GameObject CreateBox(Transform parent, string name, Vector2 pos, Vector2 size, Color color, int radius)

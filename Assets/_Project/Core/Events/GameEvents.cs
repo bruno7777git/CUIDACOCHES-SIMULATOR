@@ -10,14 +10,41 @@ namespace Cuidacoches.Core.Events
         public readonly int TipAmount;
         public readonly int XpAwarded;
         public readonly bool IsIllegalZone;
+        public readonly bool RefusedPayment;
+        public readonly bool VestBonusApplied;
+        public readonly float SkillTipMultiplier;
+        public readonly float EventTipMultiplier;
 
-        public ParkingCompletedEvent(string zoneId, ParkingGrade grade, int tipAmount, int xpAwarded, bool isIllegalZone)
+        public ParkingCompletedEvent(
+            string zoneId,
+            ParkingGrade grade,
+            int tipAmount,
+            int xpAwarded,
+            bool isIllegalZone,
+            bool refusedPayment = false,
+            bool vestBonusApplied = false,
+            float skillTipMultiplier = 1f,
+            float eventTipMultiplier = 1f)
         {
             ZoneId = zoneId;
             Grade = grade;
             TipAmount = tipAmount;
             XpAwarded = xpAwarded;
             IsIllegalZone = isIllegalZone;
+            RefusedPayment = refusedPayment;
+            VestBonusApplied = vestBonusApplied;
+            SkillTipMultiplier = skillTipMultiplier;
+            EventTipMultiplier = eventTipMultiplier;
+        }
+    }
+
+    public readonly struct PhoneMessagesRestoredEvent
+    {
+        public readonly int UnreadCount;
+
+        public PhoneMessagesRestoredEvent(int unreadCount)
+        {
+            UnreadCount = unreadCount;
         }
     }
 

@@ -38,3 +38,6 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Local review screenshots (kept outside Assets/)
+docs/reviews/screenshots/

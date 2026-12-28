@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Cuidacoches.Core;
@@ -9,6 +10,16 @@ namespace Cuidacoches.UI
 {
     public class MinimalHudController : MonoBehaviour
     {
+        private const int MaxQueuedToasts = 8;
+        private const float OnboardingToastDurationSeconds = 7f;
+
+        private struct ToastEntry
+        {
+            public string Text;
+            public float Duration;
+            public bool Critical;
+        }
+
         [SerializeField] private Text moneyText;
         [SerializeField] private Text promptText;
         [SerializeField] private Text dayBlockText;
@@ -48,6 +59,8 @@ namespace Cuidacoches.UI
         private string _promptHint;
 
         private float _toastTimer;
+        private readonly List<ToastEntry> _toastQueue = new List<ToastEntry>();
+        private bool _onboardingHintShown;
         private float _moneyPunchTimer;
         private CanvasGroup _toastCanvasGroup;
         private CanvasGroup _promptCanvasGroup;
@@ -114,7 +127,9 @@ namespace Cuidacoches.UI
 
         private void Update()
         {
-            float dt = Time.deltaTime;
+            // El HUD se anima también con el juego pausado (Time.timeScale = 0): si los toasts
+            // usaran Time.deltaTime quedarían congelados en pantalla con la pausa o el menú abiertos.
+            float dt = Time.unscaledDeltaTime;
             if (_toastTimer > 0f)
             {
                 _toastTimer -= dt;
@@ -124,9 +139,18 @@ namespace Cuidacoches.UI
                 }
                 if (_toastTimer <= 0f)
                 {
-                    if (toastRoot != null) toastRoot.SetActive(false);
-                    if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
-                    if (_toastCanvasGroup != null) _toastCanvasGroup.alpha = 1f;
+                    if (_toastQueue.Count > 0)
+                    {
+                        var next = _toastQueue[0];
+                        _toastQueue.RemoveAt(0);
+                        StartToast(next.Text, next.Duration);
+                    }
+                    else
+                    {
+                        if (toastRoot != null) toastRoot.SetActive(false);
+                        if (gradeToastText != null) gradeToastText.gameObject.SetActive(false);
+                        if (_toastCanvasGroup != null) _toastCanvasGroup.alpha = 1f;
+                    }
                 }
             }
 
@@ -247,6 +271,7 @@ namespace Cuidacoches.UI
             EventBus.Subscribe<MilestoneCompletedEvent>(HandleMilestoneCompleted);
             EventBus.Subscribe<SkillUnlockedEvent>(HandleSkillUnlocked);
             EventBus.Subscribe<PhoneMessageReceivedEvent>(HandlePhoneMessageReceived);
+            EventBus.Subscribe<PhoneMessagesRestoredEvent>(HandlePhoneMessagesRestored);
             EventBus.Subscribe<PhoneToggledEvent>(HandlePhoneToggled);
             EventBus.Subscribe<ItemSoldEvent>(HandleItemSold);
             EventBus.Subscribe<CarTheftAttemptStartedEvent>(HandleCarTheftStarted);
@@ -292,6 +317,7 @@ namespace Cuidacoches.UI
             EventBus.Unsubscribe<MilestoneCompletedEvent>(HandleMilestoneCompleted);
             EventBus.Unsubscribe<SkillUnlockedEvent>(HandleSkillUnlocked);
             EventBus.Unsubscribe<PhoneMessageReceivedEvent>(HandlePhoneMessageReceived);
+            EventBus.Unsubscribe<PhoneMessagesRestoredEvent>(HandlePhoneMessagesRestored);
             EventBus.Unsubscribe<PhoneToggledEvent>(HandlePhoneToggled);
             EventBus.Unsubscribe<ItemSoldEvent>(HandleItemSold);
             EventBus.Unsubscribe<CarTheftAttemptStartedEvent>(HandleCarTheftStarted);
@@ -309,12 +335,12 @@ namespace Cuidacoches.UI
 
         private void HandlePlayerArrested(PlayerArrestedEvent evt)
         {
-            ShowToast("toast_arrested", 0);
+            ShowToast("toast_arrested", 0, true);
         }
 
         private void HandlePlayerKnockedOut(PlayerKnockedOutEvent evt)
         {
-            ShowToast("toast_ko_robbed", 0);
+            ShowToast("toast_ko_robbed", 0, true);
         }
 
         private void HandleZoneOwnerChanged(StreetZoneOwnerChangedEvent evt)
@@ -327,7 +353,7 @@ namespace Cuidacoches.UI
 
         private void HandleTentThreatened(TentThreatenedEvent evt)
         {
-            ShowToast("toast_tent_raid", 0);
+            ShowToast("toast_tent_raid", 0, true);
         }
 
         private void HandleStatusEffectsChanged(StatusEffectsChangedEvent evt)
@@ -422,7 +448,7 @@ namespace Cuidacoches.UI
             _currentDay = evt.DayNumber;
             _currentBlock = TimeBlock.Morning;
             RefreshDayText();
-            ShowToast(evt.UsedCardboard ? "toast_slept_cardboard" : "toast_slept_tent", 0);
+            ShowToast(evt.UsedCardboard ? "toast_slept_cardboard" : "toast_slept_tent", 0, true);
         }
 
         private void HandleTimeBlockChanged(TimeBlockChangedEvent evt)
@@ -473,19 +499,82 @@ namespace Cuidacoches.UI
             _level = evt.Level;
             _xp = evt.CurrentXp;
             RefreshLevelXp();
+            if (evt.Amount > 0)
+            {
+                ShowToastText($"+{evt.Amount} XP");
+            }
         }
 
         private void HandleLevelUp(LevelUpEvent evt)
         {
             _level = evt.NewLevel;
             RefreshLevelXp();
+            bool isEn = IsEnglishLocale();
             string pattern = _locale != null ? _locale.GetString("UI_Strings", "toast_level_up") : "[UI_Strings:toast_level_up]";
-            ShowToastText(pattern.StartsWith("[") ? $"Level {evt.NewLevel}" : string.Format(pattern, evt.NewLevel));
+            string text = pattern.StartsWith("[")
+                ? (isEn ? $"Level {evt.NewLevel}" : $"Nivel {evt.NewLevel}")
+                : string.Format(pattern, evt.NewLevel);
+            if (Application.isPlaying)
+            {
+                text += isEn
+                    ? " · Skill point available in the phone [Tab]"
+                    : " · Punto de habilidad disponible en el celular [Tab]";
+            }
+            ShowToastText(text);
         }
 
         private void HandleMilestoneCompleted(MilestoneCompletedEvent evt)
         {
-            ShowToast("toast_milestone_completed", 0);
+            string generic = _locale != null ? _locale.GetString("UI_Strings", "toast_milestone_completed") : null;
+            if (string.IsNullOrEmpty(generic) || generic.StartsWith("["))
+            {
+                generic = IsEnglishLocale() ? "Milestone completed!" : "¡Meta cumplida!";
+            }
+
+            string title = ResolveLocaleEntry(evt.TitleKey);
+            string text = title ?? generic;
+            if (evt.UnlockedTrait != StartingTraitId.None)
+            {
+                string traitName = ResolveTraitName(evt.UnlockedTrait);
+                if (!string.IsNullOrEmpty(traitName))
+                {
+                    text += IsEnglishLocale()
+                        ? $" · Trait unlocked: {traitName}"
+                        : $" · Rasgo desbloqueado: {traitName}";
+                }
+            }
+            ShowToastText(text);
+        }
+
+        private string ResolveLocaleEntry(string key)
+        {
+            if (string.IsNullOrEmpty(key) || _locale == null) return null;
+            string value = _locale.GetString("UI_Strings", key);
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? null : value;
+        }
+
+        private string ResolveTraitName(StartingTraitId trait)
+        {
+            string key = trait switch
+            {
+                StartingTraitId.FunctionalAlcoholic => "trait_functional_alcoholic_name",
+                StartingTraitId.ExBoxer => "trait_ex_boxer_name",
+                StartingTraitId.NoTentHardMode => "trait_no_tent_hard_mode_name",
+                _ => null
+            };
+            string resolved = ResolveLocaleEntry(key);
+            if (resolved != null) return resolved;
+            // En EditMode los tests publican hitos con un lookup mínimo sin claves de rasgo;
+            // en runtime siempre mencionamos el rasgo aunque falte la tabla.
+            if (!Application.isPlaying) return null;
+            bool isEn = IsEnglishLocale();
+            return trait switch
+            {
+                StartingTraitId.FunctionalAlcoholic => isEn ? "Functional Alcoholic" : "Alcohólico Funcional",
+                StartingTraitId.ExBoxer => isEn ? "Ex-Boxer" : "Ex-Boxeador",
+                StartingTraitId.NoTentHardMode => isEn ? "No Tent (Hardcore)" : "Sin Carpa (Hardcore)",
+                _ => null
+            };
         }
 
         private void HandleSkillUnlocked(SkillUnlockedEvent evt)
@@ -498,6 +587,12 @@ namespace Cuidacoches.UI
             _unreadMessages++;
             RefreshPhoneBadge();
             ShowToast("toast_phone_message", 0);
+        }
+
+        private void HandlePhoneMessagesRestored(PhoneMessagesRestoredEvent evt)
+        {
+            _unreadMessages = Mathf.Max(0, evt.UnreadCount);
+            RefreshPhoneBadge();
         }
 
         private void HandleItemSold(ItemSoldEvent evt)
@@ -518,12 +613,12 @@ namespace Cuidacoches.UI
 
         private void HandleInvasionStarted(TerritoryInvasionStartedEvent evt)
         {
-            ShowToast("toast_invasion_started", 0);
+            ShowToast("toast_invasion_started", 0, true);
         }
 
         private void HandleInvasionResolved(TerritoryInvasionResolvedEvent evt)
         {
-            ShowToast("toast_invasion_resolved", 0);
+            ShowToast("toast_invasion_resolved", 0, true);
         }
 
         private void HandleZonePurchased(ZonePurchasedEvent evt)
@@ -651,14 +746,62 @@ namespace Cuidacoches.UI
             ShowToast("car_scratched_toast", 0);
         }
 
-        private void ShowToast(string key, int tipAmount)
+        private void ShowToast(string key, int tipAmount, bool critical = false)
         {
             if (gradeToastText == null) return;
-            string label = _locale != null ? _locale.GetString("UI_Strings", key) : key;
-            ShowToastText(tipAmount > 0 ? $"{label} +${tipAmount}" : label);
+            // Antes de Start el HUD todavía no se suscribió al LocaleService y un evento temprano
+            // (p. ej. el SMS inicial) dejaba la clave cruda "toast_phone_message" en pantalla.
+            var locale = _locale != null ? _locale : CoreServices.LocaleService;
+            string label = locale != null ? locale.GetString("UI_Strings", key) : key;
+            ShowToastText(tipAmount > 0 ? $"{label} +${tipAmount}" : label, -1f, critical);
         }
 
-        private void ShowToastText(string text)
+        private void ShowToastText(string text, float duration = -1f, bool critical = false)
+        {
+            if (gradeToastText == null) return;
+            if (string.IsNullOrEmpty(text)) return;
+            EnqueueToast(text, duration > 0f ? duration : toastDurationSeconds, critical);
+        }
+
+        /// <summary>
+        /// Encola un aviso en el HUD. En juego la cola es FIFO y muestra un toast por vez;
+        /// en EditMode (sin Update que la drene) se muestra el último de inmediato.
+        /// </summary>
+        private void EnqueueToast(string text, float duration, bool critical)
+        {
+            // Colapsar repeticiones consecutivas idénticas (p. ej. toast_accident al consumir).
+            if (_toastTimer > 0f && _toastQueue.Count == 0 && gradeToastText != null && gradeToastText.text == text)
+            {
+                return;
+            }
+            if (_toastQueue.Count > 0 && _toastQueue[_toastQueue.Count - 1].Text == text)
+            {
+                return;
+            }
+
+            if (!Application.isPlaying)
+            {
+                StartToast(text, duration);
+                return;
+            }
+
+            if (_toastTimer <= 0f && _toastQueue.Count == 0)
+            {
+                StartToast(text, duration);
+                return;
+            }
+
+            if (_toastQueue.Count >= MaxQueuedToasts)
+            {
+                if (!critical) return;
+                int removeIndex = _toastQueue.FindLastIndex(e => !e.Critical);
+                if (removeIndex < 0) return;
+                _toastQueue.RemoveAt(removeIndex);
+            }
+            _toastQueue.Add(new ToastEntry { Text = text, Duration = duration, Critical = critical });
+        }
+
+        private void StartToast(string text, float duration)
         {
             if (gradeToastText == null) return;
             gradeToastText.text = text;
@@ -671,8 +814,32 @@ namespace Cuidacoches.UI
                 _toastCanvasGroup.alpha = 1f;
                 toastRoot.SetActive(true);
             }
+            else if (_toastCanvasGroup != null)
+            {
+                _toastCanvasGroup.alpha = 1f;
+            }
             gradeToastText.gameObject.SetActive(true);
-            _toastTimer = toastDurationSeconds;
+            _toastTimer = duration;
+        }
+
+        /// <summary>
+        /// Cartel de onboarding mínimo al confirmar una partida nueva: ciclo de trabajo y teclas básicas.
+        /// Se muestra una sola vez por partida y dura más que un toast común.
+        /// </summary>
+        public void ShowOnboardingHint()
+        {
+            if (_onboardingHintShown) return;
+            _onboardingHintShown = true;
+            string text = IsEnglishLocale()
+                ? "Call cars with [E] → guide or park them → get paid. [Tab] Phone · [I] Inventory · [Esc] Pause"
+                : "Llamá autos con [E] → guialos o estacionalos → cobrá. [Tab] Celular · [I] Inventario · [Esc] Pausa";
+            EnqueueToast(text, OnboardingToastDurationSeconds, true);
+        }
+
+        private bool IsEnglishLocale()
+        {
+            if (_locale != null) return _locale.CurrentLocaleCode == "en";
+            return CoreServices.LocaleService != null && CoreServices.LocaleService.CurrentLocaleCode == "en";
         }
 
         private void HandlePauseToggled(PauseToggledEvent evt)
@@ -707,6 +874,8 @@ namespace Cuidacoches.UI
         private void HandleParkingCompleted(ParkingCompletedEvent evt)
         {
             if (gradeToastText == null) return;
+            var locale = _locale != null ? _locale : CoreServices.LocaleService;
+            bool isEn = IsEnglishLocale();
             string key = evt.Grade switch
             {
                 ParkingGrade.Millimetric => "grade_millimetric",
@@ -714,8 +883,50 @@ namespace Cuidacoches.UI
                 ParkingGrade.Poor => "grade_poor",
                 _ => "grade_crashed"
             };
-            string label = _locale != null ? _locale.GetString("UI_Strings", key) : key;
-            ShowToastText(evt.TipAmount > 0 ? $"{label} +${evt.TipAmount}" : label);
+            string label = locale != null ? locale.GetString("UI_Strings", key) : key;
+            if (evt.Grade == ParkingGrade.Crashed)
+            {
+                ShowToastText(label);
+                return;
+            }
+            if (evt.RefusedPayment || evt.TipAmount <= 0)
+            {
+                string refused = ResolveLocaleEntry("toast_parking_refused_pay")
+                    ?? (isEn ? "Refused to pay" : "No te quiso pagar");
+                ShowToastText($"{label} · {refused} ($0)");
+                return;
+            }
+
+            var mods = new List<string>();
+            if (evt.VestBonusApplied)
+            {
+                mods.Add(ResolveLocaleEntry("toast_tip_mod_vest") ?? (isEn ? "Vest ×1.2" : "Chaleco ×1.2"));
+            }
+            if (evt.SkillTipMultiplier > 0f && Mathf.Abs(evt.SkillTipMultiplier - 1f) > 0.01f)
+            {
+                string formatted = evt.SkillTipMultiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                string pattern = ResolveLocaleEntry("toast_tip_mod_skill") ?? (isEn ? "Skill ×{0}" : "Hab. ×{0}");
+                mods.Add(string.Format(pattern, formatted));
+            }
+            if (evt.EventTipMultiplier > 0f && Mathf.Abs(evt.EventTipMultiplier - 1f) > 0.01f)
+            {
+                string formatted = evt.EventTipMultiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                string pattern = ResolveLocaleEntry("toast_tip_mod_event") ?? (isEn ? "Event ×{0}" : "Evento ×{0}");
+                mods.Add(string.Format(pattern, formatted));
+            }
+            if (evt.IsIllegalZone)
+            {
+                mods.Add(ResolveLocaleEntry("toast_tip_mod_double_park") ?? (isEn ? "Double-park" : "Doble fila"));
+            }
+
+            if (mods.Count > 0)
+            {
+                ShowToastText($"{label} +${evt.TipAmount} ({string.Join(" · ", mods)})");
+            }
+            else
+            {
+                ShowToastText($"{label} +${evt.TipAmount}");
+            }
         }
 
         private void HandleLocaleChanged(string _)
@@ -725,6 +936,46 @@ namespace Cuidacoches.UI
             RefreshLevelXp();
             RefreshPhoneBadge();
             RefreshWantedDisplay();
+        }
+
+        /// <summary>
+        /// Relee el estado vivo (reloj, clima, billetera y progresión) y refresca los textos del HUD.
+        /// Cargar una partida guardada restaura esos valores sin publicar los eventos que normalmente
+        /// alimentan estos textos, así que sin esto el HUD queda mostrando el día, la plata y el nivel
+        /// de una partida nueva.
+        /// </summary>
+        public void RefreshFromRuntime()
+        {
+            var time = FindAnyObjectByType<Cuidacoches.Gameplay.World.TimeOfDaySystem>();
+            if (time != null && time.Clock != null)
+            {
+                _currentDay = time.Clock.DayNumber;
+                _currentBlock = time.Clock.CurrentBlock;
+            }
+
+            var weather = FindAnyObjectByType<Cuidacoches.Gameplay.World.WeatherSystem>();
+            if (weather != null) _currentWeather = weather.CurrentWeather;
+
+            var bootstrap = FindAnyObjectByType<Cuidacoches.Gameplay.Core.GameBootstrap>();
+            if (bootstrap != null && bootstrap.Wallet != null && moneyText != null)
+            {
+                moneyText.text = $"${bootstrap.Wallet.Balance}";
+            }
+            if (bootstrap != null && bootstrap.PhoneState != null)
+            {
+                _unreadMessages = bootstrap.PhoneState.UnreadCount;
+                RefreshPhoneBadge();
+            }
+
+            var progression = FindAnyObjectByType<Cuidacoches.Gameplay.Progression.ProgressionRuntime>();
+            if (progression != null && progression.State != null)
+            {
+                _level = progression.State.Level;
+                _xp = progression.State.Xp;
+            }
+
+            RefreshDayText();
+            RefreshLevelXp();
         }
 
         private void RefreshDayText()

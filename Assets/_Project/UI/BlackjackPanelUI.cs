@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Cuidacoches.Core;
 using Cuidacoches.Core.Interfaces;
+using Cuidacoches.Core.Localization;
 using Cuidacoches.Gameplay.Core;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Gambling;
@@ -59,6 +61,15 @@ namespace Cuidacoches.UI
 
         // UI refs
         private RectTransform _panelRoot;
+        private GameObject _backdropRoot;
+        private Text _titleText;
+        private Text _rulesText;
+        private Text _dealerLabelText;
+        private Text _playerLabelText;
+        private Text _allInLabelText;
+        private Text _shoeLabelText;
+        private Button _closeButton;
+        private LocaleService _boundLocale;
         private RectTransform _shoeAnchor;
         private RectTransform _dealerHandRoot;
         private RectTransform _playerHandRoot;
@@ -127,6 +138,25 @@ namespace Cuidacoches.UI
         private void OnDestroy()
         {
             UnsubscribeRaid();
+            if (_boundLocale != null)
+            {
+                _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+                _boundLocale = null;
+            }
+        }
+
+        private void BindLocale()
+        {
+            var target = CoreServices.LocaleService;
+            if (object.ReferenceEquals(_boundLocale, target)) return;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+            _boundLocale = target;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged += HandleLocaleChanged;
+        }
+
+        private void HandleLocaleChanged(string _)
+        {
+            if (_isOpen) RefreshUi(false);
         }
 
         private void BindInput()
@@ -179,6 +209,7 @@ namespace Cuidacoches.UI
         public void Open()
         {
             EnsureBuilt();
+            BindLocale();
             ResolveDependencies();
             if (_engine == null) _engine = new BlackjackEngine();
             _isOpen = true;
@@ -191,6 +222,7 @@ namespace Cuidacoches.UI
                 _fps.SetPauseSuppressed(true);
             }
             _overlayMap?.Enable();
+            if (_backdropRoot != null) _backdropRoot.SetActive(true);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(true);
             RefreshUi(true);
         }
@@ -203,6 +235,7 @@ namespace Cuidacoches.UI
             _autoClearTimer = -1f;
             ClearCardList(_dealerCardViews);
             ClearCardList(_playerCardViews);
+            if (_backdropRoot != null) _backdropRoot.SetActive(false);
             if (_panelRoot != null) _panelRoot.gameObject.SetActive(false);
             if (_fps != null)
             {
@@ -226,7 +259,9 @@ namespace Cuidacoches.UI
                 RefreshUi(false);
                 if (_resultText != null)
                 {
-                    _resultText.text = balanceBefore < bet ? "Saldo insuficiente" : "Apuesta invalida";
+                    _resultText.text = balanceBefore < bet
+                        ? Loc("blackjack_insufficient_funds", "Saldo insuficiente")
+                        : Loc("blackjack_invalid_bet", "Apuesta invalida");
                     _resultText.color = new Color(1f, 0.42f, 0.36f, 1f);
                 }
                 return false;
@@ -323,7 +358,7 @@ namespace Cuidacoches.UI
             if (_potText != null) _potText.text = string.Empty;
             if (_resultText != null)
             {
-                _resultText.text = "Elegi una ficha para apostar";
+                _resultText.text = Loc("blackjack_pick_chip", "Elegi una ficha para apostar");
                 _resultText.color = new Color(0.95f, 0.86f, 0.58f, 1f);
             }
         }
@@ -358,9 +393,10 @@ namespace Cuidacoches.UI
             EnsureBuilt();
             if (_engine == null) return;
 
+            RefreshStaticLabels();
             bool roundActive = _engine.IsRoundActive;
             int balance = _wallet != null ? _wallet.Balance : 0;
-            if (_balanceText != null) _balanceText.text = "SALDO: $" + balance;
+            if (_balanceText != null) _balanceText.text = Format(Loc("blackjack_balance", "SALDO: ${0}"), balance);
 
             // Sync visual card hands
             bool hideDealerHole = roundActive && _engine.DealerHand.Count >= 2;
@@ -430,7 +466,7 @@ namespace Cuidacoches.UI
             {
                 if (roundActive)
                 {
-                    _resultText.text = "Apuesta $" + _engine.CurrentBet + " — Pedir / Plantarse / Doblar";
+                    _resultText.text = Format(Loc("blackjack_bet_prompt", "Apuesta ${0} — Pedir / Plantarse / Doblar"), _engine.CurrentBet);
                     _resultText.color = new Color(1f, 0.88f, 0.45f, 1f);
                 }
                 else
@@ -438,18 +474,18 @@ namespace Cuidacoches.UI
                     var result = _engine.LastResult;
                     if (result.Bet > 0)
                     {
-                        _resultText.text = OutcomeLabel(result.Outcome) + " — Pago $" + result.Payout;
+                        _resultText.text = Format(Loc("blackjack_payout", "{0} — Pago ${1}"), OutcomeLabel(result.Outcome), result.Payout);
                         _resultText.color = OutcomeColor(result.Outcome);
                     }
                     else
                     {
-                        _resultText.text = "Elegi una ficha para apostar";
+                        _resultText.text = Loc("blackjack_pick_chip", "Elegi una ficha para apostar");
                         _resultText.color = new Color(0.95f, 0.86f, 0.58f, 1f);
                     }
                 }
             }
 
-            if (_betText != null) _betText.text = "Apuesta elegida: $" + _selectedBet;
+            if (_betText != null) _betText.text = Format(Loc("blackjack_selected_bet", "Apuesta elegida: ${0}"), _selectedBet);
 
             // Update bet chips interactability & selection highlight
             for (int i = 0; i < _betButtons.Count; i++)
@@ -694,15 +730,15 @@ namespace Cuidacoches.UI
             }
         }
 
-        private static string OutcomeLabel(BlackjackOutcome outcome)
+        private string OutcomeLabel(BlackjackOutcome outcome)
         {
             switch (outcome)
             {
-                case BlackjackOutcome.PlayerBlackjack: return "BLACKJACK 3:2!";
-                case BlackjackOutcome.PlayerWin: return "GANASTE";
-                case BlackjackOutcome.Push: return "EMPATE";
-                case BlackjackOutcome.PlayerBust: return "TE PASASTE";
-                default: return "PERDISTE";
+                case BlackjackOutcome.PlayerBlackjack: return Loc("blackjack_outcome_blackjack", "BLACKJACK 3:2!");
+                case BlackjackOutcome.PlayerWin: return Loc("blackjack_outcome_win", "GANASTE");
+                case BlackjackOutcome.Push: return Loc("blackjack_outcome_push", "EMPATE");
+                case BlackjackOutcome.PlayerBust: return Loc("blackjack_outcome_bust", "TE PASASTE");
+                default: return Loc("blackjack_outcome_lose", "PERDISTE");
             }
         }
 
@@ -731,6 +767,8 @@ namespace Cuidacoches.UI
             if (_built) return;
             _built = true;
             _activeFont = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            _backdropRoot = CreateModalBackdrop();
 
             // Outer Mahogany Wood Frame (760x540)
             var panelGo = new GameObject("BlackjackPanel", typeof(RectTransform));
@@ -764,21 +802,22 @@ namespace Cuidacoches.UI
             innerGold.effectDistance = new Vector2(1.5f, -1.5f);
 
             // Header: Title + Saldo badge (separated to avoid horizontal overlap)
-            var title = CreateText(feltGo.transform, "Title", "BLACKJACK — GARITO", new Vector2(40f, 226f), new Vector2(300f, 28f), 20, _activeFont, new Color(1f, 0.86f, 0.28f, 1f));
-            title.fontStyle = FontStyle.Bold;
-            var rulesTxt = CreateText(feltGo.transform, "TableRules", "BLACKJACK PAGA 3:2  •  CROUPIER PIDE HASTA 17", new Vector2(40f, 203f), new Vector2(360f, 16f), 10, _activeFont, new Color(0.88f, 0.84f, 0.62f, 0.58f));
-            rulesTxt.fontStyle = FontStyle.Bold;
+            _titleText = CreateText(feltGo.transform, "Title", Loc("blackjack_title", "BLACKJACK — GARITO"), new Vector2(40f, 226f), new Vector2(300f, 28f), 20, _activeFont, new Color(1f, 0.86f, 0.28f, 1f));
+            _titleText.fontStyle = FontStyle.Bold;
+            _rulesText = CreateText(feltGo.transform, "TableRules", Loc("blackjack_rules", "BLACKJACK PAGA 3:2  •  CROUPIER PIDE HASTA 17"), new Vector2(40f, 203f), new Vector2(360f, 16f), 10, _activeFont, new Color(0.88f, 0.84f, 0.62f, 0.58f));
+            _rulesText.fontStyle = FontStyle.Bold;
 
             var saldoPill = CreateBox(feltGo.transform, "SaldoPill", new Vector2(-250f, 222f), new Vector2(178f, 30f), new Color(0.04f, 0.10f, 0.06f, 0.90f), 10);
             saldoPill.AddComponent<Outline>().effectColor = new Color(0.36f, 0.88f, 0.48f, 0.75f);
-            _balanceText = CreateText(saldoPill.transform, "Balance", "SALDO: $0", Vector2.zero, new Vector2(170f, 26f), 13, _activeFont, new Color(0.46f, 1f, 0.62f, 1f));
+            _balanceText = CreateText(saldoPill.transform, "Balance", Format(Loc("blackjack_balance", "SALDO: ${0}"), 0), Vector2.zero, new Vector2(170f, 26f), 13, _activeFont, new Color(0.46f, 1f, 0.62f, 1f));
             _balanceText.fontStyle = FontStyle.Bold;
 
             // Shoe / Mazo in top-right corner
             BuildShoe(feltGo.transform, new Vector2(280f, 166f));
 
             // Dealer zone
-            CreateText(feltGo.transform, "DealerLabel", "CROUPIER", new Vector2(-248f, 150f), new Vector2(120f, 20f), 12, _activeFont, new Color(0.92f, 0.88f, 0.72f, 0.92f)).fontStyle = FontStyle.Bold;
+            _dealerLabelText = CreateText(feltGo.transform, "DealerLabel", Loc("blackjack_dealer", "CROUPIER"), new Vector2(-248f, 150f), new Vector2(120f, 20f), 12, _activeFont, new Color(0.92f, 0.88f, 0.72f, 0.92f));
+            _dealerLabelText.fontStyle = FontStyle.Bold;
             var dealerBadge = CreateBox(feltGo.transform, "DealerScoreBadge", new Vector2(-248f, 122f), new Vector2(88f, 28f), new Color(0.06f, 0.12f, 0.08f, 0.92f), 12);
             _dealerScoreOutline = dealerBadge.AddComponent<Outline>();
             _dealerScoreOutline.effectColor = new Color(0.85f, 0.72f, 0.35f, 0.60f);
@@ -818,11 +857,12 @@ namespace Cuidacoches.UI
 
             var banner = CreateBox(feltGo.transform, "ResultBanner", new Vector2(18f, 20f), new Vector2(436f, 34f), new Color(0.04f, 0.11f, 0.07f, 0.88f), 10);
             banner.AddComponent<Outline>().effectColor = new Color(0.88f, 0.72f, 0.28f, 0.45f);
-            _resultText = CreateText(banner.transform, "Result", "Elegi una ficha para apostar", Vector2.zero, new Vector2(422f, 30f), 14, _activeFont, new Color(0.95f, 0.86f, 0.58f, 1f));
+            _resultText = CreateText(banner.transform, "Result", Loc("blackjack_pick_chip", "Elegi una ficha para apostar"), Vector2.zero, new Vector2(422f, 30f), 14, _activeFont, new Color(0.95f, 0.86f, 0.58f, 1f));
             _resultText.fontStyle = FontStyle.Bold;
 
             // Player zone
-            CreateText(feltGo.transform, "PlayerLabel", "VOS", new Vector2(-248f, -54f), new Vector2(120f, 20f), 12, _activeFont, new Color(0.92f, 0.88f, 0.72f, 0.92f)).fontStyle = FontStyle.Bold;
+            _playerLabelText = CreateText(feltGo.transform, "PlayerLabel", Loc("blackjack_player", "VOS"), new Vector2(-248f, -54f), new Vector2(120f, 20f), 12, _activeFont, new Color(0.92f, 0.88f, 0.72f, 0.92f));
+            _playerLabelText.fontStyle = FontStyle.Bold;
             var playerBadge = CreateBox(feltGo.transform, "PlayerScoreBadge", new Vector2(-248f, -82f), new Vector2(88f, 28f), new Color(0.06f, 0.12f, 0.08f, 0.92f), 12);
             _playerScoreOutline = playerBadge.AddComponent<Outline>();
             _playerScoreOutline.effectColor = new Color(0.36f, 0.88f, 0.54f, 0.75f);
@@ -836,7 +876,7 @@ namespace Cuidacoches.UI
             SetCentered(_playerHandRoot, new Vector2(18f, -74f), new Vector2(400f, 122f));
 
             // Bet chip tray
-            _betText = CreateText(feltGo.transform, "Bet", "Apuesta elegida: $25", new Vector2(-260f, -120f), new Vector2(144f, 20f), 10, _activeFont, new Color(0.88f, 0.92f, 0.80f, 0.9f));
+            _betText = CreateText(feltGo.transform, "Bet", Format(Loc("blackjack_selected_bet", "Apuesta elegida: ${0}"), 25), new Vector2(-260f, -120f), new Vector2(144f, 20f), 10, _activeFont, new Color(0.88f, 0.92f, 0.80f, 0.9f));
 
             for (int i = 0; i < BetAmounts.Length; i++)
             {
@@ -874,14 +914,14 @@ namespace Cuidacoches.UI
             _allInButton = allGo.AddComponent<Button>();
             _allInButton.targetGraphic = allGo.GetComponent<Image>();
             _allInButton.onClick.AddListener(BetAll);
-            var allLbl = CreateText(allGo.transform, "Label", "TODO", Vector2.zero, new Vector2(90f, 36f), 14, _activeFont, new Color(1f, 0.96f, 0.80f, 1f));
-            allLbl.fontStyle = FontStyle.Bold;
+            _allInLabelText = CreateText(allGo.transform, "Label", Loc("blackjack_all_in", "TODO"), Vector2.zero, new Vector2(90f, 36f), 14, _activeFont, new Color(1f, 0.96f, 0.80f, 1f));
+            _allInLabelText.fontStyle = FontStyle.Bold;
 
             // Action bar buttons
-            _hitButton = CreateActionButton(feltGo.transform, "Hit", "PEDIR", new Vector2(-216f, -224f), new Vector2(132f, 38f), new Color(0.16f, 0.58f, 0.28f, 1f), () => Hit());
-            _standButton = CreateActionButton(feltGo.transform, "Stand", "PLANTARSE", new Vector2(-72f, -224f), new Vector2(132f, 38f), new Color(0.76f, 0.48f, 0.12f, 1f), () => Stand());
-            _doubleButton = CreateActionButton(feltGo.transform, "Double", "DOBLAR", new Vector2(72f, -224f), new Vector2(132f, 38f), new Color(0.18f, 0.40f, 0.72f, 1f), () => TryDouble());
-            CreateActionButton(feltGo.transform, "Close", "SALIR", new Vector2(216f, -224f), new Vector2(132f, 38f), new Color(0.46f, 0.14f, 0.18f, 1f), Close);
+            _hitButton = CreateActionButton(feltGo.transform, "Hit", Loc("blackjack_hit", "PEDIR"), new Vector2(-216f, -224f), new Vector2(132f, 38f), new Color(0.16f, 0.58f, 0.28f, 1f), () => Hit());
+            _standButton = CreateActionButton(feltGo.transform, "Stand", Loc("blackjack_stand", "PLANTARSE"), new Vector2(-72f, -224f), new Vector2(132f, 38f), new Color(0.76f, 0.48f, 0.12f, 1f), () => Stand());
+            _doubleButton = CreateActionButton(feltGo.transform, "Double", Loc("blackjack_double", "DOBLAR"), new Vector2(72f, -224f), new Vector2(132f, 38f), new Color(0.18f, 0.40f, 0.72f, 1f), () => TryDouble());
+            _closeButton = CreateActionButton(feltGo.transform, "Close", Loc("blackjack_exit", "SALIR"), new Vector2(216f, -224f), new Vector2(132f, 38f), new Color(0.46f, 0.14f, 0.18f, 1f), Close);
         }
 
         private void BuildShoe(Transform parent, Vector2 pos)
@@ -902,8 +942,66 @@ namespace Cuidacoches.UI
                 img.type = Image.Type.Sliced;
                 img.raycastTarget = false;
             }
-            var lbl = CreateText(tray.transform, "ShoeLabel", "MAZO", new Vector2(0f, -62f), new Vector2(76f, 16f), 10, _activeFont, new Color(0.92f, 0.84f, 0.62f, 0.8f));
-            lbl.fontStyle = FontStyle.Bold;
+            _shoeLabelText = CreateText(tray.transform, "ShoeLabel", Loc("blackjack_shoe", "MAZO"), new Vector2(0f, -62f), new Vector2(76f, 16f), 10, _activeFont, new Color(0.92f, 0.84f, 0.62f, 0.8f));
+            _shoeLabelText.fontStyle = FontStyle.Bold;
+        }
+
+        private void RefreshStaticLabels()
+        {
+            if (_titleText != null) _titleText.text = Loc("blackjack_title", "BLACKJACK — GARITO");
+            if (_rulesText != null) _rulesText.text = Loc("blackjack_rules", "BLACKJACK PAGA 3:2  •  CROUPIER PIDE HASTA 17");
+            if (_dealerLabelText != null) _dealerLabelText.text = Loc("blackjack_dealer", "CROUPIER");
+            if (_playerLabelText != null) _playerLabelText.text = Loc("blackjack_player", "VOS");
+            if (_allInLabelText != null) _allInLabelText.text = Loc("blackjack_all_in", "TODO");
+            if (_shoeLabelText != null) _shoeLabelText.text = Loc("blackjack_shoe", "MAZO");
+            SetButtonLabel(_hitButton, "blackjack_hit", "PEDIR");
+            SetButtonLabel(_standButton, "blackjack_stand", "PLANTARSE");
+            SetButtonLabel(_doubleButton, "blackjack_double", "DOBLAR");
+            SetButtonLabel(_closeButton, "blackjack_exit", "SALIR");
+        }
+
+        private void SetButtonLabel(Button button, string key, string fallback)
+        {
+            if (button == null) return;
+            var text = button.GetComponentInChildren<Text>(true);
+            if (text != null) text.text = Loc(key, fallback);
+        }
+
+        private GameObject CreateModalBackdrop()
+        {
+            var go = new GameObject("BlackjackModalBackdrop", typeof(RectTransform));
+            go.layer = gameObject.layer;
+            go.transform.SetParent(transform, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var img = go.AddComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.55f);
+            img.raycastTarget = true;
+            go.SetActive(false);
+            return go;
+        }
+
+        private static string Loc(string key, string fallback)
+        {
+            var locale = CoreServices.LocaleService;
+            if (locale == null) return fallback;
+            string value = locale.GetString("UI_Strings", key);
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? fallback : value;
+        }
+
+        private static string Format(string pattern, params object[] args)
+        {
+            try
+            {
+                return string.Format(pattern, args);
+            }
+            catch
+            {
+                return pattern;
+            }
         }
 
         private Button CreateActionButton(Transform parent, string name, string label, Vector2 pos, Vector2 size, Color bgColor, System.Action onClick)

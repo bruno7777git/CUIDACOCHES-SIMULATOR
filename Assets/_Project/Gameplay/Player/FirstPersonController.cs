@@ -57,6 +57,19 @@ namespace Cuidacoches.Gameplay.Player
         private bool _pauseSuppressed;
         private int _pauseSuppressedUntilFrame = -1;
         private float _speedMultiplier = 1f;
+        private float _bobWeight;
+        private float _effectiveLookSensitivity;
+        private bool _invertY;
+        private float _nextLookPrefsRefreshTime;
+
+        private const float LookPrefsRefreshInterval = 0.25f;
+        private const float MinLookSensitivity = 0.04f;
+        private const float MaxLookSensitivity = 0.30f;
+        private const float BobWeightBlendSpeed = 8f;
+        private const float StepSpeedThreshold = 0.35f;
+        private const float AccelRateScale = 1.25f;
+        private const string LookSensitivityPrefKey = "cc_look_sensitivity";
+        private const string InvertYPrefKey = "cc_invert_y";
 
         public Transform CameraRoot => cameraRoot;
         public bool IsMovementLocked => _movementLocked || _isPaused;
@@ -69,6 +82,8 @@ namespace Cuidacoches.Gameplay.Player
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            _effectiveLookSensitivity = Mathf.Clamp(lookSensitivity, MinLookSensitivity, MaxLookSensitivity);
+            RefreshLookPreferences();
             BindInput();
             if (cameraRoot != null)
             {
@@ -84,6 +99,7 @@ namespace Cuidacoches.Gameplay.Player
 
         private void OnEnable()
         {
+            RefreshLookPreferences();
             _onFootMap?.Enable();
             if (!IsMovementLocked)
             {
@@ -109,7 +125,11 @@ namespace Cuidacoches.Gameplay.Player
         public void SetMovementLocked(bool locked)
         {
             _movementLocked = locked;
-            if (!locked) _isPaused = false;
+            if (!locked)
+            {
+                _isPaused = false;
+                RefreshLookPreferences();
+            }
             ApplyCursorState();
         }
 
@@ -154,8 +174,10 @@ namespace Cuidacoches.Gameplay.Player
 
         public void ResumeFromPause()
         {
-            if (!_isPaused) return;
+            // Publica siempre el aviso de fin de pausa: si el panel quedó visible por un camino
+            // en el que _isPaused ya era false, el HUD igual tiene que ocultarlo.
             _isPaused = false;
+            RefreshLookPreferences();
             ApplyCursorState();
             EventBus.Publish(new PauseToggledEvent(false));
         }
@@ -180,6 +202,7 @@ namespace Cuidacoches.Gameplay.Player
 
         private void Update()
         {
+            RefreshLookPreferencesIfDue();
             if (!IsPauseSuppressedForFrame(Time.frameCount) && _pauseAction != null && _pauseAction.WasPressedThisFrame())
             {
                 if (!_movementLocked || _isPaused)
@@ -202,12 +225,33 @@ namespace Cuidacoches.Gameplay.Player
             HandleMove();
         }
 
+        private void RefreshLookPreferencesIfDue()
+        {
+            if (Time.unscaledTime >= _nextLookPrefsRefreshTime)
+            {
+                RefreshLookPreferences();
+            }
+        }
+
+        private void RefreshLookPreferences()
+        {
+            float sensitivity = PlayerPrefs.GetFloat(LookSensitivityPrefKey, lookSensitivity);
+            if (float.IsNaN(sensitivity) || float.IsInfinity(sensitivity))
+            {
+                sensitivity = lookSensitivity;
+            }
+            _effectiveLookSensitivity = Mathf.Clamp(sensitivity, MinLookSensitivity, MaxLookSensitivity);
+            _invertY = PlayerPrefs.GetInt(InvertYPrefKey, 0) != 0;
+            _nextLookPrefsRefreshTime = Time.unscaledTime + LookPrefsRefreshInterval;
+        }
+
         private void HandleLook()
         {
             if (_lookAction == null) return;
-            Vector2 look = _lookAction.ReadValue<Vector2>() * lookSensitivity;
+            Vector2 look = _lookAction.ReadValue<Vector2>() * _effectiveLookSensitivity;
             transform.Rotate(Vector3.up * look.x);
-            _pitch = Mathf.Clamp(_pitch - look.y, minPitch, maxPitch);
+            float pitchDelta = _invertY ? look.y : -look.y;
+            _pitch = Mathf.Clamp(_pitch + pitchDelta, minPitch, maxPitch);
             if (cameraRoot != null)
             {
                 cameraRoot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
@@ -227,8 +271,8 @@ namespace Cuidacoches.Gameplay.Player
             if (horizontal.sqrMagnitude > 1f) horizontal.Normalize();
 
             Vector3 targetHorizontal = horizontal * speed;
-            float accel = targetHorizontal.sqrMagnitude > 0.01f ? groundAcceleration : groundDeceleration;
-            _smoothedHorizontalVelocity = Vector3.MoveTowards(_smoothedHorizontalVelocity, targetHorizontal, accel * speed * dt);
+            float accelRate = (targetHorizontal.sqrMagnitude > 0.01f ? groundAcceleration : groundDeceleration) * AccelRateScale;
+            _smoothedHorizontalVelocity = Vector3.MoveTowards(_smoothedHorizontalVelocity, targetHorizontal, accelRate * dt);
 
             if (_controller.isGrounded)
             {
@@ -241,9 +285,14 @@ namespace Cuidacoches.Gameplay.Player
 
             _verticalVelocity += gravity * dt;
             Vector3 velocity = _smoothedHorizontalVelocity + Vector3.up * _verticalVelocity;
+            Vector3 positionBeforeMove = transform.position;
             _controller.Move(velocity * dt);
 
-            float planarSpeed = _controller.isGrounded ? _smoothedHorizontalVelocity.magnitude : 0f;
+            Vector3 displacement = transform.position - positionBeforeMove;
+            float actualPlanarSpeed = dt > 0f
+                ? new Vector2(displacement.x, displacement.z).magnitude / dt
+                : 0f;
+            float planarSpeed = _controller.isGrounded ? actualPlanarSpeed : 0f;
             UpdateCameraFeel(planarSpeed, sprinting && planarSpeed > walkSpeed * 0.9f, dt);
         }
 
@@ -258,16 +307,23 @@ namespace Cuidacoches.Gameplay.Player
             }
             if (_cameraShake != null)
             {
-                if (planarSpeed > 0.35f)
+                float effectiveWalkSpeed = Mathf.Max(0.01f, walkSpeed * _speedMultiplier);
+                float effectiveSprintSpeed = Mathf.Max(effectiveWalkSpeed, sprintSpeed * _speedMultiplier);
+                float speedFactor = Mathf.Clamp01(planarSpeed / effectiveWalkSpeed);
+                float sprintBlend = Mathf.Clamp01((planarSpeed - effectiveWalkSpeed) / Mathf.Max(0.01f, effectiveSprintSpeed - effectiveWalkSpeed));
+
+                // Suaviza la entrada/salida del bob para no saltar la cámara al frenar o chocar
+                _bobWeight = Mathf.MoveTowards(_bobWeight, speedFactor, dt * BobWeightBlendSpeed);
+                if (_bobWeight > 0.0001f)
                 {
-                    float freq = isSprinting ? sprintBobFrequency : walkBobFrequency;
-                    float amp = isSprinting ? sprintBobAmplitude : walkBobAmplitude;
+                    float freq = Mathf.Lerp(walkBobFrequency, sprintBobFrequency, sprintBlend) * speedFactor;
+                    float amp = Mathf.Lerp(walkBobAmplitude, sprintBobAmplitude, sprintBlend);
                     _bobPhase += dt * freq;
                     float sinY = Mathf.Sin(_bobPhase);
                     float cosX = Mathf.Cos(_bobPhase * 0.5f);
 
-                    // Disparar paso suave en el valle de cada zancada
-                    if (_lastStepSin >= -0.85f && sinY < -0.85f)
+                    // Disparar paso suave en el valle de cada zancada, solo con desplazamiento real
+                    if (planarSpeed > StepSpeedThreshold && _lastStepSin >= -0.85f && sinY < -0.85f)
                     {
                         if (!_audioSearched)
                         {
@@ -278,12 +334,13 @@ namespace Cuidacoches.Gameplay.Player
                     }
                     _lastStepSin = sinY;
 
-                    Vector3 bobOffset = new Vector3(cosX * amp * 0.45f, sinY * amp, 0f);
+                    Vector3 bobOffset = new Vector3(cosX * amp * 0.45f, sinY * amp, 0f) * _bobWeight;
                     _cameraShake.SetExternalOffset(bobOffset);
                 }
                 else
                 {
-                    _lastStepSin = 0f;
+                    _bobWeight = 0f;
+                    _lastStepSin = Mathf.Sin(_bobPhase);
                     _cameraShake.SetExternalOffset(Vector3.zero);
                 }
             }

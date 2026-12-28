@@ -23,6 +23,46 @@ namespace Cuidacoches.Gameplay.Save
     {
         public string zoneId;
         public string ownerId;
+        public float streetReputation;
+    }
+
+    [Serializable]
+    public struct SavedActiveStatusEffect
+    {
+        public string effectId;
+        public float remainingSeconds;
+    }
+
+    [Serializable]
+    public struct SavedActiveCityEvent
+    {
+        public string eventId;
+        public float remainingGameHours;
+    }
+
+    [Serializable]
+    public struct SavedActiveStreetJob
+    {
+        public string jobId;
+        public int progress;
+        public int blocksRemaining;
+        public int assignedDay;
+        public TimeBlock assignedBlock;
+    }
+
+    [Serializable]
+    public struct SavedMilestoneProgress
+    {
+        public string milestoneId;
+        public int progress;
+    }
+
+    [Serializable]
+    public struct SavedPhoneMessage
+    {
+        public string sender;
+        public string messageKey;
+        public bool isRead;
     }
 
     [Serializable]
@@ -117,5 +157,22 @@ namespace Cuidacoches.Gameplay.Save
         public List<string> purchasedZoneIds = new List<string>();
         public List<SavedContactTrust> contactTrusts = new List<SavedContactTrust>();
         public List<SavedZoneProtection> zoneProtections = new List<SavedZoneProtection>();
+
+        // Save v2 — persistencia ampliada (compatible con saves previos: los campos faltantes toman estos defaults)
+        public bool hasPlayerPosition = false;
+        public float playerPosX = 0f;
+        public float playerPosY = 0f;
+        public float playerPosZ = 0f;
+        public float playerRotY = 0f;
+        public bool tentHasExtraStash = false;
+        public bool tentHasPadlock = false;
+        public bool tentHasMattress = false;
+        public List<SavedActiveStatusEffect> activeStatusEffects = new List<SavedActiveStatusEffect>();
+        public List<SavedActiveCityEvent> activeCityEvents = new List<SavedActiveCityEvent>();
+        public List<SavedActiveStreetJob> activeStreetJobs = new List<SavedActiveStreetJob>();
+        public List<SavedMilestoneProgress> milestoneProgress = new List<SavedMilestoneProgress>();
+        public int streetJobsCompletedCount = 0;
+        public int streetJobsExpiredCount = 0;
+        public List<SavedPhoneMessage> phoneMessages = new List<SavedPhoneMessage>();
     }
 }

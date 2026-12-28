@@ -49,6 +49,12 @@ namespace Cuidacoches.Gameplay.Parking
 
         public void Interact(GameObject interactor)
         {
+            // La guía manual y el estacionamiento en primera persona tienen prioridad sobre limpiar.
+            var guide = FindAnyObjectByType<ParkingGuideController>();
+            if (guide != null && guide.IsBusy) return;
+            var externalPark = FindAnyObjectByType<ExternalFirstPersonParkController>();
+            if (externalPark != null && externalPark.IsActive) return;
+
             var cleaner = interactor != null ? interactor.GetComponent<WindshieldCleaner>() : null;
             if (cleaner != null)
             {

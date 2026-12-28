@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Cuidacoches.Core;
 using Cuidacoches.Gameplay.Crime;
 
 namespace Cuidacoches.UI
@@ -30,7 +31,10 @@ namespace Cuidacoches.UI
         private RectTransform _panel;
         private Image _panelBorder;
         private Image _panelBg;
+        private Text _titleLabel;
         private Text _pinLabel;
+        private Text _attemptsLabel;
+        private Text _controlsLabel;
         private Image[] _attemptDots;
         private RectTransform _greenZone;
         private RectTransform _pointer;
@@ -181,7 +185,8 @@ namespace Cuidacoches.UI
             title.fontStyle = FontStyle.Bold;
             title.alignment = TextAnchor.MiddleLeft;
             title.color = AmberTextColor;
-            title.text = "GANZÚA";
+            title.text = Loc("lockpick_title", "GANZÚA");
+            _titleLabel = title;
 
             // Header center: Pin counter [0.35..0.65]
             var pinGo = new GameObject("PinCounter", typeof(RectTransform));
@@ -198,7 +203,7 @@ namespace Cuidacoches.UI
             _pinLabel.fontStyle = FontStyle.Bold;
             _pinLabel.alignment = TextAnchor.MiddleCenter;
             _pinLabel.color = Color.white;
-            _pinLabel.text = "Pin 1/2";
+            _pinLabel.text = Format(Loc("lockpick_pin", "Pin {0}/{1}"), 1, 2);
 
             // Header right: Attempts label + circular dots [0.66..0.96]
             var attemptsGo = new GameObject("AttemptsGroup", typeof(RectTransform));
@@ -223,7 +228,8 @@ namespace Cuidacoches.UI
             attText.fontSize = 11;
             attText.alignment = TextAnchor.MiddleRight;
             attText.color = MutedTextColor;
-            attText.text = "Intentos";
+            attText.text = Loc("lockpick_attempts", "Intentos");
+            _attemptsLabel = attText;
 
             _attemptDots = new Image[LockpickMinigameLogic.MaxFailures];
             for (int i = 0; i < _attemptDots.Length; i++)
@@ -324,7 +330,8 @@ namespace Cuidacoches.UI
             hintText.fontSize = 11;
             hintText.alignment = TextAnchor.MiddleCenter;
             hintText.color = MutedTextColor;
-            hintText.text = "LMB / Espacio: Clavar · RMB / Esc: Salir";
+            hintText.text = Loc("lockpick_controls", "LMB / Espacio: Clavar · RMB / Esc: Salir");
+            _controlsLabel = hintText;
         }
 
         private void Update()
@@ -346,12 +353,13 @@ namespace Cuidacoches.UI
             if (!showPanel) return;
 
             EnsureBuilt();
+            RefreshLocalizedLabels();
             ApplyFlashColors();
             if (!active) return;
 
             var logic = currentMinigame.Logic;
             int currentPin = Mathf.Min(logic.PinsCompleted + 1, logic.PinsRequired);
-            _pinLabel.text = $"Pin {currentPin}/{logic.PinsRequired}";
+            _pinLabel.text = Format(Loc("lockpick_pin", "Pin {0}/{1}"), currentPin, logic.PinsRequired);
 
             int remaining = logic.AttemptsRemaining;
             for (int i = 0; i < _attemptDots.Length; i++)
@@ -369,6 +377,33 @@ namespace Cuidacoches.UI
             _pointer.anchorMax = new Vector2(p, 1f);
             _pointer.offsetMin = new Vector2(-4f, -3f);
             _pointer.offsetMax = new Vector2(4f, 3f);
+        }
+
+        private void RefreshLocalizedLabels()
+        {
+            if (_titleLabel != null) _titleLabel.text = Loc("lockpick_title", "GANZÚA");
+            if (_attemptsLabel != null) _attemptsLabel.text = Loc("lockpick_attempts", "Intentos");
+            if (_controlsLabel != null) _controlsLabel.text = Loc("lockpick_controls", "LMB / Espacio: Clavar · RMB / Esc: Salir");
+        }
+
+        private static string Loc(string key, string fallback)
+        {
+            var locale = CoreServices.LocaleService;
+            if (locale == null) return fallback;
+            string value = locale.GetString("UI_Strings", key);
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? fallback : value;
+        }
+
+        private static string Format(string pattern, params object[] args)
+        {
+            try
+            {
+                return string.Format(pattern, args);
+            }
+            catch
+            {
+                return pattern;
+            }
         }
 
         private void ApplyFlashColors()

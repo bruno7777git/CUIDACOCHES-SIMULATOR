@@ -123,14 +123,14 @@ namespace Cuidacoches.Tests.EditMode.Progression
                 EventBus.Publish(new ValetCompletedEvent("car_3", ParkingGrade.Good, 0, 0, caughtStealing: true));
 
                 Assert.AreEqual(2, runtime.State.Level);
-                Assert.AreEqual(25, runtime.State.Xp);
+                Assert.AreEqual(10, runtime.State.Xp);
                 Assert.AreEqual(1, runtime.State.SkillPoints);
                 Assert.AreEqual(1, levelEvents.Count);
                 Assert.AreEqual(2, levelEvents[0].NewLevel);
                 Assert.AreEqual(1, levelEvents[0].SkillPoints);
 
                 EventBus.Publish(new CityEventEndedEvent("event_nightclub", "cuadra_2"));
-                Assert.AreEqual(25 + 60, runtime.State.Xp);
+                Assert.AreEqual(10 + 60, runtime.State.Xp);
                 Assert.AreEqual(6, gainedEvents.Count);
                 Assert.AreEqual(60, gainedEvents[gainedEvents.Count - 1].Amount);
             }

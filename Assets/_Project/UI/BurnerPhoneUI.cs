@@ -49,11 +49,13 @@ namespace Cuidacoches.UI
         [SerializeField] private FirstPersonController playerController;
         [SerializeField] private ValetDriveController valetController;
         [SerializeField] private WindshieldCleaner cleaner;
+        [SerializeField] private ParkingGuideController parkingGuideController;
         [SerializeField] private ProgressionRuntime progressionRuntime;
         [SerializeField] private Button[] tabButtons;
         [SerializeField] private Button unlockButton;
 
         private bool _subscribed;
+        private bool _stateConfigured;
         private bool _savedMovementLocked;
         private bool _savedPauseSuppressed;
         private int _selectedSkillIndex;
@@ -79,6 +81,21 @@ namespace Cuidacoches.UI
         public BurnerPhoneState State { get; private set; } = new BurnerPhoneState();
         public Text ContentText => contentText;
         public int SelectedSkillIndex => _selectedSkillIndex;
+
+        private void Awake()
+        {
+            BindSharedPhoneStateIfUnconfigured();
+        }
+
+        private void BindSharedPhoneStateIfUnconfigured()
+        {
+            if (_stateConfigured) return;
+            var bootstrap = FindAnyObjectByType<GameBootstrap>(FindObjectsInactive.Include);
+            if (bootstrap != null)
+            {
+                State = bootstrap.GetOrCreatePhoneState();
+            }
+        }
 
         private void OnEnable()
         {
@@ -133,7 +150,11 @@ namespace Cuidacoches.UI
             Button[] tabButtons = null,
             Button unlockButton = null)
         {
-            if (state != null) State = state;
+            if (state != null)
+            {
+                State = state;
+                _stateConfigured = true;
+            }
             playerController = player;
             valetController = valet;
             cleaner = cleanerController;
@@ -154,6 +175,7 @@ namespace Cuidacoches.UI
             if (_subscribed) return;
             _subscribed = true;
             EventBus.Subscribe<PhoneMessageReceivedEvent>(HandleMessageReceived);
+            EventBus.Subscribe<PhoneMessagesRestoredEvent>(HandleMessagesRestored);
         }
 
         private void UnsubscribeEvents()
@@ -161,6 +183,12 @@ namespace Cuidacoches.UI
             if (!_subscribed) return;
             _subscribed = false;
             EventBus.Unsubscribe<PhoneMessageReceivedEvent>(HandleMessageReceived);
+            EventBus.Unsubscribe<PhoneMessagesRestoredEvent>(HandleMessagesRestored);
+        }
+
+        private void HandleMessagesRestored(PhoneMessagesRestoredEvent evt)
+        {
+            RefreshView();
         }
 
         private void Update()
@@ -218,10 +246,12 @@ namespace Cuidacoches.UI
             }
             if (valetController == null && Application.isPlaying) valetController = FindAnyObjectByType<ValetDriveController>();
             if (cleaner == null && Application.isPlaying) cleaner = FindAnyObjectByType<WindshieldCleaner>();
+            if (parkingGuideController == null && Application.isPlaying) parkingGuideController = FindAnyObjectByType<ParkingGuideController>();
             bool isValet = valetController != null && valetController.IsDriving;
             bool isCleaning = cleaner != null && cleaner.IsCleaning;
+            bool isGuiding = parkingGuideController != null && parkingGuideController.IsBusy;
             bool isPaused = playerController != null && playerController.IsMovementLocked;
-            return TogglePhone(isValet || isPaused, isCleaning);
+            return TogglePhone(isValet || isPaused || isGuiding, isCleaning);
         }
 
         public bool TogglePhone(bool isValetDriving, bool isCleaning)
@@ -463,7 +493,7 @@ namespace Cuidacoches.UI
 
             // App Header Bar (visible inside apps, hidden on Home)
             _appHeaderBar = CreateRoundedBox(screen.transform, "AppHeaderBar", 12, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(-18f, 40f), new Color(0.09f, 0.12f, 0.19f, 0.92f));
-            CreatePillButton(_appHeaderBar.transform, "BackBtn", "< Inicio", 10, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(70f, 28f), font, new Color(0.18f, 0.24f, 0.36f, 1f), 11, GoHome);
+            CreatePillButton(_appHeaderBar.transform, "BackBtn", L("UI_Strings", "phone_back_home"), 10, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(70f, 28f), font, new Color(0.18f, 0.24f, 0.36f, 1f), 11, GoHome);
             _appTitleText = CreateLabel(_appHeaderBar.transform, "AppTitle", "APP", new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(84f, 0f), new Vector2(-12f, 0f), 15, font, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
 
             // Scrollable Viewport inside Screen
@@ -540,19 +570,19 @@ namespace Cuidacoches.UI
             if (!_phoneShellBuilt || _statusTimeText == null) return;
             var timeSys = FindAnyObjectByType<TimeOfDaySystem>();
             string timeStr = "08:00";
-            string dayStr = "Día 1";
+            string dayStr = F("UI_Strings", "phone_day", 1);
             if (timeSys != null && timeSys.Clock != null)
             {
                 int hour = Mathf.FloorToInt(timeSys.Clock.CurrentHour) % 24;
                 int mins = Mathf.FloorToInt((timeSys.Clock.CurrentHour - Mathf.Floor(timeSys.Clock.CurrentHour)) * 60f);
                 timeStr = $"{hour:00}:{mins:00}";
-                dayStr = $"Día {timeSys.Clock.DayNumber}";
+                dayStr = F("UI_Strings", "phone_day", timeSys.Clock.DayNumber);
             }
             _statusTimeText.text = timeStr;
             if (_homeClockText != null) _homeClockText.text = timeStr;
 
             var weather = WeatherSystem.Instance;
-            string wLabel = weather != null ? weather.CurrentWeather.ToString() : "Despejado";
+            string wLabel = WeatherLabel(weather != null ? weather.CurrentWeather : WeatherType.Clear);
             if (_homeDateText != null) _homeDateText.text = $"{dayStr} · {wLabel}";
             if (_statusRightText != null) _statusRightText.text = "H+  23%";
         }
@@ -587,31 +617,31 @@ namespace Cuidacoches.UI
                     BuildHomeScreen();
                     break;
                 case PhoneViewMode.Messages:
-                    if (_appTitleText != null) _appTitleText.text = "Mensajes";
+                    if (_appTitleText != null) _appTitleText.text = L("UI_Strings", "phone_tab_messages");
                     BuildMessagesApp();
                     break;
                 case PhoneViewMode.Map:
-                    if (_appTitleText != null) _appTitleText.text = "Mapa de Barrios";
+                    if (_appTitleText != null) _appTitleText.text = L("UI_Strings", "phone_app_map_title");
                     BuildMapApp();
                     break;
                 case PhoneViewMode.Skills:
-                    if (_appTitleText != null) _appTitleText.text = "Habilidades";
+                    if (_appTitleText != null) _appTitleText.text = L("UI_Strings", "phone_tab_skills");
                     BuildSkillsApp();
                     break;
                 case PhoneViewMode.Stats:
-                    if (_appTitleText != null) _appTitleText.text = "Mi Perfil";
+                    if (_appTitleText != null) _appTitleText.text = L("UI_Strings", "phone_app_profile_title");
                     BuildStatsApp();
                     break;
                 case PhoneViewMode.Crew:
-                    if (_appTitleText != null) _appTitleText.text = "Mi Equipo";
+                    if (_appTitleText != null) _appTitleText.text = L("UI_Strings", "phone_app_crew_title");
                     BuildCrewApp();
                     break;
                 case PhoneViewMode.Jobs:
-                    if (_appTitleText != null) _appTitleText.text = "Laburitos";
+                    if (_appTitleText != null) _appTitleText.text = L("UI_Strings", "phone_app_jobs_title");
                     BuildJobsApp();
                     break;
                 case PhoneViewMode.Settings:
-                    if (_appTitleText != null) _appTitleText.text = "Ajustes";
+                    if (_appTitleText != null) _appTitleText.text = L("UI_Strings", "phone_app_settings_title");
                     BuildSettingsApp();
                     break;
             }
@@ -626,7 +656,7 @@ namespace Cuidacoches.UI
             // Big Clean Clock Widget
             _homeClockText = CreateLabel(_screenContent, "HomeClock", "08:00", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -68f), new Vector2(-12f, -12f), 42, font, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             AddTextShadow(_homeClockText);
-            _homeDateText = CreateLabel(_screenContent, "HomeDate", "Día 1 · Despejado", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -92f), new Vector2(-12f, -66f), 12, font, new Color(0.82f, 0.88f, 0.96f, 0.92f), TextAnchor.MiddleCenter, FontStyle.Normal);
+            _homeDateText = CreateLabel(_screenContent, "HomeDate", $"{F("UI_Strings", "phone_day", 1)} · {WeatherLabel(WeatherType.Clear)}", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -92f), new Vector2(-12f, -66f), 12, font, new Color(0.82f, 0.88f, 0.96f, 0.92f), TextAnchor.MiddleCenter, FontStyle.Normal);
 
             // Glassmorphic Quick Wallet & Level Pill
             var bootstrap = FindAnyObjectByType<GameBootstrap>();
@@ -636,7 +666,7 @@ namespace Cuidacoches.UI
 
             var glassPill = CreateRoundedBox(_screenContent, "GlassWalletPill", 16, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -104f), new Vector2(-24f, 44f), new Color(0.06f, 0.09f, 0.15f, 0.72f));
             CreateLabel(glassPill.transform, "CashVal", $"${cash}", new Vector2(0f, 0f), new Vector2(0.46f, 1f), new Vector2(16f, 0f), Vector2.zero, 18, font, new Color(0.32f, 0.94f, 0.56f), TextAnchor.MiddleLeft, FontStyle.Bold);
-            CreateLabel(glassPill.transform, "LvlVal", $"Nv {level} · {pts} pts", new Vector2(0.46f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(-16f, 0f), 12, font, new Color(1f, 0.86f, 0.36f), TextAnchor.MiddleRight, FontStyle.Bold);
+            CreateLabel(glassPill.transform, "LvlVal", F("UI_Strings", "phone_level_points", level, pts), new Vector2(0.46f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(-16f, 0f), 12, font, new Color(1f, 0.86f, 0.36f), TextAnchor.MiddleRight, FontStyle.Bold);
 
             // 3x2 Sleek Squircle App Icons (label cleanly below each squircle, just like iOS/Android)
             float col1 = -92f;
@@ -648,13 +678,13 @@ namespace Cuidacoches.UI
             string msgBadge = State.UnreadCount > 0 ? State.UnreadCount.ToString() : string.Empty;
             string skillBadge = pts > 0 ? $"+{pts}" : string.Empty;
 
-            CreateSquircleApp(_screenContent, "AppMessages", "MSG", "Mensajes", msgBadge, new Vector2(col1, row1), font, new Color(0.14f, 0.68f, 0.38f, 1f), () => SelectTab(PhoneAppTab.Messages));
-            CreateSquircleApp(_screenContent, "AppMap", "MAP", "Mapa", string.Empty, new Vector2(col2, row1), font, new Color(0.18f, 0.50f, 0.88f, 1f), () => SelectTab(PhoneAppTab.Map));
-            CreateSquircleApp(_screenContent, "AppSkills", "SKL", "Skills", skillBadge, new Vector2(col3, row1), font, new Color(0.92f, 0.58f, 0.12f, 1f), () => SelectTab(PhoneAppTab.Skills));
+            CreateSquircleApp(_screenContent, "AppMessages", "MSG", L("UI_Strings", "phone_tab_messages"), msgBadge, new Vector2(col1, row1), font, new Color(0.14f, 0.68f, 0.38f, 1f), () => SelectTab(PhoneAppTab.Messages));
+            CreateSquircleApp(_screenContent, "AppMap", "MAP", L("UI_Strings", "phone_icon_map"), string.Empty, new Vector2(col2, row1), font, new Color(0.18f, 0.50f, 0.88f, 1f), () => SelectTab(PhoneAppTab.Map));
+            CreateSquircleApp(_screenContent, "AppSkills", "SKL", L("UI_Strings", "phone_tab_skills"), skillBadge, new Vector2(col3, row1), font, new Color(0.92f, 0.58f, 0.12f, 1f), () => SelectTab(PhoneAppTab.Skills));
 
-            CreateSquircleApp(_screenContent, "AppStats", "PER", "Perfil", string.Empty, new Vector2(col1, row2), font, new Color(0.56f, 0.30f, 0.86f, 1f), () => SelectTab(PhoneAppTab.Stats));
-            CreateSquircleApp(_screenContent, "AppCrew", "EQP", "Equipo", string.Empty, new Vector2(col2, row2), font, new Color(0.86f, 0.28f, 0.28f, 1f), () => SelectTab(PhoneAppTab.Crew));
-            CreateSquircleApp(_screenContent, "AppSettings", "CFG", "Ajustes", string.Empty, new Vector2(col3, row2), font, new Color(0.32f, 0.38f, 0.48f, 1f), () =>
+            CreateSquircleApp(_screenContent, "AppStats", "PER", L("UI_Strings", "phone_icon_profile"), string.Empty, new Vector2(col1, row2), font, new Color(0.56f, 0.30f, 0.86f, 1f), () => SelectTab(PhoneAppTab.Stats));
+            CreateSquircleApp(_screenContent, "AppCrew", "EQP", L("UI_Strings", "phone_tab_crew"), string.Empty, new Vector2(col2, row2), font, new Color(0.86f, 0.28f, 0.28f, 1f), () => SelectTab(PhoneAppTab.Crew));
+            CreateSquircleApp(_screenContent, "AppSettings", "CFG", L("UI_Strings", "phone_app_settings_title"), string.Empty, new Vector2(col3, row2), font, new Color(0.32f, 0.38f, 0.48f, 1f), () =>
             {
                 _viewMode = PhoneViewMode.Settings;
                 RefreshView();
@@ -672,12 +702,12 @@ namespace Cuidacoches.UI
                 _viewMode = PhoneViewMode.Jobs;
                 RefreshView();
             });
-            CreateLabel(jobsCard.transform, "JobsTitle", $"LABURITOS · {activeJobsCount} activos", new Vector2(0f, 0f), new Vector2(0.84f, 1f), new Vector2(14f, 0f), Vector2.zero, 12, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            CreateLabel(jobsCard.transform, "JobsTitle", F("UI_Strings", "phone_jobs_card", activeJobsCount), new Vector2(0f, 0f), new Vector2(0.84f, 1f), new Vector2(14f, 0f), Vector2.zero, 12, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleLeft, FontStyle.Bold);
             CreateLabel(jobsCard.transform, "JobsArrow", ">", new Vector2(0.84f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(-12f, 0f), 14, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleRight, FontStyle.Bold);
 
             // Subtle Street Tip / Hint card at bottom of Home
             var tipCard = CreateRoundedBox(_screenContent, "HomeHintCard", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -464f), new Vector2(-24f, 44f), new Color(0.05f, 0.08f, 0.14f, 0.64f));
-            CreateLabel(tipCard.transform, "HintTxt", "Tocá cualquier app para abrirla\n[1–5] Acceso rápido · [Esc] Volver", Vector2.zero, Vector2.one, new Vector2(10f, 4f), new Vector2(-10f, -4f), 11, font, new Color(0.70f, 0.78f, 0.88f), TextAnchor.MiddleCenter, FontStyle.Normal);
+            CreateLabel(tipCard.transform, "HintTxt", L("UI_Strings", "phone_home_hint"), Vector2.zero, Vector2.one, new Vector2(10f, 4f), new Vector2(-10f, -4f), 11, font, new Color(0.70f, 0.78f, 0.88f), TextAnchor.MiddleCenter, FontStyle.Normal);
         }
 
         private void BuildJobsApp()
@@ -691,7 +721,7 @@ namespace Cuidacoches.UI
             {
                 _screenContent.sizeDelta = new Vector2(0f, 420f);
                 var emptyCard = CreateRoundedBox(_screenContent, "JobsUnavailable", 16, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(-24f, 84f), new Color(0.10f, 0.14f, 0.21f, 0.90f));
-                CreateLabel(emptyCard.transform, "EmptyMsg", "Sin señal de contactos por ahora.", Vector2.zero, Vector2.one, new Vector2(14f, 8f), new Vector2(-14f, -8f), 13, font, new Color(0.68f, 0.76f, 0.86f), TextAnchor.MiddleCenter, FontStyle.Normal);
+                CreateLabel(emptyCard.transform, "EmptyMsg", L("UI_Strings", "phone_jobs_no_signal"), Vector2.zero, Vector2.one, new Vector2(14f, 8f), new Vector2(-14f, -8f), 13, font, new Color(0.68f, 0.76f, 0.86f), TextAnchor.MiddleCenter, FontStyle.Normal);
                 return;
             }
 
@@ -705,9 +735,9 @@ namespace Cuidacoches.UI
                 {
                     if (i > 0) sb.Append('\n');
                     int val = trust.GetTrust(contacts[i]);
-                    sb.Append(trust.GetDisplayName(contacts[i])).Append(": ").Append(val).Append("/100 (").Append(trust.GetTier(contacts[i])).Append(')');
+                    sb.Append(trust.GetDisplayName(contacts[i])).Append(": ").Append(val).Append("/100 (").Append(TrustTierLabel(trust.GetTier(contacts[i]))).Append(')');
                 }
-                CreateLabel(trustCard.transform, "TrustTitle", "CONFIANZA", new Vector2(0f, 0.70f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-12f, -2f), 10, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                CreateLabel(trustCard.transform, "TrustTitle", L("UI_Strings", "phone_jobs_trust_title"), new Vector2(0f, 0.70f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-12f, -2f), 10, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleLeft, FontStyle.Bold);
                 CreateLabel(trustCard.transform, "TrustRows", sb.ToString(), new Vector2(0f, 0f), new Vector2(1f, 0.72f), new Vector2(12f, 4f), new Vector2(-12f, 0f), 11, font, new Color(0.88f, 0.92f, 0.98f), TextAnchor.MiddleLeft, FontStyle.Normal);
                 y -= 84f;
             }
@@ -716,7 +746,7 @@ namespace Cuidacoches.UI
             if (jobs.Count == 0)
             {
                 var emptyCard = CreateRoundedBox(_screenContent, "JobsEmpty", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 72f), new Color(0.10f, 0.14f, 0.21f, 0.90f));
-                CreateLabel(emptyCard.transform, "EmptyMsg", "No hay laburitos activos en este turno.\nEsperá al próximo cambio horario.", Vector2.zero, Vector2.one, new Vector2(12f, 6f), new Vector2(-12f, -6f), 12, font, new Color(0.68f, 0.76f, 0.86f), TextAnchor.MiddleCenter, FontStyle.Normal);
+                CreateLabel(emptyCard.transform, "EmptyMsg", L("UI_Strings", "phone_jobs_empty"), Vector2.zero, Vector2.one, new Vector2(12f, 6f), new Vector2(-12f, -6f), 12, font, new Color(0.68f, 0.76f, 0.86f), TextAnchor.MiddleCenter, FontStyle.Normal);
                 y -= 80f;
             }
             else
@@ -725,21 +755,27 @@ namespace Cuidacoches.UI
                 {
                     var job = jobs[i];
                     var def = job.Definition;
-                    string contactName = trust != null ? trust.GetDisplayName(def.ContactId) : def.ContactId;
+                    string contactName = trust != null ? trust.GetDisplayName(def.ContactId) : ContactDisplayName(def.ContactId);
                     bool isCompleted = job.Status == StreetJobStatus.Completed;
                     bool isExpired = job.Status == StreetJobStatus.Expired;
-                    string statusTag = isCompleted ? " · LISTO" : isExpired ? " · VENCIDO" : $" · {job.BlocksRemaining} turno(s)";
+                    string statusTag = isCompleted
+                        ? L("UI_Strings", "phone_job_status_done")
+                        : isExpired
+                            ? L("UI_Strings", "phone_job_status_expired")
+                            : F("UI_Strings", "phone_job_status_blocks", job.BlocksRemaining);
                     Color bgColor = isCompleted
                         ? new Color(0.08f, 0.22f, 0.14f, 0.95f)
                         : isExpired
                             ? new Color(0.20f, 0.10f, 0.10f, 0.90f)
                             : new Color(0.11f, 0.16f, 0.24f, 0.96f);
 
-                    string jobDesc = !string.IsNullOrEmpty(def.MessageKey) ? L("UI_Strings", def.MessageKey) : def.ObjectiveType.ToString();
+                    string objectiveLabel = ObjectiveLabel(def.ObjectiveType);
+                    string jobDesc = !string.IsNullOrEmpty(def.MessageKey) ? L("UI_Strings", def.MessageKey) : string.Empty;
+                    if (string.IsNullOrEmpty(jobDesc) || jobDesc.StartsWith("[")) jobDesc = objectiveLabel;
                     var card = CreateRoundedBox(_screenContent, $"Job_{i}", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 84f), bgColor);
                     CreateLabel(card.transform, "JobHeader", $"{contactName}{statusTag}", new Vector2(0f, 0.66f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-12f, -4f), 11, font, new Color(0.98f, 0.80f, 0.28f), TextAnchor.MiddleLeft, FontStyle.Bold);
-                    CreateLabel(card.transform, "JobDesc", $"{def.ObjectiveType}: {jobDesc}", new Vector2(0f, 0.30f), new Vector2(1f, 0.68f), new Vector2(12f, 0f), new Vector2(-12f, 0f), 10, font, new Color(0.86f, 0.90f, 0.96f), TextAnchor.UpperLeft, FontStyle.Normal);
-                    CreateLabel(card.transform, "JobProg", $"Progreso: {job.Progress}/{def.TargetCount}  ·  ${def.RewardCash}  ·  +{def.RewardTrust} conf.", new Vector2(0f, 0f), new Vector2(1f, 0.32f), new Vector2(12f, 4f), new Vector2(-12f, 0f), 10, font, new Color(0.45f, 0.94f, 0.62f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                    CreateLabel(card.transform, "JobDesc", $"{objectiveLabel}: {jobDesc}", new Vector2(0f, 0.30f), new Vector2(1f, 0.68f), new Vector2(12f, 0f), new Vector2(-12f, 0f), 10, font, new Color(0.86f, 0.90f, 0.96f), TextAnchor.UpperLeft, FontStyle.Normal);
+                    CreateLabel(card.transform, "JobProg", F("UI_Strings", "phone_job_progress", job.Progress, def.TargetCount, def.RewardCash, def.RewardTrust), new Vector2(0f, 0f), new Vector2(1f, 0.32f), new Vector2(12f, 4f), new Vector2(-12f, 0f), 10, font, new Color(0.45f, 0.94f, 0.62f), TextAnchor.MiddleLeft, FontStyle.Bold);
                     y -= 92f;
                 }
             }
@@ -843,12 +879,12 @@ namespace Cuidacoches.UI
             int lvl = progressionRuntime.State != null ? progressionRuntime.State.Level : 1;
 
             var topInfo = CreateRoundedBox(_screenContent, "SkillPtsBar", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(-14f, 34f), new Color(0.11f, 0.15f, 0.23f, 0.96f));
-            CreateLabel(topInfo.transform, "Pts", $"Nivel {lvl}   ·   {pts} Puntos disponibles", Vector2.zero, Vector2.one, new Vector2(10f, 0f), new Vector2(-10f, 0f), 12, font, new Color(1f, 0.84f, 0.30f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            CreateLabel(topInfo.transform, "Pts", F("UI_Strings", "phone_skills_points", lvl, pts), Vector2.zero, Vector2.one, new Vector2(10f, 0f), new Vector2(-10f, 0f), 12, font, new Color(1f, 0.84f, 0.30f), TextAnchor.MiddleCenter, FontStyle.Bold);
 
             // 3 Rounded Branch Filter Pills
-            CreatePillButton(_screenContent, "BranchLaburo", "Laburo", 12, new Vector2(0.17f, 1f), new Vector2(0.17f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(90f, 30f), font, _skillBranchFilter == SkillBranch.LaburoYChamuyo ? new Color(0.88f, 0.56f, 0.12f, 1f) : new Color(0.13f, 0.17f, 0.25f, 1f), 11, () => { _skillBranchFilter = SkillBranch.LaburoYChamuyo; RefreshView(); });
-            CreatePillButton(_screenContent, "BranchCalle", "Calle", 12, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(90f, 30f), font, _skillBranchFilter == SkillBranch.CalleYPinas ? new Color(0.88f, 0.56f, 0.12f, 1f) : new Color(0.13f, 0.17f, 0.25f, 1f), 11, () => { _skillBranchFilter = SkillBranch.CalleYPinas; RefreshView(); });
-            CreatePillButton(_screenContent, "BranchSuperv", "Superv.", 12, new Vector2(0.83f, 1f), new Vector2(0.83f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(90f, 30f), font, _skillBranchFilter == SkillBranch.SupervivenciaYVicio ? new Color(0.88f, 0.56f, 0.12f, 1f) : new Color(0.13f, 0.17f, 0.25f, 1f), 11, () => { _skillBranchFilter = SkillBranch.SupervivenciaYVicio; RefreshView(); });
+            CreatePillButton(_screenContent, "BranchLaburo", L("UI_Strings", "skills_branch_laburo"), 12, new Vector2(0.17f, 1f), new Vector2(0.17f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(90f, 30f), font, _skillBranchFilter == SkillBranch.LaburoYChamuyo ? new Color(0.88f, 0.56f, 0.12f, 1f) : new Color(0.13f, 0.17f, 0.25f, 1f), 11, () => { _skillBranchFilter = SkillBranch.LaburoYChamuyo; RefreshView(); });
+            CreatePillButton(_screenContent, "BranchCalle", L("UI_Strings", "skills_branch_calle"), 12, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(90f, 30f), font, _skillBranchFilter == SkillBranch.CalleYPinas ? new Color(0.88f, 0.56f, 0.12f, 1f) : new Color(0.13f, 0.17f, 0.25f, 1f), 11, () => { _skillBranchFilter = SkillBranch.CalleYPinas; RefreshView(); });
+            CreatePillButton(_screenContent, "BranchSuperv", L("UI_Strings", "skills_branch_superv"), 12, new Vector2(0.83f, 1f), new Vector2(0.83f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(90f, 30f), font, _skillBranchFilter == SkillBranch.SupervivenciaYVicio ? new Color(0.88f, 0.56f, 0.12f, 1f) : new Color(0.13f, 0.17f, 0.25f, 1f), 11, () => { _skillBranchFilter = SkillBranch.SupervivenciaYVicio; RefreshView(); });
 
             var ordered = GetOrderedSkillNodes();
             float y = -84f;
@@ -862,25 +898,38 @@ namespace Cuidacoches.UI
                 Color cardCol = unlocked ? new Color(0.10f, 0.28f, 0.18f, 0.96f)
                     : (canUnlock ? new Color(0.24f, 0.19f, 0.09f, 0.96f) : new Color(0.10f, 0.13f, 0.19f, 0.92f));
 
-                var card = CreateRoundedBox(_screenContent, $"Skill_{node.SkillId}", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 58f), cardCol);
+                string description = string.IsNullOrEmpty(node.DescriptionKey) ? string.Empty : L("Skills_Strings", node.DescriptionKey);
+                bool hasDescription = !string.IsNullOrEmpty(description) && !description.StartsWith("[");
+                float cardHeight = hasDescription ? 86f : 58f;
+
+                var card = CreateRoundedBox(_screenContent, $"Skill_{node.SkillId}", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, cardHeight), cardCol);
                 string name = L("Skills_Strings", node.DisplayNameKey);
-                CreateLabel(card.transform, "Name", name, new Vector2(0f, 0.50f), new Vector2(0.68f, 1f), new Vector2(12f, 0f), new Vector2(-4f, -4f), 12, font, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
-                CreateLabel(card.transform, "Req", $"Nivel {node.RequiredLevel} · {node.CostPoints} pt", new Vector2(0f, 0f), new Vector2(0.68f, 0.50f), new Vector2(12f, 4f), new Vector2(-4f, 0f), 11, font, new Color(0.72f, 0.80f, 0.90f), TextAnchor.MiddleLeft, FontStyle.Normal);
+                if (hasDescription)
+                {
+                    CreateLabel(card.transform, "Name", name, new Vector2(0f, 0.68f), new Vector2(0.68f, 1f), new Vector2(12f, 0f), new Vector2(-4f, -4f), 12, font, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+                    CreateLabel(card.transform, "Desc", description, new Vector2(0f, 0.30f), new Vector2(0.68f, 0.68f), new Vector2(12f, 0f), new Vector2(-4f, 0f), 10, font, new Color(0.82f, 0.88f, 0.95f), TextAnchor.UpperLeft, FontStyle.Normal);
+                    CreateLabel(card.transform, "Req", F("UI_Strings", "phone_skill_req", node.RequiredLevel, node.CostPoints), new Vector2(0f, 0f), new Vector2(0.68f, 0.30f), new Vector2(12f, 2f), new Vector2(-4f, 0f), 10, font, new Color(0.72f, 0.80f, 0.90f), TextAnchor.MiddleLeft, FontStyle.Normal);
+                }
+                else
+                {
+                    CreateLabel(card.transform, "Name", name, new Vector2(0f, 0.50f), new Vector2(0.68f, 1f), new Vector2(12f, 0f), new Vector2(-4f, -4f), 12, font, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+                    CreateLabel(card.transform, "Req", F("UI_Strings", "phone_skill_req", node.RequiredLevel, node.CostPoints), new Vector2(0f, 0f), new Vector2(0.68f, 0.50f), new Vector2(12f, 4f), new Vector2(-4f, 0f), 11, font, new Color(0.72f, 0.80f, 0.90f), TextAnchor.MiddleLeft, FontStyle.Normal);
+                }
 
                 if (unlocked)
                 {
-                    CreateLabel(card.transform, "Done", "✓ ACTIVO", new Vector2(0.68f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(-12f, 0f), 11, font, new Color(0.45f, 0.98f, 0.62f), TextAnchor.MiddleRight, FontStyle.Bold);
+                    CreateLabel(card.transform, "Done", L("UI_Strings", "phone_skill_active"), new Vector2(0.68f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(-12f, 0f), 11, font, new Color(0.45f, 0.98f, 0.62f), TextAnchor.MiddleRight, FontStyle.Bold);
                 }
                 else if (canUnlock)
                 {
                     string capturedId = node.SkillId;
-                    CreatePillButton(card.transform, "UnlockBtn", "Desbloq.", 12, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(78f, 32f), font, new Color(0.16f, 0.60f, 0.34f, 1f), 11, () => UnlockSkill(capturedId));
+                    CreatePillButton(card.transform, "UnlockBtn", L("UI_Strings", "phone_skill_unlock_short"), 12, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(78f, 32f), font, new Color(0.16f, 0.60f, 0.34f, 1f), 11, () => UnlockSkill(capturedId));
                 }
                 else
                 {
-                    CreateLabel(card.transform, "Locked", "Bloqueado", new Vector2(0.68f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(-12f, 0f), 10, font, new Color(0.52f, 0.58f, 0.68f), TextAnchor.MiddleRight, FontStyle.Normal);
+                    CreateLabel(card.transform, "Locked", L("UI_Strings", "phone_skill_locked"), new Vector2(0.68f, 0f), new Vector2(1f, 1f), Vector2.zero, new Vector2(-12f, 0f), 10, font, new Color(0.52f, 0.58f, 0.68f), TextAnchor.MiddleRight, FontStyle.Normal);
                 }
-                y -= 64f;
+                y -= cardHeight + 8f;
             }
             _screenContent.sizeDelta = new Vector2(0f, Mathf.Max(440f, -y + 16f));
         }
@@ -910,18 +959,18 @@ namespace Cuidacoches.UI
             float y = -8f;
 
             var lvlCard = CreateRoundedBox(_screenContent, "CardLevel", 16, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 84f), new Color(0.11f, 0.16f, 0.26f, 0.96f));
-            CreateLabel(lvlCard.transform, "Lvl", $"NIVEL {level}   ·   {pts} Puntos", new Vector2(0f, 0.58f), new Vector2(1f, 1f), new Vector2(14f, 0f), new Vector2(-14f, -4f), 15, font, new Color(1f, 0.86f, 0.30f), TextAnchor.MiddleLeft, FontStyle.Bold);
-            CreateLabel(lvlCard.transform, "Xp", $"Experiencia: {xp} / {xpNext} XP", new Vector2(0f, 0.30f), new Vector2(1f, 0.58f), new Vector2(14f, 0f), new Vector2(-14f, 0f), 11, font, new Color(0.78f, 0.86f, 0.96f), TextAnchor.MiddleLeft, FontStyle.Normal);
+            CreateLabel(lvlCard.transform, "Lvl", F("UI_Strings", "phone_stats_level", level, pts), new Vector2(0f, 0.58f), new Vector2(1f, 1f), new Vector2(14f, 0f), new Vector2(-14f, -4f), 15, font, new Color(1f, 0.86f, 0.30f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            CreateLabel(lvlCard.transform, "Xp", F("UI_Strings", "phone_stats_xp", xp, xpNext), new Vector2(0f, 0.30f), new Vector2(1f, 0.58f), new Vector2(14f, 0f), new Vector2(-14f, 0f), 11, font, new Color(0.78f, 0.86f, 0.96f), TextAnchor.MiddleLeft, FontStyle.Normal);
             var xpBg = CreateRoundedBox(lvlCard.transform, "XpBg", 5, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(-28f, 10f), new Color(0.05f, 0.07f, 0.11f, 1f));
             var xpFill = CreateRoundedBox(xpBg.transform, "XpFill", 5, new Vector2(0f, 0f), new Vector2(Mathf.Clamp01((float)xp / xpNext), 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, new Color(0.22f, 0.86f, 0.48f, 1f));
             Stretch(xpFill, 0f, 0f, 0f, 0f);
             y -= 92f;
 
-            BuildStatRow("Efectivo en mano", $"${cash}", new Color(0.32f, 0.95f, 0.56f), font, ref y);
-            BuildStatRow("Guardado en carpa", $"${stash}", new Color(1f, 0.82f, 0.34f), font, ref y);
-            BuildStatRow("Cuadras propias", $"{ownedZones} / {zones.Length}", new Color(0.38f, 0.78f, 1f), font, ref y);
-            BuildStatRow("Amigos en la calle", friends.ToString(), new Color(0.55f, 0.95f, 0.72f), font, ref y);
-            BuildStatRow("Estrellas de búsqueda", stars > 0 ? new string('★', stars) : "Limpio", stars > 0 ? new Color(1f, 0.36f, 0.34f) : new Color(0.68f, 0.90f, 0.76f), font, ref y);
+            BuildStatRow(L("UI_Strings", "phone_stat_cash"), $"${cash}", new Color(0.32f, 0.95f, 0.56f), font, ref y);
+            BuildStatRow(L("UI_Strings", "phone_stat_stash"), $"${stash}", new Color(1f, 0.82f, 0.34f), font, ref y);
+            BuildStatRow(L("UI_Strings", "phone_stat_zones"), $"{ownedZones} / {zones.Length}", new Color(0.38f, 0.78f, 1f), font, ref y);
+            BuildStatRow(L("UI_Strings", "phone_stat_friends"), friends.ToString(), new Color(0.55f, 0.95f, 0.72f), font, ref y);
+            BuildStatRow(L("UI_Strings", "phone_stat_stars"), stars > 0 ? new string('★', stars) : L("UI_Strings", "phone_stat_clean"), stars > 0 ? new Color(1f, 0.36f, 0.34f) : new Color(0.68f, 0.90f, 0.76f), font, ref y);
 
             _screenContent.sizeDelta = new Vector2(0f, Mathf.Max(440f, -y + 16f));
         }
@@ -965,7 +1014,8 @@ namespace Cuidacoches.UI
                 string capturedId = w.WorkerId;
 
                 Color cardCol = slacking ? new Color(0.42f, 0.16f, 0.15f, 0.96f) : new Color(0.11f, 0.16f, 0.24f, 0.96f);
-                CreatePillButton(_screenContent, $"Worker_{w.WorkerId}", $"{(expanded ? "▼" : "▶")}  {w.WorkerId} · {w.AssignedZoneId} · ${w.DeclaredCash}", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 44f), font, cardCol, 12, () =>
+                string zoneName = ZoneDisplayNameById(w.AssignedZoneId, allZones);
+                CreatePillButton(_screenContent, $"Worker_{w.WorkerId}", $"{(expanded ? "▼" : "▶")}  {w.WorkerId} · {zoneName} · ${w.DeclaredCash}", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-14f, 44f), font, cardCol, 12, () =>
                 {
                     _expandedWorkerId = _expandedWorkerId == capturedId ? string.Empty : capturedId;
                     RefreshView();
@@ -975,18 +1025,21 @@ namespace Cuidacoches.UI
                 if (expanded)
                 {
                     var actionsBox = CreateRoundedBox(_screenContent, $"WorkerActions_{w.WorkerId}", 14, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(-22f, 84f), new Color(0.08f, 0.11f, 0.17f, 0.98f));
-                    CreateLabel(actionsBox.transform, "WStatus", $"Estado: {w.WorkState}  ·  Lealtad: {w.Loyalty}%", new Vector2(0f, 0.60f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-12f, 0f), 11, font, slacking ? new Color(1f, 0.55f, 0.45f) : new Color(0.65f, 0.95f, 0.78f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                    CreateLabel(actionsBox.transform, "WStatus", F("UI_Strings", "phone_worker_status", WorkerStateLabel(w.WorkState), w.Loyalty), new Vector2(0f, 0.60f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-12f, 0f), 11, font, slacking ? new Color(1f, 0.55f, 0.45f) : new Color(0.65f, 0.95f, 0.78f), TextAnchor.MiddleLeft, FontStyle.Bold);
 
                     string nextZone = string.Empty;
                     for (int z = 0; z < playerZones.Count; z++)
                     {
                         if (playerZones[z].ZoneId != w.AssignedZoneId) { nextZone = playerZones[z].ZoneId; break; }
                     }
-                    CreatePillButton(actionsBox.transform, "ReassignBtn", string.IsNullOrEmpty(nextZone) ? "Sin otra cuadra" : $"Mover a {nextZone}", 12, new Vector2(0.30f, 0.28f), new Vector2(0.30f, 0.28f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(142f, 32f), font, new Color(0.18f, 0.42f, 0.70f, 1f), 11, () =>
+                    bool hasNextZone = !string.IsNullOrEmpty(nextZone);
+                    string nextZoneName = hasNextZone ? ZoneDisplayNameById(nextZone, allZones) : string.Empty;
+                    var reassignButton = CreatePillButton(actionsBox.transform, "ReassignBtn", hasNextZone ? F("UI_Strings", "phone_worker_move_to", nextZoneName) : L("UI_Strings", "phone_worker_no_other_zone"), 12, new Vector2(0.30f, 0.28f), new Vector2(0.30f, 0.28f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(142f, 32f), font, hasNextZone ? new Color(0.18f, 0.42f, 0.70f, 1f) : new Color(0.16f, 0.18f, 0.24f, 0.75f), 11, () =>
                     {
                         if (!string.IsNullOrEmpty(nextZone)) TryReassignWorkerFromPhone(capturedId, nextZone);
                     });
-                    CreatePillButton(actionsBox.transform, "FireBtn", "Despedir", 12, new Vector2(0.79f, 0.28f), new Vector2(0.79f, 0.28f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(92f, 32f), font, new Color(0.64f, 0.18f, 0.18f, 1f), 11, () =>
+                    if (reassignButton != null) reassignButton.interactable = hasNextZone;
+                    CreatePillButton(actionsBox.transform, "FireBtn", L("UI_Strings", "crew_fire"), 12, new Vector2(0.79f, 0.28f), new Vector2(0.79f, 0.28f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(92f, 32f), font, new Color(0.64f, 0.18f, 0.18f, 1f), 11, () =>
                     {
                         TryFireWorkerFromPhone(capturedId);
                     });
@@ -1002,20 +1055,20 @@ namespace Cuidacoches.UI
             _screenContent.sizeDelta = new Vector2(0f, 420f);
             bool isEn = CoreServices.LocaleService != null && CoreServices.LocaleService.CurrentLocaleCode == "en";
 
-            CreatePillButton(_screenContent, "SetLangBtn", isEn ? "Language: English (Switch)" : "Idioma: Español (Cambiar)", 16, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(-20f, 48f), font, new Color(0.16f, 0.34f, 0.56f, 1f), 13, () =>
+            CreatePillButton(_screenContent, "SetLangBtn", L("UI_Strings", "phone_language_button"), 16, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(-20f, 48f), font, new Color(0.16f, 0.34f, 0.56f, 1f), 13, () =>
             {
                 var hud = FindAnyObjectByType<MinimalHudController>();
                 if (hud != null) hud.ToggleLanguage();
                 else if (CoreServices.LocaleService != null) CoreServices.LocaleService.SetLocale(isEn ? "es" : "en");
-                _settingsFeedback = isEn ? "Idioma cambiado a Español" : "Language switched to English";
+                _settingsFeedback = L("UI_Strings", isEn ? "phone_language_feedback_es" : "phone_language_feedback_en");
                 RefreshView();
             });
 
-            CreatePillButton(_screenContent, "SetSaveBtn", isEn ? "Quick Save Game" : "Guardar partida ahora", 16, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(-20f, 48f), font, new Color(0.14f, 0.52f, 0.32f, 1f), 13, () =>
+            CreatePillButton(_screenContent, "SetSaveBtn", L("UI_Strings", "phone_save_button"), 16, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(-20f, 48f), font, new Color(0.14f, 0.52f, 0.32f, 1f), 13, () =>
             {
                 var bootstrap = FindAnyObjectByType<GameBootstrap>();
                 bool ok = bootstrap != null && bootstrap.SaveCurrentState();
-                _settingsFeedback = ok ? (isEn ? "Game saved!" : "¡Partida guardada!") : (isEn ? "Save failed" : "No se pudo guardar");
+                _settingsFeedback = L("UI_Strings", ok ? "phone_save_ok" : "phone_save_fail");
                 RefreshView();
             });
 
@@ -1140,7 +1193,7 @@ namespace Cuidacoches.UI
             return txt;
         }
 
-        private static void CreatePillButton(Transform parent, string name, string label, int radius, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPos, Vector2 sizeDelta, Font font, Color color, int fontSize, UnityEngine.Events.UnityAction onClick)
+        private static Button CreatePillButton(Transform parent, string name, string label, int radius, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPos, Vector2 sizeDelta, Font font, Color color, int fontSize, UnityEngine.Events.UnityAction onClick)
         {
             var go = CreateRoundedBox(parent, name, radius, anchorMin, anchorMax, pivot, anchoredPos, sizeDelta, color);
             var btn = go.AddComponent<Button>();
@@ -1148,9 +1201,11 @@ namespace Cuidacoches.UI
             var colors = btn.colors;
             colors.highlightedColor = Color.Lerp(color, Color.white, 0.16f);
             colors.pressedColor = Color.Lerp(color, Color.black, 0.18f);
+            colors.disabledColor = new Color(0.35f, 0.35f, 0.38f, 0.7f);
             btn.colors = colors;
             if (onClick != null) btn.onClick.AddListener(onClick);
             CreateLabel(go.transform, "Label", label, Vector2.zero, Vector2.one, new Vector2(8f, 0f), new Vector2(-8f, 0f), fontSize, font, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            return btn;
         }
 
         private static void ClearChildren(Transform parent)
@@ -1236,9 +1291,7 @@ namespace Cuidacoches.UI
                         break;
                     }
                 }
-                string state = worker.WorkState == WorkerWorkState.Slacking
-                    ? L("UI_Strings", "crew_state_slacking")
-                    : L("UI_Strings", "crew_state_working");
+                string state = WorkerStateLabel(worker.WorkState);
                 string pattern = L("UI_Strings", "crew_line");
                 string line;
                 try
@@ -1412,7 +1465,7 @@ namespace Cuidacoches.UI
                 string cursor = i == _selectedSkillIndex ? "> " : "  ";
                 if (sb.Length > 0) sb.Append('\n');
                 sb.Append(cursor).Append(mark).Append(' ').Append(L("Skills_Strings", node.DisplayNameKey))
-                  .Append(" (Nv ").Append(node.RequiredLevel).Append(" · ").Append(node.CostPoints).Append(" pts)");
+                  .Append(" (").Append(F("UI_Strings", "phone_skill_req", node.RequiredLevel, node.CostPoints)).Append(')');
             }
             contentText.text = sb.ToString();
         }
@@ -1427,11 +1480,11 @@ namespace Cuidacoches.UI
             string pattern = L("UI_Strings", "phone_stats_hint");
             var state = progressionRuntime.State;
             string baseLine = pattern.StartsWith("[")
-                ? $"Nv {state.Level} · {state.Xp} XP · {state.SkillPoints}"
+                ? F("UI_Strings", "phone_stats_xp", state.Level, state.Xp)
                 : string.Format(pattern, state.Level, state.Xp, state.SkillPoints);
             var bootstrap = FindAnyObjectByType<GameBootstrap>();
             int stashCash = bootstrap != null && bootstrap.TentStash != null ? bootstrap.TentStash.StoredCash : 0;
-            contentText.text = $"{baseLine}\nCarpa: ${stashCash}";
+            contentText.text = $"{baseLine}\n{F("UI_Strings", "phone_stats_carpa", stashCash)}";
         }
 
         private string TabLabel(PhoneAppTab tab)
@@ -1444,6 +1497,94 @@ namespace Cuidacoches.UI
                 case PhoneAppTab.Crew: return L("UI_Strings", "phone_tab_crew");
                 default: return L("UI_Strings", "phone_tab_messages");
             }
+        }
+
+        private static string F(string table, string key, params object[] args)
+        {
+            string pattern = L(table, key);
+            try
+            {
+                return string.Format(pattern, args);
+            }
+            catch
+            {
+                return pattern;
+            }
+        }
+
+        private static string WeatherLabel(WeatherType weather)
+        {
+            switch (weather)
+            {
+                case WeatherType.Heatwave: return L("UI_Strings", "weather_heatwave");
+                case WeatherType.Cold: return L("UI_Strings", "weather_cold");
+                case WeatherType.Rain: return L("UI_Strings", "weather_rain");
+                case WeatherType.Snow: return L("UI_Strings", "weather_snow");
+                default: return L("UI_Strings", "weather_clear");
+            }
+        }
+
+        private static string ObjectiveLabel(StreetJobObjectiveType objective)
+        {
+            switch (objective)
+            {
+                case StreetJobObjectiveType.ParkCars: return L("UI_Strings", "job_objective_park_cars");
+                case StreetJobObjectiveType.CleanWindshields: return L("UI_Strings", "job_objective_clean_windshields");
+                case StreetJobObjectiveType.ScratchCars: return L("UI_Strings", "job_objective_scratch_cars");
+                case StreetJobObjectiveType.LootCars: return L("UI_Strings", "job_objective_loot_cars");
+                case StreetJobObjectiveType.SellItems: return L("UI_Strings", "job_objective_sell_items");
+                case StreetJobObjectiveType.ResolveBribe: return L("UI_Strings", "job_objective_resolve_bribe");
+                case StreetJobObjectiveType.RemoveClamp: return L("UI_Strings", "job_objective_remove_clamp");
+                default: return objective.ToString();
+            }
+        }
+
+        private static string ContactDisplayName(string contactId)
+        {
+            switch (contactId)
+            {
+                case ContactTrustState.ContactElNegro: return "El Negro";
+                case ContactTrustState.ContactLaBeba: return "La Beba";
+                case ContactTrustState.ContactCaboSosa: return "El Cabo Sosa";
+                default: return contactId ?? string.Empty;
+            }
+        }
+
+        private static string TrustTierLabel(ContactTrustTier tier)
+        {
+            switch (tier)
+            {
+                case ContactTrustTier.Known: return L("UI_Strings", "trust_tier_known");
+                case ContactTrustTier.Trusted: return L("UI_Strings", "trust_tier_trusted");
+                case ContactTrustTier.InnerCircle: return L("UI_Strings", "trust_tier_inner_circle");
+                default: return L("UI_Strings", "trust_tier_unknown");
+            }
+        }
+
+        private static string WorkerStateLabel(WorkerWorkState state)
+        {
+            switch (state)
+            {
+                case WorkerWorkState.Slacking: return L("UI_Strings", "crew_state_slacking");
+                case WorkerWorkState.Defending: return L("UI_Strings", "crew_state_defending");
+                case WorkerWorkState.Idle: return L("UI_Strings", "crew_state_idle");
+                default: return L("UI_Strings", "crew_state_working");
+            }
+        }
+
+        private static string ZoneDisplayNameById(string zoneId, StreetZone[] zones)
+        {
+            if (string.IsNullOrEmpty(zoneId)) return string.Empty;
+            if (zones != null)
+            {
+                for (int i = 0; i < zones.Length; i++)
+                {
+                    if (zones[i] != null && zones[i].ZoneId == zoneId) return ZoneDisplayName(zones[i]);
+                }
+            }
+            string key = zoneId.StartsWith("zone_") ? zoneId : "zone_" + zoneId;
+            string localized = L("UI_Strings", key);
+            return localized.StartsWith("[") ? zoneId : localized;
         }
 
         private static string L(string table, string key)

@@ -23,6 +23,8 @@ namespace Cuidacoches.Gameplay.Parking
         private InputAction _exitCleanAction;
 
         private WindshieldZone _activeZone;
+        private ParkingGuideController _guide;
+        private ExternalFirstPersonParkController _externalPark;
         private bool _cleaningSessionActive;
         private float _cursorU = 0.5f;
         private float _cursorV = 0.5f;
@@ -88,6 +90,10 @@ namespace Cuidacoches.Gameplay.Parking
         public void BeginCleaning(WindshieldZone zone)
         {
             if (IsCleaning || zone == null || zone.IsCleaned) return;
+            if (_guide == null) _guide = FindAnyObjectByType<ParkingGuideController>();
+            if (_guide != null && _guide.IsBusy) return;
+            if (_externalPark == null) _externalPark = FindAnyObjectByType<ExternalFirstPersonParkController>();
+            if (_externalPark != null && _externalPark.IsActive) return;
 
             _activeZone = zone;
             _cleaningSessionActive = true;

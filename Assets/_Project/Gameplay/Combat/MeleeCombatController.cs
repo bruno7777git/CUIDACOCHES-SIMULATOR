@@ -39,6 +39,7 @@ namespace Cuidacoches.Gameplay.Combat
         private PlayerEquipmentState _equipment;
         private ItemSO _trackedWeaponItem;
         private PedestrianMuggingController _muggingController;
+        private VehicleBreakInController _vehicleBreakIn;
 
         private PedestrianMuggingController MuggingController
         {
@@ -100,6 +101,7 @@ namespace Cuidacoches.Gameplay.Combat
             _valet = GetComponent<ValetDriveController>();
             _cleaner = GetComponent<WindshieldCleaner>();
             _survival = GetComponent<SurvivalRuntime>();
+            _vehicleBreakIn = GetComponent<VehicleBreakInController>();
             if (equippedWeapon != null) _weaponDurability = equippedWeapon.MaxDurability;
             BindInput();
         }
@@ -138,12 +140,13 @@ namespace Cuidacoches.Gameplay.Combat
 
             if (_guide == null) _guide = FindAnyObjectByType<ParkingGuideController>();
             if (_extPark == null) _extPark = FindAnyObjectByType<ExternalFirstPersonParkController>();
+            if (_vehicleBreakIn == null) _vehicleBreakIn = GetComponent<VehicleBreakInController>();
 
             bool blocked = playerCamera == null ||
                            (_fps != null && _fps.IsMovementLocked) ||
                            (_valet != null && _valet.IsDriving) ||
                            (_cleaner != null && _cleaner.IsCleaning) ||
-                           (_guide != null && _guide.IsGuiding) ||
+                           (_guide != null && _guide.IsBusy) ||
                            (_extPark != null && _extPark.IsActive);
             if (blocked)
             {
@@ -172,10 +175,21 @@ namespace Cuidacoches.Gameplay.Combat
                 TryStrike(isHeavy, isShove: false);
             }
 
-            if (_shoveAction != null && _shoveAction.WasPressedThisFrame())
+            if (_shoveAction != null && _shoveAction.WasPressedThisFrame() && !IsLockpickOrBreakInActive())
             {
                 TryContextAction();
             }
+        }
+
+        private bool IsLockpickOrBreakInActive()
+        {
+            bool lockpickActive = _equipment != null && _equipment.IsLockpickActive;
+            if (!lockpickActive && _survival != null && _survival.Equipment != null)
+            {
+                lockpickActive = _survival.Equipment.IsLockpickActive;
+            }
+            if (lockpickActive) return true;
+            return _vehicleBreakIn != null && (_vehicleBreakIn.IsLockpicking || _vehicleBreakIn.IsInInterior);
         }
 
         /// <summary>
@@ -184,6 +198,8 @@ namespace Cuidacoches.Gameplay.Combat
         /// </summary>
         public bool TryContextAction()
         {
+            // Con la ganzúa activa o un forzado de auto en curso, F pertenece a ese flujo.
+            if (IsLockpickOrBreakInActive()) return false;
             var mugging = MuggingController;
             if (mugging != null && mugging.TryMugFromAim()) return true;
             return TryStrike(isHeavy: false, isShove: true);

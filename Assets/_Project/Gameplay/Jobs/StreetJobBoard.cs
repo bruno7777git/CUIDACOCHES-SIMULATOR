@@ -4,6 +4,7 @@ using UnityEngine;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Gameplay.Economy;
+using Cuidacoches.Gameplay.Save;
 
 namespace Cuidacoches.Gameplay.Jobs
 {
@@ -156,6 +157,89 @@ namespace Cuidacoches.Gameplay.Jobs
                 TrustState.GetDisplayName(found.ContactId),
                 found.MessageKey));
             return true;
+        }
+
+        /// <summary>Vuelca los trabajos activos (id, progreso y bloques restantes) para guardar.</summary>
+        public void ExportActiveJobs(List<SavedActiveStreetJob> target)
+        {
+            if (target == null) return;
+            target.Clear();
+            for (int i = 0; i < _activeJobs.Count; i++)
+            {
+                var job = _activeJobs[i];
+                var def = job.Definition;
+                if (def == null || string.IsNullOrEmpty(def.JobId)) continue;
+                target.Add(new SavedActiveStreetJob
+                {
+                    jobId = def.JobId,
+                    progress = job.Progress,
+                    blocksRemaining = job.BlocksRemaining,
+                    assignedDay = job.AssignedDay,
+                    assignedBlock = job.AssignedBlock
+                });
+            }
+        }
+
+        /// <summary>
+        /// Restaura los trabajos activos guardados sin emitir SMS. Si no habia trabajos guardados
+        /// deja el tablero listo para que la rotacion inicial del bloque cargado asigne nuevos.
+        /// </summary>
+        public int RestoreActiveJobs(IReadOnlyList<SavedActiveStreetJob> saved, int fallbackDay, TimeBlock fallbackBlock)
+        {
+            _activeJobs.Clear();
+            int restored = 0;
+            if (saved != null)
+            {
+                for (int i = 0; i < saved.Count && _activeJobs.Count < MaxActiveJobs; i++)
+                {
+                    var entry = saved[i];
+                    if (string.IsNullOrEmpty(entry.jobId)) continue;
+                    StreetJobDefinition def = null;
+                    for (int c = 0; c < _catalog.Count; c++)
+                    {
+                        if (_catalog[c] != null && _catalog[c].JobId == entry.jobId)
+                        {
+                            def = _catalog[c];
+                            break;
+                        }
+                    }
+                    if (def == null || IsJobActive(def.JobId)) continue;
+                    int assignedDay = entry.assignedDay > 0 ? entry.assignedDay : fallbackDay;
+                    var job = new ActiveStreetJob(def, assignedDay, entry.assignedBlock)
+                    {
+                        Progress = Mathf.Max(0, entry.progress),
+                        BlocksRemaining = Mathf.Max(1, entry.blocksRemaining)
+                    };
+                    _activeJobs.Add(job);
+                    restored++;
+                }
+            }
+            if (restored > 0)
+            {
+                _hasLastRotation = true;
+                _lastRotationDay = fallbackDay;
+                _lastRotationBlock = fallbackBlock;
+            }
+            else
+            {
+                _hasLastRotation = false;
+            }
+            return restored;
+        }
+
+        /// <summary>Limpia el tablero para iniciar una partida nueva.</summary>
+        public void ResetForNewGame()
+        {
+            _activeJobs.Clear();
+            _hasLastRotation = false;
+            CompletedCount = 0;
+            ExpiredCount = 0;
+        }
+
+        public void RestoreCounters(int completedCount, int expiredCount)
+        {
+            CompletedCount = Mathf.Max(0, completedCount);
+            ExpiredCount = Mathf.Max(0, expiredCount);
         }
 
         public IReadOnlyList<ActiveStreetJob> ReportProgress(

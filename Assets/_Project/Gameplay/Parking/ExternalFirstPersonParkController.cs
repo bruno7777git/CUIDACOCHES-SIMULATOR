@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Cuidacoches.Core;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Parking;
@@ -364,7 +365,11 @@ namespace Cuidacoches.Gameplay.Parking
                     eval.Grade,
                     eval.TipAmount,
                     eval.XpAwarded,
-                    eval.IsIllegalZone));
+                    eval.IsIllegalZone,
+                    eval.RefusedPayment,
+                    hasVest,
+                    ProgressionRuntime.GlobalTipMultiplier,
+                    Cuidacoches.Gameplay.World.CityEventSystem.GlobalTipMultiplier));
             }
 
             if (eval.Grade == ParkingGrade.Crashed)
@@ -461,11 +466,13 @@ namespace Cuidacoches.Gameplay.Parking
             bool aligned = _lastAlignment.IsAligned;
             float signedLon = _lastAlignment.SignedLongitudinalErrorMeters;
             string lonHint = Mathf.Abs(signedLon) <= 0.1f
-                ? "Centrado"
-                : (signedLon > 0f ? $"Atrás {Mathf.Abs(signedLon):0.0}m" : $"Adelante {Mathf.Abs(signedLon):0.0}m");
+                ? Loc("parking_centered", "Centrado")
+                : (signedLon > 0f
+                    ? Format(Loc("parking_behind", "Atrás {0:0.0}m"), Mathf.Abs(signedLon))
+                    : Format(Loc("parking_ahead", "Adelante {0:0.0}m"), Mathf.Abs(signedLon)));
 
-            string badgeText = aligned ? "OK!" : "Ajustar";
-            string metrics = $"Lat {_lastAlignment.LateralErrorMeters:0.00}m · Áng {_lastAlignment.AngleErrorDeg:0.0}° · {lonHint}";
+            string badgeText = aligned ? "OK!" : Loc("parking_adjust", "Ajustar");
+            string metrics = Format(Loc("parking_metrics", "Desvío {0:0.00}m · Áng {1:0.0}° · {2}"), _lastAlignment.LateralErrorMeters, _lastAlignment.AngleErrorDeg, lonHint);
 
             Color prevColor = GUI.color;
             Color accent = aligned ? new Color(0.2f, 0.92f, 0.38f, 1f) : new Color(1f, 0.82f, 0.2f, 1f);
@@ -503,7 +510,7 @@ namespace Cuidacoches.Gameplay.Parking
             DrawRect(new Rect(cx - hintW * 0.5f, Screen.height - 54f, hintW, 28f), new Color(0.08f, 0.09f, 0.11f, 0.78f));
             GUI.Label(
                 new Rect(cx - hintW * 0.5f, Screen.height - 54f, hintW, 28f),
-                "[WASD] Manejar · [Space] Freno · [E/Enter] Entregar · [Esc/RMB] Salir",
+                Loc("parking_controls", "[WASD] Manejar · [Space] Freno · [E/Enter] Entregar · [Esc/RMB] Salir"),
                 _hintStyle);
 
             GUI.color = prevColor;
@@ -794,6 +801,26 @@ namespace Cuidacoches.Gameplay.Parking
                     alignment = TextAnchor.MiddleCenter,
                     fontSize = 12
                 };
+            }
+        }
+
+        private static string Loc(string key, string fallback)
+        {
+            var locale = CoreServices.LocaleService;
+            if (locale == null) return fallback;
+            string value = locale.GetString("UI_Strings", key);
+            return string.IsNullOrEmpty(value) || value.StartsWith("[") ? fallback : value;
+        }
+
+        private static string Format(string pattern, params object[] args)
+        {
+            try
+            {
+                return string.Format(pattern, args);
+            }
+            catch
+            {
+                return pattern;
             }
         }
 

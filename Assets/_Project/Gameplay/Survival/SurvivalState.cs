@@ -70,6 +70,9 @@ namespace Cuidacoches.Gameplay.Survival
         {
             Energy = Math.Max(Energy, Clamp100(energyTarget));
             Stamina = 100f;
+            // Dormir recupera hambre y sed hasta un piso razonable (E12), sin bajar lo que ya estaba mejor.
+            Hunger = Clamp100(Math.Max(Hunger, 55f));
+            Thirst = Clamp100(Math.Max(Thirst, 55f));
             Bladder = Math.Min(Bladder, 85f);
             Bowel = Math.Min(Bowel, 85f);
         }

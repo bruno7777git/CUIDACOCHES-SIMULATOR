@@ -12,6 +12,7 @@ namespace Cuidacoches.Core.Localization
     public sealed class LocaleService
     {
         public const string DefaultLocaleCode = "es";
+        public const string PlayerPrefsKey = "cc_locale";
 
         private static readonly HashSet<string> SupportedLocales = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -27,6 +28,7 @@ namespace Cuidacoches.Core.Localization
         public LocaleService(ILocaleTableLookup lookup)
         {
             _lookup = lookup;
+            TryRestoreSavedLocale();
         }
 
         public bool SetLocale(string localeCode)
@@ -37,8 +39,30 @@ namespace Cuidacoches.Core.Localization
             if (string.Equals(CurrentLocaleCode, normalized, StringComparison.Ordinal)) return true;
 
             CurrentLocaleCode = normalized;
+            PersistLocale(normalized);
             OnLocaleChanged?.Invoke(CurrentLocaleCode);
             return true;
+        }
+
+        private void TryRestoreSavedLocale()
+        {
+            // En EditMode los tests crean el servicio sin PlayerPrefs para mantener el default "es".
+            if (!UnityEngine.Application.isPlaying) return;
+            if (!UnityEngine.PlayerPrefs.HasKey(PlayerPrefsKey)) return;
+            string saved = UnityEngine.PlayerPrefs.GetString(PlayerPrefsKey, string.Empty);
+            if (string.IsNullOrWhiteSpace(saved)) return;
+            string normalized = saved.Trim().ToLowerInvariant();
+            if (SupportedLocales.Contains(normalized))
+            {
+                CurrentLocaleCode = normalized;
+            }
+        }
+
+        private static void PersistLocale(string localeCode)
+        {
+            if (!UnityEngine.Application.isPlaying) return;
+            UnityEngine.PlayerPrefs.SetString(PlayerPrefsKey, localeCode);
+            UnityEngine.PlayerPrefs.Save();
         }
 
         public string GetString(string tableName, string entryKey)

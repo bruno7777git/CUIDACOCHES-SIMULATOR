@@ -15,8 +15,14 @@ namespace Cuidacoches.Gameplay.World
         [SerializeField] private ExcretionController excretionController;
         [SerializeField] private int dailyWeatherSeed = 2026;
 
+        private const int AudioSampleRate = 22050;
+        private const float RainVolume = 0.16f;
+        private const float RainFadeSeconds = 1.0f;
+
         private PerceptionSensor[] _sensors;
         private bool _subscribed;
+        private AudioSource _rainSource;
+        private AudioClip _rainClip;
 
         public static WeatherSystem Instance { get; private set; }
 
@@ -42,6 +48,11 @@ namespace Cuidacoches.Gameplay.World
 
         private void OnDestroy()
         {
+            // Configure() suscribe aunque el componente esté deshabilitado, y en ese caso OnDisable
+            // nunca corre: sin esta línea el handler queda colgado del EventBus estático y cada
+            // InventoryChangedEvent posterior revienta con MissingReferenceException.
+            UnsubscribeEvents();
+            if (_rainSource != null && _rainSource.isPlaying) _rainSource.Stop();
             if (Instance == this) Instance = null;
         }
 
@@ -86,6 +97,7 @@ namespace Cuidacoches.Gameplay.World
             _subscribed = true;
             EventBus.Subscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
+            EventBus.Subscribe<WeatherChangedEvent>(HandleWeatherChanged);
         }
 
         private void UnsubscribeEvents()
@@ -94,10 +106,77 @@ namespace Cuidacoches.Gameplay.World
             _subscribed = false;
             EventBus.Unsubscribe<PlayerSleptEvent>(HandlePlayerSlept);
             EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
+            EventBus.Unsubscribe<WeatherChangedEvent>(HandleWeatherChanged);
+        }
+
+        private void Update()
+        {
+            if (_rainSource == null) return;
+            float target = State != null && State.CurrentType == WeatherType.Rain ? RainVolume : 0f;
+            float step = RainVolume / Mathf.Max(0.05f, RainFadeSeconds) * Time.unscaledDeltaTime;
+            _rainSource.volume = Mathf.MoveTowards(_rainSource.volume, target, step);
+            if (target <= 0f && _rainSource.volume <= 0.0005f && _rainSource.isPlaying)
+            {
+                _rainSource.Stop();
+            }
+        }
+
+        private void HandleWeatherChanged(WeatherChangedEvent evt)
+        {
+            if (this == null) { UnsubscribeEvents(); return; }
+            ApplyRainAudio(evt.WeatherType);
+        }
+
+        private void ApplyRainAudio(WeatherType type)
+        {
+            if (!Application.isPlaying) return;
+            if (type != WeatherType.Rain) return;
+            if (_rainSource == null)
+            {
+                _rainSource = gameObject.AddComponent<AudioSource>();
+                _rainSource.playOnAwake = false;
+                _rainSource.loop = true;
+                _rainSource.spatialBlend = 0f;
+                _rainSource.volume = 0f;
+            }
+            if (_rainClip == null) _rainClip = GenerateRainLoopClip();
+            if (_rainSource.clip != _rainClip) _rainSource.clip = _rainClip;
+            if (!_rainSource.isPlaying) _rainSource.Play();
+        }
+
+        private static AudioClip GenerateRainLoopClip()
+        {
+            // Lluvia procedural: ruido filtrado con vaivén lento; borde suavizado para loop limpio.
+            const float duration = 4.0f;
+            int count = Mathf.CeilToInt(duration * AudioSampleRate);
+            var data = new float[count];
+            uint seed = 424242u;
+            float lpFast = 0f;
+            float lpSlow = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)AudioSampleRate;
+                seed = seed * 1664525u + 1013904223u;
+                float n = ((seed >> 8) & 0xFFFF) / 32767.5f - 1f;
+                lpFast = Mathf.Lerp(lpFast, n, 0.35f);
+                lpSlow = Mathf.Lerp(lpSlow, n, 0.05f);
+                float hiss = lpFast - lpSlow;
+                float swell = 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * (1f / duration) * t);
+                float wind = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * (2f / duration) * t + 1.3f);
+                float edge = Mathf.Clamp01(t * 20f) * Mathf.Clamp01((duration - t) * 20f);
+                data[i] = Mathf.Clamp((hiss * 1.6f + lpSlow * 0.8f) * swell * wind * edge * 0.55f, -0.8f, 0.8f);
+            }
+            var clip = AudioClip.Create("amb_rain", count, 1, AudioSampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private void HandleInventoryChanged(InventoryChangedEvent evt)
         {
+            // En EditMode Unity no llama OnDestroy al destruir un componente, así que un
+            // WeatherSystem de un test previo puede seguir suscrito. Se auto-depura en el primer
+            // evento en vez de romper con MissingReferenceException.
+            if (this == null) { UnsubscribeEvents(); return; }
             ApplyCurrentWeather();
         }
 
@@ -151,10 +230,12 @@ namespace Cuidacoches.Gameplay.World
             var visuals = GetComponent<WeatherVisualEffects>();
             if (visuals == null && Application.isPlaying) visuals = gameObject.AddComponent<WeatherVisualEffects>();
             if (visuals != null) visuals.ApplyWeather(State.CurrentType);
+            ApplyRainAudio(State.CurrentType);
         }
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
         {
+            if (this == null) { UnsubscribeEvents(); return; }
             SelectWeatherForDay(evt.DayNumber);
         }
     }

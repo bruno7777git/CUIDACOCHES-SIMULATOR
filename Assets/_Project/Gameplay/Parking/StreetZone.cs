@@ -67,6 +67,19 @@ namespace Cuidacoches.Gameplay.Parking
             StreetReputation = Mathf.Clamp(StreetReputation + delta, -100f, 100f);
         }
 
+        public void RestoreReputation(float value)
+        {
+            StreetReputation = Mathf.Clamp(value, -100f, 100f);
+        }
+
+        /// <summary>Devuelve la cuadra a su estado inicial para una partida nueva.</summary>
+        public void ResetForNewGame()
+        {
+            OwnerId = config != null && !string.IsNullOrEmpty(config.DefaultOwnerId) ? config.DefaultOwnerId : "Player";
+            StreetReputation = 0f;
+            AssignedWorkerIds.Clear();
+        }
+
         public float WorldToCurbMeters(Vector3 worldPos)
         {
             Vector3 local = CurbOrigin.InverseTransformPoint(worldPos);

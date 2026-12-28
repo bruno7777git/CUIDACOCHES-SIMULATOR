@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Cuidacoches.Core;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Localization;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Economy;
+using Cuidacoches.Data.Survival;
 using Cuidacoches.Gameplay.AI;
 using Cuidacoches.Gameplay.Camp;
 using Cuidacoches.Gameplay.Combat;
@@ -39,7 +41,14 @@ namespace Cuidacoches.Gameplay.Core
         public WalletSystem Wallet { get; private set; }
         public LocaleService LocaleService { get; private set; }
         public TentStash TentStash { get; private set; }
+        public BurnerPhoneState PhoneState { get; private set; }
         public SaveManager SaveManager { get; private set; }
+
+        public BurnerPhoneState GetOrCreatePhoneState()
+        {
+            EnsureCoreState();
+            return PhoneState;
+        }
         public StreetJobsRuntime StreetJobsRuntime { get; private set; }
         public PoliceBribeRuntime PoliceBribeRuntime { get; private set; }
         public DoubleParkClampRuntime DoubleParkClampRuntime { get; private set; }
@@ -50,6 +59,8 @@ namespace Cuidacoches.Gameplay.Core
 
         private UnityLocalizationLookup _unityLookup;
         private bool _eventsSubscribed;
+        private bool _savePending;
+        private bool _sessionStarted;
         private int _totalGamblingNetProfit;
         private int _timesArrested;
         private int _carsSavedCount;
@@ -66,9 +77,75 @@ namespace Cuidacoches.Gameplay.Core
         {
             EnsureCoreState();
             SaveManager?.DeleteSave();
+            _savePending = false;
+            _sessionStarted = true;
             startingTrait = trait;
             if (Wallet != null) Wallet.RestoreBalance(startingCash);
-            var spots = FindObjectsByType<SleepSpotInteractable>();
+
+            // E4: arrancar completamente limpio sin heredar estaticos, progreso, inventario, carpa, reloj ni cuadras.
+            StartingTraitApplier.ResetForNewGame();
+            ZoneAcquisitionService.Shared.ClearPurchasedZones();
+            _totalGamblingNetProfit = 0;
+            _timesArrested = 0;
+            _carsSavedCount = 0;
+            _carsLootedCount = 0;
+            TentStash = new TentStash();
+
+            if (progressionRuntime != null)
+            {
+                progressionRuntime.RestoreProgress(1, 0, 0, System.Array.Empty<string>(), System.Array.Empty<string>());
+            }
+            if (survivalRuntime != null)
+            {
+                survivalRuntime.CurrentDay = 1;
+                if (survivalRuntime.Survival != null)
+                {
+                    var survival = survivalRuntime.Survival;
+                    survival.MaxHealth = 100f;
+                    survival.Health = 100f;
+                    survival.Stamina = 100f;
+                    survival.Energy = 100f;
+                    survival.Hunger = 100f;
+                    survival.Thirst = 100f;
+                    survival.Bladder = 0f;
+                    survival.Bowel = 0f;
+                }
+                if (survivalRuntime.Inventory != null)
+                {
+                    survivalRuntime.Inventory.ClearAll();
+                    survivalRuntime.Equipment?.RestoreEquipmentState(survivalRuntime.Inventory, -1, string.Empty, null);
+                }
+                survivalRuntime.Effects?.ClearAll();
+            }
+
+            var zones = FindObjectsByType<StreetZone>(FindObjectsInactive.Include);
+            for (int i = 0; i < zones.Length; i++)
+            {
+                if (zones[i] != null) zones[i].ResetForNewGame();
+            }
+            var empireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>(FindObjectsInactive.Include);
+            if (empireRuntime != null && empireRuntime.Roster != null) empireRuntime.Roster.Clear();
+            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>(FindObjectsInactive.Include);
+            if (witnessSystem != null && witnessSystem.Router != null)
+            {
+                witnessSystem.Router.RecognitionState.RestoreWantedStars(0);
+            }
+            if (PoliceBribeRuntime != null && PoliceBribeRuntime.Ledger != null)
+            {
+                PoliceBribeRuntime.Ledger.RestoreSnapshot(new List<ZoneProtectionRecord>());
+            }
+            if (StreetJobsRuntime != null)
+            {
+                StreetJobsRuntime.Board?.ResetForNewGame();
+                if (StreetJobsRuntime.TrustState != null)
+                {
+                    StreetJobsRuntime.TrustState.RestoreSnapshot(new Dictionary<string, int>());
+                }
+            }
+            var eventsSystem = cityEventSystem != null ? cityEventSystem : CityEventSystem.Instance;
+            if (eventsSystem != null) eventsSystem.ResetForNewGame();
+
+            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsInactive.Include);
             SleepSpotInteractable tentSpot = null;
             SleepSpotInteractable cardboardSpot = null;
             for (int i = 0; i < spots.Length; i++)
@@ -78,6 +155,23 @@ namespace Cuidacoches.Gameplay.Core
                 else tentSpot = spots[i];
             }
             if (tentSpot != null) tentSpot.SetTentState(TentState.Pitched);
+
+            int day = 1;
+            TimeBlock block = TimeBlock.Morning;
+            if (timeOfDaySystem != null)
+            {
+                timeOfDaySystem.RestoreClock(1, 0f);
+                if (timeOfDaySystem.Clock != null)
+                {
+                    day = timeOfDaySystem.Clock.DayNumber;
+                    block = timeOfDaySystem.Clock.CurrentBlock;
+                }
+            }
+            if (weatherSystem != null) weatherSystem.SetWeather(WeatherType.Clear);
+            PhoneState?.ClearMessages();
+            EventBus.Publish(new PhoneMessagesRestoredEvent(0));
+            if (StreetJobsRuntime != null) StreetJobsRuntime.TriggerInitialRotation(day, block);
+
             StartingTraitApplier.Apply(startingTrait, survivalRuntime, tentSpot, cardboardSpot);
             survivalRuntime?.PublishVitals();
         }
@@ -86,6 +180,7 @@ namespace Cuidacoches.Gameplay.Core
         {
             if (Wallet == null) Wallet = new WalletSystem(startingCash);
             if (TentStash == null) TentStash = new TentStash();
+            if (PhoneState == null) PhoneState = new BurnerPhoneState();
             if (SaveManager == null) SaveManager = new SaveManager();
         }
 
@@ -202,10 +297,7 @@ namespace Cuidacoches.Gameplay.Core
 
         private void Start()
         {
-            if (autoLoadOnStart && Application.isPlaying && LoadCurrentState())
-            {
-                return;
-            }
+            // E4: ya no se auto-carga el save al arrancar; "Continuar" llama LoadCurrentState explicitamente.
             if (StreetJobsRuntime != null)
             {
                 int day = timeOfDaySystem != null && timeOfDaySystem.Clock != null ? timeOfDaySystem.Clock.DayNumber : 1;
@@ -213,7 +305,7 @@ namespace Cuidacoches.Gameplay.Core
                 StreetJobsRuntime.TriggerInitialRotation(day, block);
             }
             if (startingTrait == StartingTraitId.None) return;
-            var spots = FindObjectsByType<SleepSpotInteractable>();
+            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsInactive.Include);
             SleepSpotInteractable tentSpot = null;
             SleepSpotInteractable cardboardSpot = null;
             for (int i = 0; i < spots.Length; i++)
@@ -254,7 +346,25 @@ namespace Cuidacoches.Gameplay.Core
 
         private void HandlePlayerSlept(PlayerSleptEvent evt)
         {
+            // E13: se difiere al final del frame para que TimeOfDay/Weather/Progression ya hayan procesado el evento.
+            _savePending = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (!_savePending) return;
+            _savePending = false;
             SaveCurrentState();
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (_sessionStarted) SaveCurrentState();
+        }
+
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus && _sessionStarted) SaveCurrentState();
         }
 
         private void HandleGamblingRoundResolved(GamblingRoundResolvedEvent evt)
@@ -280,6 +390,9 @@ namespace Cuidacoches.Gameplay.Core
         public bool SaveCurrentState()
         {
             if (SaveManager == null || Wallet == null) return false;
+            // E5: si el jugador esta preso no se guarda; recargar lo liberaria gratis.
+            var prison = Cuidacoches.Gameplay.Prison.PrisonSceneJailHandler.ActiveInstance;
+            if (prison != null && prison.IsPlayerInPrison) return false;
             var clock = timeOfDaySystem != null ? timeOfDaySystem.Clock : null;
             var data = new GameSaveData
             {
@@ -290,6 +403,20 @@ namespace Cuidacoches.Gameplay.Core
                 walletCash = Wallet.Balance,
                 tentStoredCash = TentStash != null ? TentStash.StoredCash : 0
             };
+
+            var playerTransform = ResolvePlayerTransform();
+            if (playerTransform != null && !IsPlayerInActivity())
+            {
+                var playerPos = playerTransform.position;
+                if (!float.IsNaN(playerPos.x) && !float.IsNaN(playerPos.y) && !float.IsNaN(playerPos.z))
+                {
+                    data.hasPlayerPosition = true;
+                    data.playerPosX = playerPos.x;
+                    data.playerPosY = playerPos.y;
+                    data.playerPosZ = playerPos.z;
+                    data.playerRotY = playerTransform.eulerAngles.y;
+                }
+            }
 
             if (survivalRuntime != null && survivalRuntime.Survival != null)
             {
@@ -337,9 +464,9 @@ namespace Cuidacoches.Gameplay.Core
             {
                 if (!string.IsNullOrEmpty(purchasedZoneId)) data.purchasedZoneIds.Add(purchasedZoneId);
             }
-            var empireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
+            var empireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>(FindObjectsInactive.Include);
             ExportHiredWorkers(data, empireRuntime != null ? empireRuntime.Roster : null);
-            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>(FindObjectsInactive.Include);
             data.wantedStars = witnessSystem != null && witnessSystem.Router != null
                 ? witnessSystem.Router.RecognitionState.WantedStars
                 : 0;
@@ -369,18 +496,67 @@ namespace Cuidacoches.Gameplay.Core
                     });
                 }
             }
-            if (TentStash != null && TentStash.Items != null)
+            if (TentStash != null)
             {
-                var stashSlots = TentStash.Items.Slots;
-                for (int i = 0; i < stashSlots.Count; i++)
+                data.tentHasExtraStash = TentStash.HasExtraStash;
+                data.tentHasPadlock = TentStash.HasPadlock;
+                data.tentHasMattress = TentStash.HasMattress;
+                if (TentStash.Items != null)
                 {
-                    if (stashSlots[i].Item != null && stashSlots[i].Count > 0)
+                    var stashSlots = TentStash.Items.Slots;
+                    for (int i = 0; i < stashSlots.Count; i++)
                     {
-                        data.tentStashItems.Add(new SavedItemStack { itemId = stashSlots[i].Item.Id, count = stashSlots[i].Count });
+                        if (stashSlots[i].Item != null && stashSlots[i].Count > 0)
+                        {
+                            data.tentStashItems.Add(new SavedItemStack { itemId = stashSlots[i].Item.Id, count = stashSlots[i].Count });
+                        }
                     }
                 }
             }
-            var sleepSpots = FindObjectsByType<SleepSpotInteractable>();
+            if (survivalRuntime != null && survivalRuntime.Effects != null)
+            {
+                data.activeStatusEffects.Clear();
+                var effectSnapshots = new List<StatusEffectSnapshot>();
+                survivalRuntime.Effects.ExportActive(effectSnapshots);
+                for (int i = 0; i < effectSnapshots.Count; i++)
+                {
+                    data.activeStatusEffects.Add(new SavedActiveStatusEffect
+                    {
+                        effectId = effectSnapshots[i].EffectId,
+                        remainingSeconds = effectSnapshots[i].RemainingSeconds
+                    });
+                }
+            }
+            var events = cityEventSystem != null ? cityEventSystem : CityEventSystem.Instance;
+            if (events != null)
+            {
+                events.ExportActiveEvents(data.activeCityEvents);
+            }
+            if (StreetJobsRuntime != null && StreetJobsRuntime.Board != null)
+            {
+                StreetJobsRuntime.Board.ExportActiveJobs(data.activeStreetJobs);
+                data.streetJobsCompletedCount = StreetJobsRuntime.Board.CompletedCount;
+                data.streetJobsExpiredCount = StreetJobsRuntime.Board.ExpiredCount;
+            }
+            if (PhoneState != null && PhoneState.Messages != null)
+            {
+                var msgs = PhoneState.Messages;
+                int start = msgs.Count > BurnerPhoneState.MaxPersistedMessages
+                    ? msgs.Count - BurnerPhoneState.MaxPersistedMessages
+                    : 0;
+                for (int i = start; i < msgs.Count; i++)
+                {
+                    var msg = msgs[i];
+                    if (msg == null) continue;
+                    data.phoneMessages.Add(new SavedPhoneMessage
+                    {
+                        sender = msg.Sender ?? string.Empty,
+                        messageKey = msg.MessageKey ?? string.Empty,
+                        isRead = msg.IsRead
+                    });
+                }
+            }
+            var sleepSpots = FindObjectsByType<SleepSpotInteractable>(FindObjectsInactive.Include);
             for (int i = 0; i < sleepSpots.Length; i++)
             {
                 if (sleepSpots[i] != null && !sleepSpots[i].IsCardboardFallback)
@@ -389,7 +565,7 @@ namespace Cuidacoches.Gameplay.Core
                     break;
                 }
             }
-            var cuidacochesList = FindObjectsByType<CuidacochesAI>();
+            var cuidacochesList = FindObjectsByType<CuidacochesAI>(FindObjectsInactive.Include);
             for (int i = 0; i < cuidacochesList.Length; i++)
             {
                 var c = cuidacochesList[i];
@@ -402,7 +578,7 @@ namespace Cuidacoches.Gameplay.Core
                     });
                 }
             }
-            var zones = FindObjectsByType<StreetZone>();
+            var zones = FindObjectsByType<StreetZone>(FindObjectsInactive.Include);
             for (int i = 0; i < zones.Length; i++)
             {
                 if (zones[i] != null)
@@ -410,11 +586,12 @@ namespace Cuidacoches.Gameplay.Core
                     data.zoneOwners.Add(new SavedZoneOwner
                     {
                         zoneId = zones[i].ZoneId,
-                        ownerId = zones[i].OwnerId
+                        ownerId = zones[i].OwnerId,
+                        streetReputation = zones[i].StreetReputation
                     });
                 }
             }
-            var vehicles = FindObjectsByType<PlayerPoorVehicleController>();
+            var vehicles = FindObjectsByType<PlayerPoorVehicleController>(FindObjectsInactive.Include);
             for (int i = 0; i < vehicles.Length; i++)
             {
                 var vehicle = vehicles[i];
@@ -461,6 +638,17 @@ namespace Cuidacoches.Gameplay.Core
                     {
                         data.completedMilestoneIds.Add(milestoneId);
                     }
+                    foreach (var kvp in progressionRuntime.Milestones.ProgressById)
+                    {
+                        if (!string.IsNullOrEmpty(kvp.Key) && kvp.Value > 0 && !progressionRuntime.Milestones.IsCompleted(kvp.Key))
+                        {
+                            data.milestoneProgress.Add(new SavedMilestoneProgress
+                            {
+                                milestoneId = kvp.Key,
+                                progress = kvp.Value
+                            });
+                        }
+                    }
                 }
             }
             return SaveManager.Save(data);
@@ -469,10 +657,10 @@ namespace Cuidacoches.Gameplay.Core
         public bool LoadCurrentState()
         {
             if (SaveManager == null || !SaveManager.TryLoad(out var data)) return false;
-            RestoreLoadedState(data);
+            if (!RestoreLoadedState(data)) return false;
             if (data.npcRelationships != null && data.npcRelationships.Count > 0)
             {
-                var cuidacochesList = FindObjectsByType<CuidacochesAI>();
+                var cuidacochesList = FindObjectsByType<CuidacochesAI>(FindObjectsInactive.Include);
                 for (int i = 0; i < cuidacochesList.Length; i++)
                 {
                     var c = cuidacochesList[i];
@@ -489,7 +677,7 @@ namespace Cuidacoches.Gameplay.Core
             }
             if (data.zoneOwners != null && data.zoneOwners.Count > 0)
             {
-                var zones = FindObjectsByType<StreetZone>();
+                var zones = FindObjectsByType<StreetZone>(FindObjectsInactive.Include);
                 for (int i = 0; i < zones.Length; i++)
                 {
                     if (zones[i] == null) continue;
@@ -498,15 +686,45 @@ namespace Cuidacoches.Gameplay.Core
                         if (data.zoneOwners[j].zoneId == zones[i].ZoneId)
                         {
                             zones[i].SetOwner(data.zoneOwners[j].ownerId);
+                            zones[i].RestoreReputation(data.zoneOwners[j].streetReputation);
                             break;
                         }
                     }
                 }
             }
+
+            int day = Mathf.Max(1, data.dayNumber);
+            float hour = data.currentHour > 0f && !float.IsNaN(data.currentHour) && !float.IsInfinity(data.currentHour)
+                ? data.currentHour
+                : 7f;
+            TimeBlock block = data.timeBlock;
             if (timeOfDaySystem != null && timeOfDaySystem.Clock != null)
             {
-                float hour = data.currentHour > 0f ? data.currentHour : 7f;
-                timeOfDaySystem.Clock.SetTime(Mathf.Max(1, data.dayNumber), hour);
+                block = timeOfDaySystem.Clock.GetBlockForHour(hour);
+            }
+
+            // E15e: restaurar trabajos activos antes del pulso de bloque para que la rotacion no los pise.
+            if (StreetJobsRuntime != null && StreetJobsRuntime.Board != null)
+            {
+                StreetJobsRuntime.Board.RestoreCounters(data.streetJobsCompletedCount, data.streetJobsExpiredCount);
+                StreetJobsRuntime.Board.RestoreActiveJobs(data.activeStreetJobs, day, block);
+            }
+
+            // E16: los estaticos del rasgo deben estar aplicados antes de recalcular MaxHealth por progresion.
+            startingTrait = data.startingTrait;
+            ApplyLoadedStartingTrait();
+
+            if (timeOfDaySystem != null)
+            {
+                // E18: restaura reloj + dia + luz + tiendas y publica TimeBlockChangedEvent una sola vez.
+                timeOfDaySystem.RestoreClock(day, hour);
+                if (timeOfDaySystem.Clock != null) block = timeOfDaySystem.Clock.CurrentBlock;
+            }
+            // E15e: recien despues del reloj, reemplazar eventos activos por los guardados.
+            var eventsSystem = cityEventSystem != null ? cityEventSystem : CityEventSystem.Instance;
+            if (eventsSystem != null)
+            {
+                eventsSystem.RestoreActiveEvents(data.activeCityEvents, day, block);
             }
             if (weatherSystem != null)
             {
@@ -514,16 +732,41 @@ namespace Cuidacoches.Gameplay.Core
             }
             if (progressionRuntime != null)
             {
-                progressionRuntime.RestoreProgress(
+                var milestoneProgressPairs = new List<KeyValuePair<string, int>>();
+                if (data.milestoneProgress != null)
+                {
+                    for (int i = 0; i < data.milestoneProgress.Count; i++)
+                    {
+                        var mp = data.milestoneProgress[i];
+                        if (!string.IsNullOrEmpty(mp.milestoneId) && mp.progress > 0)
+                        {
+                            milestoneProgressPairs.Add(new KeyValuePair<string, int>(mp.milestoneId, mp.progress));
+                        }
+                    }
+                }
+                progressionRuntime.RestoreProgressForLoad(
                     data.level,
                     data.xp,
                     data.skillPoints,
                     data.unlockedSkillIds,
-                    data.completedMilestoneIds);
+                    data.completedMilestoneIds,
+                    milestoneProgressPairs);
             }
-            startingTrait = data.startingTrait;
-            ApplyLoadedStartingTrait();
+            // E17: si el reloj no publico el evento (o no habia trabajos guardados), rotar trabajos iniciales.
+            if (StreetJobsRuntime != null)
+            {
+                StreetJobsRuntime.TriggerInitialRotation(day, block);
+            }
             RestoreOwnedVehicles(data.ownedVehicles);
+            // E15a: restaurar pose solo si el jugador no estaba en una actividad al guardar.
+            if (data.hasPlayerPosition && !IsPlayerInActivity())
+            {
+                RestorePlayerPose(
+                    new Vector3(data.playerPosX, data.playerPosY, data.playerPosZ),
+                    data.playerRotY);
+            }
+            _savePending = false;
+            _sessionStarted = true;
             return true;
         }
 
@@ -543,8 +786,29 @@ namespace Cuidacoches.Gameplay.Core
             }
             if (TentStash != null)
             {
+                // E15b: aplicar mejoras antes de repoblar para no perder items en el baul extendido.
+                TentStash.RestoreUpgrades(data.tentHasExtraStash, data.tentHasPadlock, data.tentHasMattress);
                 TentStash.SetStoredCashRaw(data.tentStoredCash);
                 RestoreBagFromSaved(TentStash.Items, data.tentStashItems);
+            }
+            if (PhoneState != null)
+            {
+                var restoredMsgs = new List<BurnerPhoneMessage>();
+                if (data.phoneMessages != null)
+                {
+                    for (int i = 0; i < data.phoneMessages.Count; i++)
+                    {
+                        var m = data.phoneMessages[i];
+                        restoredMsgs.Add(new BurnerPhoneMessage
+                        {
+                            Sender = m.sender ?? string.Empty,
+                            MessageKey = m.messageKey ?? string.Empty,
+                            IsRead = m.isRead
+                        });
+                    }
+                }
+                PhoneState.RestoreMessages(restoredMsgs);
+                EventBus.Publish(new PhoneMessagesRestoredEvent(PhoneState.UnreadCount));
             }
             if (survivalRuntime != null)
             {
@@ -577,10 +841,34 @@ namespace Cuidacoches.Gameplay.Core
                             data.equippedGearIds);
                     }
                 }
+                if (survivalRuntime.Effects != null)
+                {
+                    // E15c: efectos activos (id + tiempo restante); el aftermath queda enlazado en la definicion.
+                    var snapshots = new List<StatusEffectSnapshot>();
+                    if (data.activeStatusEffects != null)
+                    {
+                        for (int i = 0; i < data.activeStatusEffects.Count; i++)
+                        {
+                            var saved = data.activeStatusEffects[i];
+                            if (string.IsNullOrEmpty(saved.effectId) || saved.remainingSeconds <= 0f) continue;
+                            snapshots.Add(new StatusEffectSnapshot
+                            {
+                                EffectId = saved.effectId,
+                                RemainingSeconds = saved.remainingSeconds
+                            });
+                        }
+                    }
+                    survivalRuntime.Effects.RestoreActive(snapshots, ResolveStatusEffectById);
+                    EventBus.Publish(new StatusEffectsChangedEvent(
+                        survivalRuntime.Effects.ActiveCount,
+                        survivalRuntime.Effects.HasHangover,
+                        false,
+                        survivalRuntime.Effects.HasSmellDebuff));
+                }
                 survivalRuntime.PublishVitals();
             }
 
-            var spots = FindObjectsByType<SleepSpotInteractable>();
+            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsInactive.Include);
             for (int i = 0; i < spots.Length; i++)
             {
                 if (spots[i] == null || spots[i].IsCardboardFallback) continue;
@@ -595,9 +883,9 @@ namespace Cuidacoches.Gameplay.Core
                     ZoneAcquisitionService.Shared.RegisterPurchasedZone(data.purchasedZoneIds[i]);
                 }
             }
-            var empireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>();
+            var empireRuntime = FindAnyObjectByType<Cuidacoches.Gameplay.Empire.EmpireRuntime>(FindObjectsInactive.Include);
             if (empireRuntime != null) ImportHiredWorkers(data, empireRuntime.Roster, null);
-            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>();
+            var witnessSystem = FindAnyObjectByType<Cuidacoches.Gameplay.Crime.CrimeWitnessSystem>(FindObjectsInactive.Include);
             if (witnessSystem != null && witnessSystem.Router != null)
             {
                 witnessSystem.Router.RecognitionState.RestoreWantedStars(data.wantedStars);
@@ -720,7 +1008,7 @@ namespace Cuidacoches.Gameplay.Core
 
         private void ApplyLoadedStartingTrait()
         {
-            var spots = FindObjectsByType<SleepSpotInteractable>();
+            var spots = FindObjectsByType<SleepSpotInteractable>(FindObjectsInactive.Include);
             SleepSpotInteractable tentSpot = null;
             SleepSpotInteractable cardboardSpot = null;
             for (int i = 0; i < spots.Length; i++)
@@ -732,10 +1020,70 @@ namespace Cuidacoches.Gameplay.Core
             StartingTraitApplier.Apply(startingTrait, null, tentSpot, cardboardSpot);
         }
 
+        private Transform ResolvePlayerTransform()
+        {
+            if (parkingDispatchController != null) return parkingDispatchController.transform;
+            var fps = FindAnyObjectByType<Cuidacoches.Gameplay.Player.FirstPersonController>(FindObjectsInactive.Include);
+            if (fps != null) return fps.transform;
+            var playerGo = GameObject.Find("Player");
+            return playerGo != null ? playerGo.transform : null;
+        }
+
+        private bool IsPlayerInActivity()
+        {
+            if (valetDriveController != null && valetDriveController.IsDriving) return true;
+            if (windshieldCleaner != null && windshieldCleaner.IsCleaning) return true;
+            if (parkingGuideController != null && (parkingGuideController.IsGuiding || parkingGuideController.IsBusy)) return true;
+            if (parkingDispatchController != null)
+            {
+                var externalPark = parkingDispatchController.GetComponent<ExternalFirstPersonParkController>();
+                if (externalPark != null && externalPark.IsActive) return true;
+            }
+            return false;
+        }
+
+        private void RestorePlayerPose(Vector3 position, float yaw)
+        {
+            if (float.IsNaN(position.x) || float.IsNaN(position.y) || float.IsNaN(position.z)) return;
+            var player = ResolvePlayerTransform();
+            if (player == null) return;
+            var cc = player.GetComponent<CharacterController>();
+            bool wasEnabled = cc != null && cc.enabled;
+            if (wasEnabled) cc.enabled = false;
+            player.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            Physics.SyncTransforms();
+            if (wasEnabled) cc.enabled = true;
+        }
+
+        private StatusEffectSO ResolveStatusEffectById(string effectId)
+        {
+            if (string.IsNullOrEmpty(effectId)) return null;
+            var known = StatusEffectRunner.FindKnownEffect(effectId);
+            if (known != null) return known;
+            if (itemCatalog != null)
+            {
+                for (int i = 0; i < itemCatalog.Length; i++)
+                {
+                    if (!(itemCatalog[i] is ConsumableItemSO consumable) || consumable.StatusEffectsToApply == null) continue;
+                    for (int e = 0; e < consumable.StatusEffectsToApply.Length; e++)
+                    {
+                        var effect = consumable.StatusEffectsToApply[e];
+                        if (effect != null && effect.Id == effectId) return effect;
+                    }
+                }
+            }
+            var loaded = Resources.FindObjectsOfTypeAll<StatusEffectSO>();
+            for (int i = 0; i < loaded.Length; i++)
+            {
+                if (loaded[i] != null && loaded[i].Id == effectId) return loaded[i];
+            }
+            return null;
+        }
+
         private void RestoreOwnedVehicles(System.Collections.Generic.List<SavedPoorVehicle> ownedVehicles)
         {
             if (ownedVehicles == null || ownedVehicles.Count == 0) return;
-            var vehicles = FindObjectsByType<PlayerPoorVehicleController>();
+            var vehicles = FindObjectsByType<PlayerPoorVehicleController>(FindObjectsInactive.Include);
             for (int i = 0; i < ownedVehicles.Count; i++)
             {
                 var saved = ownedVehicles[i];

@@ -835,6 +835,678 @@ MonoBehaviour:
     m_Key: prompt_garito_raid
     m_Metadata:
       m_Items: []
+  - m_Id: 8100000001
+    m_Key: sms_job_negro_loot_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000002
+    m_Key: sms_job_negro_scratch_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000003
+    m_Key: sms_job_negro_clamp_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000004
+    m_Key: sms_job_negro_sell_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000005
+    m_Key: sms_job_beba_park_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000006
+    m_Key: sms_job_beba_windshield_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000007
+    m_Key: sms_job_beba_doublepark_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000008
+    m_Key: sms_job_beba_sell_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000009
+    m_Key: sms_cabo_sosa_raid_tipoff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000010
+    m_Key: sms_job_sosa_park_clean_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000011
+    m_Key: sms_job_sosa_bribe_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000012
+    m_Key: sms_job_sosa_clamp_clean_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000013
+    m_Key: sms_job_sosa_bribe_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000014
+    m_Key: sms_job_completed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000015
+    m_Key: msg_friend_police_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000016
+    m_Key: zone_cuadra_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000017
+    m_Key: phone_back_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000018
+    m_Key: phone_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000019
+    m_Key: phone_app_map_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000020
+    m_Key: phone_app_profile_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000021
+    m_Key: phone_app_crew_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000022
+    m_Key: phone_app_jobs_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000023
+    m_Key: phone_app_settings_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000024
+    m_Key: phone_level_points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000025
+    m_Key: phone_icon_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000026
+    m_Key: phone_icon_profile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000027
+    m_Key: phone_jobs_card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000028
+    m_Key: phone_home_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000029
+    m_Key: phone_jobs_no_signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000030
+    m_Key: phone_jobs_trust_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000031
+    m_Key: trust_tier_unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000032
+    m_Key: trust_tier_known
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000033
+    m_Key: trust_tier_trusted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000034
+    m_Key: trust_tier_inner_circle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000035
+    m_Key: phone_jobs_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000036
+    m_Key: phone_job_status_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000037
+    m_Key: phone_job_status_expired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000038
+    m_Key: phone_job_status_blocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000039
+    m_Key: phone_job_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000040
+    m_Key: job_objective_park_cars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000041
+    m_Key: job_objective_clean_windshields
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000042
+    m_Key: job_objective_scratch_cars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000043
+    m_Key: job_objective_loot_cars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000044
+    m_Key: job_objective_sell_items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000045
+    m_Key: job_objective_resolve_bribe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000046
+    m_Key: job_objective_remove_clamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000047
+    m_Key: phone_skills_points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000048
+    m_Key: skills_branch_laburo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000049
+    m_Key: skills_branch_calle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000050
+    m_Key: skills_branch_superv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000051
+    m_Key: phone_skill_req
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000052
+    m_Key: phone_skill_active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000053
+    m_Key: phone_skill_unlock_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000054
+    m_Key: phone_skill_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000055
+    m_Key: phone_stats_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000056
+    m_Key: phone_stats_xp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000057
+    m_Key: phone_stat_cash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000058
+    m_Key: phone_stat_stash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000059
+    m_Key: phone_stat_zones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000060
+    m_Key: phone_stat_friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000061
+    m_Key: phone_stat_stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000062
+    m_Key: phone_stat_clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000063
+    m_Key: phone_worker_status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000064
+    m_Key: crew_state_defending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000065
+    m_Key: crew_state_idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000066
+    m_Key: phone_worker_no_other_zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000067
+    m_Key: phone_worker_move_to
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000068
+    m_Key: phone_language_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000069
+    m_Key: phone_language_feedback_es
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000070
+    m_Key: phone_language_feedback_en
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000071
+    m_Key: phone_save_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000072
+    m_Key: phone_save_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000073
+    m_Key: phone_save_fail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000074
+    m_Key: phone_stats_carpa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000075
+    m_Key: inventory_close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000076
+    m_Key: inventory_bag_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000077
+    m_Key: inventory_stash_header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000078
+    m_Key: inventory_scroll_more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000079
+    m_Key: inventory_select_slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000080
+    m_Key: inventory_slot_origin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000081
+    m_Key: inventory_equip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000082
+    m_Key: inventory_item_meta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000083
+    m_Key: inventory_state_stolen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000084
+    m_Key: inventory_state_equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000085
+    m_Key: inventory_state_legal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000086
+    m_Key: item_category_consumable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000087
+    m_Key: item_category_weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000088
+    m_Key: item_category_mask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000089
+    m_Key: item_category_lockpick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000090
+    m_Key: item_category_loot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000091
+    m_Key: item_category_gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000092
+    m_Key: item_category_misc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000093
+    m_Key: inventory_mask_label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000094
+    m_Key: inventory_lockpick_label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000095
+    m_Key: lockpick_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000096
+    m_Key: lockpick_pin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000097
+    m_Key: lockpick_attempts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000098
+    m_Key: lockpick_controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000099
+    m_Key: blackjack_insufficient_funds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000100
+    m_Key: blackjack_invalid_bet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000101
+    m_Key: blackjack_pick_chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000102
+    m_Key: blackjack_balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000103
+    m_Key: blackjack_bet_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000104
+    m_Key: blackjack_outcome_blackjack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000105
+    m_Key: blackjack_outcome_win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000106
+    m_Key: blackjack_outcome_push
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000107
+    m_Key: blackjack_outcome_bust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000108
+    m_Key: blackjack_outcome_lose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000109
+    m_Key: blackjack_payout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000110
+    m_Key: blackjack_selected_bet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000111
+    m_Key: blackjack_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000112
+    m_Key: blackjack_rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000113
+    m_Key: blackjack_dealer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000114
+    m_Key: blackjack_player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000115
+    m_Key: blackjack_all_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000116
+    m_Key: blackjack_hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000117
+    m_Key: blackjack_stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000118
+    m_Key: blackjack_double
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000119
+    m_Key: blackjack_exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000120
+    m_Key: blackjack_shoe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000121
+    m_Key: slots_insufficient_funds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000122
+    m_Key: slots_invalid_bet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000123
+    m_Key: slots_spinning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000124
+    m_Key: slots_bet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000125
+    m_Key: slots_jackpot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000126
+    m_Key: slots_win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000127
+    m_Key: slots_lose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000128
+    m_Key: slots_pick_bet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000129
+    m_Key: slots_balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000130
+    m_Key: slots_symbol_limon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000131
+    m_Key: slots_symbol_birra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000132
+    m_Key: slots_symbol_pucho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000133
+    m_Key: slots_symbol_auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000134
+    m_Key: slots_symbol_llave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000135
+    m_Key: slots_symbol_billete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000136
+    m_Key: slots_symbol_777
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000137
+    m_Key: slots_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000138
+    m_Key: slots_jackpot_pill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000139
+    m_Key: slots_paytable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000140
+    m_Key: slots_spin_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000141
+    m_Key: slots_exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000142
+    m_Key: godmode_entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000143
+    m_Key: godmode_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000144
+    m_Key: godmode_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000145
+    m_Key: godmode_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000146
+    m_Key: godmode_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000147
+    m_Key: time_morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000148
+    m_Key: time_afternoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000149
+    m_Key: time_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000150
+    m_Key: godmode_weather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000151
+    m_Key: godmode_events
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000152
+    m_Key: godmode_give_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000153
+    m_Key: godmode_level_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000154
+    m_Key: godmode_conquer_zones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000155
+    m_Key: minimap_streets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000156
+    m_Key: parking_centered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000157
+    m_Key: parking_behind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000158
+    m_Key: parking_ahead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000159
+    m_Key: parking_adjust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000160
+    m_Key: parking_metrics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000161
+    m_Key: parking_controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000162
+    m_Key: shop_feedback_cannot_buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000163
+    m_Key: shop_sell_row_price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000164
+    m_Key: toast_parking_refused_pay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000165
+    m_Key: toast_tip_mod_vest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000166
+    m_Key: toast_tip_mod_skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000167
+    m_Key: toast_tip_mod_event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000168
+    m_Key: toast_tip_mod_double_park
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -110,19 +110,26 @@ namespace Cuidacoches.Gameplay.Economy
             {
                 if (shopInventory.Items[i] == item) { inCatalog = true; break; }
             }
-            if (!inCatalog) return false;
-            if (!bag.CanAdd(item, 1)) return false;
+            if (!inCatalog) return FailPurchase();
+            if (!bag.CanAdd(item, 1)) return FailPurchase();
 
             int finalPrice = GetBuyPrice(item, isDirty);
-            if (finalPrice > 0 && !wallet.TrySpend(finalPrice, TransactionSource.ShopPurchase)) return false;
+            if (finalPrice > 0 && !wallet.TrySpend(finalPrice, TransactionSource.ShopPurchase)) return FailPurchase();
 
             if (!bag.TryAdd(item, 1))
             {
                 if (finalPrice > 0) wallet.AddMoney(finalPrice, TransactionSource.ShopPurchase);
-                return false;
+                return FailPurchase();
             }
             ApplyImmediateProgressionPurchase(item);
+            EventBus.Publish(new PlaySfxEvent(SfxCueId.CashRegister, transform.position, 0.85f));
             return true;
+        }
+
+        private bool FailPurchase()
+        {
+            EventBus.Publish(new PlaySfxEvent(SfxCueId.Thump, transform.position, 0.5f));
+            return false;
         }
 
         private void ApplyImmediateProgressionPurchase(ItemSO item)

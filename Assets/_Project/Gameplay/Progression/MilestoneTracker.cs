@@ -16,6 +16,7 @@ namespace Cuidacoches.Gameplay.Progression
         public IReadOnlyCollection<string> CompletedIds => _completed;
         public IReadOnlyCollection<StartingTraitId> UnlockedTraits => _unlockedTraits;
         public IReadOnlyCollection<string> AllIds => _definitions.Keys;
+        public IReadOnlyDictionary<string, int> ProgressById => _progress;
         public int Count => _completed.Count;
 
         public MilestoneTracker(MilestoneSO[] definitions)
@@ -66,6 +67,7 @@ namespace Cuidacoches.Gameplay.Progression
 
         public void RestoreCompleted(IEnumerable<string> completedIds)
         {
+            _progress.Clear();
             _completed.Clear();
             _unlockedTraits.Clear();
             if (completedIds == null) return;
@@ -76,6 +78,21 @@ namespace Cuidacoches.Gameplay.Progression
                 _completed.Add(milestoneId);
                 _progress[milestoneId] = Mathf.Max(1, def.TargetValue);
                 if (def.UnlocksTrait != StartingTraitId.None) _unlockedTraits.Add(def.UnlocksTrait);
+            }
+        }
+
+        public void RestoreProgress(IEnumerable<KeyValuePair<string, int>> progressEntries)
+        {
+            if (progressEntries == null) return;
+            foreach (var entry in progressEntries)
+            {
+                if (string.IsNullOrEmpty(entry.Key) || entry.Value <= 0) continue;
+                var def = FindDefinition(entry.Key);
+                if (def == null) continue;
+                if (_completed.Contains(entry.Key)) continue;
+                int maxIncomplete = Mathf.Max(0, Mathf.Max(1, def.TargetValue) - 1);
+                int clamped = Mathf.Clamp(entry.Value, 0, maxIncomplete);
+                if (clamped > 0) _progress[entry.Key] = clamped;
             }
         }
     }

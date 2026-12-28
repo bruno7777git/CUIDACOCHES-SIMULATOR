@@ -79,7 +79,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21239228497924
-    m_Localized: 'Hold [F]: Key car'
+    m_Localized: 'Hold [F]: Scratch car'
     m_Metadata:
       m_Items: []
   - m_Id: 21239228497925
@@ -836,6 +836,678 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 390000000000099
     m_Localized: "RAID! RUN TO THE BACK DOOR!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000001
+    m_Localized: "I need someone with sticky fingers. Lift something from a car and I'll toss you some cash."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000002
+    m_Localized: "Two scratches on cars with no tip. Let's show who runs this block."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000003
+    m_Localized: "If you see a wheel clamp, saw it off and bring me the iron."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000004
+    m_Localized: "Move 2 items at the fence today. I'll pay extra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000005
+    m_Localized: "Park 2 cars cleanly for me this shift, quick."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000006
+    m_Localized: "Get that rag moving: 2 windshields and I'll throw in a bonus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000007
+    m_Localized: "Send one in double park if you've got the nerve. The tip pays double."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000008
+    m_Localized: "Fence 3 items and we'll close a nice commission."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000009
+    m_Localized: "Heads up, a raid is starting in your area. Hide anything shady."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000010
+    m_Localized: "Keep the block tidy: 3 cars properly parked."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000011
+    m_Localized: "If the cops stop you, settle it quietly and I'll cover you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000012
+    m_Localized: "Clear a wheel clamp without a scene and we'll be square."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000013
+    m_Localized: "Close 2 clean deals. There's a good reward."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000014
+    m_Localized: "Nice work, deal done. The cash is already on you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000015
+    m_Localized: "A friend warns you: the cops are looking for you. Watch out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000016
+    m_Localized: "Block 1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000017
+    m_Localized: "< Home"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000018
+    m_Localized: "Day {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000019
+    m_Localized: "Neighborhood Map"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000020
+    m_Localized: "My Profile"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000021
+    m_Localized: "My Crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000022
+    m_Localized: "Side Gigs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000023
+    m_Localized: "Settings"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000024
+    m_Localized: "Lv {0} · {1} pts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000025
+    m_Localized: "Map"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000026
+    m_Localized: "Profile"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000027
+    m_Localized: "GIGS · {0} active"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000028
+    m_Localized: "Tap any app to open it\n[1–6] Quick access · [Esc] Back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000029
+    m_Localized: "No contact signal right now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000030
+    m_Localized: "TRUST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000031
+    m_Localized: "Unknown"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000032
+    m_Localized: "Known"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000033
+    m_Localized: "Trusted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000034
+    m_Localized: "Inner circle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000035
+    m_Localized: "No active gigs this shift.\nWait for the next time change."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000036
+    m_Localized: " · DONE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000037
+    m_Localized: " · EXPIRED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000038
+    m_Localized: " · {0} shift(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000039
+    m_Localized: "Progress: {0}/{1}  ·  ${2}  ·  +{3} trust"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000040
+    m_Localized: "Park cars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000041
+    m_Localized: "Clean windshields"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000042
+    m_Localized: "Scratch cars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000043
+    m_Localized: "Loot cars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000044
+    m_Localized: "Sell items"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000045
+    m_Localized: "Settle a bribe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000046
+    m_Localized: "Remove clamps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000047
+    m_Localized: "Level {0}   ·   {1} Points available"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000048
+    m_Localized: "Hustle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000049
+    m_Localized: "Street"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000050
+    m_Localized: "Survival"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000051
+    m_Localized: "Level {0} · {1} pt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000052
+    m_Localized: "✓ ACTIVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000053
+    m_Localized: "Unlock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000054
+    m_Localized: "Locked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000055
+    m_Localized: "LEVEL {0}   ·   {1} Points"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000056
+    m_Localized: "Experience: {0} / {1} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000057
+    m_Localized: "Cash in hand"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000058
+    m_Localized: "Stored in tent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000059
+    m_Localized: "Owned blocks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000060
+    m_Localized: "Street friends"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000061
+    m_Localized: "Wanted stars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000062
+    m_Localized: "Clean"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000063
+    m_Localized: "State: {0}  ·  Loyalty: {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000064
+    m_Localized: "Defending"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000065
+    m_Localized: "Idle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000066
+    m_Localized: "No other block"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000067
+    m_Localized: "Move to {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000068
+    m_Localized: "Language: English (Switch)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000069
+    m_Localized: "Language switched to Spanish"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000070
+    m_Localized: "Language switched to English"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000071
+    m_Localized: "Quick Save Game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000072
+    m_Localized: "Game saved!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000073
+    m_Localized: "Save failed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000074
+    m_Localized: "Tent: ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000075
+    m_Localized: "Close [Esc]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000076
+    m_Localized: "BACKPACK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000077
+    m_Localized: "TENT · ${0}  |  HAND · ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000078
+    m_Localized: "↓ more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000079
+    m_Localized: "Select a slot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000080
+    m_Localized: "SLOT {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000081
+    m_Localized: "Equip"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000082
+    m_Localized: "{0} · {1} · x{2} · {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000083
+    m_Localized: "STOLEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000084
+    m_Localized: "EQUIPPED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000085
+    m_Localized: "LEGAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000086
+    m_Localized: "CONSUMABLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000087
+    m_Localized: "WEAPON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000088
+    m_Localized: "MASK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000089
+    m_Localized: "LOCKPICK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000090
+    m_Localized: "LOOT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000091
+    m_Localized: "GEAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000092
+    m_Localized: "MISC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000093
+    m_Localized: "Mask"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000094
+    m_Localized: "Lockpick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000095
+    m_Localized: "LOCKPICK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000096
+    m_Localized: "Pin {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000097
+    m_Localized: "Attempts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000098
+    m_Localized: "LMB / Space: Pick · RMB / Esc: Exit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000099
+    m_Localized: "Insufficient funds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000100
+    m_Localized: "Invalid bet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000101
+    m_Localized: "Pick a chip to bet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000102
+    m_Localized: "BALANCE: ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000103
+    m_Localized: "Bet ${0} — Hit / Stand / Double"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000104
+    m_Localized: "BLACKJACK 3:2!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000105
+    m_Localized: "YOU WIN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000106
+    m_Localized: "PUSH"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000107
+    m_Localized: "BUST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000108
+    m_Localized: "YOU LOSE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000109
+    m_Localized: "{0} — Payout ${1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000110
+    m_Localized: "Selected bet: ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000111
+    m_Localized: "BLACKJACK — GARITO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000112
+    m_Localized: "BLACKJACK PAYS 3:2  •  DEALER HITS UP TO 17"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000113
+    m_Localized: "DEALER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000114
+    m_Localized: "YOU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000115
+    m_Localized: "ALL IN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000116
+    m_Localized: "HIT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000117
+    m_Localized: "STAND"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000118
+    m_Localized: "DOUBLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000119
+    m_Localized: "EXIT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000120
+    m_Localized: "SHOE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000121
+    m_Localized: "Insufficient funds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000122
+    m_Localized: "Invalid bet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000123
+    m_Localized: "SPINNING..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000124
+    m_Localized: "BET: ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000125
+    m_Localized: "JACKPOT 777 CROTO! +${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000126
+    m_Localized: "YOU WON ${0} (x{1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000127
+    m_Localized: "No luck — try again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000128
+    m_Localized: "Pick a bet and pull the lever"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000129
+    m_Localized: "BALANCE: ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000130
+    m_Localized: "LEMON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000131
+    m_Localized: "BEER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000132
+    m_Localized: "CIG"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000133
+    m_Localized: "CAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000134
+    m_Localized: "KEY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000135
+    m_Localized: "BILL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000136
+    m_Localized: "777"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000137
+    m_Localized: "SLOTS - GARITO 777"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000138
+    m_Localized: "JACKPOT 777  x40"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000139
+    m_Localized: "2x = 1-1.5x   |   3x = 4-8x   |   BILLETE x15   |   777 x40"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000140
+    m_Localized: "SPIN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000141
+    m_Localized: "EXIT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000142
+    m_Localized: "GOD MODE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000143
+    m_Localized: "GOD MODE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000144
+    m_Localized: "GOD MODE: ON"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000145
+    m_Localized: "GOD MODE: OFF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000146
+    m_Localized: "TIME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000147
+    m_Localized: "Morning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000148
+    m_Localized: "Afternoon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000149
+    m_Localized: "Night"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000150
+    m_Localized: "WEATHER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000151
+    m_Localized: "EVENTS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000152
+    m_Localized: "Give me everything"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000153
+    m_Localized: "Level 20"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000154
+    m_Localized: "Conquer Blocks 2 & 3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000155
+    m_Localized: "YOUR STREETS: {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000156
+    m_Localized: "Centered"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000157
+    m_Localized: "Back {0:0.0}m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000158
+    m_Localized: "Forward {0:0.0}m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000159
+    m_Localized: "Adjust"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000160
+    m_Localized: "Offset {0:0.00}m · Ang {1:0.0}° · {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000161
+    m_Localized: "[WASD] Drive · [Space] Brake · [E/Enter] Finish · [Esc/RMB] Exit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000162
+    m_Localized: "Can't buy that"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000163
+    m_Localized: "{0} x{1}  ${2} each"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000164
+    m_Localized: "Refused to pay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000165
+    m_Localized: "Vest ×1.2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000166
+    m_Localized: "Skill ×{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000167
+    m_Localized: "Event ×{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8100000168
+    m_Localized: "Double-park"
     m_Metadata:
       m_Items: []
   references:

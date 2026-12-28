@@ -61,6 +61,31 @@ namespace Cuidacoches.Gameplay.Audio
             return SfxCueId.None;
         }
 
+        /// <summary>
+        /// Cues que pertenecen al mundo y deben sonar en 3D desde una posición.
+        /// El resto (dinero, nivel, celular, sirena) es feedback global en 2D.
+        /// </summary>
+        public static bool IsWorldCue(SfxCueId cueId)
+        {
+            switch (cueId)
+            {
+                case SfxCueId.Punch:
+                case SfxCueId.Thump:
+                case SfxCueId.BrakeScreech:
+                case SfxCueId.CarCrash:
+                case SfxCueId.Scrape:
+                case SfxCueId.LighterFlick:
+                case SfxCueId.BottleOpen:
+                case SfxCueId.Pee:
+                case SfxCueId.Poop:
+                case SfxCueId.ClothWipe:
+                case SfxCueId.CarHorn:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         public static AudioCueDefinition GetDefinition(SfxCueId cueId)
         {
             switch (cueId)

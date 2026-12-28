@@ -329,7 +329,16 @@ namespace Cuidacoches.Gameplay.Vehicles
             }
 
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(eval), 2.8f));
-            EventBus.Publish(new ParkingCompletedEvent(_zone.ZoneId, eval.Grade, eval.TipAmount, eval.XpAwarded, eval.IsIllegalZone));
+            EventBus.Publish(new ParkingCompletedEvent(
+                _zone.ZoneId,
+                eval.Grade,
+                eval.TipAmount,
+                eval.XpAwarded,
+                eval.IsIllegalZone,
+                eval.RefusedPayment,
+                playerHasVest,
+                ProgressionRuntime.GlobalTipMultiplier,
+                Cuidacoches.Gameplay.World.CityEventSystem.GlobalTipMultiplier));
         }
 
         public bool AssignParkingSpot(CurbSpotQueryResult spot)

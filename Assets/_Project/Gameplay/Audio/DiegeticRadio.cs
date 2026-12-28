@@ -31,11 +31,17 @@ namespace Cuidacoches.Gameplay.Audio
 
         public void Configure(float frequency, float minDist = 2f, float maxDist = 18f, float radioVolume = 0.22f)
         {
+            // Cambiar el clip corta la reproducción; recordamos si estaba sonando para retomarla.
+            bool wasPlaying = source != null && source.isPlaying;
             frequencyHz = Mathf.Max(40f, frequency);
             minDistance = Mathf.Max(0.5f, minDist);
             maxDistance = Mathf.Max(minDistance + 0.5f, maxDist);
             volume = Mathf.Clamp01(radioVolume);
             EnsureSource();
+            if (wasPlaying && Application.isPlaying && source != null && !source.isPlaying)
+            {
+                source.Play();
+            }
         }
 
         public void EnsureSource()

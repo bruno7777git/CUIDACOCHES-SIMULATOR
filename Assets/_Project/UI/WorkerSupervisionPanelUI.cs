@@ -19,8 +19,15 @@ namespace Cuidacoches.UI
         [SerializeField] private Font uiFont;
 
         private RectTransform _panelRoot;
+        private Text _titleText;
         private Text _reportText;
         private Text _noticeText;
+        private ActionButtonRef _collectButton;
+        private ActionButtonRef _scoldButton;
+        private ActionButtonRef _confrontButton;
+        private ActionButtonRef _fireButton;
+        private ActionButtonRef _closeButton;
+        private LocaleService _boundLocale;
         private bool _built;
         private bool _isOpen;
         private bool _savedMovementLocked;
@@ -47,6 +54,22 @@ namespace Cuidacoches.UI
             if (wallet != null) _wallet = wallet;
             if (runtime != null) _runtime = runtime;
             if (service != null) _service = service;
+            BindLocale();
+        }
+
+        private void BindLocale()
+        {
+            var target = _locale != null ? _locale : CoreServices.LocaleService;
+            if (object.ReferenceEquals(_boundLocale, target)) return;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+            _boundLocale = target;
+            if (_boundLocale != null) _boundLocale.OnLocaleChanged += HandleLocaleChanged;
+        }
+
+        private void HandleLocaleChanged(string _)
+        {
+            RefreshLocalizedTexts();
+            if (_isOpen) RefreshReport();
         }
 
         private void Awake()
@@ -70,6 +93,11 @@ namespace Cuidacoches.UI
         private void Update()
         {
             if (!_isOpen) return;
+            if (_workerAi != null && _workerAi.IsSkimFightActive)
+            {
+                Close();
+                return;
+            }
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
@@ -84,6 +112,8 @@ namespace Cuidacoches.UI
             _record = record;
             _workerAi = workerAi;
             ResolveDependencies();
+            BindLocale();
+            RefreshLocalizedTexts();
             _isOpen = true;
             if (Application.isPlaying && _fps == null) _fps = FindAnyObjectByType<Cuidacoches.Gameplay.Player.FirstPersonController>();
             if (_fps != null)
@@ -101,6 +131,20 @@ namespace Cuidacoches.UI
         private void OnDisable()
         {
             if (_isOpen) Close();
+            if (_boundLocale != null)
+            {
+                _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+                _boundLocale = null;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_boundLocale != null)
+            {
+                _boundLocale.OnLocaleChanged -= HandleLocaleChanged;
+                _boundLocale = null;
+            }
         }
 
         public void Close()
@@ -157,6 +201,9 @@ namespace Cuidacoches.UI
                 {
                     _record.WorkState = WorkerWorkState.Defending;
                 }
+                RefreshReport();
+                Close();
+                return;
             }
             else
             {
@@ -200,9 +247,7 @@ namespace Cuidacoches.UI
                 _reportText.text = string.Empty;
                 return;
             }
-            string state = _record.WorkState == WorkerWorkState.Slacking
-                ? Loc("crew_state_slacking")
-                : Loc("crew_state_working");
+            string state = WorkerStateLabel(_record.WorkState);
             string pattern = Loc("panel_worker_report");
             try
             {
@@ -238,15 +283,37 @@ namespace Cuidacoches.UI
             var bg = panelGo.AddComponent<Image>();
             bg.color = new Color(0.07f, 0.08f, 0.11f, 0.95f);
 
-            CreateText(panelGo.transform, "Title", Loc("panel_worker_title"), new Vector2(0f, 125f), new Vector2(520f, 30f), 20, font, new Color(1f, 0.85f, 0.25f));
+            _titleText = CreateText(panelGo.transform, "Title", Loc("panel_worker_title"), new Vector2(0f, 125f), new Vector2(520f, 30f), 20, font, new Color(1f, 0.85f, 0.25f));
             _reportText = CreateText(panelGo.transform, "Report", string.Empty, new Vector2(0f, 82f), new Vector2(520f, 44f), 13, font, new Color(0.88f, 0.92f, 0.97f));
             _noticeText = CreateText(panelGo.transform, "Notice", string.Empty, new Vector2(0f, 45f), new Vector2(520f, 24f), 13, font, new Color(1f, 0.65f, 0.35f));
 
-            CreateActionButton(panelGo.transform, "CollectButton", Loc("action_collect"), new Vector2(-135f, 5f), new Vector2(240f, 34f), Collect);
-            CreateActionButton(panelGo.transform, "ScoldButton", Loc("action_scold"), new Vector2(135f, 5f), new Vector2(240f, 34f), Scold);
-            CreateActionButton(panelGo.transform, "ConfrontButton", Loc("action_confront"), new Vector2(-135f, -40f), new Vector2(240f, 34f), Confront);
-            CreateActionButton(panelGo.transform, "FireButton", Loc("action_fire"), new Vector2(135f, -40f), new Vector2(240f, 34f), Fire);
-            CreateActionButton(panelGo.transform, "CloseButton", Loc("action_close"), new Vector2(0f, -95f), new Vector2(180f, 30f), Close);
+            _collectButton = CreateActionButton(panelGo.transform, "CollectButton", Loc("action_collect"), new Vector2(-135f, 5f), new Vector2(240f, 34f), Collect);
+            _scoldButton = CreateActionButton(panelGo.transform, "ScoldButton", Loc("action_scold"), new Vector2(135f, 5f), new Vector2(240f, 34f), Scold);
+            _confrontButton = CreateActionButton(panelGo.transform, "ConfrontButton", Loc("action_confront"), new Vector2(-135f, -40f), new Vector2(240f, 34f), Confront);
+            _fireButton = CreateActionButton(panelGo.transform, "FireButton", Loc("action_fire"), new Vector2(135f, -40f), new Vector2(240f, 34f), Fire);
+            _closeButton = CreateActionButton(panelGo.transform, "CloseButton", Loc("action_close"), new Vector2(0f, -95f), new Vector2(180f, 30f), Close);
+            RefreshLocalizedTexts();
+        }
+
+        private void RefreshLocalizedTexts()
+        {
+            if (_titleText != null) _titleText.text = Loc("panel_worker_title");
+            if (_collectButton != null && _collectButton.Label != null) _collectButton.Label.text = Loc("action_collect");
+            if (_scoldButton != null && _scoldButton.Label != null) _scoldButton.Label.text = Loc("action_scold");
+            if (_confrontButton != null && _confrontButton.Label != null) _confrontButton.Label.text = Loc("action_confront");
+            if (_fireButton != null && _fireButton.Label != null) _fireButton.Label.text = Loc("action_fire");
+            if (_closeButton != null && _closeButton.Label != null) _closeButton.Label.text = Loc("action_close");
+        }
+
+        private string WorkerStateLabel(WorkerWorkState state)
+        {
+            switch (state)
+            {
+                case WorkerWorkState.Slacking: return Loc("crew_state_slacking");
+                case WorkerWorkState.Defending: return Loc("crew_state_defending");
+                case WorkerWorkState.Idle: return Loc("crew_state_idle");
+                default: return Loc("crew_state_working");
+            }
         }
 
         public static WorkerSupervisionPanelUI CreateRuntimeInstance()
@@ -263,7 +330,7 @@ namespace Cuidacoches.UI
             return go.AddComponent<WorkerSupervisionPanelUI>();
         }
 
-        private Text CreateActionButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, System.Action onClick)
+        private ActionButtonRef CreateActionButton(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, System.Action onClick)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.layer = parent.gameObject.layer;
@@ -275,15 +342,31 @@ namespace Cuidacoches.UI
             rt.anchoredPosition = anchoredPos;
             rt.sizeDelta = size;
             var img = go.AddComponent<Image>();
+            img.sprite = ProceduralUiSprites.GetRoundedRect(10);
+            img.type = Image.Type.Sliced;
             img.color = new Color(0.17f, 0.21f, 0.29f, 1f);
             var button = go.AddComponent<Button>();
+            button.targetGraphic = img;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.35f, 1.35f, 1.35f, 1f);
+            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.6f);
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
             var text = CreateText(go.transform, "Label", label, Vector2.zero, size, 13, uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), Color.white);
             text.rectTransform.anchorMin = Vector2.zero;
             text.rectTransform.anchorMax = Vector2.one;
             text.rectTransform.offsetMin = Vector2.zero;
             text.rectTransform.offsetMax = Vector2.zero;
             if (onClick != null) button.onClick.AddListener(() => onClick());
-            return text;
+            return new ActionButtonRef { Button = button, Label = text };
+        }
+
+        private sealed class ActionButtonRef
+        {
+            public Button Button;
+            public Text Label;
         }
 
         private Text CreateText(Transform parent, string name, string content, Vector2 anchoredPos, Vector2 size, int fontSize, Font font, Color color)

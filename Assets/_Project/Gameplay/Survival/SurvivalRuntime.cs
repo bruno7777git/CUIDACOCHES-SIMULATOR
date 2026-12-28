@@ -224,7 +224,30 @@ namespace Cuidacoches.Gameplay.Survival
             float wThreshold = config != null ? config.WithdrawalThreshold : 70f;
             PublishVitals();
             EventBus.Publish(new StatusEffectsChangedEvent(Effects.ActiveCount, Effects.HasHangover, Addiction.IsInWithdrawal(wThreshold), Effects.HasSmellDebuff));
+
+            SfxCueId consumeCue = ResolveConsumeCue(consumed);
+            if (consumeCue != SfxCueId.None)
+            {
+                EventBus.Publish(new PlaySfxEvent(consumeCue, transform.position, 0.7f));
+            }
             return true;
+        }
+
+        private static SfxCueId ResolveConsumeCue(ItemSO item)
+        {
+            if (item == null) return SfxCueId.None;
+            if (item is ConsumableItemSO consumable)
+            {
+                if (consumable.AddictionAxis == AddictionAxis.Nicotine) return SfxCueId.LighterFlick;
+                if (consumable.AddictionAxis == AddictionAxis.Alcohol) return SfxCueId.BottleOpen;
+            }
+            if (item.Category == ItemCategory.Drink) return SfxCueId.BottleOpen;
+            if (item.Category == ItemCategory.Vice && !string.IsNullOrEmpty(item.Id)
+                && (item.Id.Contains("cig") || item.Id.Contains("joint")))
+            {
+                return SfxCueId.LighterFlick;
+            }
+            return SfxCueId.None;
         }
 
         public void PublishVitals()
