@@ -456,6 +456,12 @@ namespace Cuidacoches.EditorTools
             // 8. Noche 21.5f con culling en Garito/Kiosco
             ApplyPreviewTime(tod, sun, 21.5f, new Vector3(-74.0f, 2.0f, -52.0f));
             RenderToPng(cam, new Vector3(-69.5f, 3.0f, -45.5f), garitoKioscoMid, Path.Combine(outDir, "08_peligroso_night_garito.png"));
+            // 9. Ranchada con barril de fuego y 3 indigentes (día 10:30)
+            ApplyPreviewTime(tod, sun, 10.5f, null);
+            RenderToPng(cam, new Vector3(-73.6f, 4.2f, -69.4f), new Vector3(-76.4f, 0.9f, -77.2f), Path.Combine(outDir, "09_garito_backyard_firecamp.png"));
+            // 10. Ranchada con barril de fuego y 3 indigentes (noche 21:30 con culling en la ranchada)
+            ApplyPreviewTime(tod, sun, 21.5f, new Vector3(-76.5f, 1.5f, -76.5f));
+            RenderToPng(cam, new Vector3(-73.6f, 4.2f, -69.4f), new Vector3(-76.4f, 0.9f, -77.2f), Path.Combine(outDir, "10_garito_backyard_firecamp_night.png"));
 
             ApplyPreviewTime(tod, sun, 10.5f, null);
             UnityEngine.Object.DestroyImmediate(camGo);
@@ -1296,19 +1302,46 @@ namespace Cuidacoches.EditorTools
             cam.transform.LookAt(lookAt, Vector3.up);
 
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-            cam.targetTexture = rt;
-            cam.Render();
-
-            RenderTexture.active = rt;
             var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            tex.Apply();
+            try
+            {
+                cam.targetTexture = rt;
+                cam.Render();
 
-            File.WriteAllBytes(path, tex.EncodeToPNG());
-            RenderTexture.active = null;
-            cam.targetTexture = null;
-            UnityEngine.Object.DestroyImmediate(tex);
-            UnityEngine.Object.DestroyImmediate(rt);
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                tex.Apply();
+
+                byte[] png = tex.EncodeToPNG();
+                WriteAllBytesWithRetry(path, png);
+            }
+            finally
+            {
+                RenderTexture.active = null;
+                cam.targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(tex);
+                UnityEngine.Object.DestroyImmediate(rt);
+            }
+        }
+
+        private static void WriteAllBytesWithRetry(string path, byte[] data)
+        {
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                try
+                {
+                    File.WriteAllBytes(path, data);
+                    return;
+                }
+                catch (IOException) when (attempt < 4)
+                {
+                    System.Threading.Thread.Sleep(150 * (attempt + 1));
+                }
+            }
+            string tmp = path + ".tmp";
+            File.WriteAllBytes(tmp, data);
+            File.Copy(tmp, path, true);
+            File.Delete(tmp);
         }
 
         private static Bounds CalculateCombinedBounds(GameObject go)

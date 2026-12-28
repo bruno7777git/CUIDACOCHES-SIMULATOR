@@ -64,6 +64,7 @@ namespace Cuidacoches.EditorTools
             string s2 = ApplyPeligroso2(p2Root, shared, m);
 
             int staticMarked = CityPolishToolkit.MarkBranchStatic(root);
+            UnmarkDynamicCampObjectsStatic(root);
             staticMarked += MarkExistingPeligrosoEnvironmentStatic();
 
             AssetDatabase.SaveAssets();
@@ -580,6 +581,9 @@ namespace Cuidacoches.EditorTools
             var enrichRoot = new GameObject("Pel2_StaticEnrichment_Root");
             enrichRoot.transform.SetParent(p2Root.transform, false);
             arch += BuildPeligroso2StaticEnrichment(enrichRoot, s, m, baseY);
+
+            // --- I. Ranchada con barril de fuego y 3 indigentes en playón trasero del Garito (P_SW, 0 PointLights extra) ---
+            arch += BuildGaritoBackyardFireCamp(p2Root, s, m, baseY);
 
             return $"Peligroso2 OK(mats={mats}, arch={arch}, trees={trees}, lamps={lamps})";
         }
@@ -1846,6 +1850,793 @@ namespace Cuidacoches.EditorTools
         }
 
         // =====================================================================
+        // RANCHADA CON BARRIL DE FUEGO Y 3 INDIGENTES (PLAYÓN TRASERO GARITO)
+        // =====================================================================
+        private const string ParticleTexDir = "Assets/_Project/Art/Textures/DistrictPolish/Peligroso";
+        private const string PeligrosoMeshDir = "Assets/_Project/Art/Meshes/DistrictPolish/Peligroso";
+        private static readonly string[] NpcStripComponentNames =
+        {
+            "NpcBrain",
+            "PedestrianAI",
+            "PerceptionSensor",
+            "Damageable",
+            "NpcAnimatorBridge",
+            "NavMeshAgent",
+            "Rigidbody",
+        };
+
+        private static int BuildGaritoBackyardFireCamp(GameObject p2Root, SharedPalette s, PeligrosoPalette m, float baseY)
+        {
+            var campRoot = new GameObject("Pel2_PSW_BurnBarrelCamp_Root");
+            campRoot.transform.SetParent(p2Root.transform, false);
+
+            var barrelPos = new Vector3(-76.50f, baseY, -76.50f);
+            int c = 0;
+
+            // --- 1. Manchas de suciedad/aceite grounded en el playón ---
+            PlaceCampStain(campRoot, "Pel2_Camp_Stain_BarrelSoot", barrelPos, new Vector3(2.45f, 2.45f, 1f), 18f, s.OilStain, 0.006f);
+            PlaceCampStain(campRoot, "Pel2_Camp_Stain_Tarp", new Vector3(-69.25f, baseY, -78.10f), new Vector3(3.60f, 3.20f, 1f), -12f, s.OilStain, 0.005f);
+            PlaceCampStain(campRoot, "Pel2_Camp_Stain_Scrap", new Vector3(-83.60f, baseY, -77.10f), new Vector3(3.40f, 3.80f, 1f), 26f, s.OilStain, 0.005f);
+            PlaceCampStain(campRoot, "Pel2_Camp_Stain_Path", new Vector3(-73.40f, baseY, -75.40f), new Vector3(2.20f, 1.85f, 1f), -31f, s.OilStain, 0.005f);
+            c += 4;
+
+            // --- 2. Barril con fuego (0 PointLight extra, puro emisivo HDR + ParticleSystem) ---
+            c += BuildBurnBarrelWithFire(campRoot, barrelPos, m);
+
+            // --- 3. 3 Indigentes alrededor del barril (sin IA/movimiento, pose Idle, pies grounded en baseY) ---
+            c += SpawnCampHomelessNpc(
+                campRoot,
+                "Assets/_Project/Prefabs/NPCs/NPC_Civil_02_Gorra.prefab",
+                "Pel2_Camp_Homeless_0",
+                new Vector3(-78.15f, baseY, -75.85f),
+                barrelPos,
+                baseY,
+                0.08f);
+            c += SpawnCampHomelessNpc(
+                campRoot,
+                "Assets/_Project/Prefabs/NPCs/NPC_Civil_03_Pelado.prefab",
+                "Pel2_Camp_Homeless_1",
+                new Vector3(-74.95f, baseY, -75.70f),
+                barrelPos,
+                baseY,
+                0.41f);
+            c += SpawnCampHomelessNpc(
+                campRoot,
+                "Assets/_Project/Prefabs/NPCs/NPC_Civil_01_Basic.prefab",
+                "Pel2_Camp_Homeless_2",
+                new Vector3(-76.70f, baseY, -78.20f),
+                barrelPos,
+                baseY,
+                0.73f);
+
+            // --- 4. Ancla vacía para futura feature ---
+            var dealerAnchor = new GameObject("Pel2_Camp_DealerAnchor");
+            dealerAnchor.transform.SetParent(campRoot.transform, false);
+            dealerAnchor.transform.position = new Vector3(-75.20f, baseY, -74.60f);
+            Vector3 garitoAccess = new Vector3(-78.50f, baseY, -68.00f);
+            Vector3 anchorDir = garitoAccess - dealerAnchor.transform.position;
+            anchorDir.y = 0f;
+            if (anchorDir.sqrMagnitude > 0.001f)
+                dealerAnchor.transform.rotation = Quaternion.LookRotation(anchorDir.normalized, Vector3.up);
+
+            // --- 5. Asientos improvisados en semicírculo (sin tapar NPCs ni corredor Norte) ---
+            c += BuildCampPalletBench(campRoot, "Pel2_Camp_PalletBench", new Vector3(-78.40f, baseY, -77.90f), 48f, m.WoodWeathered, m.PlinthDark);
+            c += BuildConcreteBlockSeat(campRoot, "Pel2_Camp_BlockSeat_0", new Vector3(-74.45f, baseY, -77.45f), -52f, m.PlasterConcreteStained, m.StoneWetGrey);
+            c += BuildConcreteBlockSeat(campRoot, "Pel2_Camp_BlockSeat_1", new Vector3(-75.55f, baseY, -78.85f), -22f, m.StoneWetGrey, m.PlasterConcreteStained);
+            c += BuildFramedCrate(campRoot, "Pel2_Camp_CrateSeat_0", new Vector3(-78.95f, baseY, -74.65f), 0.50f, 0.44f, 0.46f, 24f, m.CrateAged, m.WoodWeathered);
+            c += BuildFramedCrate(campRoot, "Pel2_Camp_CrateSeat_1", new Vector3(-73.95f, baseY, -76.25f), 0.48f, 0.42f, 0.46f, -15f, m.WoodWeathered, m.IronRusted);
+            // Leña suelta cerca del barril
+            CityPolishToolkit.CreateOrientedBox(campRoot, "Pel2_Camp_Firewood_0", new Vector3(-77.42f, baseY + 0.05f, -76.85f), Quaternion.Euler(0f, 34f, 0f), new Vector3(0.56f, 0.09f, 0.11f), m.WoodWeathered);
+            CityPolishToolkit.CreateOrientedBox(campRoot, "Pel2_Camp_Firewood_1", new Vector3(-77.52f, baseY + 0.05f, -77.00f), Quaternion.Euler(0f, 41f, 0f), new Vector3(0.52f, 0.09f, 0.10f), m.CrateAged);
+            CityPolishToolkit.CreateOrientedBox(campRoot, "Pel2_Camp_Firewood_2", new Vector3(-77.46f, baseY + 0.13f, -76.93f), Quaternion.Euler(0f, 26f, 6f), new Vector3(0.48f, 0.08f, 0.10f), m.WoodWeathered);
+            c += 3;
+
+            // --- 6. Ranchada / refugio precario (lado SE: x∈[-71.8, -66.8], z∈[-80.4, -75.6]) ---
+            c += BuildCampTarpShelter(campRoot, s, m, baseY);
+
+            // --- 7. Rincón de chatarra y relleno visual (lado SO: x∈[-85.8, -81.2], z∈[-80.4, -74.2]) ---
+            c += BuildCampScrapCorner(campRoot, s, m, baseY);
+
+            // --- 8. Botellas y latas low-poly grounded ---
+            c += PlaceLowPolyBottle(campRoot, "Pel2_Camp_Bottle_0", new Vector3(-73.92f, baseY + 0.42f, -76.18f), m.LeafOliveDark, m.HandleSteel);
+            c += PlaceLowPolyCan(campRoot, "Pel2_Camp_Can_0", new Vector3(-74.06f, baseY + 0.42f, -76.33f), m.DrumRust);
+            c += PlaceLowPolyBottle(campRoot, "Pel2_Camp_Bottle_1", new Vector3(-78.90f, baseY + 0.44f, -74.60f), m.PlasterOchreAged, m.HandleSteel);
+            c += PlaceLowPolyCan(campRoot, "Pel2_Camp_Can_1", new Vector3(-76.02f, baseY, -75.95f), m.Galvanized);
+            c += PlaceLowPolyBottle(campRoot, "Pel2_Camp_Bottle_2", new Vector3(-70.85f, baseY, -76.60f), m.LeafMuted, m.HandleSteel);
+            c += PlaceLowPolyCan(campRoot, "Pel2_Camp_Can_2", new Vector3(-70.68f, baseY, -76.48f), m.SheetRust);
+
+            return c;
+        }
+
+        private static int BuildBurnBarrelWithFire(GameObject parent, Vector3 groundPos, PeligrosoPalette m)
+        {
+            var root = new GameObject("Pel2_BurnBarrel");
+            root.transform.SetParent(parent.transform, false);
+            root.transform.position = groundPos;
+
+            var col = root.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0f, 0.47f, 0f);
+            col.radius = 0.34f;
+            col.height = 0.94f;
+            col.direction = 1;
+
+            int c = 0;
+            // Tambor metálico oxidado con 3 aros de refuerzo
+            var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            body.name = "Pel2_BurnBarrel_Body";
+            body.transform.SetParent(root.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.46f, 0f);
+            body.transform.localScale = new Vector3(0.62f, 0.46f, 0.62f);
+            body.GetComponent<Renderer>().sharedMaterial = m.DrumRust;
+            UnityEngine.Object.DestroyImmediate(body.GetComponent<Collider>());
+            c++;
+
+            float[] ribYs = { 0.22f, 0.56f, 0.90f };
+            for (int i = 0; i < ribYs.Length; i++)
+            {
+                var rib = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                rib.name = $"Pel2_BurnBarrel_Rib_{i}";
+                rib.transform.SetParent(root.transform, false);
+                rib.transform.localPosition = new Vector3(0f, ribYs[i], 0f);
+                rib.transform.localScale = new Vector3(0.66f, 0.025f, 0.66f);
+                rib.GetComponent<Renderer>().sharedMaterial = m.IronRusted;
+                UnityEngine.Object.DestroyImmediate(rib.GetComponent<Collider>());
+                c++;
+            }
+
+            // Interior oscuro/carbón y lecho de brasas
+            var ash = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ash.name = "Pel2_BurnBarrel_AshBed";
+            ash.transform.SetParent(root.transform, false);
+            ash.transform.localPosition = new Vector3(0f, 0.90f, 0f);
+            ash.transform.localScale = new Vector3(0.56f, 0.03f, 0.56f);
+            ash.GetComponent<Renderer>().sharedMaterial = m.PlinthDark;
+            UnityEngine.Object.DestroyImmediate(ash.GetComponent<Collider>());
+
+            var emberBed = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            emberBed.name = "Pel2_BurnBarrel_Embers";
+            emberBed.transform.SetParent(root.transform, false);
+            emberBed.transform.localPosition = new Vector3(0f, 0.925f, 0f);
+            emberBed.transform.localScale = new Vector3(0.50f, 0.032f, 0.50f);
+            emberBed.GetComponent<Renderer>().sharedMaterial = m.Embers;
+            UnityEngine.Object.DestroyImmediate(emberBed.GetComponent<Collider>());
+            c += 2;
+
+            // Trocitos de brasa/carbón en relieve
+            (Vector3 pos, Vector3 scale, Vector3 rot, bool hot)[] coals =
+            {
+                (new Vector3(-0.14f, 0.96f,  0.08f), new Vector3(0.11f, 0.07f, 0.09f), new Vector3(14f, 22f, -8f), true),
+                (new Vector3( 0.13f, 0.96f, -0.07f), new Vector3(0.10f, 0.06f, 0.12f), new Vector3(-9f, 58f, 16f), true),
+                (new Vector3( 0.02f, 0.95f,  0.15f), new Vector3(0.13f, 0.06f, 0.08f), new Vector3(18f, -15f, 9f), false),
+                (new Vector3(-0.08f, 0.96f, -0.15f), new Vector3(0.09f, 0.07f, 0.10f), new Vector3(-12f, 110f, -14f), false),
+                (new Vector3( 0.16f, 0.95f,  0.11f), new Vector3(0.08f, 0.05f, 0.09f), new Vector3(8f, 75f, 21f), true),
+            };
+            for (int i = 0; i < coals.Length; i++)
+            {
+                CityPolishToolkit.CreateOrientedBox(root, $"Pel2_BurnBarrel_Coal_{i}", groundPos + coals[i].pos, Quaternion.Euler(coals[i].rot), coals[i].scale, coals[i].hot ? m.Embers : m.PlinthDark);
+                c++;
+            }
+
+            // Leños cruzados sobresaliendo
+            (Vector3 pos, Vector3 rot, Vector3 scale)[] logs =
+            {
+                (new Vector3(-0.08f, 1.02f,  0.05f), new Vector3( 28f,  18f,  34f), new Vector3(0.09f, 0.44f, 0.09f)),
+                (new Vector3( 0.10f, 1.04f, -0.04f), new Vector3(-24f,  85f, -32f), new Vector3(0.085f, 0.48f, 0.085f)),
+                (new Vector3( 0.02f, 1.00f,  0.11f), new Vector3( 35f, -45f, -14f), new Vector3(0.08f, 0.42f, 0.08f)),
+                (new Vector3(-0.04f, 1.03f, -0.10f), new Vector3(-30f, -20f,  22f), new Vector3(0.085f, 0.45f, 0.085f)),
+            };
+            for (int i = 0; i < logs.Length; i++)
+            {
+                CityPolishToolkit.CreateOrientedBox(root, $"Pel2_BurnBarrel_Log_{i}", groundPos + logs[i].pos, Quaternion.Euler(logs[i].rot), logs[i].scale, m.WoodWeathered);
+                c++;
+            }
+
+            // 6 piezas low-poly angulosas de llama (capa exterior naranja/roja + núcleo amarillo/naranja)
+            Mesh flameMesh = EnsureFlameShardMesh();
+            (Vector3 pos, Vector3 rot, Vector3 scale, bool core)[] flames =
+            {
+                (new Vector3( 0.00f, 0.95f,  0.00f), new Vector3(  3f,  25f,   4f), new Vector3(0.26f, 0.72f, 0.24f), false),
+                (new Vector3(-0.12f, 0.93f,  0.08f), new Vector3( 14f,  60f,  18f), new Vector3(0.21f, 0.56f, 0.19f), false),
+                (new Vector3( 0.13f, 0.93f, -0.06f), new Vector3(-12f, 145f, -15f), new Vector3(0.22f, 0.60f, 0.19f), false),
+                (new Vector3( 0.03f, 0.93f,  0.14f), new Vector3(-16f, 230f,  10f), new Vector3(0.19f, 0.50f, 0.18f), false),
+                (new Vector3(-0.02f, 0.96f, -0.02f), new Vector3(  5f,  10f,  -6f), new Vector3(0.15f, 0.52f, 0.15f), true),
+                (new Vector3( 0.05f, 0.95f,  0.04f), new Vector3( -8f,  95f,   9f), new Vector3(0.13f, 0.40f, 0.13f), true),
+            };
+            for (int i = 0; i < flames.Length; i++)
+            {
+                var fl = new GameObject($"Pel2_BurnBarrel_Flame_{i}");
+                fl.transform.SetParent(root.transform, false);
+                fl.transform.position = groundPos + flames[i].pos;
+                fl.transform.rotation = Quaternion.Euler(flames[i].rot);
+                fl.transform.localScale = flames[i].scale;
+                fl.AddComponent<MeshFilter>().sharedMesh = flameMesh;
+                var flRend = fl.AddComponent<MeshRenderer>();
+                flRend.sharedMaterial = flames[i].core ? m.FireCore : m.FireOuter;
+                flRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                flRend.receiveShadows = false;
+                c++;
+            }
+
+            // ParticleSystems livianos (chispas + humo ascendente, sin sombras, con material URP válido)
+            BuildFireSparkParticles(root, new Vector3(0f, 1.12f, 0f), m.ParticleSpark);
+            BuildFireSmokeParticles(root, new Vector3(0f, 1.38f, 0f), m.ParticleSmoke);
+            c += 2;
+
+            return c;
+        }
+
+        private static void BuildFireSparkParticles(GameObject parent, Vector3 localPos, Material sparkMat)
+        {
+            var go = new GameObject("Pel2_BurnBarrel_Sparks");
+            go.transform.SetParent(parent.transform, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.prewarm = true;
+            main.playOnAwake = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.85f, 1.65f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.85f, 1.75f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.068f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1.0f, 0.85f, 0.25f, 1f), new Color(1.0f, 0.42f, 0.08f, 1f));
+            main.gravityModifier = -0.18f;
+            main.maxParticles = 32;
+
+            var emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 14f;
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 19f;
+            shape.radius = 0.16f;
+
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.35f;
+            noise.frequency = 0.9f;
+            noise.scrollSpeed = 0.6f;
+
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(new Color(1f, 0.9f, 0.45f), 0f), new GradientColorKey(new Color(1f, 0.42f, 0.08f), 0.6f), new GradientColorKey(new Color(0.7f, 0.12f, 0.04f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.85f, 0.65f), new GradientAlphaKey(0f, 1f) });
+            col.color = new ParticleSystem.MinMaxGradient(grad);
+
+            var psr = go.GetComponent<ParticleSystemRenderer>();
+            psr.renderMode = ParticleSystemRenderMode.Billboard;
+            psr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            psr.receiveShadows = false;
+            if (sparkMat != null) psr.sharedMaterial = sparkMat;
+
+            ps.Simulate(2.0f, true, true);
+            ps.Play();
+        }
+
+        private static void BuildFireSmokeParticles(GameObject parent, Vector3 localPos, Material smokeMat)
+        {
+            var go = new GameObject("Pel2_BurnBarrel_Smoke");
+            go.transform.SetParent(parent.transform, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.prewarm = true;
+            main.playOnAwake = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2.4f, 3.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.55f, 0.95f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.38f, 0.62f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = new Color(0.34f, 0.30f, 0.28f, 0.58f);
+            main.maxParticles = 32;
+
+            var emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 7.5f;
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 14f;
+            shape.radius = 0.18f;
+
+            var vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(0.10f, 0.24f);
+            vel.y = new ParticleSystem.MinMaxCurve(0.02f, 0.08f);
+            vel.z = new ParticleSystem.MinMaxCurve(0.06f, 0.18f);
+
+            var sol = ps.sizeOverLifetime;
+            sol.enabled = true;
+            sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.75f, 1f, 2.50f));
+
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(new Color(0.42f, 0.34f, 0.29f), 0f), new GradientColorKey(new Color(0.28f, 0.27f, 0.28f), 0.5f), new GradientColorKey(new Color(0.20f, 0.20f, 0.22f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.62f, 0.20f), new GradientAlphaKey(0.38f, 0.68f), new GradientAlphaKey(0f, 1f) });
+            col.color = new ParticleSystem.MinMaxGradient(grad);
+
+            var psr = go.GetComponent<ParticleSystemRenderer>();
+            psr.renderMode = ParticleSystemRenderMode.Billboard;
+            psr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            psr.receiveShadows = false;
+            if (smokeMat != null) psr.sharedMaterial = smokeMat;
+
+            ps.Simulate(3.0f, true, true);
+            ps.Play();
+        }
+
+        private static int SpawnCampHomelessNpc(
+            GameObject parent,
+            string prefabPath,
+            string instanceName,
+            Vector3 targetPos,
+            Vector3 lookAtPos,
+            float baseY,
+            float idleNormalizedPhase)
+        {
+            var pf = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (pf == null)
+            {
+                Debug.LogWarning($"[BarrioPeligrosoPolishApplier] No se encontró prefab NPC: {prefabPath}");
+                return 0;
+            }
+
+            var npc = (GameObject)PrefabUtility.InstantiatePrefab(pf, parent.transform);
+            npc.name = instanceName;
+            PrefabUtility.UnpackPrefabInstance(npc, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+
+            // Eliminar componentes de IA/combate/movimiento por nombre de tipo (sin depender de asmdef)
+            var comps = npc.GetComponentsInChildren<Component>(true);
+            for (int i = 0; i < comps.Length; i++)
+            {
+                var comp = comps[i];
+                if (comp == null || comp is Transform) continue;
+                string typeName = comp.GetType().Name;
+                if (Array.IndexOf(NpcStripComponentNames, typeName) >= 0)
+                {
+                    UnityEngine.Object.DestroyImmediate(comp);
+                }
+            }
+
+            // Posicionar y mirar al barril en plano horizontal
+            npc.transform.position = targetPos;
+            Vector3 lookDir = lookAtPos - targetPos;
+            lookDir.y = 0f;
+            if (lookDir.sqrMagnitude > 0.001f)
+                npc.transform.rotation = Quaternion.LookRotation(lookDir.normalized, Vector3.up);
+
+            // Evaluar pose Idle del Animator (evita T-pose en capturas y primer frame)
+            var anim = npc.GetComponentInChildren<Animator>(true);
+            if (anim != null && anim.runtimeAnimatorController != null)
+            {
+                anim.Rebind();
+                anim.Play("Idle", 0, idleNormalizedPhase);
+                anim.Update(0f);
+            }
+
+            // Alineación exacta de pies al piso (y = baseY) usando bounds combinados de renderers
+            var rends = npc.GetComponentsInChildren<Renderer>(false);
+            if (rends.Length > 0)
+            {
+                Bounds b = rends[0].bounds;
+                for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+                float shiftY = baseY - b.min.y;
+                npc.transform.position += Vector3.up * shiftY;
+                Debug.Log($"[BarrioPeligrosoPolishApplier] {instanceName} grounded: rawMinY={b.min.y:F3}, shiftY={shiftY:F3}, finalPos={npc.transform.position:F2}");
+            }
+
+            // Asegurar StaticEditorFlags = 0 en toda la jerarquía del NPC
+            var allTransforms = npc.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < allTransforms.Length; i++)
+                GameObjectUtility.SetStaticEditorFlags(allTransforms[i].gameObject, 0);
+
+            return 1;
+        }
+
+        private static void UnmarkDynamicCampObjectsStatic(GameObject root)
+        {
+            if (root == null) return;
+            var allTransforms = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < allTransforms.Length; i++)
+            {
+                var go = allTransforms[i].gameObject;
+                if (go.name.StartsWith("Pel2_Camp_Homeless_", StringComparison.Ordinal))
+                {
+                    var npcT = go.GetComponentsInChildren<Transform>(true);
+                    for (int j = 0; j < npcT.Length; j++)
+                        GameObjectUtility.SetStaticEditorFlags(npcT[j].gameObject, 0);
+                }
+                if (go.GetComponent<ParticleSystem>() != null)
+                {
+                    GameObjectUtility.SetStaticEditorFlags(go, 0);
+                }
+            }
+        }
+
+        private static int BuildCampPalletBench(GameObject parent, string tag, Vector3 groundPos, float yaw, Material woodMat, Material blockMat)
+        {
+            var root = new GameObject(tag);
+            root.transform.SetParent(parent.transform, false);
+            root.transform.position = groundPos;
+            root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            int c = 0;
+
+            float[] supXs = { -0.56f, 0.56f };
+            for (int i = 0; i < supXs.Length; i++)
+            {
+                var blk = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                blk.name = $"{tag}_Support_{i}";
+                blk.transform.SetParent(root.transform, false);
+                blk.transform.localPosition = new Vector3(supXs[i], 0.16f, 0f);
+                blk.transform.localScale = new Vector3(0.24f, 0.32f, 0.44f);
+                blk.GetComponent<Renderer>().sharedMaterial = blockMat;
+                c++;
+            }
+            for (int s = -1; s <= 1; s++)
+            {
+                var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                plank.name = $"{tag}_Plank_{s + 1}";
+                plank.transform.SetParent(root.transform, false);
+                plank.transform.localPosition = new Vector3(0f, 0.345f, s * 0.145f);
+                plank.transform.localScale = new Vector3(1.52f, 0.05f, 0.12f);
+                plank.GetComponent<Renderer>().sharedMaterial = woodMat;
+                UnityEngine.Object.DestroyImmediate(plank.GetComponent<Collider>());
+                c++;
+            }
+            var rail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            rail.name = $"{tag}_Brace";
+            rail.transform.SetParent(root.transform, false);
+            rail.transform.localPosition = new Vector3(0f, 0.31f, 0f);
+            rail.transform.localScale = new Vector3(1.40f, 0.03f, 0.42f);
+            rail.GetComponent<Renderer>().sharedMaterial = woodMat;
+            UnityEngine.Object.DestroyImmediate(rail.GetComponent<Collider>());
+            return c + 1;
+        }
+
+        private static int BuildConcreteBlockSeat(GameObject parent, string tag, Vector3 groundPos, float yaw, Material bodyMat, Material topMat)
+        {
+            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+            CityPolishToolkit.CreateOrientedBox(parent, $"{tag}_Bot", groundPos + Vector3.up * 0.10f, rot, new Vector3(0.46f, 0.20f, 0.34f), bodyMat, keepCollider: true);
+            CityPolishToolkit.CreateOrientedBox(parent, $"{tag}_Top", groundPos + Vector3.up * 0.30f, rot * Quaternion.Euler(0f, 6f, 0f), new Vector3(0.44f, 0.20f, 0.32f), topMat, keepCollider: true);
+            return 2;
+        }
+
+        private static int BuildCampTarpShelter(GameObject parent, SharedPalette s, PeligrosoPalette m, float baseY)
+        {
+            var root = new GameObject("Pel2_Camp_TarpShelter");
+            root.transform.SetParent(parent.transform, false);
+            int c = 0;
+
+            // Zona SE estricta: x∈[-71.8, -66.8], z∈[-80.4, -75.6]
+            const float xF = -71.30f; // Frente hacia el fuego (Oeste)
+            const float xB = -67.15f; // Fondo (Este)
+            const float zN = -75.95f;
+            const float zS = -80.10f;
+            const float hF = 2.18f;
+            const float hB = 1.66f;
+            float cx = (xF + xB) * 0.5f;
+            float cz = (zN + zS) * 0.5f;
+            float wX = xB - xF;
+            float wZ = zN - zS;
+
+            // 4 postes de hierro oxidado + base metálica
+            (string name, float x, float z, float h)[] posts =
+            {
+                ("Post_NW", xF, zN, hF),
+                ("Post_SW", xF, zS, hF),
+                ("Post_NE", xB, zN, hB),
+                ("Post_SE", xB, zS, hB),
+            };
+            for (int i = 0; i < posts.Length; i++)
+            {
+                var p = posts[i];
+                CityPolishToolkit.CreateBox(root, $"Pel2_Camp_{p.name}", new Vector3(p.x, baseY + p.h * 0.5f, p.z), new Vector3(0.085f, p.h, 0.085f), m.IronRusted, keepCollider: true);
+                CityPolishToolkit.CreateBox(root, $"Pel2_Camp_{p.name}_Base", new Vector3(p.x, baseY + 0.04f, p.z), new Vector3(0.20f, 0.08f, 0.20f), m.PlinthDark);
+                c += 2;
+            }
+
+            // Travesaños superiores N/S/Frente/Fondo
+            float slopeDeg = Mathf.Atan2(hF - hB, wX) * Mathf.Rad2Deg;
+            float midTopY = baseY + (hF + hB) * 0.5f;
+            float beamLen = Mathf.Sqrt(wX * wX + (hF - hB) * (hF - hB));
+            CityPolishToolkit.CreateBox(root, "Pel2_Camp_BeamF", new Vector3(xF, baseY + hF - 0.04f, cz), new Vector3(0.07f, 0.07f, wZ + 0.16f), m.IronRusted);
+            CityPolishToolkit.CreateBox(root, "Pel2_Camp_BeamB", new Vector3(xB, baseY + hB - 0.04f, cz), new Vector3(0.07f, 0.07f, wZ + 0.16f), m.IronRusted);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_BeamN", new Vector3(cx, midTopY - 0.04f, zN), Quaternion.Euler(0f, 0f, -slopeDeg), new Vector3(beamLen + 0.18f, 0.065f, 0.065f), m.IronRusted);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_BeamS", new Vector3(cx, midTopY - 0.04f, zS), Quaternion.Euler(0f, 0f, -slopeDeg), new Vector3(beamLen + 0.18f, 0.065f, 0.065f), m.IronRusted);
+            c += 4;
+
+            // Techo de lona azul/petróleo inclinada con caída trasera y faldón frontal/trasero
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_TarpRoof", new Vector3(cx, midTopY + 0.03f, cz), Quaternion.Euler(0f, 0f, -slopeDeg), new Vector3(beamLen + 0.55f, 0.05f, wZ + 0.52f), m.TarpBlue);
+            CityPolishToolkit.CreateBox(root, "Pel2_Camp_TarpFlapF", new Vector3(xF - 0.24f, baseY + hF - 0.13f, cz), new Vector3(0.04f, 0.26f, wZ + 0.48f), m.TarpBlue);
+            CityPolishToolkit.CreateBox(root, "Pel2_Camp_TarpBackWall", new Vector3(xB + 0.02f, baseY + 0.90f, cz + 0.12f), new Vector3(0.05f, 1.48f, wZ - 0.30f), m.TarpBlue, keepCollider: true);
+            // Chapa oxidada apoyada como reparo lateral Sur
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_ShelterSheetS", new Vector3(cx + 0.42f, baseY + 0.80f, zS + 0.02f), Quaternion.Euler(4f, 0f, 0f), new Vector3(2.85f, 1.56f, 0.05f), m.SheetRust, keepCollider: true);
+            c += 4;
+
+            // Cartones desplegados en el piso del refugio
+            Material cardMat = s.Cardboard != null ? s.Cardboard : m.CrateAged;
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_CardFloor_0", new Vector3(-69.10f, baseY + 0.015f, -78.10f), Quaternion.Euler(0f, 5f, 0f), new Vector3(2.15f, 0.03f, 1.45f), cardMat);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_CardFloor_1", new Vector3(-69.55f, baseY + 0.018f, -76.95f), Quaternion.Euler(0f, -8f, 0f), new Vector3(1.65f, 0.03f, 1.15f), cardMat);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_CardFloor_2", new Vector3(-68.25f, baseY + 0.016f, -79.25f), Quaternion.Euler(0f, 12f, 0f), new Vector3(1.30f, 0.03f, 1.10f), cardMat);
+            c += 3;
+
+            // Colchón + manta gastada gris-oliva + almohada enrollada
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_Mattress", new Vector3(-68.85f, baseY + 0.095f, -78.55f), Quaternion.Euler(0f, 3f, 0f), new Vector3(1.92f, 0.14f, 0.96f), m.PlasterTaupeGrimy, keepCollider: true);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_Blanket", new Vector3(-69.05f, baseY + 0.175f, -78.52f), Quaternion.Euler(0f, 7f, 0f), new Vector3(1.38f, 0.06f, 0.92f), m.BlanketDrab);
+            var pillow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pillow.name = "Pel2_Camp_BlanketRoll";
+            pillow.transform.SetParent(root.transform, false);
+            pillow.transform.position = new Vector3(-68.02f, baseY + 0.22f, -78.58f);
+            pillow.transform.rotation = Quaternion.Euler(90f, 8f, 0f);
+            pillow.transform.localScale = new Vector3(0.22f, 0.36f, 0.22f);
+            pillow.GetComponent<Renderer>().sharedMaterial = m.BlanketDrab;
+            UnityEngine.Object.DestroyImmediate(pillow.GetComponent<Collider>());
+            c += 3;
+
+            // Segunda manta doblada / colchoneta chica en el borde Norte del refugio
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_BlanketSmall", new Vector3(-69.40f, baseY + 0.065f, -76.95f), Quaternion.Euler(0f, -14f, 0f), new Vector3(1.18f, 0.08f, 0.68f), m.BlanketDrab);
+            c++;
+
+            // Cajas de cartón, pallet y cajón de apoyo dentro/junto al refugio
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_CardBox_0", new Vector3(-67.90f, baseY + 0.22f, -76.55f), Quaternion.Euler(0f, -11f, 0f), new Vector3(0.56f, 0.44f, 0.46f), cardMat, keepCollider: true);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_CardBox_1", new Vector3(-67.94f, baseY + 0.56f, -76.58f), Quaternion.Euler(0f, 16f, 0f), new Vector3(0.42f, 0.26f, 0.36f), cardMat);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_CardBox_2", new Vector3(-70.45f, baseY + 0.18f, -79.45f), Quaternion.Euler(0f, 19f, 0f), new Vector3(0.54f, 0.36f, 0.44f), cardMat, keepCollider: true);
+            c += 3;
+            c += BuildDetailedPallet(root, "Pel2_Camp_ShelterPallet", new Vector3(-70.80f, baseY, -78.10f), 8f, m.WoodWeathered);
+            c += BuildFramedCrate(root, "Pel2_Camp_ShelterCrate", new Vector3(-70.65f, baseY + 0.12f, -78.05f), 0.48f, 0.38f, 0.48f, -9f, m.CrateAged, m.WoodWeathered);
+
+            return c;
+        }
+
+        private static int BuildCampScrapCorner(GameObject parent, SharedPalette s, PeligrosoPalette m, float baseY)
+        {
+            var root = new GameObject("Pel2_Camp_ScrapCorner");
+            root.transform.SetParent(parent.transform, false);
+            int c = 0;
+
+            // Zona SO estricta: x∈[-85.8, -81.2], z∈[-80.4, -74.2]
+            // Pallets apilados
+            c += BuildDetailedPallet(root, "Pel2_Camp_ScrapPallet_0", new Vector3(-84.45f, baseY, -78.90f), 6f, m.WoodWeathered);
+            c += BuildDetailedPallet(root, "Pel2_Camp_ScrapPallet_1", new Vector3(-84.42f, baseY + 0.12f, -78.86f), -5f, m.CrateAged);
+            c += BuildDetailedPallet(root, "Pel2_Camp_ScrapPallet_2", new Vector3(-84.50f, baseY + 0.24f, -78.94f), 11f, m.WoodWeathered);
+
+            // Pila de cubiertas
+            c += BuildStackedTires(root, "Pel2_Camp_ScrapTires_0", new Vector3(-82.55f, baseY, -79.25f), 3, m.PlinthDark, m.StoneWetGrey);
+            c += BuildStackedTires(root, "Pel2_Camp_ScrapTires_1", new Vector3(-81.82f, baseY, -78.95f), 2, m.PlinthDark, m.StoneWetGrey);
+
+            // 2 tambores metálicos oxidados
+            c += PlaceMetalDrum(root, "Pel2_Camp_ScrapDrum_0", new Vector3(-84.85f, baseY, -75.40f), m.DrumRust, m.IronRusted);
+            c += PlaceMetalDrum(root, "Pel2_Camp_ScrapDrum_1", new Vector3(-84.12f, baseY, -75.88f), m.DrumDark, m.IronRusted);
+
+            // Cajones con flejes + cajas de cartón
+            c += BuildFramedCrate(root, "Pel2_Camp_ScrapCrate_0", new Vector3(-83.05f, baseY, -76.55f), 0.72f, 0.56f, 0.64f, -14f, m.CrateAged, m.IronRusted);
+            c += BuildFramedCrate(root, "Pel2_Camp_ScrapCrate_1", new Vector3(-83.02f, baseY + 0.56f, -76.52f), 0.50f, 0.40f, 0.48f, 9f, m.WoodWeathered, m.IronRusted);
+            c += BuildFramedCrate(root, "Pel2_Camp_ScrapCrate_2", new Vector3(-84.20f, baseY, -77.10f), 0.64f, 0.48f, 0.58f, 12f, m.CrateAged, m.WoodWeathered);
+            Material cardMat = s.Cardboard != null ? s.Cardboard : m.CrateAged;
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_ScrapCard_0", new Vector3(-82.10f, baseY + 0.16f, -75.15f), Quaternion.Euler(0f, 18f, 0f), new Vector3(0.58f, 0.32f, 0.44f), cardMat, keepCollider: true);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_ScrapCard_1", new Vector3(-82.22f, baseY + 0.02f, -75.78f), Quaternion.Euler(0f, -24f, 0f), new Vector3(0.95f, 0.04f, 0.72f), cardMat);
+            c += 2;
+
+            // Chapas oxidadas apoyadas contra los cajones (ancladas en baseY)
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_ScrapSheet_0", new Vector3(-83.48f, baseY + 0.60f, -77.02f), Quaternion.Euler(-16f, 18f, 4f), new Vector3(1.18f, 1.24f, 0.045f), m.SheetRust, keepCollider: true);
+            CityPolishToolkit.CreateOrientedBox(root, "Pel2_Camp_ScrapSheet_1", new Vector3(-85.10f, baseY + 0.55f, -77.65f), Quaternion.Euler(-12f, 78f, -5f), new Vector3(1.32f, 1.14f, 0.045f), m.SheetDark, keepCollider: true);
+            c += 2;
+
+            return c;
+        }
+
+        private static int PlaceLowPolyBottle(GameObject parent, string name, Vector3 groundPos, Material glassMat, Material capMat)
+        {
+            var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            body.name = name + "_Body";
+            body.transform.SetParent(parent.transform, false);
+            body.transform.position = groundPos + Vector3.up * 0.10f;
+            body.transform.localScale = new Vector3(0.075f, 0.10f, 0.075f);
+            body.GetComponent<Renderer>().sharedMaterial = glassMat;
+            UnityEngine.Object.DestroyImmediate(body.GetComponent<Collider>());
+
+            var neck = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            neck.name = name + "_Neck";
+            neck.transform.SetParent(parent.transform, false);
+            neck.transform.position = groundPos + Vector3.up * 0.225f;
+            neck.transform.localScale = new Vector3(0.032f, 0.045f, 0.032f);
+            neck.GetComponent<Renderer>().sharedMaterial = capMat;
+            UnityEngine.Object.DestroyImmediate(neck.GetComponent<Collider>());
+            return 2;
+        }
+
+        private static int PlaceLowPolyCan(GameObject parent, string name, Vector3 groundPos, Material mat)
+        {
+            var can = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            can.name = name;
+            can.transform.SetParent(parent.transform, false);
+            can.transform.position = groundPos + Vector3.up * 0.06f;
+            can.transform.localScale = new Vector3(0.065f, 0.06f, 0.065f);
+            can.GetComponent<Renderer>().sharedMaterial = mat;
+            UnityEngine.Object.DestroyImmediate(can.GetComponent<Collider>());
+            return 1;
+        }
+
+        private static void PlaceCampStain(GameObject parent, string name, Vector3 pos, Vector3 scale, float yaw, Material mat, float yOffset)
+        {
+            if (mat == null) return;
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = name;
+            q.transform.SetParent(parent.transform, false);
+            q.transform.position = new Vector3(pos.x, pos.y + yOffset, pos.z);
+            q.transform.rotation = Quaternion.Euler(90f, yaw, 0f);
+            q.transform.localScale = scale;
+            q.GetComponent<Renderer>().sharedMaterial = mat;
+            UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
+        }
+
+        private static Mesh EnsureFlameShardMesh()
+        {
+            CityPolishToolkit.EnsureFolder(PeligrosoMeshDir);
+            string meshPath = $"{PeligrosoMeshDir}/Mesh_Pel_FlameShard.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (existing != null) return existing;
+
+            // Low-poly 5-sided tapered flame shard (wide faceted base at y=0, slight belly at y=0.28, sharp leaning tip at y=1)
+            const int sides = 5;
+            Vector3[] baseRing = new Vector3[sides];
+            Vector3[] midRing = new Vector3[sides];
+            for (int i = 0; i < sides; i++)
+            {
+                float a = (i / (float)sides) * Mathf.PI * 2f;
+                float mA = a + 0.28f;
+                baseRing[i] = new Vector3(Mathf.Cos(a) * 0.42f, 0f, Mathf.Sin(a) * 0.42f);
+                float rMid = (i % 2 == 0) ? 0.54f : 0.44f;
+                midRing[i] = new Vector3(Mathf.Cos(mA) * rMid, 0.28f + (i % 2 == 0 ? 0.04f : -0.02f), Mathf.Sin(mA) * rMid);
+            }
+            Vector3 bottom = new Vector3(0f, -0.02f, 0f);
+            Vector3 tip = new Vector3(0.08f, 1.0f, 0.05f);
+
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            void AddTri(Vector3 a, Vector3 b, Vector3 c)
+            {
+                int idx = verts.Count;
+                verts.Add(a); verts.Add(b); verts.Add(c);
+                tris.Add(idx); tris.Add(idx + 1); tris.Add(idx + 2);
+            }
+
+            for (int i = 0; i < sides; i++)
+            {
+                int n = (i + 1) % sides;
+                // Bottom cap (outward normal = -Y)
+                AddTri(bottom, baseRing[i], baseRing[n]);
+                // Lower band (base -> mid, outward normals)
+                AddTri(baseRing[i], midRing[i], baseRing[n]);
+                AddTri(midRing[i], midRing[n], baseRing[n]);
+                // Upper cone (mid -> sharp tip, outward normals)
+                AddTri(midRing[i], tip, midRing[n]);
+            }
+
+            var mesh = new Mesh { name = "Mesh_Pel_FlameShard" };
+            mesh.SetVertices(verts);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, meshPath);
+            EditorUtility.SetDirty(mesh);
+            return mesh;
+        }
+
+        private static Material EnsureEmissiveEnabled(Material mat, Color hdrEmission)
+        {
+            if (mat == null) return null;
+            // En Unity 6 URP, Lit puede podar _EMISSION en m_ValidKeywords al guardar en batchmode;
+            // Unlit con _BaseColor HDR garantiza llamas/brasas incandescentes de día y de noche (0 PointLights).
+            Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlit != null)
+            {
+                mat.shader = unlit;
+                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", hdrEmission);
+                if (mat.HasProperty("_Color")) mat.SetColor("_Color", hdrEmission);
+            }
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            mat.EnableKeyword("_EMISSION");
+            if (mat.HasProperty("_EmissionColor")) mat.SetColor("_EmissionColor", hdrEmission);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Texture2D EnsureSoftParticleTexture()
+        {
+            CityPolishToolkit.EnsureFolder(ParticleTexDir);
+            string texPath = $"{ParticleTexDir}/Tex_Pel_SoftParticle.png";
+            var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (existing != null) return existing;
+
+            const int size = 64;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            float center = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - center) / center;
+                    float dy = (y - center) / center;
+                    float d = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+                    float a = Mathf.Pow(1f - d, 1.85f);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+            tex.Apply();
+            File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+            var importer = AssetImporter.GetAtPath(texPath) as TextureImporter;
+            if (importer != null)
+            {
+                importer.textureType = TextureImporterType.Default;
+                importer.alphaIsTransparency = true;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+        }
+
+        private static Material GetOrCreateUrpParticleMat(string name, Texture2D softTex, Color baseColor, bool additive)
+        {
+            CityPolishToolkit.EnsureFolder(DistrictMatDir);
+            string path = $"{DistrictMatDir}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
+                         ?? Shader.Find("Universal Render Pipeline/Unlit")
+                         ?? Shader.Find("Sprites/Default");
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", baseColor);
+            if (softTex != null && mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", softTex);
+            if (softTex != null && mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", softTex);
+
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f); // Transparent
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", additive ? 2f : 0f); // 2=Additive, 0=Alpha
+            if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+            if (mat.HasProperty("_Cull")) mat.SetFloat("_Cull", 0f);
+            if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
+            if (mat.HasProperty("_SrcBlendAlpha")) mat.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            if (mat.HasProperty("_DstBlendAlpha")) mat.SetFloat("_DstBlendAlpha", (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
+            if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 0f);
+            if (mat.HasProperty("_ColorMode")) mat.SetFloat("_ColorMode", 0f); // Multiply
+
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.DisableKeyword("_ALPHATEST_ON");
+            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        // =====================================================================
         // PALETA DE MATERIALES PROPIOS DEL BARRIO PELIGROSO
         // =====================================================================
         private struct SharedPalette
@@ -1856,6 +2647,7 @@ namespace Cuidacoches.EditorTools
             public Material TreeBark;
             public Material PlanterSoil;
             public Material OilStain;
+            public Material Cardboard;
         }
 
         private struct PeligrosoPalette
@@ -1869,6 +2661,8 @@ namespace Cuidacoches.EditorTools
             public Material NeonMagentaDim, NeonAmberDim, NeonCyanDim, BulbSodium;
             public Material SignBackingDark, SignBackingRust, SignBackingBurgundy, SignBackingPetrol, SignTrimRust, SignTrimSteel;
             public Material LeafOliveDark, LeafMuted, LeafShadow, LeafDusty;
+            public Material FireCore, FireOuter, Embers, TarpBlue, BlanketDrab;
+            public Material ParticleSpark, ParticleSmoke;
         }
 
         private static SharedPalette LoadSharedMaterials()
@@ -1881,6 +2675,7 @@ namespace Cuidacoches.EditorTools
                 TreeBark = CityPolishToolkit.LoadSharedMaterial("Mat_C1_TreeBark.mat"),
                 PlanterSoil = CityPolishToolkit.LoadSharedMaterial("Mat_C1_PlanterSoil.mat"),
                 OilStain = CityPolishToolkit.LoadSharedMaterial("Mat_Croto_OilStain.mat"),
+                Cardboard = CityPolishToolkit.LoadSharedMaterial("Mat_Croto_CardboardBox.mat"),
             };
         }
 
@@ -1951,6 +2746,15 @@ namespace Cuidacoches.EditorTools
                 LeafMuted = CityPolishToolkit.GetOrCreateSimpleMat(DistrictMatDir, "Mat_Pel_LeafMuted", new Color(0.24f, 0.33f, 0.17f), 0.10f),
                 LeafShadow = CityPolishToolkit.GetOrCreateSimpleMat(DistrictMatDir, "Mat_Pel_LeafShadow", new Color(0.11f, 0.19f, 0.11f), 0.09f),
                 LeafDusty = CityPolishToolkit.GetOrCreateSimpleMat(DistrictMatDir, "Mat_Pel_LeafDusty", new Color(0.28f, 0.32f, 0.20f), 0.09f),
+
+                // Ranchada y barril de fuego (emisivos HDR sin PointLights extra)
+                FireCore = EnsureEmissiveEnabled(CityPolishToolkit.GetOrCreateEmissiveMat(DistrictMatDir, "Mat_Pel_FireCore", new Color(1.0f, 0.85f, 0.25f), new Color(2.6f, 1.5f, 0.25f, 1f)), new Color(2.6f, 1.5f, 0.25f, 1f)),
+                FireOuter = EnsureEmissiveEnabled(CityPolishToolkit.GetOrCreateEmissiveMat(DistrictMatDir, "Mat_Pel_FireOuter", new Color(0.95f, 0.38f, 0.08f), new Color(2.2f, 0.65f, 0.10f, 1f)), new Color(2.2f, 0.65f, 0.10f, 1f)),
+                Embers = EnsureEmissiveEnabled(CityPolishToolkit.GetOrCreateEmissiveMat(DistrictMatDir, "Mat_Pel_Embers", new Color(0.20f, 0.09f, 0.06f), new Color(0.75f, 0.14f, 0.04f, 1f)), new Color(0.75f, 0.14f, 0.04f, 1f)),
+                TarpBlue = CityPolishToolkit.GetOrCreateTexturedMat(DistrictMatDir, "Mat_Pel_TarpBlue", s.TexPlaster, stuccoTile, new Color(0.16f, 0.31f, 0.42f), 0.18f),
+                BlanketDrab = CityPolishToolkit.GetOrCreateTexturedMat(DistrictMatDir, "Mat_Pel_BlanketDrab", s.TexPlaster, stuccoTile, new Color(0.36f, 0.37f, 0.30f), 0.08f),
+                ParticleSpark = GetOrCreateUrpParticleMat("Mat_Pel_FireSparkParticle", EnsureSoftParticleTexture(), Color.white, true),
+                ParticleSmoke = GetOrCreateUrpParticleMat("Mat_Pel_FireSmokeParticle", EnsureSoftParticleTexture(), Color.white, false),
             };
         }
     }
