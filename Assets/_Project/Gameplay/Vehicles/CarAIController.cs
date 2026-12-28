@@ -5,6 +5,7 @@ using UnityEngine.AI;
 using Cuidacoches.Core.Events;
 using Cuidacoches.Core.Types;
 using Cuidacoches.Data.Parking;
+using Cuidacoches.Gameplay.AI;
 using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.Parking;
 using Cuidacoches.Gameplay.Progression;
@@ -57,6 +58,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         private bool _autonomousExiting;
         private bool _paymentCollected;
         private CarExitSession _exitSession;
+        private CarDriverNpcController _driverNpcController;
         private float _autoParkElapsed;
         private float _leavingBlockedTimer;
         private Vector3 _autoParkStartPos;
@@ -139,6 +141,7 @@ namespace Cuidacoches.Gameplay.Vehicles
         public void Initialize(StreetZone zone, VehicleArchetypeSO archetype, DriverProfileSO driver, int waitQueueIndex = 0, bool? offerValet = null)
         {
             ReleaseReservation();
+            if (_driverNpcController != null) _driverNpcController.CleanupOwnerNpc();
             _zone = zone;
             Archetype = archetype;
             Driver = driver;
@@ -322,7 +325,21 @@ namespace Cuidacoches.Gameplay.Vehicles
             SetPendingParkingEvaluation(result);
             State = CarState.Parked;
             _stayTimer = 0f;
+            SpawnOwnerIfApplicable();
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(result), 3.0f));
+        }
+
+        private CarDriverNpcController EnsureDriverNpcController()
+        {
+            if (_driverNpcController == null) _driverNpcController = GetComponent<CarDriverNpcController>();
+            if (_driverNpcController == null) _driverNpcController = gameObject.AddComponent<CarDriverNpcController>();
+            return _driverNpcController;
+        }
+
+        private void SpawnOwnerIfApplicable()
+        {
+            if (IsAmbient || _zone == null) return;
+            EnsureDriverNpcController().SpawnAndWalkAway(this, _zone);
         }
 
         public void SetPendingParkingEvaluation(ParkingEvaluationResult eval)
@@ -403,6 +420,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             SetPendingParkingEvaluation(eval);
             State = CarState.Parked;
             _stayTimer = 0f;
+            SpawnOwnerIfApplicable();
 
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", ResolveBarkKey(eval), 2.8f));
             EventBus.Publish(new ParkingCompletedEvent(
@@ -488,6 +506,7 @@ namespace Cuidacoches.Gameplay.Vehicles
             SetPendingParkingEvaluation(result);
             State = CarState.Parked;
             _stayTimer = 0f;
+            SpawnOwnerIfApplicable();
 
             string barkKey = ResolveBarkKey(result);
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", barkKey, 3.0f));
@@ -496,11 +515,16 @@ namespace Cuidacoches.Gameplay.Vehicles
         public void BeginOwnerReturn()
         {
             if (State != CarState.Parked || IsAmbient || SuppressAutoDespawn) return;
+            if (_driverNpcController != null && _driverNpcController.IsOwnerKnockedOut) return;
             _exitWaitTimer = 0f;
             _paymentOfferTimer = 0f;
             _autonomousExiting = false;
             _paymentCollected = false;
             State = CarState.OwnerReturning;
+            if (_driverNpcController != null)
+            {
+                _driverNpcController.BeginReturnToCar();
+            }
         }
 
         public void NotifyOwnerBoarded()
@@ -508,6 +532,10 @@ namespace Cuidacoches.Gameplay.Vehicles
             if (State != CarState.OwnerReturning && State != CarState.Parked) return;
             _exitWaitTimer = 0f;
             _autonomousExiting = false;
+            if (_driverNpcController != null)
+            {
+                _driverNpcController.HideBoardedOwner();
+            }
             State = CarState.WaitingForExitGuide;
             EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", "bark_exit_request", 2.8f));
         }
@@ -694,6 +722,11 @@ namespace Cuidacoches.Gameplay.Vehicles
                 }
                 case CarState.Parked:
                 {
+                    if (_driverNpcController != null)
+                    {
+                        _driverNpcController.TickOwner(deltaTime);
+                        if (State != CarState.Parked) break;
+                    }
                     if (!SuppressAutoDespawn && !IsAmbient)
                     {
                         _stayTimer += deltaTime;
@@ -707,7 +740,14 @@ namespace Cuidacoches.Gameplay.Vehicles
                 }
                 case CarState.OwnerReturning:
                 {
-                    NotifyOwnerBoarded();
+                    if (_driverNpcController != null && _driverNpcController.IsReturning)
+                    {
+                        _driverNpcController.TickOwner(deltaTime);
+                    }
+                    else
+                    {
+                        NotifyOwnerBoarded();
+                    }
                     break;
                 }
                 case CarState.WaitingForExitGuide:
@@ -824,6 +864,10 @@ namespace Cuidacoches.Gameplay.Vehicles
 
         private void OnDestroy()
         {
+            if (_driverNpcController != null)
+            {
+                _driverNpcController.CleanupOwnerNpc();
+            }
             ReleaseReservation();
         }
 
