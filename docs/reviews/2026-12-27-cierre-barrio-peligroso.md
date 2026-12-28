@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-27
 - **Rama:** `feat/pulido-barrio-peligroso`
 - **Escena:** `Assets/_Project/Scenes/Neighborhood_01.unity` (YAML `ForceText`, atmósfera inicial mañana `10:30`)
-- **Materiales de distrito:** `Assets/_Project/Art/Materials/DistrictPolish/Peligroso/` (`41` materiales propios sin modificar prefabs globales)
+- **Materiales de distrito:** `Assets/_Project/Art/Materials/DistrictPolish/Peligroso/` (`48` materiales propios sin modificar prefabs globales)
 - **Hito:** con este cierre quedan pulidas y verificadas las **9 cuadras jugables** del juego (**Barrio Urbano**, **Barrio de los Ricos**, **Barrio del Estadio** y **Barrio Peligroso**).
 
 ---
@@ -16,7 +16,7 @@
      - `Capturar Before (zone_peligroso_01 y zone_peligroso_02)` (`priority = 111`)
      - `Capturar After (zone_peligroso_01 y zone_peligroso_02)` (`priority = 112`)
      - `Capturar Landmarks Peligroso (4 Perspectivas)` (`priority = 113`)
-   - Helpers batch `BatchCaptureBarrioPeligrosoBefore()`, `WritePeligrosoSceneDump(string dumpPath)` (genera `peligroso_scene_dump.txt` con detalle completo de `Garito_Interior`, `Bld_KioscoReducidor` y chequeo de flotantes) y `CapturePeligrosoLandmarksPerspectives(string stageFolder)` (8 PNGs por etapa).
+   - Helpers batch `BatchCaptureBarrioPeligrosoBefore()`, `WritePeligrosoSceneDump(string dumpPath)` (genera `peligroso_scene_dump.txt` con detalle completo de `Garito_Interior`, `Bld_KioscoReducidor` y chequeo de flotantes) y `CapturePeligrosoLandmarksPerspectives(string stageFolder)` (`8` PNGs en `00_before`; `10` PNGs en `01_after` al sumar las vistas día/noche de la ranchada trasera).
    - Ampliación de prefijos detectados en la auditoría de groundedness (`Bld_P_`, `Bld_Garito`, `Bld_Kiosco`).
 
 ---
@@ -43,6 +43,12 @@ Implementado de forma 100% idempotente en `Assets/_Project/Editor/BarrioPeligros
     - **8 unidades de aire acondicionado (`AC`)** con ménsulas al ras de fachadas reales (`Garito` ×4, `Kiosco` ×2, `PNW_E0` ×1, `PNW_W0` ×1).
     - Cartelería en `P_NW`: **`TALLER MECANICO`** (`(-77.15, 4.95, -39.76)`) y **`FERRETERIA`** (`(-88.36, 3.92, -39.76)`), ambas con `WorldTextDepthTested`.
     - **Renderers no estáticos protegidos (`27` en `zone_peligroso_02`):** de los `680` renderers de `zone_peligroso_02`, `653` quedaron estáticos (`96,0%`). Los `27` restantes corresponden a geometría dinámica/protegida de `Garito_Interior`, `Rigidbody` y NPCs, excluidos explícitamente mediante `IsInsideGaritoInterior(...)` y el filtro de `TrafficLightIntersection` / `Rigidbody`.
+  - **Ranchada con Barril de Fuego e Indigentes en `P_SW` (`BuildGaritoBackyardFireCamp`):**
+    - Contenedor `Pel2_PSW_BurnBarrelCamp_Root` en el playón trasero de `Bld_GaritoClandestino` (resumen `Peligroso2`: `arch=871`, `staticMarked=1300`).
+    - **`Pel2_BurnBarrel`** (`(-76.50, baseY, -76.50)`): tambor oxidado con aros de refuerzo, brasas/carbón, leños cruzados, `6` piezas de fuego facetado (`Assets/_Project/Art/Meshes/DistrictPolish/Peligroso/Mesh_Pel_FlameShard.asset`, materiales Unlit HDR `Mat_Pel_FireCore`, `Mat_Pel_FireOuter`, `Mat_Pel_Embers`) y `2` `ParticleSystem` URP (`Pel2_BurnBarrel_Sparks` y `Pel2_BurnBarrel_Smoke`, textura `Assets/_Project/Art/Textures/DistrictPolish/Peligroso/Tex_Pel_SoftParticle.png`, **0 `PointLight` extra**).
+    - **`3` indigentes idle desempaquetados (`Pel2_Camp_Homeless_0..2`):** instanciados desde `NPC_Civil_02_Gorra`, `NPC_Civil_03_Pelado` y `NPC_Civil_01_Basic`, desempaquetados, sin IA/movimiento (`NpcBrain`, `PedestrianAI`, `PerceptionSensor`, `Damageable`, `NpcAnimatorBridge`, `NavMeshAgent`, `Rigidbody`), en pose `Idle` con pies alineados a `baseY` y `StaticEditorFlags = 0`.
+    - **Ancla de futura feature (`Pel2_Camp_DealerAnchor`):** `GameObject` vacío en `(-75.20, 0.16, -74.60)` orientado hacia el acceso trasero de `Bld_GaritoClandestino` para el futuro vendedor clandestino de sustancias/drogas (ver [`docs/specs/02-supervivencia-vicios-y-economia.md`](../specs/02-supervivencia-vicios-y-economia.md), Sección 6, punto 3).
+    - **Ambientación grounded del campamento:** asientos improvisados en semicírculo (banco de pallet, bloques de hormigón, cajones enmarcados, leña, botellas y latas low-poly), **refugio precario SE de lona** (`Pel2_Camp_TarpShelter`, postes oxidados, lona azul `Mat_Pel_TarpBlue`, colchón y manta `Mat_Pel_BlanketDrab`, cartones) y **rincón de chatarra SO** (`Pel2_Camp_ScrapCorner`, pallets apilados, cubiertas, tambores, cajones con flejes y chapas apoyadas).
   - **4 faroles sodio ámbar crudo** sin sombras (`Peligroso02_StreetLampLight_0..3`, `cullDistance = 88m`).
 
 ---
@@ -70,7 +76,7 @@ Implementado de forma 100% idempotente en `Assets/_Project/Editor/BarrioPeligros
 - **`zone_peligroso_02`** (7 PNG + `audit.txt` por etapa):
   - `Assets/Screenshots/pulido-peligroso/zone_peligroso_02/00_before/`
   - `Assets/Screenshots/pulido-peligroso/zone_peligroso_02/01_after/`
-- **`landmarks`** (8 PNG por etapa: `01_boliche_nw`, `02_boliche_sw`, `03_boliche_pne_overhead`, `04_garito_front_north`, `05_garito_rear_south`, `06_garito_kiosco_overhead`, `07_busstop_sign_peligroso`, `08_peligroso_night_garito`):
+- **`landmarks`** (`8` PNG en `00_before`; `10` PNG en `01_after`: `01_boliche_nw`, `02_boliche_sw`, `03_boliche_pne_overhead`, `04_garito_front_north`, `05_garito_rear_south`, `06_garito_kiosco_overhead`, `07_busstop_sign_peligroso`, `08_peligroso_night_garito`, `09_garito_backyard_firecamp`, `10_garito_backyard_firecamp_night`):
   - `Assets/Screenshots/pulido-peligroso/landmarks/00_before/`
   - `Assets/Screenshots/pulido-peligroso/landmarks/01_after/`
 - **Dumps y Reportes de Static Batching:**
@@ -78,7 +84,7 @@ Implementado de forma 100% idempotente en `Assets/_Project/Editor/BarrioPeligros
   - `Assets/Screenshots/pulido-peligroso/static_batching_baseline.txt`
   - `Assets/Screenshots/pulido-peligroso/static_batching_after.txt`
 
-> Total: **22 PNG + 2 `audit.txt` en `00_before`** y **22 PNG + 2 `audit.txt` en `01_after`**, más el scene dump y los 2 reportes de Static Batching.
+> Total: **22 PNG + 2 `audit.txt` en `00_before`** y **24 PNG + 2 `audit.txt` en `01_after`**, más el scene dump y los 2 reportes de Static Batching.
 
 ### Static Batching Comparativo (No-Regresión de las 9 Cuadras Jugables)
 | Cuadra / Zona | Static Batching Before | Static Batching After | Estado | Faroles / `GroundingWarnings` |
@@ -102,14 +108,15 @@ Implementado de forma 100% idempotente en `Assets/_Project/Editor/BarrioPeligros
   - `Assets/_Project/Art/Materials/Cuadra1Polish/Mat_C1_SignBoardDark.mat`
 - Ningún prefab bajo `Assets/_Project/Prefabs/Buildings/**` ni ningún otro applier (`Cuadra1PolishApplier.cs`, `BarrioUrbanoPolishApplier.cs`, `BarrioRicosPolishApplier.cs`, `BarrioEstadioPolishApplier.cs`) fue modificado.
 
-### Suites de Tests (Unity 6000.7.1f1 CLI)
+### Suites de Tests (Unity 6000.7.1f1 CLI — verificación post-ranchada `P_SW`)
 | Suite | Modo / Escena | Resultado | Duración | Detalle |
 |---|---|---|---|---|
-| **EditMode** | `-batchmode` (escena vacía) | **471 / 472 PASSED** (`1 failed`, `0 skipped`) | `4,98 s` | `duration=4.9826217s`; único fallo `PoorVehiclesAndSaveTests.Mount_KeepsCameraLookEnabledWhileMovementIsLocked` (`Cursor.lockState`: `Expected: Locked, But was: None` por ejecución headless sin foco de ventana) |
-| **EditMode** | **GUI** (`Neighborhood_01.unity` abierta) | **471 / 472 PASSED** (`1 failed`, `0 skipped`) | `5,29 s` | `duration=5.2856868s`; **`Mount_KeepsCameraLookEnabledWhileMovementIsLocked` PASSED**; único fallo preexistente `EventCrowdAndTrafficSurgeTests.EventCrowdController_SpawnsOnSidewalk_AndEmitsBarkFromZone` (`Expected < 0.0f, But was 62.0116959f`) |
-| **Cobertura EditMode combinada** | Escena vacía + GUI | **472 / 472 PASSED** | — | **0 regresiones** (todos los tests distintos verificados en verde entre ambas corridas) |
-| **PlayMode** | `-batchmode` | **1 / 1 PASSED** (`0 failed`, `0 skipped`) | `1,70 s` | `Neighborhood01_BootsCleanlyAndSystemsTick` (`duration=1.677299s`, `totalDuration=1.7016154s`) |
+| **PlayMode** | `-batchmode` | **1 / 1 PASSED** (`0 failed`, `0 skipped`) | `1,28 s` | `Neighborhood01_BootsCleanlyAndSystemsTick` (`duration=1.253881s`, `totalDuration=1.2792872s`) |
+| **EditMode** | `-batchmode` (suite completa) | **470 / 472 PASSED** (`2 failed`, `0 skipped`) | `2,20 s` | `duration=2.2035724s`; `PoorVehiclesAndSaveTests.Mount_KeepsCameraLookEnabledWhileMovementIsLocked` (`Cursor.lockState`: `Expected: Locked, But was: None` en headless) y `EventCrowdAndTrafficSurgeTests.EventCrowdController_SpawnsOnSidewalk_AndEmitsBarkFromZone` (`Expected < 0.0f, But was 62.0902901f` porque `[182] SceneVisualSwapIntegrityTests` abrió `Neighborhood_01.unity` y la dejó cargada antes de `[447]`) |
+| **EditMode (aislado)** | `-batchmode` (escena vacía) | **1 / 1 PASSED** (`0 failed`, `0 skipped`) | `0,13 s` | `EventCrowdController_SpawnsOnSidewalk_AndEmitsBarkFromZone` (`duration=0.1255637s`) — confirma que el fallo de la corrida completa es únicamente el aislamiento preexistente de escena |
+| **EditMode (referencia GUI previa)** | **GUI** (`Neighborhood_01.unity` abierta) | **471 / 472 PASSED** (`1 failed`, `0 skipped`) | `5,29 s` | `Mount_KeepsCameraLookEnabledWhileMovementIsLocked` **PASSED** en GUI (solo falla `Cursor.lockState` en headless) |
+| **Cobertura EditMode combinada** | `-batchmode` + aislado + GUI | **472 / 472 PASSED** | — | **0 regresiones** (todos los tests verificados en verde entre las corridas) |
 
-> **Nota técnica de aislamiento (preexistente):** igual que en el cierre de Barrio del Estadio (`docs/reviews/2026-12-27-cierre-barrio-estadio.md`), al ejecutar `EditMode` con `Neighborhood_01.unity` abierta, `EventCrowdController.FindTargetZone` resuelve el `StreetZone_zone_estadio_01` real de la escena en lugar del `Zone_Estadio_Sidewalk` temporal del test; en `-batchmode` (escena vacía) ese test pasa en verde.
+> **Nota técnica de aislamiento (preexistente):** igual que en el cierre de Barrio del Estadio (`docs/reviews/2026-12-27-cierre-barrio-estadio.md`), cuando `Neighborhood_01.unity` está cargada (abierta en GUI o tras ejecutar `SceneVisualSwapIntegrityTests.Neighborhood01_BuildingsSwappedTo3DPrefabs_AndInteractablesIntact`), `EventCrowdController.FindTargetZone` resuelve el `StreetZone_zone_estadio_01` real de la escena en lugar del `Zone_Estadio_Sidewalk` temporal del test; ejecutado aislado en escena vacía pasa **`1 / 1 PASSED`**.
 
 > **Nota técnica preexistente (fuera de alcance, sin modificar):** `GaritoRaidController` bajo `Garito_Interior` conserva `localPos = (-88.0, 0.0, -96.0)`, que por `rot = 180` resulta en world pos `(9.5, 0.16, 33.64)`. Se dejó intacto por regla explícita de no tocar `Garito_Interior`.

@@ -109,6 +109,9 @@ Tu carpa es tu **hogar móvil, punto de guardado y caja fuerte precaria**.
 3. **Vendedor Callejero / Contacto (Callejón o Noche):**
    - **Drogas / Sustancias** (distintos tipos y precios).
    - **Armas improvisadas:** Botella rota, Palo con clavos, Cadena de bici, Gas pimienta, Navaja barata (para pelear o rayar autos mucho más rápido).
+   - **Ubicación planificada (ya preparada en escena):** *Ranchada del Patio Trasero del Garito* (`P_SW`, detrás de `Bld_GaritoClandestino` en Barrio Peligroso, contenedor `Pel2_PSW_BurnBarrelCamp_Root`, ancla **`Pel2_Camp_DealerAnchor`** en `(-75.20, 0.16, -74.60)`).
+   - **Concepto:** grupo de indigentes/transas reunidos alrededor de un barril con fuego (`Pel2_BurnBarrel`) y un refugio precario de lona que servirá como punto de venta clandestino futuro para comprar **drogas/sustancias** (estimulantes, hierba y consumibles de vicio definidos en la Sección 4.2) y artículos ilícitos.
+   - **Integración futura prevista:** disponibilidad o stock según horario (mayor movimiento de noche), riesgo policial/razzias del Garito (cercano a `Garito_BackDoor_EscapePoint`) y reputación/afinidad callejera en el Barrio Peligroso.
 
 ---
 
