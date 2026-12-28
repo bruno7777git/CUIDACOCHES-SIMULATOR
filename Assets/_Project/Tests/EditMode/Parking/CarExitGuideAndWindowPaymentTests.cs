@@ -90,6 +90,35 @@ namespace Cuidacoches.Tests.EditMode.Parking
         }
 
         [Test]
+        public void DriverWindowPaymentInteractable_RaycastFromSidewalk_HitsTriggerBeforeSolidCarBody()
+        {
+            var (zone, car, wallet, veh, drv) = CreateParkedCarInState(CarState.OfferingPayment);
+            try
+            {
+                var window = car.GetComponentInChildren<DriverWindowPaymentInteractable>(true);
+                Assert.IsNotNull(window);
+                window.RefreshState();
+                Physics.SyncTransforms();
+
+                Vector3 origin = car.transform.position + new Vector3(-3.0f, 1.3f, 0f);
+                Vector3 dir = (car.transform.position + new Vector3(0f, 1.0f, 0f) - origin).normalized;
+                var hits = Physics.RaycastAll(origin, dir, 5f, ~0, QueryTriggerInteraction.Collide);
+                System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+                Assert.Greater(hits.Length, 0);
+                var firstInteractable = hits[0].collider.GetComponentInParent<DriverWindowPaymentInteractable>();
+                Assert.AreSame(window, firstInteractable, "El hitbox de propina debe sobresalir de la carrocería para no quedar tapado por el BoxCollider sólido");
+            }
+            finally
+            {
+                Object.DestroyImmediate(car.gameObject);
+                Object.DestroyImmediate(zone.gameObject);
+                Object.DestroyImmediate(veh);
+                Object.DestroyImmediate(drv);
+            }
+        }
+
+        [Test]
         public void CarExitGuideController_BeckonAdvancesToOfferingPayment_AndCancelRestoresPlayerState()
         {
             var (zone, car, wallet, veh, drv) = CreateParkedCarInState(CarState.WaitingForExitGuide);

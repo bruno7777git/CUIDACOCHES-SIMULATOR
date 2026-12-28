@@ -694,6 +694,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                     _paymentOfferTimer = 0f;
                     _paymentCollected = false;
                     State = CarState.OfferingPayment;
+                    _windowPaymentInteractable?.RefreshState();
                     EventBus.Publish(new DriverBarkEvent(transform.position + Vector3.up * 2.1f, "Barks_Strings", decision.BarkKey, 3.0f));
                 }
                 else
