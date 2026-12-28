@@ -115,51 +115,63 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000103
-    m_Localized: "Alright, I'm in. When do I start?"
+    m_Localized: Alright, I'm in. When do I start?
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000104
-    m_Localized: "Work? Get lost, fool"
+    m_Localized: Work? Get lost, fool
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000105
-    m_Localized: "You go work, I'm fine right here"
+    m_Localized: You go work, I'm fine right here
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000106
-    m_Localized: "No way I'm watching cars for you"
+    m_Localized: No way I'm watching cars for you
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000107
-    m_Localized: "I already said no, leave me alone"
+    m_Localized: I already said no, leave me alone
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000108
-    m_Localized: "Easy now, give me everything!"
+    m_Localized: Easy now, give me everything!
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000109
-    m_Localized: "Here, take it, don't hurt me..."
+    m_Localized: Here, take it, don't hurt me...
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000110
-    m_Localized: "You think you can rob me, punk?"
+    m_Localized: You think you can rob me, punk?
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000111
-    m_Localized: "POLICE! I'M BEING ROBBED!"
+    m_Localized: POLICE! I'M BEING ROBBED!
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000112
-    m_Localized: "Take the wire, be clever"
+    m_Localized: Take the wire, be clever
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000113
-    m_Localized: "No wire, no escape"
+    m_Localized: No wire, no escape
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000114
-    m_Localized: "Caught you! Back to the cell"
+    m_Localized: Caught you! Back to the cell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505499696922624
+    m_Localized: Can you guide me out?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505499717894144
+    m_Localized: Here you go, boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505499717894145
+    m_Localized: Leaving on my own, too slow
     m_Metadata:
       m_Items: []
   references:

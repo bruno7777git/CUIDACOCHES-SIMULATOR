@@ -107,59 +107,71 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000101
-    m_Localized: "¡Te están choreando un auto!"
+    m_Localized: "\xA1Te est\xE1n choreando un auto!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000102
-    m_Localized: "¡Te están copando la cuadra!"
+    m_Localized: "\xA1Te est\xE1n copando la cuadra!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000103
-    m_Localized: "Dale, me prendo. ¿Cuándo arranco?"
+    m_Localized: "Dale, me prendo. \xBFCu\xE1ndo arranco?"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000104
-    m_Localized: "¿Laburar? Tomatelas gil"
+    m_Localized: "\xBFLaburar? Tomatelas gil"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000105
-    m_Localized: "Andá a laburar vos, yo estoy piola acá"
+    m_Localized: "And\xE1 a laburar vos, yo estoy piola ac\xE1"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000106
-    m_Localized: "Ni en pedo te cuido autos"
+    m_Localized: Ni en pedo te cuido autos
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000107
-    m_Localized: "Ya te dije que no, dejame piola"
+    m_Localized: Ya te dije que no, dejame piola
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000108
-    m_Localized: "¡Quietito, dame todo!"
+    m_Localized: "\xA1Quietito, dame todo!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000109
-    m_Localized: "Tomá, tomá, no me hagas nada..."
+    m_Localized: "Tom\xE1, tom\xE1, no me hagas nada..."
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000110
-    m_Localized: "¿A quién le venís a robar, gil?"
+    m_Localized: "\xBFA qui\xE9n le ven\xEDs a robar, gil?"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000111
-    m_Localized: "¡POLICÍA! ¡ME QUIEREN ROBAR!"
+    m_Localized: "\xA1POLIC\xCDA! \xA1ME QUIEREN ROBAR!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000112
-    m_Localized: "Tomá el alambre, hacete el vivo"
+    m_Localized: "Tom\xE1 el alambre, hacete el vivo"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000113
-    m_Localized: "Sin alambre no abrís nada"
+    m_Localized: "Sin alambre no abr\xEDs nada"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000114
-    m_Localized: "¡Te vi, gil! De vuelta a la celda"
+    m_Localized: "\xA1Te vi, gil! De vuelta a la celda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505499696922624
+    m_Localized: "\xBFMe hac\xE9s salir, jefe?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505499717894144
+    m_Localized: "Tom\xE1, maestro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505499717894145
+    m_Localized: Me voy solo, dormiste
     m_Metadata:
       m_Items: []
   references:

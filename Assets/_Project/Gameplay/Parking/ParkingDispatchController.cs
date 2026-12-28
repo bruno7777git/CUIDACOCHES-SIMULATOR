@@ -20,6 +20,7 @@ namespace Cuidacoches.Gameplay.Parking
         [SerializeField] private bool autoParkUnlocked = false;
         [SerializeField] private ParkingGuideController manualGuideController;
         [SerializeField] private ExternalFirstPersonParkController externalParkController;
+        [SerializeField] private CarExitGuideController exitGuideController;
         [SerializeField] private bool preferExternalFirstPersonPark = false;
         [SerializeField] private bool enableValetOffers = false;
 
@@ -39,6 +40,7 @@ namespace Cuidacoches.Gameplay.Parking
         public bool ValetOffersEnabled => enableValetOffers;
         public bool IsValetDriving => _isValetDriving;
         public bool IsManualGuideBusy => manualGuideController != null && manualGuideController.IsBusy;
+        public bool IsExitGuideBusy => exitGuideController != null && exitGuideController.IsGuiding;
         public event Action<CarAIController> OnValetAccepted;
 
         private void Awake()
@@ -47,6 +49,7 @@ namespace Cuidacoches.Gameplay.Parking
             _raycaster = GetComponent<Player.InteractionRaycaster>();
             _fps = GetComponent<Player.FirstPersonController>();
             if (externalParkController == null) externalParkController = GetComponent<ExternalFirstPersonParkController>();
+            if (exitGuideController == null) exitGuideController = GetComponent<CarExitGuideController>();
             BindInput();
         }
 
@@ -78,11 +81,12 @@ namespace Cuidacoches.Gameplay.Parking
         public void SetValetOffersEnabled(bool enabled) => enableValetOffers = enabled;
         public void SetManualGuideController(ParkingGuideController guide) => manualGuideController = guide;
         public void SetExternalParkController(ExternalFirstPersonParkController controller) => externalParkController = controller;
+        public void SetExitGuideController(CarExitGuideController controller) => exitGuideController = controller;
         public void SetPreferExternalFirstPersonPark(bool prefer) => preferExternalFirstPersonPark = prefer;
 
         public bool StartExternalFirstPersonPark(CarAIController car, CurbSpotQueryResult spot)
         {
-            if (_isValetDriving || IsManualGuideBusy) return false;
+            if (_isValetDriving || IsManualGuideBusy || IsExitGuideBusy) return false;
             if (car == null || !spot.Fits || externalParkController == null) return false;
             StreetZone zone = car.Zone != null ? car.Zone : streetZone;
             bool started = externalParkController.StartExternalPark(car, spot, zone);
@@ -204,6 +208,7 @@ namespace Cuidacoches.Gameplay.Parking
         private void Update()
         {
             if (externalParkController != null && externalParkController.IsActive) return;
+            if (IsExitGuideBusy) { ghostPreview?.Hide(); ClearPrompt(); return; }
             if (_isValetDriving || streetZone == null || playerCamera == null) return;
             if (manualGuideController != null && manualGuideController.IsBusy) return;
             if (_raycaster != null) _raycaster.RefreshTargetNow();

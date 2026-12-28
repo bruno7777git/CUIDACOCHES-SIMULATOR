@@ -1507,6 +1507,14 @@ MonoBehaviour:
     m_Key: toast_tip_mod_double_park
     m_Metadata:
       m_Items: []
+  - m_Id: 2505500921659392
+    m_Key: prompt_guide_exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505500988768256
+    m_Key: prompt_collect_tip
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

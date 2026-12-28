@@ -182,7 +182,7 @@ namespace Cuidacoches.Gameplay.Parking
             ResolveReferences();
 
             if (firstPersonController != null && firstPersonController.IsPaused) return false;
-            if (dispatchController != null && (dispatchController.IsValetDriving || dispatchController.IsManualGuideBusy))
+            if (dispatchController != null && (dispatchController.IsValetDriving || dispatchController.IsManualGuideBusy || dispatchController.IsExitGuideBusy))
             {
                 return false;
             }

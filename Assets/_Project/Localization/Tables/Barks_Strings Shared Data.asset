@@ -159,6 +159,18 @@ MonoBehaviour:
     m_Key: bark_prison_escape_caught
     m_Metadata:
       m_Items: []
+  - m_Id: 2505499696922624
+    m_Key: bark_exit_request
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505499717894144
+    m_Key: bark_tip_window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505499717894145
+    m_Key: bark_exit_impatient
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

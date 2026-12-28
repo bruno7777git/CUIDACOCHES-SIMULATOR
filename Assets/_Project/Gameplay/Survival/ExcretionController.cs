@@ -21,6 +21,7 @@ namespace Cuidacoches.Gameplay.Survival
         private FirstPersonController _fps;
         private ValetDriveController _valet;
         private WindshieldCleaner _cleaner;
+        private CarExitGuideController _exitGuide;
         private InputAction _peeAction;
         private InputAction _poopAction;
         private float _poopElapsed;
@@ -42,6 +43,7 @@ namespace Cuidacoches.Gameplay.Survival
             if (_fps == null) _fps = GetComponent<FirstPersonController>();
             if (_valet == null) _valet = GetComponent<ValetDriveController>();
             if (_cleaner == null) _cleaner = GetComponent<WindshieldCleaner>();
+            if (_exitGuide == null) _exitGuide = GetComponent<CarExitGuideController>();
             if (_peeAction == null && inputActions != null)
             {
                 var map = inputActions.FindActionMap("OnFoot", false);
@@ -79,7 +81,8 @@ namespace Cuidacoches.Gameplay.Survival
             return _blocked ||
                    (_fps != null && _fps.IsMovementLocked) ||
                    (_valet != null && _valet.IsDriving) ||
-                   (_cleaner != null && _cleaner.IsCleaning);
+                   (_cleaner != null && _cleaner.IsCleaning) ||
+                   (_exitGuide != null && _exitGuide.IsGuiding);
         }
 
         private void Update()

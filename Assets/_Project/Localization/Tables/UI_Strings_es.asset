@@ -443,1071 +443,1079 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000001
-    m_Localized: "P"
+    m_Localized: P
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000002
-    m_Localized: "P · LLAVES"
+    m_Localized: "P \xB7 LLAVES"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000003
-    m_Localized: "ARMA"
+    m_Localized: ARMA
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000004
-    m_Localized: "MÁSCARA"
+    m_Localized: "M\xC1SCARA"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000005
-    m_Localized: "INVENTARIO"
+    m_Localized: INVENTARIO
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000006
-    m_Localized: "CARPA"
+    m_Localized: CARPA
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000007
-    m_Localized: "EQUIPO"
+    m_Localized: EQUIPO
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000008
-    m_Localized: "Usar"
+    m_Localized: Usar
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000009
-    m_Localized: "Tirar"
+    m_Localized: Tirar
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000010
-    m_Localized: "Guardar en carpa"
+    m_Localized: Guardar en carpa
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000011
-    m_Localized: "Retirar"
+    m_Localized: Retirar
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000012
-    m_Localized: "(vacío)"
+    m_Localized: "(vac\xEDo)"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000013
-    m_Localized: "Guardar $10"
+    m_Localized: Guardar $10
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000014
-    m_Localized: "Retirar $10"
+    m_Localized: Retirar $10
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000015
-    m_Localized: "COMPRAR"
+    m_Localized: COMPRAR
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000016
-    m_Localized: "VENDER"
+    m_Localized: VENDER
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000017
-    m_Localized: "Comprar"
+    m_Localized: Comprar
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000018
-    m_Localized: "Vender"
+    m_Localized: Vender
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000019
-    m_Localized: "Vender todo"
+    m_Localized: Vender todo
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000020
-    m_Localized: "Cerrar"
+    m_Localized: Cerrar
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000021
-    m_Localized: "Compraste {0} x{1}"
+    m_Localized: Compraste {0} x{1}
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000022
-    m_Localized: "¡Sin plata!"
+    m_Localized: "\xA1Sin plata!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000023
-    m_Localized: "¡Mochila llena!"
+    m_Localized: "\xA1Mochila llena!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000024
-    m_Localized: "Vendiste {0} x{1} (+${2})"
+    m_Localized: Vendiste {0} x{1} (+${2})
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000025
-    m_Localized: "Acá no compran eso"
+    m_Localized: "Ac\xE1 no compran eso"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000026
-    m_Localized: "Vendiste todo lo robado (+${0})"
+    m_Localized: Vendiste todo lo robado (+${0})
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000027
-    m_Localized: "Recargo por olor aplicado"
+    m_Localized: Recargo por olor aplicado
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000028
-    m_Localized: "Descuento activo"
+    m_Localized: Descuento activo
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000029
-    m_Localized: "Dinero: ${0}"
+    m_Localized: 'Dinero: ${0}'
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000030
-    m_Localized: "Ítem vendido"
+    m_Localized: "\xCDtem vendido"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000031
-    m_Localized: "Kiosco Reducidor"
+    m_Localized: Kiosco Reducidor
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000032
-    m_Localized: "Barrio Urbano"
+    m_Localized: Barrio Urbano
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000033
-    m_Localized: "Barrio del Estadio"
+    m_Localized: Barrio del Estadio
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000034
-    m_Localized: "Barrio Peligroso"
+    m_Localized: Barrio Peligroso
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000035
-    m_Localized: "Barrio de los Ricos"
+    m_Localized: Barrio de los Ricos
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000036
-    m_Localized: "MAPA — 4 BARRIOS"
+    m_Localized: "MAPA \u2014 4 BARRIOS"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000037
-    m_Localized: "Tuya"
+    m_Localized: Tuya
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000038
-    m_Localized: "Rival — Líder"
+    m_Localized: "Rival \u2014 L\xEDder"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000039
-    m_Localized: "En venta (${0})"
+    m_Localized: En venta (${0})
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000040
-    m_Localized: "¡Hoy es Día de Estadio!"
+    m_Localized: "\xA1Hoy es D\xEDa de Estadio!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000041
-    m_Localized: "Estadio 1"
+    m_Localized: Estadio 1
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000042
-    m_Localized: "Estadio 2"
+    m_Localized: Estadio 2
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000043
-    m_Localized: "Peligroso 1"
+    m_Localized: Peligroso 1
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000044
-    m_Localized: "Peligroso 2"
+    m_Localized: Peligroso 2
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000045
-    m_Localized: "Ricos 1"
+    m_Localized: Ricos 1
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000046
-    m_Localized: "Ricos 2"
+    m_Localized: Ricos 2
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000047
-    m_Localized: "Comprar cuadra"
+    m_Localized: Comprar cuadra
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000048
-    m_Localized: "¡Cuadra comprada!"
+    m_Localized: "\xA1Cuadra comprada!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000049
-    m_Localized: "No te alcanza la plata"
+    m_Localized: No te alcanza la plata
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000050
-    m_Localized: "¡Te están choreando un auto!"
+    m_Localized: "\xA1Te est\xE1n choreando un auto!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000051
-    m_Localized: "¡Auto salvado! +${0}"
+    m_Localized: "\xA1Auto salvado! +${0}"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000052
-    m_Localized: "Te robaron un auto"
+    m_Localized: Te robaron un auto
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000053
-    m_Localized: "¡Te están copando una cuadra!"
+    m_Localized: "\xA1Te est\xE1n copando una cuadra!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000054
-    m_Localized: "Cuadra defendida"
+    m_Localized: Cuadra defendida
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000055
-    m_Localized: "Ofrecer laburo"
+    m_Localized: Ofrecer laburo
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000056
-    m_Localized: "Supervisar empleado"
+    m_Localized: Supervisar empleado
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000057
-    m_Localized: "¡Se sumó a la banda!"
+    m_Localized: "\xA1Se sum\xF3 a la banda!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000058
-    m_Localized: "Lo rajaste"
+    m_Localized: Lo rajaste
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000059
-    m_Localized: "Cobraste la caja"
+    m_Localized: Cobraste la caja
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000060
-    m_Localized: "¡Ponete a laburar!"
+    m_Localized: "\xA1Ponete a laburar!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000061
-    m_Localized: "Recuperaste la plata afanada"
+    m_Localized: Recuperaste la plata afanada
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000062
-    m_Localized: "¡No te afanó nada! Se enojó"
+    m_Localized: "\xA1No te afan\xF3 nada! Se enoj\xF3"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000063
-    m_Localized: "Renunció"
+    m_Localized: "Renunci\xF3"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000064
-    m_Localized: "Se retobó: agarrate a las piñas"
+    m_Localized: "Se retob\xF3: agarrate a las pi\xF1as"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000065
-    m_Localized: "¡Tu empleado está vagueando!"
+    m_Localized: "\xA1Tu empleado est\xE1 vagueando!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000066
-    m_Localized: "Equipo"
+    m_Localized: Equipo
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000067
-    m_Localized: "EQUIPO - EMPLEADOS"
+    m_Localized: EQUIPO - EMPLEADOS
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000068
-    m_Localized: "No tenés empleados contratados"
+    m_Localized: "No ten\xE9s empleados contratados"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000069
-    m_Localized: "{0} · {1} · Caja ${2} · Esperado ${3} ({4} autos)"
+    m_Localized: "{0} \xB7 {1} \xB7 Caja ${2} \xB7 Esperado ${3} ({4} autos)"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000070
-    m_Localized: "Laburando"
+    m_Localized: Laburando
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000071
-    m_Localized: "Vagueando"
+    m_Localized: Vagueando
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000072
-    m_Localized: "¡Autos yéndose sin estacionar en {0}!"
+    m_Localized: "\xA1Autos y\xE9ndose sin estacionar en {0}!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000073
-    m_Localized: "Reasignar"
+    m_Localized: Reasignar
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000074
-    m_Localized: "Despedir"
+    m_Localized: Despedir
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000075
-    m_Localized: "SUPERVISIÓN DE EMPLEADO"
+    m_Localized: "SUPERVISI\xD3N DE EMPLEADO"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000076
-    m_Localized: "Declara: ${0} · Tráfico esperado: ${1} ({2} autos) · Estado: {3}"
+    m_Localized: "Declara: ${0} \xB7 Tr\xE1fico esperado: ${1} ({2} autos) \xB7 Estado: {3}"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000077
-    m_Localized: "COBRAR CAJA"
+    m_Localized: COBRAR CAJA
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000078
-    m_Localized: "¡PONETE A LABURAR!"
+    m_Localized: "\xA1PONETE A LABURAR!"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000079
-    m_Localized: "¿DÓNDE ESTÁ EL RESTO?"
+    m_Localized: "\xBFD\xD3NDE EST\xC1 EL RESTO?"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000080
-    m_Localized: "DESPEDIR"
+    m_Localized: DESPEDIR
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000081
-    m_Localized: "CERRAR"
+    m_Localized: CERRAR
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000082
-    m_Localized: "Forzar puerta (Ganzúa)"
+    m_Localized: "Forzar puerta (Ganz\xFAa)"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000083
-    m_Localized: "Revisar guantera"
+    m_Localized: Revisar guantera
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000084
-    m_Localized: "Robar radio"
+    m_Localized: Robar radio
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000085
-    m_Localized: "Salir del auto"
+    m_Localized: Salir del auto
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000086
-    m_Localized: "Pagar fianza"
+    m_Localized: Pagar fianza
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000087
-    m_Localized: "Hacer arreglo (botonear)"
+    m_Localized: Hacer arreglo (botonear)
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000088
-    m_Localized: "Dormir condena"
+    m_Localized: Dormir condena
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000089
-    m_Localized: "Levantar pesas (+15 XP)"
+    m_Localized: Levantar pesas (+15 XP)
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000090
-    m_Localized: "Trapear el piso"
+    m_Localized: Trapear el piso
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000091
-    m_Localized: "Pedirle alambre al preso"
+    m_Localized: Pedirle alambre al preso
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000092
-    m_Localized: "Forzar rejilla de fuga"
+    m_Localized: Forzar rejilla de fuga
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000093
-    m_Localized: "Rejilla trabada (conseguí alambre)"
+    m_Localized: "Rejilla trabada (consegu\xED alambre)"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000094
-    m_Localized: "CÁRCEL - Quedan {0}s - Fianza ${1} - Alambre: {2}"
+    m_Localized: "C\xC1RCEL - Quedan {0}s - Fianza ${1} - Alambre: {2}"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000095
-    m_Localized: "Sí"
+    m_Localized: "S\xED"
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000096
-    m_Localized: "No"
+    m_Localized: No
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000097
-    m_Localized: "Jugar Blackjack"
+    m_Localized: Jugar Blackjack
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000098
-    m_Localized: "Tirar palanca"
+    m_Localized: Tirar palanca
     m_Metadata:
       m_Items: []
   - m_Id: 390000000000099
-    m_Localized: "¡REDACCIÓN! ¡CORRÉ A LA PUERTA TRASERA!"
+    m_Localized: "\xA1REDACCI\xD3N! \xA1CORR\xC9 A LA PUERTA TRASERA!"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000001
-    m_Localized: "Necesito alguien con dedos largos. Sacá algo de un auto y te paso unos pesos."
+    m_Localized: "Necesito alguien con dedos largos. Sac\xE1 algo de un auto y te paso unos pesos."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000002
-    m_Localized: "Dos rayones a autos sin propina. Que se note quién manda en la cuadra."
+    m_Localized: "Dos rayones a autos sin propina. Que se note qui\xE9n manda en la cuadra."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000003
-    m_Localized: "Si ves un cepo puesto, serruchalo y traeme el fierro."
+    m_Localized: Si ves un cepo puesto, serruchalo y traeme el fierro.
     m_Metadata:
       m_Items: []
   - m_Id: 8100000004
-    m_Localized: "Colocá 2 cosas en el reducidor hoy. Pago extra."
+    m_Localized: "Coloc\xE1 2 cosas en el reducidor hoy. Pago extra."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000005
-    m_Localized: "Acomodame 2 autos limpios este turno, rápido."
+    m_Localized: "Acomodame 2 autos limpios este turno, r\xE1pido."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000006
-    m_Localized: "Movés el trapo: 2 parabrisas y te sumo un extra."
+    m_Localized: "Mov\xE9s el trapo: 2 parabrisas y te sumo un extra."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000007
-    m_Localized: "Mandá uno en doble fila si te da la nafta. La propina paga doble."
+    m_Localized: "Mand\xE1 uno en doble fila si te da la nafta. La propina paga doble."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000008
-    m_Localized: "Liquidá 3 ítems y cerramos buena comisión."
+    m_Localized: "Liquid\xE1 3 \xEDtems y cerramos buena comisi\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000009
-    m_Localized: "Ojo que se larga razzia en tu zona. Guardá todo lo turbio."
+    m_Localized: "Ojo que se larga razzia en tu zona. Guard\xE1 todo lo turbio."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000010
-    m_Localized: "Mantené la cuadra ordenada: 3 autos bien estacionados."
+    m_Localized: "Manten\xE9 la cuadra ordenada: 3 autos bien estacionados."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000011
-    m_Localized: "Si te para la gorra, arreglá sin bardo y te cubro."
+    m_Localized: "Si te para la gorra, arregl\xE1 sin bardo y te cubro."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000012
-    m_Localized: "Resolvé un cepo sin escándalo y nos entendemos."
+    m_Localized: "Resolv\xE9 un cepo sin esc\xE1ndalo y nos entendemos."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000013
-    m_Localized: "Cerrá 2 arreglos prolijos. Hay buen premio."
+    m_Localized: "Cerr\xE1 2 arreglos prolijos. Hay buen premio."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000014
-    m_Localized: "Bien ahí, trato hecho. Ya tenés la plata encima."
+    m_Localized: "Bien ah\xED, trato hecho. Ya ten\xE9s la plata encima."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000015
-    m_Localized: "Un amigo te avisa: te está buscando la policía. Cuidado."
+    m_Localized: "Un amigo te avisa: te est\xE1 buscando la polic\xEDa. Cuidado."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000016
-    m_Localized: "Cuadra 1"
+    m_Localized: Cuadra 1
     m_Metadata:
       m_Items: []
   - m_Id: 8100000017
-    m_Localized: "< Inicio"
+    m_Localized: < Inicio
     m_Metadata:
       m_Items: []
   - m_Id: 8100000018
-    m_Localized: "Día {0}"
+    m_Localized: "D\xEDa {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000019
-    m_Localized: "Mapa de Barrios"
+    m_Localized: Mapa de Barrios
     m_Metadata:
       m_Items: []
   - m_Id: 8100000020
-    m_Localized: "Mi Perfil"
+    m_Localized: Mi Perfil
     m_Metadata:
       m_Items: []
   - m_Id: 8100000021
-    m_Localized: "Mi Equipo"
+    m_Localized: Mi Equipo
     m_Metadata:
       m_Items: []
   - m_Id: 8100000022
-    m_Localized: "Laburitos"
+    m_Localized: Laburitos
     m_Metadata:
       m_Items: []
   - m_Id: 8100000023
-    m_Localized: "Ajustes"
+    m_Localized: Ajustes
     m_Metadata:
       m_Items: []
   - m_Id: 8100000024
-    m_Localized: "Nv {0} · {1} pts"
+    m_Localized: "Nv {0} \xB7 {1} pts"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000025
-    m_Localized: "Mapa"
+    m_Localized: Mapa
     m_Metadata:
       m_Items: []
   - m_Id: 8100000026
-    m_Localized: "Perfil"
+    m_Localized: Perfil
     m_Metadata:
       m_Items: []
   - m_Id: 8100000027
-    m_Localized: "LABURITOS · {0} activos"
+    m_Localized: "LABURITOS \xB7 {0} activos"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000028
-    m_Localized: "Tocá cualquier app para abrirla\n[1–6] Acceso rápido · [Esc] Volver"
+    m_Localized: "Toc\xE1 cualquier app para abrirla\n[1\u20136] Acceso r\xE1pido \xB7 [Esc] Volver"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000029
-    m_Localized: "Sin señal de contactos por ahora."
+    m_Localized: "Sin se\xF1al de contactos por ahora."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000030
-    m_Localized: "CONFIANZA"
+    m_Localized: CONFIANZA
     m_Metadata:
       m_Items: []
   - m_Id: 8100000031
-    m_Localized: "Desconocido"
+    m_Localized: Desconocido
     m_Metadata:
       m_Items: []
   - m_Id: 8100000032
-    m_Localized: "Conocido"
+    m_Localized: Conocido
     m_Metadata:
       m_Items: []
   - m_Id: 8100000033
-    m_Localized: "De confianza"
+    m_Localized: De confianza
     m_Metadata:
       m_Items: []
   - m_Id: 8100000034
-    m_Localized: "Círculo íntimo"
+    m_Localized: "C\xEDrculo \xEDntimo"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000035
-    m_Localized: "No hay laburitos activos en este turno.\nEsperá al próximo cambio horario."
+    m_Localized: "No hay laburitos activos en este turno.\nEsper\xE1 al pr\xF3ximo cambio horario."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000036
-    m_Localized: " · LISTO"
+    m_Localized: " \xB7 LISTO"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000037
-    m_Localized: " · VENCIDO"
+    m_Localized: " \xB7 VENCIDO"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000038
-    m_Localized: " · {0} turno(s)"
+    m_Localized: " \xB7 {0} turno(s)"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000039
-    m_Localized: "Progreso: {0}/{1}  ·  ${2}  ·  +{3} conf."
+    m_Localized: "Progreso: {0}/{1}  \xB7  ${2}  \xB7  +{3} conf."
     m_Metadata:
       m_Items: []
   - m_Id: 8100000040
-    m_Localized: "Estacionar autos"
+    m_Localized: Estacionar autos
     m_Metadata:
       m_Items: []
   - m_Id: 8100000041
-    m_Localized: "Limpiar parabrisas"
+    m_Localized: Limpiar parabrisas
     m_Metadata:
       m_Items: []
   - m_Id: 8100000042
-    m_Localized: "Rayar autos"
+    m_Localized: Rayar autos
     m_Metadata:
       m_Items: []
   - m_Id: 8100000043
-    m_Localized: "Robar autos"
+    m_Localized: Robar autos
     m_Metadata:
       m_Items: []
   - m_Id: 8100000044
-    m_Localized: "Vender ítems"
+    m_Localized: "Vender \xEDtems"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000045
-    m_Localized: "Arreglar con la gorra"
+    m_Localized: Arreglar con la gorra
     m_Metadata:
       m_Items: []
   - m_Id: 8100000046
-    m_Localized: "Sacar cepos"
+    m_Localized: Sacar cepos
     m_Metadata:
       m_Items: []
   - m_Id: 8100000047
-    m_Localized: "Nivel {0}   ·   {1} Puntos disponibles"
+    m_Localized: "Nivel {0}   \xB7   {1} Puntos disponibles"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000048
-    m_Localized: "Laburo"
+    m_Localized: Laburo
     m_Metadata:
       m_Items: []
   - m_Id: 8100000049
-    m_Localized: "Calle"
+    m_Localized: Calle
     m_Metadata:
       m_Items: []
   - m_Id: 8100000050
-    m_Localized: "Superv."
+    m_Localized: Superv.
     m_Metadata:
       m_Items: []
   - m_Id: 8100000051
-    m_Localized: "Nivel {0} · {1} pt"
+    m_Localized: "Nivel {0} \xB7 {1} pt"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000052
-    m_Localized: "✓ ACTIVO"
+    m_Localized: "\u2713 ACTIVO"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000053
-    m_Localized: "Desbloq."
+    m_Localized: Desbloq.
     m_Metadata:
       m_Items: []
   - m_Id: 8100000054
-    m_Localized: "Bloqueado"
+    m_Localized: Bloqueado
     m_Metadata:
       m_Items: []
   - m_Id: 8100000055
-    m_Localized: "NIVEL {0}   ·   {1} Puntos"
+    m_Localized: "NIVEL {0}   \xB7   {1} Puntos"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000056
-    m_Localized: "Experiencia: {0} / {1} XP"
+    m_Localized: 'Experiencia: {0} / {1} XP'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000057
-    m_Localized: "Efectivo en mano"
+    m_Localized: Efectivo en mano
     m_Metadata:
       m_Items: []
   - m_Id: 8100000058
-    m_Localized: "Guardado en carpa"
+    m_Localized: Guardado en carpa
     m_Metadata:
       m_Items: []
   - m_Id: 8100000059
-    m_Localized: "Cuadras propias"
+    m_Localized: Cuadras propias
     m_Metadata:
       m_Items: []
   - m_Id: 8100000060
-    m_Localized: "Amigos en la calle"
+    m_Localized: Amigos en la calle
     m_Metadata:
       m_Items: []
   - m_Id: 8100000061
-    m_Localized: "Estrellas de búsqueda"
+    m_Localized: "Estrellas de b\xFAsqueda"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000062
-    m_Localized: "Limpio"
+    m_Localized: Limpio
     m_Metadata:
       m_Items: []
   - m_Id: 8100000063
-    m_Localized: "Estado: {0}  ·  Lealtad: {1}%"
+    m_Localized: "Estado: {0}  \xB7  Lealtad: {1}%"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000064
-    m_Localized: "Defendiendo"
+    m_Localized: Defendiendo
     m_Metadata:
       m_Items: []
   - m_Id: 8100000065
-    m_Localized: "Al pedo"
+    m_Localized: Al pedo
     m_Metadata:
       m_Items: []
   - m_Id: 8100000066
-    m_Localized: "Sin otra cuadra"
+    m_Localized: Sin otra cuadra
     m_Metadata:
       m_Items: []
   - m_Id: 8100000067
-    m_Localized: "Mover a {0}"
+    m_Localized: Mover a {0}
     m_Metadata:
       m_Items: []
   - m_Id: 8100000068
-    m_Localized: "Idioma: Español (Cambiar)"
+    m_Localized: "Idioma: Espa\xF1ol (Cambiar)"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000069
-    m_Localized: "Idioma cambiado a Español"
+    m_Localized: "Idioma cambiado a Espa\xF1ol"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000070
-    m_Localized: "Idioma cambiado a Inglés"
+    m_Localized: "Idioma cambiado a Ingl\xE9s"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000071
-    m_Localized: "Guardar partida ahora"
+    m_Localized: Guardar partida ahora
     m_Metadata:
       m_Items: []
   - m_Id: 8100000072
-    m_Localized: "¡Partida guardada!"
+    m_Localized: "\xA1Partida guardada!"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000073
-    m_Localized: "No se pudo guardar"
+    m_Localized: No se pudo guardar
     m_Metadata:
       m_Items: []
   - m_Id: 8100000074
-    m_Localized: "Carpa: ${0}"
+    m_Localized: 'Carpa: ${0}'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000075
-    m_Localized: "Cerrar [Esc]"
+    m_Localized: 'Cerrar [Esc]'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000076
-    m_Localized: "MOCHILA"
+    m_Localized: MOCHILA
     m_Metadata:
       m_Items: []
   - m_Id: 8100000077
-    m_Localized: "CARPA · ${0}  |  MANO · ${1}"
+    m_Localized: "CARPA \xB7 ${0}  |  MANO \xB7 ${1}"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000078
-    m_Localized: "↓ más"
+    m_Localized: "\u2193 m\xE1s"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000079
-    m_Localized: "Seleccioná un slot"
+    m_Localized: "Seleccion\xE1 un slot"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000080
-    m_Localized: "SLOT {0}"
+    m_Localized: SLOT {0}
     m_Metadata:
       m_Items: []
   - m_Id: 8100000081
-    m_Localized: "Equipar"
+    m_Localized: Equipar
     m_Metadata:
       m_Items: []
   - m_Id: 8100000082
-    m_Localized: "{0} · {1} · x{2} · {3}"
+    m_Localized: "{0} \xB7 {1} \xB7 x{2} \xB7 {3}"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000083
-    m_Localized: "ROBADO"
+    m_Localized: ROBADO
     m_Metadata:
       m_Items: []
   - m_Id: 8100000084
-    m_Localized: "EQUIPADO"
+    m_Localized: EQUIPADO
     m_Metadata:
       m_Items: []
   - m_Id: 8100000085
-    m_Localized: "LEGAL"
+    m_Localized: LEGAL
     m_Metadata:
       m_Items: []
   - m_Id: 8100000086
-    m_Localized: "CONSUMIBLE"
+    m_Localized: CONSUMIBLE
     m_Metadata:
       m_Items: []
   - m_Id: 8100000087
-    m_Localized: "ARMA"
+    m_Localized: ARMA
     m_Metadata:
       m_Items: []
   - m_Id: 8100000088
-    m_Localized: "MÁSCARA"
+    m_Localized: "M\xC1SCARA"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000089
-    m_Localized: "GANZÚA"
+    m_Localized: "GANZ\xDAA"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000090
-    m_Localized: "BOTÍN"
+    m_Localized: "BOT\xCDN"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000091
-    m_Localized: "EQUIPO"
+    m_Localized: EQUIPO
     m_Metadata:
       m_Items: []
   - m_Id: 8100000092
-    m_Localized: "VARIOS"
+    m_Localized: VARIOS
     m_Metadata:
       m_Items: []
   - m_Id: 8100000093
-    m_Localized: "Máscara"
+    m_Localized: "M\xE1scara"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000094
-    m_Localized: "Ganzúa"
+    m_Localized: "Ganz\xFAa"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000095
-    m_Localized: "GANZÚA"
+    m_Localized: "GANZ\xDAA"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000096
-    m_Localized: "Pin {0}/{1}"
+    m_Localized: Pin {0}/{1}
     m_Metadata:
       m_Items: []
   - m_Id: 8100000097
-    m_Localized: "Intentos"
+    m_Localized: Intentos
     m_Metadata:
       m_Items: []
   - m_Id: 8100000098
-    m_Localized: "LMB / Espacio: Clavar · RMB / Esc: Salir"
+    m_Localized: "LMB / Espacio: Clavar \xB7 RMB / Esc: Salir"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000099
-    m_Localized: "Saldo insuficiente"
+    m_Localized: Saldo insuficiente
     m_Metadata:
       m_Items: []
   - m_Id: 8100000100
-    m_Localized: "Apuesta invalida"
+    m_Localized: Apuesta invalida
     m_Metadata:
       m_Items: []
   - m_Id: 8100000101
-    m_Localized: "Elegi una ficha para apostar"
+    m_Localized: Elegi una ficha para apostar
     m_Metadata:
       m_Items: []
   - m_Id: 8100000102
-    m_Localized: "SALDO: ${0}"
+    m_Localized: 'SALDO: ${0}'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000103
-    m_Localized: "Apuesta ${0} — Pedir / Plantarse / Doblar"
+    m_Localized: "Apuesta ${0} \u2014 Pedir / Plantarse / Doblar"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000104
-    m_Localized: "BLACKJACK 3:2!"
+    m_Localized: BLACKJACK 3:2!
     m_Metadata:
       m_Items: []
   - m_Id: 8100000105
-    m_Localized: "GANASTE"
+    m_Localized: GANASTE
     m_Metadata:
       m_Items: []
   - m_Id: 8100000106
-    m_Localized: "EMPATE"
+    m_Localized: EMPATE
     m_Metadata:
       m_Items: []
   - m_Id: 8100000107
-    m_Localized: "TE PASASTE"
+    m_Localized: TE PASASTE
     m_Metadata:
       m_Items: []
   - m_Id: 8100000108
-    m_Localized: "PERDISTE"
+    m_Localized: PERDISTE
     m_Metadata:
       m_Items: []
   - m_Id: 8100000109
-    m_Localized: "{0} — Pago ${1}"
+    m_Localized: "{0} \u2014 Pago ${1}"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000110
-    m_Localized: "Apuesta elegida: ${0}"
+    m_Localized: 'Apuesta elegida: ${0}'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000111
-    m_Localized: "BLACKJACK — GARITO"
+    m_Localized: "BLACKJACK \u2014 GARITO"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000112
-    m_Localized: "BLACKJACK PAGA 3:2  •  CROUPIER PIDE HASTA 17"
+    m_Localized: "BLACKJACK PAGA 3:2  \u2022  CROUPIER PIDE HASTA 17"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000113
-    m_Localized: "CROUPIER"
+    m_Localized: CROUPIER
     m_Metadata:
       m_Items: []
   - m_Id: 8100000114
-    m_Localized: "VOS"
+    m_Localized: VOS
     m_Metadata:
       m_Items: []
   - m_Id: 8100000115
-    m_Localized: "TODO"
+    m_Localized: TODO
     m_Metadata:
       m_Items: []
   - m_Id: 8100000116
-    m_Localized: "PEDIR"
+    m_Localized: PEDIR
     m_Metadata:
       m_Items: []
   - m_Id: 8100000117
-    m_Localized: "PLANTARSE"
+    m_Localized: PLANTARSE
     m_Metadata:
       m_Items: []
   - m_Id: 8100000118
-    m_Localized: "DOBLAR"
+    m_Localized: DOBLAR
     m_Metadata:
       m_Items: []
   - m_Id: 8100000119
-    m_Localized: "SALIR"
+    m_Localized: SALIR
     m_Metadata:
       m_Items: []
   - m_Id: 8100000120
-    m_Localized: "MAZO"
+    m_Localized: MAZO
     m_Metadata:
       m_Items: []
   - m_Id: 8100000121
-    m_Localized: "Saldo insuficiente"
+    m_Localized: Saldo insuficiente
     m_Metadata:
       m_Items: []
   - m_Id: 8100000122
-    m_Localized: "Apuesta invalida"
+    m_Localized: Apuesta invalida
     m_Metadata:
       m_Items: []
   - m_Id: 8100000123
-    m_Localized: "GIRANDO..."
+    m_Localized: GIRANDO...
     m_Metadata:
       m_Items: []
   - m_Id: 8100000124
-    m_Localized: "APUESTA: ${0}"
+    m_Localized: 'APUESTA: ${0}'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000125
-    m_Localized: "JACKPOT 777 CROTO! +${0}"
+    m_Localized: JACKPOT 777 CROTO! +${0}
     m_Metadata:
       m_Items: []
   - m_Id: 8100000126
-    m_Localized: "GANASTE ${0} (x{1})"
+    m_Localized: GANASTE ${0} (x{1})
     m_Metadata:
       m_Items: []
   - m_Id: 8100000127
-    m_Localized: "Sin suerte — proba de nuevo"
+    m_Localized: "Sin suerte \u2014 proba de nuevo"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000128
-    m_Localized: "Elegi apuesta y tira la palanca"
+    m_Localized: Elegi apuesta y tira la palanca
     m_Metadata:
       m_Items: []
   - m_Id: 8100000129
-    m_Localized: "SALDO: ${0}"
+    m_Localized: 'SALDO: ${0}'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000130
-    m_Localized: "LIMON"
+    m_Localized: LIMON
     m_Metadata:
       m_Items: []
   - m_Id: 8100000131
-    m_Localized: "BIRRA"
+    m_Localized: BIRRA
     m_Metadata:
       m_Items: []
   - m_Id: 8100000132
-    m_Localized: "PUCHO"
+    m_Localized: PUCHO
     m_Metadata:
       m_Items: []
   - m_Id: 8100000133
-    m_Localized: "AUTO"
+    m_Localized: AUTO
     m_Metadata:
       m_Items: []
   - m_Id: 8100000134
-    m_Localized: "LLAVE"
+    m_Localized: LLAVE
     m_Metadata:
       m_Items: []
   - m_Id: 8100000135
-    m_Localized: "BILLETE"
+    m_Localized: BILLETE
     m_Metadata:
       m_Items: []
   - m_Id: 8100000136
-    m_Localized: "777"
+    m_Localized: 777
     m_Metadata:
       m_Items: []
   - m_Id: 8100000137
-    m_Localized: "TRAGAPERRAS - GARITO 777"
+    m_Localized: TRAGAPERRAS - GARITO 777
     m_Metadata:
       m_Items: []
   - m_Id: 8100000138
-    m_Localized: "JACKPOT 777  x40"
+    m_Localized: JACKPOT 777  x40
     m_Metadata:
       m_Items: []
   - m_Id: 8100000139
-    m_Localized: "2x = 1-1.5x   |   3x = 4-8x   |   BILLETE x15   |   777 x40"
+    m_Localized: 2x = 1-1.5x   |   3x = 4-8x   |   BILLETE x15   |   777 x40
     m_Metadata:
       m_Items: []
   - m_Id: 8100000140
-    m_Localized: "GIRAR"
+    m_Localized: GIRAR
     m_Metadata:
       m_Items: []
   - m_Id: 8100000141
-    m_Localized: "SALIR"
+    m_Localized: SALIR
     m_Metadata:
       m_Items: []
   - m_Id: 8100000142
-    m_Localized: "MODO DIOS"
+    m_Localized: MODO DIOS
     m_Metadata:
       m_Items: []
   - m_Id: 8100000143
-    m_Localized: "MODO DIOS"
+    m_Localized: MODO DIOS
     m_Metadata:
       m_Items: []
   - m_Id: 8100000144
-    m_Localized: "MODO DIOS: ON"
+    m_Localized: 'MODO DIOS: ON'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000145
-    m_Localized: "MODO DIOS: OFF"
+    m_Localized: 'MODO DIOS: OFF'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000146
-    m_Localized: "HORA"
+    m_Localized: HORA
     m_Metadata:
       m_Items: []
   - m_Id: 8100000147
-    m_Localized: "Mañana"
+    m_Localized: "Ma\xF1ana"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000148
-    m_Localized: "Tarde"
+    m_Localized: Tarde
     m_Metadata:
       m_Items: []
   - m_Id: 8100000149
-    m_Localized: "Noche"
+    m_Localized: Noche
     m_Metadata:
       m_Items: []
   - m_Id: 8100000150
-    m_Localized: "CLIMA"
+    m_Localized: CLIMA
     m_Metadata:
       m_Items: []
   - m_Id: 8100000151
-    m_Localized: "EVENTOS"
+    m_Localized: EVENTOS
     m_Metadata:
       m_Items: []
   - m_Id: 8100000152
-    m_Localized: "Darme todo"
+    m_Localized: Darme todo
     m_Metadata:
       m_Items: []
   - m_Id: 8100000153
-    m_Localized: "Nivel 20"
+    m_Localized: Nivel 20
     m_Metadata:
       m_Items: []
   - m_Id: 8100000154
-    m_Localized: "Conquistar Cuadras 2 y 3"
+    m_Localized: Conquistar Cuadras 2 y 3
     m_Metadata:
       m_Items: []
   - m_Id: 8100000155
-    m_Localized: "TUS CALLES: {0}/{1}"
+    m_Localized: 'TUS CALLES: {0}/{1}'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000156
-    m_Localized: "Centrado"
+    m_Localized: Centrado
     m_Metadata:
       m_Items: []
   - m_Id: 8100000157
-    m_Localized: "Atrás {0:0.0}m"
+    m_Localized: "Atr\xE1s {0:0.0}m"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000158
-    m_Localized: "Adelante {0:0.0}m"
+    m_Localized: Adelante {0:0.0}m
     m_Metadata:
       m_Items: []
   - m_Id: 8100000159
-    m_Localized: "Ajustar"
+    m_Localized: Ajustar
     m_Metadata:
       m_Items: []
   - m_Id: 8100000160
-    m_Localized: "Desvío {0:0.00}m · Áng {1:0.0}° · {2}"
+    m_Localized: "Desv\xEDo {0:0.00}m \xB7 \xC1ng {1:0.0}\xB0 \xB7 {2}"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000161
-    m_Localized: "[WASD] Manejar · [Space] Freno · [E/Enter] Entregar · [Esc/RMB] Salir"
+    m_Localized: "[WASD] Manejar \xB7 [Space] Freno \xB7 [E/Enter] Entregar \xB7 [Esc/RMB] Salir"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000162
-    m_Localized: "No se puede comprar"
+    m_Localized: No se puede comprar
     m_Metadata:
       m_Items: []
   - m_Id: 8100000163
-    m_Localized: "{0} x{1}  ${2} c/u"
+    m_Localized: '{0} x{1}  ${2} c/u'
     m_Metadata:
       m_Items: []
   - m_Id: 8100000164
-    m_Localized: "No te quiso pagar"
+    m_Localized: No te quiso pagar
     m_Metadata:
       m_Items: []
   - m_Id: 8100000165
-    m_Localized: "Chaleco ×1.2"
+    m_Localized: "Chaleco \xD71.2"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000166
-    m_Localized: "Hab. ×{0}"
+    m_Localized: "Hab. \xD7{0}"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000167
-    m_Localized: "Evento ×{0}"
+    m_Localized: "Evento \xD7{0}"
     m_Metadata:
       m_Items: []
   - m_Id: 8100000168
-    m_Localized: "Doble fila"
+    m_Localized: Doble fila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505500921659392
+    m_Localized: Hacer salir (dale, dale)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2505500988768256
+    m_Localized: Agarrar propina
     m_Metadata:
       m_Items: []
   references:

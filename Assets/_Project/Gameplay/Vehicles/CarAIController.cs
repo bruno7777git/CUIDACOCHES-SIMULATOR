@@ -59,6 +59,8 @@ namespace Cuidacoches.Gameplay.Vehicles
         private bool _paymentCollected;
         private CarExitSession _exitSession;
         private CarDriverNpcController _driverNpcController;
+        private CarExitInteractable _exitInteractable;
+        private DriverWindowPaymentInteractable _windowPaymentInteractable;
         private float _autoParkElapsed;
         private float _leavingBlockedTimer;
         private Vector3 _autoParkStartPos;
@@ -101,6 +103,36 @@ namespace Cuidacoches.Gameplay.Vehicles
         private void Awake()
         {
             EnsureNavMeshObstacle();
+            EnsureExitInteractables();
+        }
+
+        private void EnsureExitInteractables()
+        {
+            if (_exitInteractable == null)
+            {
+                _exitInteractable = GetComponentInChildren<CarExitInteractable>(true);
+                if (_exitInteractable == null)
+                {
+                    var exitGo = new GameObject("ExitGuideInteractable");
+                    exitGo.transform.SetParent(transform, false);
+                    _exitInteractable = exitGo.AddComponent<CarExitInteractable>();
+                }
+            }
+            _exitInteractable.Initialize(this);
+
+            if (_windowPaymentInteractable == null)
+            {
+                _windowPaymentInteractable = GetComponentInChildren<DriverWindowPaymentInteractable>(true);
+                if (_windowPaymentInteractable == null)
+                {
+                    var winGo = new GameObject("DriverWindowPayment");
+                    winGo.transform.SetParent(transform, false);
+                    _windowPaymentInteractable = winGo.AddComponent<DriverWindowPaymentInteractable>();
+                }
+            }
+            float halfWidth = VehicleHitboxUtility.GetVehicleWidth(this) * 0.5f;
+            _windowPaymentInteractable.Initialize(this, halfWidth);
+            if (_autoParkWallet != null) _windowPaymentInteractable.SetWallet(_autoParkWallet);
         }
 
         private void EnsureNavMeshObstacle()
@@ -168,6 +200,7 @@ namespace Cuidacoches.Gameplay.Vehicles
                 && (offerValet ?? (driver != null && UnityEngine.Random.value < Mathf.Clamp01(driver.ValetOfferChance + CityEventSystem.GlobalValetChanceBonus)));
 
             VehicleHitboxUtility.EnsureRootBodyCollider(this);
+            EnsureExitInteractables();
 
             if (_zone != null)
             {

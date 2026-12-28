@@ -220,9 +220,16 @@ namespace Cuidacoches.Gameplay.Core
                 var fps = playerGo.GetComponent<Cuidacoches.Gameplay.Player.FirstPersonController>();
                 var cam = playerGo.GetComponentInChildren<Camera>(true);
                 externalPark.ConfigureRuntime(fps, cam, parkingDispatchController, preview, Wallet);
+                var exitGuide = playerGo.GetComponent<CarExitGuideController>();
+                if (exitGuide == null)
+                {
+                    exitGuide = playerGo.AddComponent<CarExitGuideController>();
+                }
+                exitGuide.ConfigureRuntime(fps, cam, parkingDispatchController, Wallet);
                 if (parkingDispatchController != null)
                 {
                     parkingDispatchController.SetExternalParkController(externalPark);
+                    parkingDispatchController.SetExitGuideController(exitGuide);
                 }
             }
 
