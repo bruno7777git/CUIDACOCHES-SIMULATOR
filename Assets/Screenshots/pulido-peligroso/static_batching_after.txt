@@ -1,5 +1,5 @@
 === STATIC BATCHING AFTER (BARRIO PELIGROSO - 9 BLOQUES JUGABLES) ===
-Generated: 2026-12-27 22:30:29
+Generated: 2026-12-27 22:43:21
   cuadra_1: Static=295/308 (95,8%) [bounds x=-49,5..-19, z=5..46]
   cuadra_2: Static=269/280 (96,1%) [bounds x=-82..-51, z=5..46]
   cuadra_3: Static=316/330 (95,8%) [bounds x=-49,5..-19, z=53..94]

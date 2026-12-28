@@ -2062,6 +2062,23 @@ namespace Cuidacoches.EditorTools
             BuildFireSmokeParticles(root, new Vector3(0f, 1.38f, 0f), m.ParticleSmoke);
             c += 2;
 
+            // Luz cálida del fogón administrada por TimeOfDaySystem + StreetLampProfile
+            // (0 activa de día, encendido cálido al atardecer y de noche con culling por distancia)
+            var fireLightGo = new GameObject("Pel2_BurnBarrel_StreetLampLight");
+            fireLightGo.transform.SetParent(root.transform, false);
+            fireLightGo.transform.localPosition = new Vector3(0f, 1.55f, 0f);
+            var fireLight = fireLightGo.AddComponent<Light>();
+            fireLight.type = LightType.Point;
+            var fireColor = new Color(1.0f, 0.45f, 0.10f, 1f);
+            fireLight.color = fireColor;
+            fireLight.intensity = 0f;
+            fireLight.range = 12.5f;
+            fireLight.shadows = LightShadows.None;
+            fireLight.enabled = false;
+            var fireProfile = fireLightGo.AddComponent<StreetLampProfile>();
+            fireProfile.Configure(14.0f, fireColor, 70f);
+            c++;
+
             return c;
         }
 

@@ -44,8 +44,8 @@ Implementado de forma 100% idempotente en `Assets/_Project/Editor/BarrioPeligros
     - Cartelería en `P_NW`: **`TALLER MECANICO`** (`(-77.15, 4.95, -39.76)`) y **`FERRETERIA`** (`(-88.36, 3.92, -39.76)`), ambas con `WorldTextDepthTested`.
     - **Renderers no estáticos protegidos (`27` en `zone_peligroso_02`):** de los `680` renderers de `zone_peligroso_02`, `653` quedaron estáticos (`96,0%`). Los `27` restantes corresponden a geometría dinámica/protegida de `Garito_Interior`, `Rigidbody` y NPCs, excluidos explícitamente mediante `IsInsideGaritoInterior(...)` y el filtro de `TrafficLightIntersection` / `Rigidbody`.
   - **Ranchada con Barril de Fuego e Indigentes en `P_SW` (`BuildGaritoBackyardFireCamp`):**
-    - Contenedor `Pel2_PSW_BurnBarrelCamp_Root` en el playón trasero de `Bld_GaritoClandestino` (resumen `Peligroso2`: `arch=871`, `staticMarked=1300`).
-    - **`Pel2_BurnBarrel`** (`(-76.50, baseY, -76.50)`): tambor oxidado con aros de refuerzo, brasas/carbón, leños cruzados, `6` piezas de fuego facetado (`Assets/_Project/Art/Meshes/DistrictPolish/Peligroso/Mesh_Pel_FlameShard.asset`, materiales Unlit HDR `Mat_Pel_FireCore`, `Mat_Pel_FireOuter`, `Mat_Pel_Embers`) y `2` `ParticleSystem` URP (`Pel2_BurnBarrel_Sparks` y `Pel2_BurnBarrel_Smoke`, textura `Assets/_Project/Art/Textures/DistrictPolish/Peligroso/Tex_Pel_SoftParticle.png`, **0 `PointLight` extra**).
+    - Contenedor `Pel2_PSW_BurnBarrelCamp_Root` en el playón trasero de `Bld_GaritoClandestino` (resumen `Peligroso2`: `arch=872`, `staticMarked=1300`).
+    - **`Pel2_BurnBarrel`** (`(-76.50, baseY, -76.50)`): tambor oxidado con aros de refuerzo, brasas/carbón, leños cruzados, `6` piezas de fuego facetado (`Assets/_Project/Art/Meshes/DistrictPolish/Peligroso/Mesh_Pel_FlameShard.asset`, materiales Unlit HDR `Mat_Pel_FireCore`, `Mat_Pel_FireOuter`, `Mat_Pel_Embers`), `2` `ParticleSystem` URP (`Pel2_BurnBarrel_Sparks` y `Pel2_BurnBarrel_Smoke`, textura `Assets/_Project/Art/Textures/DistrictPolish/Peligroso/Tex_Pel_SoftParticle.png`) y **`1` `PointLight` cálida del fogón** (`Pel2_BurnBarrel_StreetLampLight`, color `(1.0, 0.45, 0.10)`, `maxIntensity = 14.0`, `range = 12.5`, `cullDistance = 70m`, `shadows = None`, administrada por `TimeOfDaySystem` + `StreetLampProfile`, `0` activa de día).
     - **`3` indigentes idle desempaquetados (`Pel2_Camp_Homeless_0..2`):** instanciados desde `NPC_Civil_02_Gorra`, `NPC_Civil_03_Pelado` y `NPC_Civil_01_Basic`, desempaquetados, sin IA/movimiento (`NpcBrain`, `PedestrianAI`, `PerceptionSensor`, `Damageable`, `NpcAnimatorBridge`, `NavMeshAgent`, `Rigidbody`), en pose `Idle` con pies alineados a `baseY` y `StaticEditorFlags = 0`.
     - **Ancla de futura feature (`Pel2_Camp_DealerAnchor`):** `GameObject` vacío en `(-75.20, 0.16, -74.60)` orientado hacia el acceso trasero de `Bld_GaritoClandestino` para el futuro vendedor clandestino de sustancias/drogas (ver [`docs/specs/02-supervivencia-vicios-y-economia.md`](../specs/02-supervivencia-vicios-y-economia.md), Sección 6, punto 3).
     - **Ambientación grounded del campamento:** asientos improvisados en semicírculo (banco de pallet, bloques de hormigón, cajones enmarcados, leña, botellas y latas low-poly), **refugio precario SE de lona** (`Pel2_Camp_TarpShelter`, postes oxidados, lona azul `Mat_Pel_TarpBlue`, colchón y manta `Mat_Pel_BlanketDrab`, cartones) y **rincón de chatarra SO** (`Pel2_Camp_ScrapCorner`, pallets apilados, cubiertas, tambores, cajones con flejes y chapas apoyadas).
@@ -55,14 +55,15 @@ Implementado de forma 100% idempotente en `Assets/_Project/Editor/BarrioPeligros
 
 ## 3. Iluminación Nocturna y Verificación de Día
 
-- **Total de `PointLight` agregadas en `BarrioPeligroso_Polish_Root`:** `8` (`4` en `Peligroso1_Root` + `4` en `Peligroso2_Root`), todas sin sombras, sodio ámbar crudo **`(1.0, 0.62, 0.24)`** (con acento cálido `(1.0, 0.56, 0.20)` en faroles focales), `cullDistance = 88m`:
-  - Base: `maxIntensity = 8.6`, `range = 16.5`
-  - Acento focal: `maxIntensity = 9.2`, `range = 18.0` (`Peligroso01_StreetLampLight_0`, `Peligroso02_StreetLampLight_1`, `Peligroso02_StreetLampLight_2`)
-- **Total de faroles en escena (`TotalSceneLamps`):** `40` (previo: `32`).
+- **Total de `PointLight` agregadas en `BarrioPeligroso_Polish_Root`:** `9` (`4` faroles en `Peligroso1_Root` + `4` faroles en `Peligroso2_Root` + **`1` luz del fogón `Pel2_BurnBarrel_StreetLampLight`** en `P_SW`), todas sin sombras, administradas por `TimeOfDaySystem` + `StreetLampProfile`:
+  - Faroles base sodio ámbar crudo **`(1.0, 0.62, 0.24)`**: `maxIntensity = 8.6`, `range = 16.5`, `cullDistance = 88m`.
+  - Faroles acento focal `(1.0, 0.56, 0.20)`: `maxIntensity = 9.2`, `range = 18.0`, `cullDistance = 88m` (`Peligroso01_StreetLampLight_0`, `Peligroso02_StreetLampLight_1`, `Peligroso02_StreetLampLight_2`).
+  - **Fogón del barril (`Pel2_BurnBarrel_StreetLampLight`):** naranja fuego **`(1.0, 0.45, 0.10)`**, `maxIntensity = 14.0`, `range = 12.5`, `cullDistance = 70m`, `y = baseY + 1.55m`.
+- **Total de faroles en escena (`TotalSceneLamps`):** `41` (previo: `32`; `40` antes de la luz del fogón).
 - **Activas de día (`10:30`):** `0` en ambos `audit.txt` (`ActiveDay(10:30)=0`).
-- **Activas de noche (`21:30`, `cullDistance = 88m`):**
-  - `zone_peligroso_01`: **`27 / 40`** (antes: `19 / 32`)
-  - `zone_peligroso_02`: **`16 / 40`** (antes: `8 / 32`)
+- **Activas de noche (`21:30`, con culling por distancia):**
+  - `zone_peligroso_01`: **`28 / 41`** (antes: `19 / 32`)
+  - `zone_peligroso_02`: **`17 / 41`** (antes: `8 / 32`)
 - **Luces interiores preexistentes (`Garito_Interior`):** **`Garito_Luz_1`** y **`Garito_Luz_2`** (`range = 12.0`, `shadows = None`, fallback) son las 2 luces interiores preexistentes y permanecen **intactas** (`BlockPointLights = 6` en `zone_peligroso_02`: `4` faroles nuevos + `2` preexistentes).
 
 ---
