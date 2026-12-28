@@ -52,6 +52,7 @@ namespace Cuidacoches.Gameplay.Parking
         public float DamageRatio { get; private set; }
         public int CollisionCount { get; private set; }
         public bool HasCollided => CollisionCount > 0;
+        public bool IsMaxDamaged => DamageRatio >= 1f;
         public float MaxRadiusFromOrigin { get; }
         public bool IsOutOfBounds => Vector3.Distance(OriginPosition, Position) > MaxRadiusFromOrigin;
 
@@ -149,17 +150,20 @@ namespace Cuidacoches.Gameplay.Parking
             }
         }
 
-        public void RegisterCollision(float impactSpeed)
+        public bool RegisterCollision(float impactSpeed)
         {
+            bool registered = false;
             float absImpact = Mathf.Abs(impactSpeed);
             if (absImpact > SevereImpactSpeedThreshold && _collisionCooldownRemaining <= 0f)
             {
                 CollisionCount++;
-                float damageDelta = Mathf.Clamp(absImpact * 0.08f, 0.08f, 0.45f);
+                float damageDelta = Mathf.Clamp(absImpact * 0.08f, 0.14f, 0.45f);
                 DamageRatio = Mathf.Clamp01(DamageRatio + damageDelta);
                 _collisionCooldownRemaining = CollisionCooldownSeconds;
+                registered = true;
             }
             Speed = -Speed * 0.25f;
+            return registered;
         }
 
         public ExternalParkAlignmentResult EvaluateAlignment(
@@ -233,7 +237,7 @@ namespace Cuidacoches.Gameplay.Parking
                 angleTolDeg,
                 longitudinalTol);
 
-            bool crashed = DamageRatio >= 0.45f || CollisionCount >= 2;
+            bool crashed = IsMaxDamaged;
             float effectiveGap;
             if (alignment.IsAligned)
             {

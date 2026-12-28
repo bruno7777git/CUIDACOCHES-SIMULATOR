@@ -164,11 +164,23 @@ namespace Cuidacoches.Tests.EditMode.Parking
                 var evalBad = bad.ComputeEvaluation(zone, spot, veh, drv, vestEquipped: false, rngPay: 0.99f, rngInsult: 0.99f);
                 Assert.AreEqual(ParkingGrade.Poor, evalBad.Grade);
 
-                // Crashed after 2 severe impacts spaced past cooldown -> Crashed with zero tip and zero XP
+                // Minor bumps below 100% damage do NOT crash the car
+                var bumped = new ExternalParkSession(center, startYawDegrees: 0f);
+                bumped.RegisterCollision(2.5f);
+                bumped.Step(0f, 0f, false, 0.5f);
+                bumped.RegisterCollision(2.5f);
+                Assert.IsFalse(bumped.IsMaxDamaged);
+                var evalBumped = bumped.ComputeEvaluation(zone, spot, veh, drv, vestEquipped: true, rngPay: 0.99f, rngInsult: 0.99f);
+                Assert.AreNotEqual(ParkingGrade.Crashed, evalBumped.Grade);
+
+                // Crashed only when damage bar reaches 100% -> Crashed with zero tip and zero XP
                 var crashed = new ExternalParkSession(center, startYawDegrees: 0f);
-                crashed.RegisterCollision(4f);
-                crashed.Step(0f, 0f, false, 0.5f);
-                crashed.RegisterCollision(4f);
+                for (int i = 0; i < 4; i++)
+                {
+                    crashed.RegisterCollision(5f);
+                    crashed.Step(0f, 0f, false, 0.5f);
+                }
+                Assert.IsTrue(crashed.IsMaxDamaged);
                 var evalCrashed = crashed.ComputeEvaluation(zone, spot, veh, drv, vestEquipped: true, rngPay: 0.99f, rngInsult: 0.99f);
                 Assert.AreEqual(ParkingGrade.Crashed, evalCrashed.Grade);
                 Assert.AreEqual(0, evalCrashed.TipAmount);

@@ -292,7 +292,18 @@ namespace Cuidacoches.Gameplay.Parking
                 if (blocked)
                 {
                     _session.SetPose(prevPos, prevYaw);
-                    _session.RegisterCollision(Mathf.Abs(_session.Speed));
+                    bool registered = _session.RegisterCollision(Mathf.Abs(_session.Speed));
+                    if (_session.IsMaxDamaged)
+                    {
+                        _activeCar.transform.position = prevPos;
+                        _activeCar.transform.rotation = prevRot;
+                        ConfirmPark();
+                        return;
+                    }
+                    if (registered)
+                    {
+                        EventBus.Publish(new PlaySfxEvent(SfxCueId.Thump, _activeCar.transform.position, 0.7f));
+                    }
                 }
             }
 
@@ -475,7 +486,7 @@ namespace Cuidacoches.Gameplay.Parking
             // Top compact card
             float cardW = 340f;
             float cardX = cx - cardW * 0.5f;
-            DrawRect(new Rect(cardX, 16f, cardW, 74f), new Color(0.08f, 0.09f, 0.11f, 0.82f));
+            DrawRect(new Rect(cardX, 16f, cardW, 104f), new Color(0.08f, 0.09f, 0.11f, 0.82f));
 
             GUI.color = accent;
             GUI.Label(new Rect(cardX + 10f, 19f, 96f, 26f), badgeText, _badgeStyle);
@@ -498,6 +509,24 @@ namespace Cuidacoches.Gameplay.Parking
             DrawRect(new Rect(cx - 1f, steerTrackY, 2f, 10f), new Color(0.85f, 0.88f, 0.92f, 0.7f));
             float markerX = cx + steerNorm * (barW * 0.5f - 8f) - 7f;
             DrawRect(new Rect(markerX, steerTrackY - 1f, 14f, 12f), new Color(0.35f, 0.78f, 1f, 0.95f));
+
+            // Crash / damage meter ("Chocado")
+            float damage01 = _session != null ? Mathf.Clamp01(_session.DamageRatio) : 0f;
+            Color damageColor = damage01 >= 0.75f
+                ? new Color(0.95f, 0.22f, 0.22f, 1f)
+                : (damage01 >= 0.40f
+                    ? new Color(1.0f, 0.55f, 0.15f, 1f)
+                    : new Color(0.95f, 0.82f, 0.25f, 1f));
+            float dmgLabelY = 84f;
+            GUI.color = damage01 > 0.01f ? damageColor : new Color(0.75f, 0.78f, 0.82f, 0.9f);
+            GUI.Label(new Rect(barX, dmgLabelY, 110f, 16f), $"Chocado {Mathf.RoundToInt(damage01 * 100f)}%", _hintStyle);
+            float dmgBarX = barX + 114f;
+            float dmgBarW = barW - 114f;
+            DrawRect(new Rect(dmgBarX, dmgLabelY + 4f, dmgBarW, 10f), new Color(0.22f, 0.24f, 0.28f, 0.95f));
+            if (damage01 > 0.001f)
+            {
+                DrawRect(new Rect(dmgBarX, dmgLabelY + 4f, dmgBarW * damage01, 10f), damageColor);
+            }
 
             // Compact bottom controls bar
             GUI.color = Color.white;
