@@ -1518,6 +1518,10 @@ MonoBehaviour:
     m_Localized: Agarrar propina
     m_Metadata:
       m_Items: []
+  - m_Id: 2517152106774528
+    m_Localized: Seleccionar auto
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

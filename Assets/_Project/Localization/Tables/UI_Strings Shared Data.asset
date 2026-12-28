@@ -1515,6 +1515,10 @@ MonoBehaviour:
     m_Key: prompt_collect_tip
     m_Metadata:
       m_Items: []
+  - m_Id: 2517152106774528
+    m_Key: prompt_select_car
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -150,15 +150,39 @@ namespace Cuidacoches.Gameplay.Vehicles
             return best;
         }
 
+        public void RegisterActiveCarForTest(CarAIController car)
+        {
+            if (car != null && !_activeCars.Contains(car))
+            {
+                _activeCars.Add(car);
+            }
+        }
+
+        public bool HasActivelyManeuveringCar()
+        {
+            for (int i = 0; i < _activeCars.Count; i++)
+            {
+                var car = _activeCars[i];
+                if (car == null) continue;
+                if (car.State == CarState.ValetActive || car.State == CarState.GuidedExiting)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>
         /// Reasigna dinámicamente las posiciones de espera de todos los autos en cola,
         /// ordenándolos del más adelantado al más atrasado con separación real bumper-a-bumper.
         /// Evita reutilizar el mismo slot cuando el auto de adelante se estaciona o se va.
+        /// Se congela mientras el jugador está estacionando (ValetActive) o guiando una salida (GuidedExiting).
         /// </summary>
         public void RefreshWaitingQueuePositions()
         {
             if (streetZone == null) return;
             PruneDestroyed();
+            if (HasActivelyManeuveringCar()) return;
 
             _waitingBuffer.Clear();
             for (int i = 0; i < _activeCars.Count; i++)

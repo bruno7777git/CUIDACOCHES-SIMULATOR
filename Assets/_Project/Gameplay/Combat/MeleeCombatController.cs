@@ -29,6 +29,7 @@ namespace Cuidacoches.Gameplay.Combat
         private ParkingGuideController _guide;
         private ExternalFirstPersonParkController _extPark;
         private CarExitGuideController _exitGuide;
+        private ParkingDispatchController _dispatch;
         private SurvivalRuntime _survival;
         private InputAction _primaryAction;
         private InputAction _secondaryAction;
@@ -142,6 +143,7 @@ namespace Cuidacoches.Gameplay.Combat
             if (_guide == null) _guide = FindAnyObjectByType<ParkingGuideController>();
             if (_extPark == null) _extPark = FindAnyObjectByType<ExternalFirstPersonParkController>();
             if (_exitGuide == null) _exitGuide = FindAnyObjectByType<CarExitGuideController>();
+            if (_dispatch == null) _dispatch = GetComponent<ParkingDispatchController>() ?? FindAnyObjectByType<ParkingDispatchController>();
             if (_vehicleBreakIn == null) _vehicleBreakIn = GetComponent<VehicleBreakInController>();
 
             bool blocked = playerCamera == null ||
@@ -150,6 +152,7 @@ namespace Cuidacoches.Gameplay.Combat
                            (_cleaner != null && _cleaner.IsCleaning) ||
                            (_guide != null && _guide.IsBusy) ||
                            (_exitGuide != null && _exitGuide.IsGuiding) ||
+                           (_dispatch != null && _dispatch.IsHoveringSelectableCar) ||
                            (_extPark != null && _extPark.IsActive);
             if (blocked)
             {

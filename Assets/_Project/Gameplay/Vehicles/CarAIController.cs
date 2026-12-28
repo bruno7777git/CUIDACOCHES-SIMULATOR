@@ -754,6 +754,10 @@ namespace Cuidacoches.Gameplay.Vehicles
             {
                 case CarState.Approaching:
                 {
+                    if (HasPeerActivelyManeuvering())
+                    {
+                        break;
+                    }
                     Vector3 toWait = _waitTargetPos - transform.position;
                     toWait.y = 0f;
                     if (toWait.sqrMagnitude <= 0.15f * 0.15f)
@@ -912,6 +916,21 @@ namespace Cuidacoches.Gameplay.Vehicles
                     break;
                 }
             }
+        }
+
+        private bool HasPeerActivelyManeuvering()
+        {
+            if (_peerCars == null) return false;
+            for (int i = 0; i < _peerCars.Count; i++)
+            {
+                var other = _peerCars[i];
+                if (other == null || other == this) continue;
+                if (other.State == CarState.ValetActive || other.State == CarState.GuidedExiting)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private bool IsBlockedAhead(Vector3 nextPos, Vector3 moveDirFlat, float minBumperGap)

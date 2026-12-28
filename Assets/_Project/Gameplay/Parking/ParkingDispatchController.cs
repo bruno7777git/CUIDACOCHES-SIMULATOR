@@ -15,7 +15,7 @@ namespace Cuidacoches.Gameplay.Parking
         [SerializeField] private ParkingGhostPreview ghostPreview;
         [SerializeField] private Camera playerCamera;
         [SerializeField] private InputActionAsset inputActions;
-        [SerializeField] private float aimMaxDistance = 24f;
+        [SerializeField] private float aimMaxDistance = 30f;
         [SerializeField] private LayerMask curbRaycastMask = ~0;
         [SerializeField] private bool autoParkUnlocked = false;
         [SerializeField] private ParkingGuideController manualGuideController;
@@ -35,12 +35,17 @@ namespace Cuidacoches.Gameplay.Parking
         private WindshieldCleaner _cleaner;
         private Player.InteractionRaycaster _raycaster;
         private Player.FirstPersonController _fps;
+        private CarAIController _hoveredCar;
+        private CarAIController _selectedCar;
 
         public bool AutoParkUnlocked => autoParkUnlocked;
         public bool ValetOffersEnabled => enableValetOffers;
         public bool IsValetDriving => _isValetDriving;
         public bool IsManualGuideBusy => manualGuideController != null && manualGuideController.IsBusy;
         public bool IsExitGuideBusy => exitGuideController != null && exitGuideController.IsGuiding;
+        public CarAIController HoveredCar => _hoveredCar;
+        public CarAIController SelectedCar => _selectedCar;
+        public bool IsHoveringSelectableCar => _hoveredCar != null;
         public event Action<CarAIController> OnValetAccepted;
 
         private void Awake()
@@ -55,8 +60,108 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void OnDisable()
         {
+            ClearHoveredCar();
+            ClearSelectedCar();
             if (ghostPreview != null) ghostPreview.Hide();
             ClearPrompt();
+        }
+
+        public static bool IsCarSelectable(CarAIController car)
+        {
+            return car != null
+                && car.Archetype != null
+                && !car.IsAmbient
+                && (car.State == CarState.Approaching || car.State == CarState.WaitingForSpot);
+        }
+
+        public bool SelectCar(CarAIController car)
+        {
+            if (!IsCarSelectable(car)) return false;
+            if (_selectedCar == car) return true;
+
+            if (_selectedCar != null)
+            {
+                SetCarHighlight(_selectedCar, _selectedCar == _hoveredCar ? CarHighlightMode.Hovered : CarHighlightMode.None);
+            }
+
+            _selectedCar = car;
+            SetCarHighlight(_selectedCar, CarHighlightMode.Selected);
+            return true;
+        }
+
+        public void ClearSelectedCar()
+        {
+            if (_selectedCar == null) return;
+            var prev = _selectedCar;
+            _selectedCar = null;
+            SetCarHighlight(prev, prev == _hoveredCar ? CarHighlightMode.Hovered : CarHighlightMode.None);
+        }
+
+        public void ValidateSelection()
+        {
+            if (_selectedCar != null && !IsCarSelectable(_selectedCar))
+            {
+                ClearSelectedCar();
+            }
+            if (_hoveredCar != null && !IsCarSelectable(_hoveredCar))
+            {
+                ClearHoveredCar();
+            }
+        }
+
+        private void ClearHoveredCar()
+        {
+            if (_hoveredCar == null) return;
+            var prev = _hoveredCar;
+            _hoveredCar = null;
+            SetCarHighlight(prev, prev == _selectedCar ? CarHighlightMode.Selected : CarHighlightMode.None);
+        }
+
+        private void SetHoveredCar(CarAIController car)
+        {
+            if (_hoveredCar == car) return;
+            ClearHoveredCar();
+            if (car != null && IsCarSelectable(car))
+            {
+                _hoveredCar = car;
+                SetCarHighlight(_hoveredCar, _hoveredCar == _selectedCar ? CarHighlightMode.Selected : CarHighlightMode.Hovered);
+            }
+        }
+
+        private static void SetCarHighlight(CarAIController car, CarHighlightMode mode)
+        {
+            if (car == null) return;
+            var hl = car.GetComponent<CarSelectionHighlight>();
+            if (hl == null)
+            {
+                if (mode == CarHighlightMode.None) return;
+                hl = car.gameObject.AddComponent<CarSelectionHighlight>();
+            }
+            hl.SetMode(mode);
+        }
+
+        private CarAIController RaycastSelectableCar(Ray ray)
+        {
+            float maxCarDist = Mathf.Max(aimMaxDistance, 30f);
+            var hits = Physics.RaycastAll(ray, maxCarDist, ~0, QueryTriggerInteraction.Ignore);
+            if (hits == null || hits.Length == 0) return null;
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var col = hits[i].collider;
+                if (col == null) continue;
+                if (col.transform == transform || col.transform.IsChildOf(transform)) continue;
+
+                var car = col.GetComponentInParent<CarAIController>();
+                if (car != null && IsCarSelectable(car))
+                {
+                    return car;
+                }
+                if (ParkingAimFilter.IsStreetSurface(col)) continue;
+                return null;
+            }
+            return null;
         }
 
         public void ConfigureRuntime(
@@ -92,6 +197,8 @@ namespace Cuidacoches.Gameplay.Parking
             bool started = externalParkController.StartExternalPark(car, spot, zone);
             if (started)
             {
+                ClearHoveredCar();
+                ClearSelectedCar();
                 ResetPromptSilently();
             }
             return started;
@@ -207,40 +314,85 @@ namespace Cuidacoches.Gameplay.Parking
 
         private void Update()
         {
-            if (externalParkController != null && externalParkController.IsActive) return;
-            if (IsExitGuideBusy) { ghostPreview?.Hide(); ClearPrompt(); return; }
-            if (_isValetDriving || streetZone == null || playerCamera == null) return;
-            if (manualGuideController != null && manualGuideController.IsBusy) return;
+            if (externalParkController != null && externalParkController.IsActive)
+            {
+                ClearHoveredCar();
+                ClearSelectedCar();
+                return;
+            }
+            if (IsExitGuideBusy)
+            {
+                ClearHoveredCar();
+                ClearSelectedCar();
+                ghostPreview?.Hide();
+                ClearPrompt();
+                return;
+            }
+            if (_isValetDriving || streetZone == null || playerCamera == null)
+            {
+                ClearHoveredCar();
+                return;
+            }
+            if (manualGuideController != null && manualGuideController.IsBusy)
+            {
+                ClearHoveredCar();
+                return;
+            }
             if (_raycaster != null) _raycaster.RefreshTargetNow();
             if ((_fps != null && _fps.IsMovementLocked) || (_cleaner != null && _cleaner.IsCleaning))
             {
+                ClearHoveredCar();
                 ghostPreview?.Hide();
                 ClearPrompt();
                 return;
             }
             if (_raycaster != null && _raycaster.CurrentTarget != null)
             {
+                ClearHoveredCar();
                 ghostPreview?.Hide();
                 ResetPromptSilently();
                 return;
             }
 
-            TrafficSpawner activeSpawner = ResolveActiveSpawner(out StreetZone activeZone);
-            if (activeSpawner == null) { ghostPreview?.Hide(); ClearPrompt(); return; }
-            CarAIController waitingCar = activeSpawner.GetFirstWaitingCar();
-            if (waitingCar == null || waitingCar.Archetype == null)
+            ValidateSelection();
+
+            if (_selectedCar != null && Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
+            {
+                ClearSelectedCar();
+                ghostPreview?.Hide();
+                ClearPrompt();
+                return;
+            }
+
+            Ray r = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            CarAIController hovered = RaycastSelectableCar(r);
+            SetHoveredCar(hovered);
+
+            if (_hoveredCar != null)
+            {
+                ghostPreview?.Hide();
+                PublishPrompt("prompt_select_car", "LMB");
+                if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                {
+                    SelectCar(_hoveredCar);
+                }
+                return;
+            }
+
+            if (_selectedCar == null)
             {
                 ghostPreview?.Hide();
                 ClearPrompt();
                 return;
             }
-            StreetZone zone = activeZone ?? streetZone;
+
+            CarAIController waitingCar = _selectedCar;
+            StreetZone zone = waitingCar.Zone != null ? waitingCar.Zone : streetZone;
 
             if (enableValetOffers && waitingCar.IsValetOffered && waitingCar.State == CarState.WaitingForSpot)
             {
-                Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
                 CurbSpotQueryResult spot = default;
-                bool aimingStreet = Physics.Raycast(ray, out RaycastHit hit, aimMaxDistance, curbRaycastMask)
+                bool aimingStreet = Physics.Raycast(r, out RaycastHit hit, aimMaxDistance, curbRaycastMask)
                                     && ParkingAimFilter.IsStreetSurface(hit.collider);
                 if (aimingStreet)
                 {
@@ -271,7 +423,6 @@ namespace Cuidacoches.Gameplay.Parking
                 return;
             }
 
-            Ray r = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             if (Physics.Raycast(r, out RaycastHit curbHit, aimMaxDistance, curbRaycastMask)
                 && ParkingAimFilter.IsStreetSurface(curbHit.collider))
             {
@@ -288,6 +439,7 @@ namespace Cuidacoches.Gameplay.Parking
                     {
                         if (DispatchNonValetCar(waitingCar, query))
                         {
+                            ClearSelectedCar();
                             if (externalParkController == null || !externalParkController.IsActive)
                             {
                                 ghostPreview?.Hide();

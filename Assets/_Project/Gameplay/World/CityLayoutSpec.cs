@@ -269,7 +269,7 @@ namespace Cuidacoches.Gameplay.World
         public const float DistrictDeactivateRadius = 86.0f;
 
         // Margen mínimo entre extremos de StreetZone y bocacalles
-        public const float CornerSetbackInternal = 4.5f;
+        public const float CornerSetbackInternal = 0.5f;
 
         /// <summary>
         /// Margen libre (en metros) entre el costado exterior del vehículo estacionado y el cordón.
@@ -400,96 +400,96 @@ namespace Cuidacoches.Gameplay.World
                     "cuadra_1",
                     "urbano",
                     "Road_Urb_NS_East",
-                    new Vector3(UrbNsEastX - InternalParkCenterOffset, 0f, 40.5f),
+                    new Vector3(UrbNsEastX - InternalParkCenterOffset, 0f, 44.5f),
                     180f,
-                    30.0f,
+                    38.0f,
                     InternalZoneLaneOffsetX,
                     isInternalStreet: true,
-                    new[] { new CurbSegmentDef(12.0f, 17.5f, CurbZoneType.NoParking) }),
+                    new[] { new CurbSegmentDef(16.0f, 21.5f, CurbZoneType.NoParking) }),
 
                 // 2. Comercial (NO) — Urb_NS_West tramo Sur (mano Norte, cordón Este)
                 new StreetZoneSpec(
                     "cuadra_2",
                     "urbano",
                     "Road_Urb_NS_West",
-                    new Vector3(UrbNsWestX + InternalParkCenterOffset, 0f, 10.5f),
+                    new Vector3(UrbNsWestX + InternalParkCenterOffset, 0f, 6.5f),
                     0f,
-                    30.0f,
+                    38.0f,
                     InternalZoneLaneOffsetX,
                     isInternalStreet: true,
-                    new[] { new CurbSegmentDef(20.0f, 25.5f, CurbZoneType.Driveway) }),
+                    new[] { new CurbSegmentDef(24.0f, 29.5f, CurbZoneType.Driveway) }),
 
                 // 3. Comercial (NO) — Urb_NS_East tramo Norte (mano Sur, cordón Oeste)
                 new StreetZoneSpec(
                     "cuadra_3",
                     "urbano",
                     "Road_Urb_NS_East",
-                    new Vector3(UrbNsEastX - InternalParkCenterOffset, 0f, 88.5f),
+                    new Vector3(UrbNsEastX - InternalParkCenterOffset, 0f, 92.5f),
                     180f,
-                    30.0f,
+                    38.0f,
                     InternalZoneLaneOffsetX,
                     isInternalStreet: true,
-                    new[] { new CurbSegmentDef(11.0f, 16.5f, CurbZoneType.NoParking) }),
+                    new[] { new CurbSegmentDef(15.0f, 20.5f, CurbZoneType.NoParking) }),
 
                 // 4. Ricos (NE) — Ricos_NS_West tramo Sur (mano Norte, cordón Este)
                 new StreetZoneSpec(
                     "zone_ricos_01",
                     "ricos",
                     "Road_Ricos_NS_West",
-                    new Vector3(RicosNsWestX + InternalParkCenterOffset, 0f, 10.5f),
+                    new Vector3(RicosNsWestX + InternalParkCenterOffset, 0f, 6.5f),
                     0f,
-                    30.0f,
+                    38.0f,
                     InternalZoneLaneOffsetX,
                     isInternalStreet: true,
-                    new[] { new CurbSegmentDef(14.0f, 19.5f, CurbZoneType.NoParking) }),
+                    new[] { new CurbSegmentDef(18.0f, 23.5f, CurbZoneType.NoParking) }),
 
                 // 5. Ricos (NE) — Ricos_NS_East tramo Norte (mano Sur, cordón Oeste, junto a Dársena VIP)
                 new StreetZoneSpec(
                     "zone_ricos_02",
                     "ricos",
                     "Road_Ricos_NS_East",
-                    new Vector3(RicosNsEastX - InternalParkCenterOffset, 0f, 88.5f),
+                    new Vector3(RicosNsEastX - InternalParkCenterOffset, 0f, 92.5f),
                     180f,
-                    30.0f,
+                    38.0f,
                     InternalZoneLaneOffsetX,
                     isInternalStreet: true,
-                    new[] { new CurbSegmentDef(8.0f, 13.5f, CurbZoneType.Driveway) }),
+                    new[] { new CurbSegmentDef(12.0f, 17.5f, CurbZoneType.Driveway) }),
 
                 // 6. Peligroso (SO) — Pel_NS_East tramo Norte (mano Norte, cordón Este, junto a P_NE)
                 new StreetZoneSpec(
                     "zone_peligroso_01",
                     "peligroso",
                     "Road_Pel_NS_East",
-                    new Vector3(PelNsEastX + InternalParkCenterOffset, 0f, -40.5f),
+                    new Vector3(PelNsEastX + InternalParkCenterOffset, 0f, -44.5f),
                     0f,
-                    30.0f,
+                    38.0f,
                     InternalZoneLaneOffsetX,
                     isInternalStreet: true,
-                    new[] { new CurbSegmentDef(12.0f, 17.5f, CurbZoneType.NoParking) }),
+                    new[] { new CurbSegmentDef(16.0f, 21.5f, CurbZoneType.NoParking) }),
 
                 // 7. Peligroso (SO) — Pel_EW_Mid tramo Oeste (mano Este, cordón Sur sobre P_SW frente a Garito/Reducidor)
                 new StreetZoneSpec(
                     "zone_peligroso_02",
                     "peligroso",
                     "Road_Pel_EW_Mid",
-                    new Vector3(-90.5f, 0f, PelEwMidZ - InternalParkCenterOffset),
+                    new Vector3(-94.0f, 0f, PelEwMidZ - InternalParkCenterOffset),
                     90f,
-                    26.0f,
+                    32.5f,
                     InternalZoneLaneOffsetX,
                     isInternalStreet: true,
-                    new[] { new CurbSegmentDef(16.0f, 21.5f, CurbZoneType.NoParking) }),
+                    new[] { new CurbSegmentDef(19.5f, 25.0f, CurbZoneType.NoParking) }),
 
                 // 8. Estadio (SE) — Av_EW_East tramo Playa (mano Este, cordón Sur al Este del acceso x=25)
                 new StreetZoneSpec(
                     "zone_estadio_01",
                     "estadio",
                     "Road_Av_EW_East",
-                    new Vector3(32.0f, 0f, -AvenueParkCenterOffset),
+                    new Vector3(30.0f, 0f, -AvenueParkCenterOffset),
                     90f,
-                    26.0f,
+                    30.0f,
                     AvenueZoneLaneOffsetX,
                     isInternalStreet: false,
-                    new[] { new CurbSegmentDef(10.0f, 15.5f, CurbZoneType.NoParking) }),
+                    new[] { new CurbSegmentDef(12.0f, 17.5f, CurbZoneType.NoParking) }),
 
                 // 9. Estadio (SE) — Av_NS_South tramo Estadio (mano Norte, cordón Este frente a Galpón/Puestos,
                 // al Sur de la senda peatonal y stop line de la rotonda)
