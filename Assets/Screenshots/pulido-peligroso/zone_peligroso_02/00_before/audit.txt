@@ -1,0 +1,13 @@
+=== ZONE_PELIGROSO_02 POLISH AUDIT (00_BEFORE) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  Light 'Garito_Luz_2' pos=(-80.50, 2.76, -63.36) range=12,0 shadows=None fallback
+  Light 'Garito_Luz_1' pos=(-76.50, 2.76, -61.36) range=12,0 shadows=None fallback
+  BlockPointLights=2
+[StreetLampCulling] TotalSceneLamps=32 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_peligroso_02)=8
+[zone_peligroso_02 Renderers & Groundedness]
+  Renderers=87, Static=57 (65,5%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'Sign_Garito' text='GARITO' pos=(-78.50, 3.80, -55.80) shader=GUI/Text Shader
+  TextMesh 'Sign_KioscoReducidor' text='KIOSCO' pos=(-67.50, 3.80, -55.80) shader=GUI/Text Shader

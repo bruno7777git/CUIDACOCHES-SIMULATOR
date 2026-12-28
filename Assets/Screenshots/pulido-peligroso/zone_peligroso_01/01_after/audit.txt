@@ -1,0 +1,18 @@
+=== ZONE_PELIGROSO_01 POLISH AUDIT (01_AFTER) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  Light 'Peligroso01_StreetLampLight_2' pos=(-39.55, 5.21, -15.50) range=16,5 shadows=None profile(max=8,6,cull=88m)
+  Light 'Peligroso01_StreetLampLight_0' pos=(-28.46, 5.21, -18.80) range=18,0 shadows=None profile(max=9,2,cull=88m)
+  Light 'Peligroso01_StreetLampLight_1' pos=(-28.46, 5.21, -31.80) range=16,5 shadows=None profile(max=8,6,cull=88m)
+  Light 'Peligroso01_StreetLampLight_3' pos=(-39.55, 5.21, -37.20) range=16,5 shadows=None profile(max=8,6,cull=88m)
+  BlockPointLights=4
+[StreetLampCulling] TotalSceneLamps=40 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_peligroso_01)=27
+[zone_peligroso_01 Renderers & Groundedness]
+  Renderers=290, Static=278 (95,9%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'Sign_Boliche' text='BOLICHE' pos=(-25.74, 4.68, -22.00) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Pel2_ShelterSign_Text_Text' text='PARADA BARRIO SUR - 15 / 60' pos=(-48.00, 2.52, -5.99) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'SignPel_Pel1_Almacen_Text' text='ALMACEN 24HS' pos=(-41.22, 3.55, -13.90) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Peligroso' text='BARRIO PELIGROSO' pos=(-43.20, 3.05, -6.79) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'SignPel_Pel1_Gomeria_Text' text='GOMERIA EL TURCO' pos=(-41.22, 3.65, -30.30) shader=Cuidacoches/WorldTextDepthTested

@@ -8,6 +8,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Cuidacoches.Gameplay.Economy;
 using Cuidacoches.Gameplay.World;
 
 namespace Cuidacoches.EditorTools
@@ -210,6 +211,60 @@ namespace Cuidacoches.EditorTools
             };
         }
 
+        public static BlockCaptureSpec GetZonePeligroso01Spec()
+        {
+            return new BlockCaptureSpec
+            {
+                BlockId = "zone_peligroso_01",
+                ScreenshotRoot = "Assets/Screenshots/pulido-peligroso/zone_peligroso_01",
+                XMin = -49.5f,
+                XMax = -19.0f,
+                ZMin = -46.0f,
+                ZMax = -5.0f,
+                IsEastWestRoad = false,
+                RoadXMin = -38.5f,
+                RoadXMax = -29.5f,
+                BlockCenter = new Vector3(-34.0f, 1.8f, -25.5f),
+                Shots = new[]
+                {
+                    new CameraShot("01_peligroso01_north_morning.png",     10.5f, new Vector3(-36.2f, 1.75f, -42.0f), new Vector3(-33.5f, 2.3f, -15.0f)),
+                    new CameraShot("02_peligroso01_boliche_focal.png",     10.5f, new Vector3(-36.0f, 1.85f, -31.5f), new Vector3(-26.5f, 2.6f, -22.0f)),
+                    new CameraShot("03_peligroso01_south_view.png",        10.5f, new Vector3(-35.5f, 1.75f,  -9.5f), new Vector3(-33.5f, 2.1f, -39.0f)),
+                    new CameraShot("04_peligroso01_sunset.png",            18.0f, new Vector3(-36.2f, 1.75f, -42.0f), new Vector3(-33.5f, 2.3f, -15.0f), true),
+                    new CameraShot("05_peligroso01_night.png",             21.5f, new Vector3(-36.2f, 1.75f, -42.0f), new Vector3(-33.5f, 2.3f, -15.0f), true),
+                    new CameraShot("06_peligroso01_east_facades_noon.png", 12.5f, new Vector3(-36.5f, 2.1f,  -29.5f), new Vector3(-26.0f, 3.0f, -28.0f)),
+                    new CameraShot("07_peligroso01_west_facades_noon.png", 12.5f, new Vector3(-31.5f, 2.1f,  -27.5f), new Vector3(-42.0f, 3.0f, -26.0f)),
+                }
+            };
+        }
+
+        public static BlockCaptureSpec GetZonePeligroso02Spec()
+        {
+            return new BlockCaptureSpec
+            {
+                BlockId = "zone_peligroso_02",
+                ScreenshotRoot = "Assets/Screenshots/pulido-peligroso/zone_peligroso_02",
+                XMin = -96.0f,
+                XMax = -56.0f,
+                ZMin = -72.0f,
+                ZMax = -32.0f,
+                IsEastWestRoad = true,
+                RoadZMin = -54.0f,
+                RoadZMax = -45.0f,
+                BlockCenter = new Vector3(-77.5f, 1.8f, -49.5f),
+                Shots = new[]
+                {
+                    new CameraShot("01_peligroso02_east_morning.png",         10.5f, new Vector3(-92.0f, 1.85f, -47.2f), new Vector3(-66.0f, 2.5f, -53.5f)),
+                    new CameraShot("02_peligroso02_garito_kiosco_focal.png",  10.5f, new Vector3(-73.0f, 1.90f, -47.0f), new Vector3(-73.5f, 2.4f, -59.5f)),
+                    new CameraShot("03_peligroso02_west_view.png",            10.5f, new Vector3(-62.5f, 1.85f, -47.5f), new Vector3(-88.0f, 2.3f, -53.0f)),
+                    new CameraShot("04_peligroso02_sunset.png",               18.0f, new Vector3(-92.0f, 1.85f, -47.2f), new Vector3(-66.0f, 2.5f, -53.5f), true),
+                    new CameraShot("05_peligroso02_night.png",                21.5f, new Vector3(-92.0f, 1.85f, -47.2f), new Vector3(-66.0f, 2.5f, -53.5f), true),
+                    new CameraShot("06_peligroso02_south_facades_noon.png",   12.5f, new Vector3(-73.0f, 2.1f,  -46.2f), new Vector3(-73.5f, 2.8f, -60.5f)),
+                    new CameraShot("07_peligroso02_north_facades_noon.png",   12.5f, new Vector3(-78.0f, 2.1f,  -52.5f), new Vector3(-78.0f, 3.0f, -41.0f)),
+                }
+            };
+        }
+
         [MenuItem("Cuidacoches/Debug y Capturas/Capturar Before (cuadra_2 y cuadra_3)", priority = 100)]
         public static void CaptureBarrioUrbanoBefore()
         {
@@ -268,6 +323,314 @@ namespace Cuidacoches.EditorTools
         public static void CaptureEstadioComplex4PerspectivesMenu()
         {
             CaptureEstadioComplex4Perspectives("current");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar Before (zone_peligroso_01 y zone_peligroso_02)", priority = 111)]
+        public static void CaptureBarrioPeligrosoBeforeMenu()
+        {
+            RunAuditAndCapture(GetZonePeligroso01Spec(), "00_before");
+            RunAuditAndCapture(GetZonePeligroso02Spec(), "00_before");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar After (zone_peligroso_01 y zone_peligroso_02)", priority = 112)]
+        public static void CaptureBarrioPeligrosoAfterMenu()
+        {
+            RunAuditAndCapture(GetZonePeligroso01Spec(), "01_after");
+            RunAuditAndCapture(GetZonePeligroso02Spec(), "01_after");
+        }
+
+        [MenuItem("Cuidacoches/Debug y Capturas/Capturar Landmarks Peligroso (4 Perspectivas)", priority = 113)]
+        public static void CapturePeligrosoLandmarksPerspectivesMenu()
+        {
+            CapturePeligrosoLandmarksPerspectives("current");
+        }
+
+        public static void BatchCaptureBarrioPeligrosoBefore()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Neighborhood_01.unity", OpenSceneMode.Single);
+            Directory.CreateDirectory("Assets/Screenshots/pulido-peligroso");
+
+            string dumpPath = "Assets/Screenshots/pulido-peligroso/peligroso_scene_dump.txt";
+            WritePeligrosoSceneDump(dumpPath);
+
+            string r1 = RunAuditAndCapture(GetZonePeligroso01Spec(), "00_before");
+            string r2 = RunAuditAndCapture(GetZonePeligroso02Spec(), "00_before");
+            CapturePeligrosoLandmarksPerspectives("00_before");
+
+            var baselineSb = new StringBuilder();
+            baselineSb.AppendLine("=== STATIC BATCHING BASELINE (NO-REGRESION - 9 BLOQUES JUGABLES) ===");
+            baselineSb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_1", -49.5f, -19.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_2", -82.0f, -51.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("cuadra_3", -49.5f, -19.0f, 53.0f, 94.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_ricos_01", 18.0f, 57.0f, 5.0f, 46.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_ricos_02", 40.0f, 88.0f, 53.0f, 94.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_estadio_01", 20.0f, 62.0f, -17.0f, 2.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_estadio_02", -8.0f, 21.5f, -66.0f, -16.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_peligroso_01", -49.5f, -19.0f, -46.0f, -5.0f));
+            baselineSb.AppendLine(FormatStaticBatchingBaseline("zone_peligroso_02", -96.0f, -56.0f, -72.0f, -32.0f));
+
+            string baselinePath = "Assets/Screenshots/pulido-peligroso/static_batching_baseline.txt";
+            File.WriteAllText(baselinePath, baselineSb.ToString());
+            Debug.Log($"[BatchCaptureBarrioPeligrosoBefore] {r1} || {r2}\n{baselineSb}");
+        }
+
+        public static void CapturePeligrosoLandmarksPerspectives(string stageFolder)
+        {
+            string outDir = Path.Combine("Assets/Screenshots/pulido-peligroso/landmarks", stageFolder);
+            Directory.CreateDirectory(outDir);
+
+            var tod = UnityEngine.Object.FindAnyObjectByType<TimeOfDaySystem>();
+            var sun = RenderSettings.sun;
+            if (sun == null)
+            {
+                var allL = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+                foreach (var l in allL) { if (l.type == LightType.Directional) { sun = l; break; } }
+            }
+            ApplyPreviewTime(tod, sun, 10.5f, null);
+
+            Vector3 bolicheCenter = new Vector3(-24.0f, 2.8f, -18.0f);
+            Vector3 pneCenter = new Vector3(-17.75f, 1.0f, -25.5f);
+            Vector3 garitoCenter = new Vector3(-78.5f, 2.4f, -62.0f);
+            Vector3 kioscoCenter = new Vector3(-67.5f, 2.0f, -58.5f);
+            Vector3 pswCenter = new Vector3(-77.75f, 1.0f, -73.5f);
+            Vector3 busStopPos = new Vector3(-48.0f, 1.5f, -7.6f);
+
+            var allTransforms = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude);
+            foreach (var t in allTransforms)
+            {
+                if (t.name == "Bld_P_NE_BolicheB")
+                {
+                    Bounds b = CalculateCombinedBounds(t.gameObject);
+                    if (b.size.sqrMagnitude > 0.01f) bolicheCenter = b.center;
+                }
+                else if (t.name == "Bld_GaritoClandestino")
+                {
+                    Bounds b = CalculateCombinedBounds(t.gameObject);
+                    if (b.size.sqrMagnitude > 0.01f) garitoCenter = b.center;
+                }
+                else if (t.name == "Bld_KioscoReducidor")
+                {
+                    Bounds b = CalculateCombinedBounds(t.gameObject);
+                    if (b.size.sqrMagnitude > 0.01f) kioscoCenter = b.center;
+                }
+                else if (t.name == "BusStop_Peligroso")
+                {
+                    Bounds b = CalculateCombinedBounds(t.gameObject);
+                    if (b.size.sqrMagnitude > 0.01f) busStopPos = b.center;
+                }
+            }
+
+            Vector3 garitoKioscoMid = Vector3.Lerp(garitoCenter, kioscoCenter, 0.45f);
+            garitoKioscoMid.y = 2.4f;
+
+            var camGo = new GameObject("Peligroso_Landmarks_Cam");
+            var cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 62f;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 350f;
+            cam.allowHDR = true;
+            cam.allowMSAA = true;
+            var ucd = camGo.AddComponent<UniversalAdditionalCameraData>();
+            ucd.renderPostProcessing = true;
+            ucd.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+
+            Vector3 p01Pos = new Vector3(-37.5f, 4.2f, -6.5f);
+            Vector3 p01Look = new Vector3(bolicheCenter.x + 1.5f, 2.8f, bolicheCenter.z - 2.0f);
+            WarmupRender(cam, p01Pos, p01Look);
+
+            // 1. Perspectiva NO hacia Bld_P_NE_BolicheB y P_NE
+            RenderToPng(cam, p01Pos, p01Look, Path.Combine(outDir, "01_boliche_nw.png"));
+            // 2. Perspectiva SO hacia Bld_P_NE_BolicheB, Bld_P_NE_CasaW0 y hueco entre ambos
+            RenderToPng(cam, new Vector3(-37.5f, 3.8f, -35.5f), new Vector3(bolicheCenter.x, 2.8f, bolicheCenter.z - 4.0f), Path.Combine(outDir, "02_boliche_sw.png"));
+            // 3. Aérea oblicua de P_NE completa
+            RenderToPng(cam, new Vector3(-44.0f, 34.0f, -4.0f), pneCenter, Path.Combine(outDir, "03_boliche_pne_overhead.png"));
+            // 4. Frente Norte de Bld_GaritoClandestino y Bld_KioscoReducidor
+            RenderToPng(cam, new Vector3(garitoKioscoMid.x + 0.5f, 3.2f, -43.5f), garitoKioscoMid, Path.Combine(outDir, "04_garito_front_north.png"));
+            // 5. Frente Sur trasero de Bld_GaritoClandestino y Garito_Puente_Callejon (desde el corredor entre Garito y Bld_P_SW_CasaS*)
+            RenderToPng(cam, new Vector3(garitoCenter.x + 2.5f, 2.8f, -79.8f), new Vector3(garitoCenter.x, 2.0f, garitoCenter.z - 4.8f), Path.Combine(outDir, "05_garito_rear_south.png"));
+            // 6. Aérea oblicua de P_SW (Garito + KioscoReducidor + P_NW)
+            RenderToPng(cam, new Vector3(-52.0f, 38.0f, -26.0f), new Vector3(pswCenter.x, 1.0f, -62.0f), Path.Combine(outDir, "06_garito_kiosco_overhead.png"));
+            // 7. Frente a BusStop_Peligroso y Sign_Peligroso en (-48.0, 0.16, -7.6)
+            RenderToPng(cam, new Vector3(-48.0f, 2.6f, 2.5f), new Vector3(busStopPos.x, 2.4f, busStopPos.z), Path.Combine(outDir, "07_busstop_sign_peligroso.png"));
+            // 8. Noche 21.5f con culling en Garito/Kiosco
+            ApplyPreviewTime(tod, sun, 21.5f, new Vector3(-74.0f, 2.0f, -52.0f));
+            RenderToPng(cam, new Vector3(-69.5f, 3.0f, -45.5f), garitoKioscoMid, Path.Combine(outDir, "08_peligroso_night_garito.png"));
+
+            ApplyPreviewTime(tod, sun, 10.5f, null);
+            UnityEngine.Object.DestroyImmediate(camGo);
+            Debug.Log($"[CityPolishInspector] Peligroso landmarks (boliche={bolicheCenter:F1}, garito={garitoCenter:F1}, kiosco={kioscoCenter:F1}, busStop={busStopPos:F1}) saved to {outDir}");
+        }
+
+        private static void WritePeligrosoSceneDump(string dumpPath)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("=== BARRIO PELIGROSO SCENE DUMP ===");
+            sb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            sb.AppendLine();
+
+            var allTransforms = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include);
+            var blocks = new List<Transform>();
+            var matched = new List<Transform>();
+            var specialTrees = new List<Transform>();
+            var textMeshes = new List<TextMesh>();
+            var floating = new List<Transform>();
+
+            string[] blockExactNames = { "P_NW", "P_NC", "P_NE", "P_SW", "P_SC", "P_SE" };
+
+            foreach (var t in allTransforms)
+            {
+                string n = t.name;
+                Vector3 p = t.position;
+
+                bool isBlockNode = Array.IndexOf(blockExactNames, n) >= 0 ||
+                                   n.StartsWith("Sidewalk_Block_P_") ||
+                                   n.StartsWith("Road_Pel_");
+                if (isBlockNode)
+                {
+                    blocks.Add(t);
+                }
+
+                if (p.x > -4f || p.z > -4f) continue;
+
+                bool matchesTarget =
+                    n.StartsWith("Bld_P_") ||
+                    n.StartsWith("Bld_GaritoClandestino") ||
+                    n == "Garito_Interior" ||
+                    n.StartsWith("Bld_KioscoReducidor") ||
+                    n.StartsWith("Sign_") ||
+                    n.StartsWith("Lamp_") ||
+                    n.StartsWith("Tree_") ||
+                    n == "BusStop_Peligroso" ||
+                    n.StartsWith("Lider_") ||
+                    n.StartsWith("Homeless_") ||
+                    n.StartsWith("Hydrant_") ||
+                    n.StartsWith("Trash_") ||
+                    n.StartsWith("zone_peligroso");
+
+                if (matchesTarget)
+                {
+                    matched.Add(t);
+                }
+
+                if (n == "Garito_Interior" || n.StartsWith("Bld_KioscoReducidor"))
+                {
+                    specialTrees.Add(t);
+                }
+
+                var tm = t.GetComponent<TextMesh>();
+                if (tm != null)
+                {
+                    textMeshes.Add(tm);
+                }
+
+                var r = t.GetComponent<Renderer>();
+                if (r != null && r.bounds.min.y > 3.2f && !HasExcludedPeligrosoFloatingAncestor(t))
+                {
+                    floating.Add(t);
+                }
+            }
+
+            blocks.Sort((a, b) => string.CompareOrdinal(GetHierarchyPath(a), GetHierarchyPath(b)));
+            matched.Sort((a, b) => string.CompareOrdinal(GetHierarchyPath(a), GetHierarchyPath(b)));
+            specialTrees.Sort((a, b) => string.CompareOrdinal(GetHierarchyPath(a), GetHierarchyPath(b)));
+            floating.Sort((a, b) => string.CompareOrdinal(GetHierarchyPath(a), GetHierarchyPath(b)));
+
+            sb.AppendLine("--- BLOQUES, VEREDAS Y CALLES (P_*, Sidewalk_Block_P_*, Road_Pel_*) ---");
+            foreach (var t in blocks)
+            {
+                AppendTransformDump(sb, t);
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("--- OBJETOS OBJETIVO (x <= -4 && z <= -4) ---");
+            foreach (var t in matched)
+            {
+                AppendTransformDump(sb, t);
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("--- DETALLE COMPLETO HIJOS: Garito_Interior & Bld_KioscoReducidor ---");
+            foreach (var root in specialTrees)
+            {
+                sb.AppendLine($"[ROOT] {GetHierarchyPath(root)} (activeSelf={root.gameObject.activeSelf}, activeInHierarchy={root.gameObject.activeInHierarchy}, pos={root.position:F3}, rot={root.eulerAngles:F1}, childCount={root.childCount})");
+                DumpHierarchyDetailed(sb, root, root, 1);
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("--- TEXTMESHES (x <= -4 && z <= -4) ---");
+            foreach (var tm in textMeshes)
+            {
+                var mr = tm.GetComponent<MeshRenderer>();
+                string matInfo = mr != null && mr.sharedMaterial != null
+                    ? $"{mr.sharedMaterial.name} ({(mr.sharedMaterial.shader != null ? mr.sharedMaterial.shader.name : "null")})"
+                    : "null";
+                sb.AppendLine($"  [{GetHierarchyPath(tm.transform)}] active={tm.gameObject.activeInHierarchy} pos={tm.transform.position:F2} rot={tm.transform.eulerAngles:F1} text='{tm.text.Replace("\n", " | ")}' mat={matInfo}");
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("--- OBJETOS POTENCIALMENTE FLOTANTES (bounds.min.y > 3.2, fuera de Bld_P_/Bld_Garito/Bld_Kiosco/Lamp_/Tree_) ---");
+            foreach (var t in floating)
+            {
+                var r = t.GetComponent<Renderer>();
+                Bounds b = r.bounds;
+                sb.AppendLine($"  [{GetHierarchyPath(t)}] active={t.gameObject.activeInHierarchy} static={t.gameObject.isStatic} pos={t.position:F2} rot={t.eulerAngles:F1} boundsMin={b.min:F2} boundsMax={b.max:F2} size={b.size:F2}");
+            }
+
+            File.WriteAllText(dumpPath, sb.ToString());
+            Debug.Log($"[CityPolishInspector] Peligroso scene dump written to {dumpPath} (blocks={blocks.Count}, matched={matched.Count}, special={specialTrees.Count}, textMeshes={textMeshes.Count}, floating={floating.Count})");
+        }
+
+        private static bool HasExcludedPeligrosoFloatingAncestor(Transform t)
+        {
+            Transform cur = t;
+            while (cur != null)
+            {
+                string n = cur.name;
+                if (n.StartsWith("Bld_P_") || n.StartsWith("Bld_Garito") || n.StartsWith("Bld_Kiosco") || n.StartsWith("Lamp_") || n.StartsWith("Tree_"))
+                    return true;
+                cur = cur.parent;
+            }
+            return false;
+        }
+
+        private static void DumpHierarchyDetailed(StringBuilder sb, Transform root, Transform cur, int depth)
+        {
+            string indent = new string(' ', depth * 2);
+            foreach (Transform ch in cur)
+            {
+                Vector3 localPos = ch.localPosition;
+                Vector3 offsetFromRoot = ch.position - root.position;
+                var r = ch.GetComponent<Renderer>();
+                string rendInfo = r != null
+                    ? $"rend={r.GetType().Name}(en={r.enabled}, min={r.bounds.min:F2}, max={r.bounds.max:F2}, size={r.bounds.size:F2}, mat={(r.sharedMaterial != null ? r.sharedMaterial.name : "null")})"
+                    : "rend=none";
+
+                var cols = ch.GetComponents<Collider>();
+                var colList = new List<string>();
+                foreach (var c in cols)
+                {
+                    if (c == null) continue;
+                    string extra = "";
+                    if (c is BoxCollider bc) extra = $"center={bc.center:F2},size={bc.size:F2}";
+                    else if (c is SphereCollider sc) extra = $"center={sc.center:F2},r={sc.radius:F2}";
+                    colList.Add($"{c.GetType().Name}(en={c.enabled},trig={c.isTrigger}{(extra.Length > 0 ? "," + extra : "")})");
+                }
+
+                var shop = ch.GetComponent<ShopInteractable>();
+                string shopInfo = shop != null
+                    ? $" | SHOP(id={shop.ShopId}, nightOnly={shop.NightOnly}, inv={(shop.Inventory != null ? shop.Inventory.name : "null")})"
+                    : "";
+
+                sb.AppendLine($"{indent}- {ch.name} | activeSelf={ch.gameObject.activeSelf} activeInHier={ch.gameObject.activeInHierarchy} static={ch.gameObject.isStatic}");
+                sb.AppendLine($"{indent}  pos={ch.position:F3} localPos={localPos:F3} offsetFromRoot={offsetFromRoot:F3} rot={ch.eulerAngles:F1} scale={ch.localScale:F2}");
+                sb.AppendLine($"{indent}  {rendInfo} | cols({colList.Count})=[{string.Join(", ", colList)}]{shopInfo}");
+
+                if (ch.childCount > 0)
+                {
+                    DumpHierarchyDetailed(sb, root, ch, depth + 1);
+                }
+            }
         }
 
         public static void BatchCaptureBarrioEstadioBefore()
@@ -774,12 +1137,12 @@ namespace Cuidacoches.EditorTools
                 Transform root = r.transform;
                 while (root.parent != null && root.parent.name != "07_SidewalkDressing" && root.parent.name != "Environment_Buildings3D" && root.parent.name != "08_VerticalSigns" && root.parent.parent != null)
                 {
-                    if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Bld_E_") || root.name.StartsWith("Bld_Estadio_") || root.name.StartsWith("BusStop_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_") || root.name.StartsWith("Sign_"))
+                    if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Bld_E_") || root.name.StartsWith("Bld_Estadio_") || root.name.StartsWith("Bld_P_") || root.name.StartsWith("Bld_Garito") || root.name.StartsWith("Bld_Kiosco") || root.name.StartsWith("BusStop_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_") || root.name.StartsWith("Sign_"))
                         break;
                     root = root.parent;
                 }
                 if (checkedRoots.Contains(root)) continue;
-                if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Bld_E_") || root.name.StartsWith("Bld_Estadio_") || root.name.StartsWith("BusStop_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_"))
+                if (root.name.StartsWith("Bld3D_") || root.name.StartsWith("Bld_R_") || root.name.StartsWith("Bld_E_") || root.name.StartsWith("Bld_Estadio_") || root.name.StartsWith("Bld_P_") || root.name.StartsWith("Bld_Garito") || root.name.StartsWith("Bld_Kiosco") || root.name.StartsWith("BusStop_") || root.name.StartsWith("Lamp_") || root.name.StartsWith("Trash_") || root.name.StartsWith("Tree_") || root.name.StartsWith("Ricos_Tree_"))
                 {
                     checkedRoots.Add(root);
                     Bounds b = CalculateCombinedBounds(root.gameObject);

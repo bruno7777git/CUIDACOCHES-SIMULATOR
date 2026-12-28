@@ -1,0 +1,19 @@
+=== ZONE_PELIGROSO_02 POLISH AUDIT (01_AFTER) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  Light 'Peligroso02_StreetLampLight_1' pos=(-74.20, 5.21, -55.05) range=18,0 shadows=None profile(max=9,2,cull=88m)
+  Light 'Peligroso02_StreetLampLight_3' pos=(-76.80, 5.21, -43.96) range=16,5 shadows=None profile(max=8,6,cull=88m)
+  Light 'Garito_Luz_2' pos=(-80.50, 2.76, -63.36) range=12,0 shadows=None fallback
+  Light 'Peligroso02_StreetLampLight_2' pos=(-85.00, 5.21, -55.05) range=18,0 shadows=None profile(max=9,2,cull=88m)
+  Light 'Peligroso02_StreetLampLight_0' pos=(-64.20, 5.21, -55.05) range=16,5 shadows=None profile(max=8,6,cull=88m)
+  Light 'Garito_Luz_1' pos=(-76.50, 2.76, -61.36) range=12,0 shadows=None fallback
+  BlockPointLights=6
+[StreetLampCulling] TotalSceneLamps=40 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_peligroso_02)=16
+[zone_peligroso_02 Renderers & Groundedness]
+  Renderers=680, Static=653 (96,0%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'SignPel_PNW_Taller_Text' text='TALLER MECANICO' pos=(-77.15, 4.95, -39.76) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Garito' text='GARITO' pos=(-78.50, 3.98, -56.81) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_KioscoReducidor' text='KIOSCO' pos=(-67.50, 3.74, -56.99) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'SignPel_PNW_Ferreteria_Text' text='FERRETERIA' pos=(-88.36, 3.92, -39.76) shader=Cuidacoches/WorldTextDepthTested

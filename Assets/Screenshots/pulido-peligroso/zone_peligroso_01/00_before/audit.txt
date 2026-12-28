@@ -1,0 +1,11 @@
+=== ZONE_PELIGROSO_01 POLISH AUDIT (00_BEFORE) ===
+[RenderPipeline] PC_RPAsset
+[RenderSettings] Fog=True Mode=ExponentialSquared Density=0,00264 Skybox=Mat_UrbanSkybox
+[Lights in Block]
+  BlockPointLights=0
+[StreetLampCulling] TotalSceneLamps=32 | ActiveDay(10:30)=0 | ActiveNight(21:30 at zone_peligroso_01)=19
+[zone_peligroso_01 Renderers & Groundedness]
+  Renderers=59, Static=45 (76,3%), GroundingWarnings=0
+[TextMeshes in Block]
+  TextMesh 'Sign_Peligroso' text='BARRIO PELIGROSO' pos=(-48.00, 4.50, -7.20) shader=Cuidacoches/WorldTextDepthTested
+  TextMesh 'Sign_Boliche' text='BOLICHE' pos=(-27.20, 4.20, -22.00) shader=GUI/Text Shader
